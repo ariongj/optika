@@ -75,7 +75,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
           <section className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-8" aria-label={t('summary')}>
             <div className="flex items-start gap-4 sm:gap-6">
               <div className="w-[84px] shrink-0 overflow-hidden rounded-2xl text-center ring-1 ring-line sm:w-[104px]">
-                <div className="bg-brand-600 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white">{date(start, lang, { month: 'short' })}</div>
+                <div className="bg-ink py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper">{date(start, lang, { month: 'short' })}</div>
                 <div className="bg-white pb-2 pt-1.5">
                   <div className="display text-[38px] leading-none text-ink sm:text-[46px]">{start.getDate()}</div>
                   <div className="mt-1 text-[11.5px] font-semibold text-muted">{date(start, lang, { weekday: 'short' })}</div>
@@ -105,7 +105,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
                 {t('addCal')}
               </Button>
               {wa && (
-                <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer" className={`${pill} bg-[#25d366] text-[#04210f] hover:brightness-95`}>
+                <a href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer" className={`${pill} bg-[#25d366] text-[#111111] hover:brightness-95`}>
                   <WhatsAppIcon className="h-[18px] w-[18px]" /> {t('waConfirm')}
                 </a>
               )}

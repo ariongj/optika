@@ -311,7 +311,7 @@ export function PartnerForm({
         <h3 className="display mt-5 text-3xl">{ts('f_successTitle', { name: sent.name })}</h3>
         <p className="mt-2 max-w-sm text-muted">{t('successText', { company: sent.company, email: sent.email, phone: sent.phone })}</p>
         <div className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-sand/60 px-5 py-3 ring-1 ring-line">
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('reference')}</span>
+          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('reference')}</span>
           <span className="display text-[22px] tracking-wide text-ink">#{sent.ref}</span>
         </div>
         <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">{t('successNote')}</p>

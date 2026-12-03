@@ -76,7 +76,7 @@ export function ProductCard({ product, className, priority }: { product: Product
           aria-pressed={wish}
           className={cn(
             'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-all hover:scale-105',
-            wish ? 'text-brand-600' : 'text-ink/70 hover:text-ink',
+            wish ? 'text-brand-700' : 'text-ink/70 hover:text-ink',
           )}
         >
           <Heart className={cn('h-4 w-4', wish && 'fill-current')} />
@@ -95,7 +95,7 @@ export function ProductCard({ product, className, priority }: { product: Product
       </div>
       <div className="flex flex-1 flex-col pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{category ? l(category.name) : ''}</span>
+          <span className="truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{category ? l(category.name) : ''}</span>
           {swatches && (
             <span className="flex shrink-0 items-center -space-x-1" title={swatches.values.map((v) => l(v.label)).join(' · ')}>
               {swatches.values.slice(0, 4).map((v) => (
@@ -111,7 +111,7 @@ export function ProductCard({ product, className, priority }: { product: Product
           </Link>
         </h3>
         <div className="mt-auto pt-2.5">
-          {product.quoteOnly && !onReq && <div className="mb-0.5 text-[12px] font-medium text-oak">{t('quoteOnly')}</div>}
+          {product.quoteOnly && !onReq && <div className="mb-0.5 text-[12px] font-medium text-brand-700">{t('quoteOnly')}</div>}
           <Price product={product} size="sm" />
           {onReq && (
             <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">

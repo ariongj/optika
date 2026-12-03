@@ -255,12 +255,12 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
               <Img src="/images/s/pershtatja.webp" eager alt="" className="h-full w-full object-cover" />
             </div>
             {heroService && heroNext && (
-              <div className="absolute -bottom-6 -left-6 flex max-w-[300px] items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-[0_24px_50px_-28px_rgba(28,26,23,0.55)] ring-1 ring-line">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
+              <div className="absolute -bottom-6 -left-6 flex max-w-[300px] items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-[0_24px_50px_-28px_rgba(17,17,17,0.55)] ring-1 ring-line">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
                   <CalendarClock className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{t('heroNext')}</span>
+                  <span className="block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('heroNext')}</span>
                   <span className="block text-[14.5px] font-semibold text-ink">
                     {shortDay(heroNext.start, now, lang, t)} · {heroNext.label}
                   </span>

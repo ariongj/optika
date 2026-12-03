@@ -7,7 +7,7 @@ import { cn, thumb } from '@/lib/utils';
 /* Badge                                                               */
 /* ------------------------------------------------------------------ */
 const BADGE_TONES = {
-  brand: 'bg-brand-600 text-white',
+  brand: 'bg-brand-600 text-on-brand',
   dark: 'bg-ink text-paper',
   light: 'bg-white/95 text-ink',
   sand: 'bg-sand text-ink-soft',
@@ -195,7 +195,8 @@ export function EmptyState({ icon, title, text, action, className }: { icon?: Re
 }
 
 /* ------------------------------------------------------------------ */
-/* Accent title: words in *asterisks* become italic brand-colour serif  */
+/* Accent title: words in *asterisks* drop to the medium weight; on dark */
+/* grounds they also take the gold (Brand Guidelines p.16–17)            */
 /* ------------------------------------------------------------------ */
 export function Accent({ text, className, accentClassName }: { text: string; className?: string; accentClassName?: string }) {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
@@ -203,7 +204,7 @@ export function Accent({ text, className, accentClassName }: { text: string; cla
     <span className={className}>
       {parts.map((p, i) =>
         p.startsWith('*') && p.endsWith('*') ? (
-          <em key={i} className={cn('font-display italic', accentClassName ?? 'text-brand-600')}>
+          <em key={i} className={cn('font-medium not-italic', accentClassName)}>
             {p.slice(1, -1)}
           </em>
         ) : (

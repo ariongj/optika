@@ -33,6 +33,7 @@ const backendStorage: StateStorage = {
   removeItem: (name) => safeStorage.removeItem(name),
 };
 import { useUi } from './ui';
+import { DEFAULT_BRAND } from '@/lib/color';
 
 export interface PlaceOrderInput {
   customer: Customer;
@@ -789,8 +790,13 @@ export const useDb = create<DbStore>()(
       version: DB_VERSION,
       storage: createJSONStorage(() => (BACKEND ? backendStorage : safeStorage)),
       partialize: (s) => Object.fromEntries((BACKEND ? PUBLIC_KEYS : DATA_KEYS).map((k) => [k, s[k]])) as unknown as DbStore,
-      // Any schema change → start from fresh demo data.
-      migrate: () => createSeed() as unknown as DbStore,
+      // 15 → 16 only changed the brand (gold of the 2026 guidelines): keep the data, move the old default colour over.
+      // Any other schema change → start from fresh demo data.
+      migrate: (persisted, version) => {
+        const old = persisted as DbStore | undefined;
+        if (version === 15 && old?.settings) return { ...old, version: DB_VERSION, settings: { ...old.settings, brandColor: old.settings.brandColor === '#776440' ? DEFAULT_BRAND : old.settings.brandColor } } as DbStore;
+        return createSeed() as unknown as DbStore;
+      },
     },
   ),
 );

@@ -20,7 +20,7 @@ function Row({ icon: Icon, label, children, muted }: { icon: ComponentType<{ cla
         <Icon className="h-4 w-4" />
       </span>
       <div className="min-w-0">
-        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{label}</div>
+        <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
         <div className={cn('mt-0.5 text-[14px] leading-snug', muted ? 'text-muted' : 'font-semibold text-ink')}>{children}</div>
       </div>
     </div>
@@ -62,7 +62,7 @@ export function SummaryCard({ service, day, start, compact }: { service?: Servic
         {img ? <Img src={img} alt="" className="h-full w-full object-cover" /> : <div className="bg-grain absolute inset-0" />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <div className="eyebrow text-brand-200">{t('summary')}</div>
+          <div className="eyebrow eyebrow-dark">{t('summary')}</div>
           <div className="display mt-1 text-[24px] leading-tight text-white">{service ? l(service.name) : '—'}</div>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function PhoneCard({ className }: { className?: string }) {
             <Phone className="h-4 w-4" /> {settings.phone}
           </a>
           {wa && (
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#04210f] transition hover:brightness-95">
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#111111] transition hover:brightness-95">
               <WhatsAppIcon className="h-4 w-4" /> {t('whatsapp')}
             </a>
           )}

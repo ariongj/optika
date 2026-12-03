@@ -159,12 +159,12 @@ const DRAWER_ONLY = ['/lookbook'];
 /** Short label for the smart-glasses capsule where the header is tight (lg–xl). */
 const SMART_SHORT: L10n = { me: 'Smart', sq: 'Smart', en: 'Smart' };
 
-/** Glowing mint dot of the smart-glasses capsule. */
-function MintDot() {
+/** Gold dot of the smart-glasses capsule. */
+function GoldDot() {
   return (
     <span aria-hidden className="relative flex h-2 w-2 shrink-0">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6fd3a5] opacity-60 [animation-duration:2.4s]" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6fd3a5] shadow-[0_0_8px_2px_rgb(111_211_165/0.7)]" />
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af37] opacity-60 [animation-duration:2.4s]" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_8px_2px_rgb(212_175_55/0.7)]" />
     </span>
   );
 }
@@ -311,7 +311,7 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
       transition={{ duration: 0.22 }}
       className={cn(
         'absolute inset-x-0 top-full border-t',
-        dark ? 'border-white/10 bg-[#0b0f0d] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper shadow-[0_30px_60px_-30px_rgba(28,26,23,0.35)]',
+        dark ? 'border-white/10 bg-[#111111] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.35)]',
       )}
     >
       <div className="container-x grid grid-cols-12 gap-8 py-8">
@@ -342,7 +342,7 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
                     <span
                       className={cn(
                         'grid h-full w-full place-items-center transition-colors',
-                        dark ? 'bg-white/[0.04] text-[#6fd3a5] group-hover:bg-white/[0.08]' : 'bg-brand-50 text-brand-700 group-hover:bg-brand-100',
+                        dark ? 'bg-white/[0.04] text-[#d4af37] group-hover:bg-white/[0.08]' : 'bg-brand-50 text-brand-700 group-hover:bg-brand-100',
                       )}
                     >
                       {c.icon ? <c.icon className="h-7 w-7" strokeWidth={1.5} /> : <ArrowUpRight className="h-5 w-5" />}
@@ -362,8 +362,8 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
             <Img src={promo.image ?? '/images/misc/promo.webp'} small alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
             <div className="relative flex h-full min-h-[180px] flex-col justify-end p-5 text-white">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200">{promo.label}</span>
-              <span className="mt-1 font-display text-2xl leading-tight">{promo.type === 'offer' ? promo.sub ?? '' : '−20%'}</span>
+              <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{promo.label}</span>
+              <span className="mt-1 font-display text-2xl font-bold leading-tight">{promo.type === 'offer' ? promo.sub ?? '' : '−20%'}</span>
               <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                 {t('seeAll')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
@@ -427,12 +427,12 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
 
   const linkCls = (active: boolean) =>
     cn(
-      'relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[14px] font-semibold transition-colors 2xl:px-2.5',
+      'relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-semibold transition-colors 2xl:px-2 2xl:text-[13.5px]',
       onDark ? (active ? 'text-white' : 'text-white/80 hover:text-white') : active ? 'text-ink' : 'text-ink-soft hover:text-ink',
     );
 
   /** Try-on link gets a face-scan icon and a soft "new" dot. */
-  const tryOnIcon = <ScanFace className={cn('h-4 w-4 shrink-0', onDark ? 'text-brand-200' : 'text-brand-600')} />;
+  const tryOnIcon = <ScanFace className={cn('h-4 w-4 shrink-0', onDark ? 'text-brand-400' : 'text-brand-700')} />;
   const tryOnDot = (
     <span aria-hidden className="absolute right-0.5 top-1 flex h-2 w-2">
       <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 [animation-duration:2.4s]', onDark ? 'bg-brand-200' : 'bg-brand-400')} />
@@ -440,14 +440,14 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
     </span>
   );
 
-  /** Smart glasses: their own dark capsule with a glowing mint dot and a small "new" badge on its corner. */
+  /** Smart glasses: their own dark capsule with a gold dot and a small "new" badge on its corner. */
   const smartCls = (active: boolean) =>
     cn(
-      'group relative mx-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13.5px] font-semibold text-white transition-[background,box-shadow] duration-300 xl:text-[14px]',
+      'group relative mx-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13px] font-semibold text-white transition-[background,box-shadow] duration-300 2xl:text-[13.5px]',
       onDark
         ? 'bg-white/[0.07] ring-1 ring-inset ring-white/15 hover:bg-white/[0.12]'
-        : 'bg-[#07090a] shadow-[0_8px_20px_-10px_rgb(7_9_10/0.7)] hover:bg-[#121916] hover:shadow-[0_8px_26px_-8px_rgb(44_74_58/0.8)]',
-      active && 'ring-1 ring-inset ring-[#6fd3a5]/55',
+        : 'bg-[#0d0d0d] hover:bg-[#2b2b2b]',
+      active && 'ring-1 ring-inset ring-[#d4af37]/55',
     );
 
   const iconBtn = cn('relative grid h-10 w-10 place-items-center rounded-full transition-colors', onDark ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/[0.06]');
@@ -458,7 +458,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
       <header
         className={cn(
           'sticky top-0 z-40 transition-[background,box-shadow,border-color] duration-300',
-          !solid ? 'border-b border-transparent bg-transparent' : dark ? 'border-b border-white/10 bg-[#07090a]/90 backdrop-blur-xl' : 'border-b border-line/80 bg-paper/95 backdrop-blur-xl',
+          !solid ? 'border-b border-transparent bg-transparent' : dark ? 'border-b border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl' : 'border-b border-line/80 bg-paper/95 backdrop-blur-xl',
           transparentTop && '-mb-[77px]',
         )}
         onMouseLeave={() => setMega(null)}
@@ -468,10 +468,10 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
             <Menu className="h-5 w-5" />
           </button>
           <Link to="/" className="shrink-0">
-            <Logo tone={tone} className="h-[42px] 2xl:h-[46px]" />
+            <Logo tone={tone} className="h-[28px] min-[360px]:h-[30px] lg:h-[27px] 2xl:h-[30px]" />
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-0 lg:flex 2xl:ml-6">
+          <nav className="ml-3 hidden items-center gap-0 lg:flex 2xl:ml-4">
             {/* the header is full: secondary links (Lookbook) live in the footer and the phone drawer */}
             {nav.filter((n) => n.children.length || n.external || !DRAWER_ONLY.includes(pathOf(n.to))).map((n) => {
               return n.children.length ? (
@@ -495,10 +495,10 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
                 </a>
               ) : isSmart(n) ? (
                 <NavLink key={n.id} to={n.to} onMouseEnter={() => setMega(null)} className={({ isActive }) => smartCls(isActive)}>
-                  <MintDot />
+                  <GoldDot />
                   <span className="xl:hidden">{l(SMART_SHORT)}</span>
                   <span className="hidden xl:inline">{n.label}</span>
-                  <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-[#6fd3a5] px-1.5 py-[3px] text-[8.5px] font-extrabold uppercase leading-none tracking-[0.1em] text-[#06110c] shadow-[0_0_12px_rgb(111_211_165/0.6)]">{tc('badge_new')}</span>
+                  <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-[#d4af37] px-1.5 py-[3px] text-[8.5px] font-mono font-medium uppercase leading-none tracking-[0.08em] text-[#111111]">{tc('badge_new')}</span>
                 </NavLink>
               ) : (
                 <NavLink key={n.id} to={n.to} onMouseEnter={() => setMega(null)} className={({ isActive }) => linkCls(isActive)}>
@@ -516,12 +516,12 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
             </button>
             <Link to="/te-preferuarat" className={cn(iconBtn, 'hidden sm:grid')} aria-label={t('wishlist')}>
               <Heart className="h-[19px] w-[19px]" />
-              {wishCount > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">{wishCount}</span>}
+              {wishCount > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-on-brand">{wishCount}</span>}
             </Link>
             <button className={iconBtn} onClick={() => setCartOpen(true)} aria-label={t('cart')}>
               <ShoppingBag className="h-[19px] w-[19px]" />
               {cartCount > 0 && (
-                <span key={cartCount} className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] animate-pop place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">
+                <span key={cartCount} className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] animate-pop place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-on-brand">
                   {cartCount}
                 </span>
               )}
@@ -571,27 +571,27 @@ function MobileMenu({ open, onClose, nav, fallback }: { open: boolean; onClose: 
   ];
   const rowCls = 'border-b border-line py-3.5 text-[17px] font-semibold';
   return (
-    <Drawer open={open} onClose={onClose} side="left" title={<Logo className="h-9" />} width="max-w-[380px]">
+    <Drawer open={open} onClose={onClose} side="left" title={<Logo className="h-8" />} width="max-w-[380px]">
       <div className="px-5 py-5">
         {smart && (
-          <NavTarget item={smart} onClick={onClose} className="group relative mb-6 flex min-h-[104px] items-center gap-4 overflow-hidden rounded-2xl bg-[#07090a] p-4 pr-3 text-white ring-1 ring-inset ring-white/[0.06]">
+          <NavTarget item={smart} onClick={onClose} className="group relative mb-6 flex min-h-[104px] items-center gap-4 overflow-hidden rounded-2xl bg-[#0d0d0d] p-4 pr-3 text-white ring-1 ring-inset ring-white/[0.06]">
             {smart.image && <Img src={smart.image} small alt="" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover opacity-80 [mask-image:linear-gradient(to_right,transparent,#000_45%)]" />}
-            <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 90% at 0% 100%, rgb(111 211 165 / 0.18), transparent 70%)' }} />
+            <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 90% at 0% 100%, rgb(255 255 255 / 0.1), transparent 70%)' }} />
             <span className="relative min-w-0 flex-1">
-              <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#6fd3a5]">
-                <MintDot /> {tc('badge_new')}
+              <span className="inline-flex items-center gap-2 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-[#d4af37]">
+                <GoldDot /> {tc('badge_new')}
               </span>
               <span className="mt-1.5 block text-[19px] font-semibold leading-tight tracking-[-0.02em]">{smart.label}</span>
               {smart.sub && <span className="mt-1 block max-w-[62%] text-[12.5px] leading-snug text-white/60">{smart.sub}</span>}
             </span>
-            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-inset ring-white/15 backdrop-blur-md transition-colors group-hover:bg-[#6fd3a5] group-hover:text-[#06110c]">
+            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-inset ring-white/15 backdrop-blur-md transition-colors group-hover:bg-[#d4af37] group-hover:text-[#111111]">
               <ArrowRight className="h-4 w-4" />
             </span>
           </NavTarget>
         )}
         {tiles.length > 0 && (
           <>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{t('categories')}</div>
+            <div className="mb-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('categories')}</div>
             <div className="grid grid-cols-2 gap-2">
               {tiles.map((c, i) => (
                 <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group relative h-24 overflow-hidden rounded-xl bg-ink', tiles.length % 2 === 1 && i === 0 && 'col-span-2')}>
@@ -627,7 +627,7 @@ function MobileMenu({ open, onClose, nav, fallback }: { open: boolean; onClose: 
                 <NavLink to={n.to} onClick={onClose} className={({ isActive }) => cn(rowCls, 'flex items-center gap-2.5', isActive ? 'text-brand-700' : 'text-ink')}>
                   <ScanFace className="h-[18px] w-[18px] text-brand-600" />
                   {n.label}
-                  <span className="ml-auto rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-brand-100">{tc('badge_new')}</span>
+                  <span className="ml-auto rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700 ring-1 ring-brand-100">{tc('badge_new')}</span>
                 </NavLink>
               ) : (
                 <NavLink to={n.to} end onClick={onClose} className={({ isActive }) => cn(rowCls, isActive ? 'text-brand-700' : 'text-ink')}>

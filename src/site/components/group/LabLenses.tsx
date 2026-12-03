@@ -97,7 +97,7 @@ export function LabLenses() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted sm:col-start-2">{t('leadAxis')}</div>
+                <div className="mt-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:col-start-2">{t('leadAxis')}</div>
               </div>
             </div>
           </div>

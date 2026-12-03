@@ -230,7 +230,7 @@ export default function Services() {
         <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[13.5px] font-medium text-paper/75">
           {HERO_FACTS.map(({ icon: Icon, key }) => (
             <li key={key} className="inline-flex items-center gap-2">
-              <Icon className="h-4 w-4 text-brand-200" /> {t(key)}
+              <Icon className="h-4 w-4 text-brand-400" /> {t(key)}
             </li>
           ))}
         </ul>
@@ -242,7 +242,7 @@ export default function Services() {
           <nav
             aria-label={t('index')}
             style={{ '--n': items.length } as CSSProperties}
-            className="no-scrollbar flex overflow-x-auto rounded-3xl bg-white shadow-[0_30px_70px_-40px_rgba(28,26,23,0.5)] ring-1 ring-line lg:grid lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:overflow-visible"
+            className="no-scrollbar flex overflow-x-auto rounded-3xl bg-white shadow-[0_30px_70px_-40px_rgba(17,17,17,0.5)] ring-1 ring-line lg:grid lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:overflow-visible"
           >
             {items.map((it, i) => (
               <button
@@ -252,7 +252,7 @@ export default function Services() {
                 className={cn('group flex min-w-[168px] flex-1 flex-col items-start gap-1.5 px-5 py-5 text-left transition-colors hover:bg-paper lg:min-w-0', i > 0 && 'border-l border-line', i === 0 && 'rounded-l-3xl', i === items.length - 1 && 'rounded-r-3xl')}
               >
                 <span className="flex w-full items-center justify-between">
-                  <span className="display text-[15px] text-brand-600">{pad2(i + 1)}</span>
+                  <span className="display text-[15px] text-brand-700">{pad2(i + 1)}</span>
                   <ArrowRight className="h-3.5 w-3.5 rotate-90 text-ink/25 transition-all group-hover:translate-y-0.5 group-hover:text-brand-600" />
                 </span>
                 <span className="text-[14px] font-semibold leading-snug text-ink">{l(it.title)}</span>
@@ -285,7 +285,7 @@ export default function Services() {
                   </div>
                 </Reveal>
                 <Reveal delay={120} className={cn(flip && 'lg:order-1')}>
-                  <div className="display select-none text-[88px] leading-[0.8] text-brand-600/15 sm:text-[120px]" aria-hidden>
+                  <div className="display select-none text-[88px] leading-[0.8] text-ink/10 sm:text-[120px]" aria-hidden>
                     {pad2(i + 1)}
                   </div>
                   <h2 className="display -mt-5 text-[34px] leading-[1.05] text-ink sm:-mt-8 sm:text-[46px]">
@@ -294,11 +294,11 @@ export default function Services() {
                   <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">{l(it.text)}</p>
                   {incl.length > 0 && (
                     <div className="mt-8 rounded-3xl border border-line bg-white/60 p-5 sm:p-6">
-                      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft">{t('included')}</div>
+                      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('included')}</div>
                       <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                         {incl.map((x, k) => (
                           <li key={k} className="flex items-start gap-3 text-[14.5px] leading-snug text-ink-soft">
-                            <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
+                            <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-paper">
                               <Check className="h-3 w-3" strokeWidth={3} />
                             </span>
                             {l(x)}
@@ -325,7 +325,7 @@ export default function Services() {
                         {t(it.kind === 'clinic' ? 'moreClinic' : 'moreLab')} <ArrowUpRight className="h-4 w-4" />
                       </Link>
                     )}
-                    {rel.length > 0 && <span className="ml-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">{t('fromRange')}</span>}
+                    {rel.length > 0 && <span className="ml-1 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('fromRange')}</span>}
                     {rel.map((c) => (
                       <Link
                         key={c.id}
@@ -365,9 +365,9 @@ export default function Services() {
               <div className="absolute inset-0 -z-10 bg-gradient-to-br from-ink via-ink/90 to-ink/60" />
               <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
               <div className="flex flex-col">
-                <div className="eyebrow text-brand-200">{t('labEyebrow')}</div>
+                <div className="eyebrow eyebrow-dark">{t('labEyebrow')}</div>
                 <h2 className="display mt-4 text-[36px] leading-[1.04] sm:text-[52px]">
-                  <Accent text={t('labTitle')} accentClassName="text-brand-200!" />
+                  <Accent text={t('labTitle')} accentClassName="text-brand-400!" />
                 </h2>
                 <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/70">{t('labText')}</p>
                 <ul className="mt-8 space-y-3.5">
@@ -375,7 +375,7 @@ export default function Services() {
                     const Icon = [Globe2, FlaskConical, Sparkles, ShieldCheck][i];
                     return (
                       <li key={k} className="flex items-start gap-3 text-[15px] text-white/90">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-brand-200 ring-1 ring-white/15">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/15">
                           <Icon className="h-4 w-4" />
                         </span>
                         <span className="pt-1">{t(k)}</span>
@@ -383,7 +383,7 @@ export default function Services() {
                     );
                   })}
                 </ul>
-                <Link to="/optical-lab" className="mt-8 inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold text-brand-200 transition-colors hover:text-white">
+                <Link to="/optical-lab" className="mt-8 inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold text-brand-400 transition-colors hover:text-white">
                   {t('moreLab')} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <div className="mt-auto grid grid-cols-3 gap-2 pt-10">
@@ -434,15 +434,15 @@ export default function Services() {
               <div className="relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
                 <Img src="/images/s/kontrolli.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
-                <div className="eyebrow text-brand-200">{t('bookEyebrow')}</div>
+                <div className="eyebrow eyebrow-dark">{t('bookEyebrow')}</div>
                 <h2 className="display mt-3 text-[34px] leading-[1.04] text-white sm:text-[46px]">
-                  <Accent text={t('bookTitle')} accentClassName="text-brand-200!" />
+                  <Accent text={t('bookTitle')} accentClassName="text-brand-400!" />
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{t('bookText')}</p>
                 <ul className="mt-6 space-y-2.5">
                   {[t('book1'), t('book2'), t('book3')].map((b) => (
                     <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                       {b}
@@ -450,7 +450,7 @@ export default function Services() {
                   ))}
                 </ul>
                 <div className="mt-8 border-t border-white/15 pt-6">
-                  <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-paper/55">{t('preferPhone')}</div>
+                  <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('preferPhone')}</div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a href={telHref(settings.phone)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-sand">
                       <Phone className="h-4 w-4" /> {settings.phone}

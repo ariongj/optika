@@ -128,7 +128,7 @@ function DesktopPreview({ nodes }: { nodes: NavNode[] }) {
               <img src={thumb(promo.entity?.image ?? '/images/misc/promo.webp')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
               <div className="absolute inset-0 bg-gradient-to-r from-ink/85 to-transparent" />
               <div className="relative flex h-full flex-col justify-center px-3 text-white">
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-200">{l(promo.label)}</span>
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-400">{l(promo.label)}</span>
                 <span className="font-display text-[17px] leading-tight">{promo.type === 'offer' ? l(promo.entity?.subtitle) : '−20%'}</span>
                 <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold">
                   {t('seeAll')} <ArrowRight className="h-3 w-3" />
@@ -163,7 +163,7 @@ function MobilePreview({ nodes }: { nodes: NavNode[] }) {
     <div className="mx-auto w-[252px] rounded-[30px] bg-[#111] p-2 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)]">
       <div className="h-[470px] overflow-hidden rounded-[23px] bg-paper text-ink">
         <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
-          <Logo className="h-6" />
+          <Logo className="h-4" />
           <X className="h-4 w-4 text-ink-soft" />
         </div>
         <div className="no-scrollbar h-[420px] overflow-y-auto px-3.5 py-3">
@@ -215,7 +215,7 @@ function FooterPreview({ nodes }: { nodes: NavNode[] }) {
             <div className="mb-2 h-3 truncate text-[8.5px] font-bold uppercase tracking-[0.2em] text-paper/45">{g.heading}</div>
             <ul className="space-y-1.5">
               {g.links.map((n) => (
-                <li key={n.id} title={n.to} className={cn('text-[11.5px] leading-snug', isPromo(n) ? 'font-semibold text-brand-200' : 'text-paper/80')}>
+                <li key={n.id} title={n.to} className={cn('text-[11.5px] leading-snug', isPromo(n) ? 'font-semibold text-brand-400' : 'text-paper/80')}>
                   {l(n.label)}
                 </li>
               ))}

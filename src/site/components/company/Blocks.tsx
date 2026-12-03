@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowRight, Eye, Phone } from 'lucide-react';
+import { CoverGround } from '@/components/brand/Logo';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { SectionHeading } from '@/site/components/SectionHeading';
@@ -48,15 +49,14 @@ export function StatsBand({ data }: { data: SectionData<'stats'> }) {
   return (
     <section className="relative isolate overflow-hidden bg-ink py-24 text-white sm:py-32">
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
-      <div className="pointer-events-none absolute -right-48 -top-48 -z-10 h-[560px] w-[560px] rounded-full bg-brand-600/25 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-56 -left-40 -z-10 h-[460px] w-[460px] rounded-full bg-oak/20 blur-[120px]" />
+      <CoverGround className="-z-10" />
       <div className="container-x">
         <Reveal className="mx-auto max-w-4xl text-center">
-          <div className="eyebrow text-brand-200">{t('inNumbers', { name: settings.companyName })}</div>
+          <div className="eyebrow eyebrow-dark">{t('inNumbers', { name: settings.companyName })}</div>
           <blockquote className="display mt-6 text-[30px] leading-[1.18] text-white sm:text-[44px] lg:text-[50px]">
-            <span className="text-brand-200">„</span>
+            <span className="text-brand-400">„</span>
             {l(data.quote)}
-            <span className="text-brand-200">“</span>
+            <span className="text-brand-400">“</span>
           </blockquote>
           <div className="mt-9 inline-flex items-center gap-3 text-left">
             {data.image && <Img src={data.image} small alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-white/15" />}
@@ -95,10 +95,10 @@ export function ProcessSteps({ data, action, className, tone = 'sand' }: { data:
         <ol className={cn('mt-14 grid gap-4 sm:grid-cols-2 lg:gap-5', n >= 4 ? 'lg:grid-cols-4' : n === 3 && 'lg:grid-cols-3')}>
           {data.steps.map((s, i) => (
             <Reveal as="li" key={i} delay={i * 100}>
-              <div className={cn('flex h-full flex-col rounded-3xl p-7 ring-1 ring-line transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(28,26,23,0.4)]', tone === 'sand' ? 'bg-paper' : 'bg-white')}>
+              <div className={cn('flex h-full flex-col rounded-3xl p-7 ring-1 ring-line transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)]', tone === 'sand' ? 'bg-paper' : 'bg-white')}>
                 <div className="flex items-start justify-between gap-4">
-                  <span className="display text-[56px] leading-none text-brand-600">{pad2(i + 1)}</span>
-                  <span className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
+                  <span className="display text-[56px] leading-none text-ink">{pad2(i + 1)}</span>
+                  <span className="mt-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                     {t('step')} {i + 1}/{n}
                   </span>
                 </div>
@@ -134,9 +134,9 @@ export function CtaBand({ image, className }: { image: string; className?: strin
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-ink/30 sm:bg-gradient-to-r sm:from-ink sm:via-ink/80 sm:to-ink/10" />
             <div className="bg-grain absolute inset-0 -z-10" />
             <div className="max-w-2xl">
-              <div className="eyebrow text-brand-200">{t('ctaEyebrow')}</div>
+              <div className="eyebrow eyebrow-dark">{t('ctaEyebrow')}</div>
               <h2 className="display mt-4 text-[40px] leading-[1.03] text-white sm:text-[58px]">
-                <Accent text={t('ctaTitle')} accentClassName="text-brand-200!" />
+                <Accent text={t('ctaTitle')} accentClassName="text-brand-400!" />
               </h2>
               <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-paper/75">{t('ctaText')}</p>
               <div className="mt-9 flex flex-wrap items-center gap-3">

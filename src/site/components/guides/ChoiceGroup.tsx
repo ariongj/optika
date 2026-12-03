@@ -95,7 +95,7 @@ export function ChoiceGroup<T extends string>({
                 : cn(
                     'flex rounded-2xl ring-1 active:scale-[0.99]',
                     variant === 'tile' ? 'flex-col items-start gap-3 p-4 sm:p-5' : cn('items-center gap-4 p-3.5 sm:p-4', indicator && 'pr-11 sm:pr-12'),
-                    checked ? 'bg-brand-50 ring-2 ring-brand-600' : 'bg-white ring-line hover:ring-ink/25 hover:shadow-[0_14px_30px_-22px_rgba(28,26,23,0.45)]',
+                    checked ? 'bg-brand-50 ring-2 ring-brand-600' : 'bg-white ring-line hover:ring-ink/25 hover:shadow-[0_14px_30px_-22px_rgba(17,17,17,0.45)]',
                   ),
               o.className,
             )}
@@ -106,7 +106,7 @@ export function ChoiceGroup<T extends string>({
                 className={cn(
                   'absolute grid h-6 w-6 place-items-center rounded-full border transition-colors motion-reduce:transition-none',
                   variant === 'row' ? 'right-3.5 top-1/2 -translate-y-1/2' : 'right-3 top-3',
-                  checked ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-transparent',
+                  checked ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-transparent',
                 )}
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />

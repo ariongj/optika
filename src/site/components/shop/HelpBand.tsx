@@ -24,7 +24,7 @@ export function HelpBand() {
             <ul className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6">
               {[t('helpPoint1'), t('helpPoint2'), t('helpPoint3')].map((p) => (
                 <li key={p} className="flex items-center gap-2.5 text-[14.5px] font-semibold text-ink">
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-white">
+                  <span className="grid h-5 w-5 place-items-center rounded-full bg-ink text-paper">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                   {p}

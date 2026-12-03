@@ -174,7 +174,7 @@ function ShopView({ slug }: { slug?: string }) {
       key: `col-${c}`,
       label: (
         <>
-          <span className="h-3.5 w-3.5 rounded-full shadow-[inset_0_0_0_1px_rgb(28_26_23/0.15)]" style={{ background: FAMILY_SWATCH[c] }} />
+          <span className="h-3.5 w-3.5 rounded-full shadow-[inset_0_0_0_1px_rgb(17_17_17/0.15)]" style={{ background: FAMILY_SWATCH[c] }} />
           {t(`c_${c}`)}
         </>
       ),
@@ -224,7 +224,7 @@ function ShopView({ slug }: { slug?: string }) {
           <aside className="hidden lg:block" aria-label={t('filters')}>
             <div className="sticky top-[96px] -mr-4 max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
               <div className="flex items-center justify-between border-b border-line pb-4">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{t('filters')}</h2>
+                <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('filters')}</h2>
                 {nActive > 0 && (
                   <button type="button" onClick={clearAll} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-brand-700">
                     <RotateCcw className="h-3.5 w-3.5" /> {t('clear')}
@@ -335,7 +335,7 @@ function ShopView({ slug }: { slug?: string }) {
         title={
           <span className="inline-flex items-center gap-2.5">
             {t('filters')}
-            {nActive > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-brand-600 px-1.5 text-[12px] font-bold text-white">{nActive}</span>}
+            {nActive > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-[12px] font-bold text-paper">{nActive}</span>}
           </span>
         }
         footer={

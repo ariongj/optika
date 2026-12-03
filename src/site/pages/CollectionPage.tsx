@@ -93,7 +93,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
               <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
                 <Accent text={accentTitle(title)} />
               </h1>
-              {l(collection.description) && <p className="mt-5 max-w-xl font-display text-[20px] italic leading-[1.45] text-ink-soft sm:text-[23px]">{l(collection.description)}</p>}
+              {l(collection.description) && <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-ink-soft sm:text-[19px]">{l(collection.description)}</p>}
               <div className="mt-7 flex flex-wrap gap-2">
                 <span className={pill}>
                   <LayoutGrid className="h-3.5 w-3.5 text-brand-600" /> {countLabel(t, lang, products.length)}
@@ -111,12 +111,12 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                   </span>
                 )}
                 {auto && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
                     <Percent className="h-3.5 w-3.5" /> {auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })}
                   </span>
                 )}
                 {!auto && maxPct > 0 && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
                     <Percent className="h-3.5 w-3.5" /> {t('upTo', { pct: maxPct })}
                   </span>
                 )}
@@ -137,7 +137,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
             </div>
 
             <div className="relative animate-fade-up [animation-delay:120ms]">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand shadow-[0_40px_80px_-40px_rgb(28_26_23/0.55)]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand shadow-[0_40px_80px_-40px_rgb(17_17_17/0.55)]">
                 {collection.image ? (
                   <Img src={collection.image} eager alt={title} className="absolute inset-0 h-full w-full object-cover" style={{ animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
                 ) : (
@@ -146,7 +146,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
               </div>
               {products.length > 0 && (
-                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(28_26_23/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
+                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(17_17_17/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
                   <div className="flex -space-x-3">
                     {products.slice(0, 3).map((p) => (
                       <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />

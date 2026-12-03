@@ -820,7 +820,7 @@ export function buildPlacements(home: HomeSection[]): Placement[] {
 /* Staff, services, bookings                                           */
 /* ================================================================== */
 export const STAFF: Staff[] = [
-  { id: 'st-gent', name: 'Gent Berisha', email: 'gent@optikamiftari.com', role: 'owner', color: '#776440', active: true, phone: '+383 44 120 456', title: T('Optometrista · rukovodilac optike', 'Optometrist · drejtues i optikës', 'Optometrist · store lead') },
+  { id: 'st-gent', name: 'Gent Berisha', email: 'gent@optikamiftari.com', role: 'owner', color: '#a67c00', active: true, phone: '+383 44 120 456', title: T('Optometrista · rukovodilac optike', 'Optometrist · drejtues i optikës', 'Optometrist · store lead') },
   { id: 'st-arta', name: 'Arta Krasniqi', email: 'arta@optikamiftari.com', role: 'manager', color: '#7a5c3e', active: true, phone: '+383 44 210 334', title: T('Optičarka · menadžerka prodaje', 'Optike · menaxhere e shitjes', 'Optician · sales manager') },
   { id: 'st-milica', name: 'Milica Jovanović', email: 'info@optikamiftari.com', role: 'reception', color: '#4f6d7a', active: true, phone: '+383 43 777 667', title: T('Optičarka · prijem klijenata', 'Optike · pritja e klientëve', 'Optician · front desk') },
   { id: 'st-blerim', name: 'Blerim Gashi', email: 'lab@optikamiftari.com', role: 'orders', color: '#5b6b3a', active: true, phone: '+383 49 330 118', title: T('Tehničar laboratorije — Optical Lab', 'Teknik laboratori — Optical Lab', 'Lab technician — Optical Lab') },
@@ -840,7 +840,7 @@ export const SERVICES: Service[] = [
     durationMin: 30,
     capacity: 2,
     price: 15,
-    color: '#776440',
+    color: '#a67c00',
     staffIds: ['st-gent', 'st-arta'],
     location: 'loc-mitrovice',
   },

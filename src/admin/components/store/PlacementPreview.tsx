@@ -121,7 +121,7 @@ function Media({ p, device, kenburns }: { p: PlacementX; device: Device; kenburn
   const mobile = device === 'mobile';
   const src = (mobile && p.imageMobile) || p.image;
   const focal = mobile ? (p.imageMobile ? p.focalMobile : (p.focalMobile ?? p.focal)) : p.focal;
-  if (!src) return <div className="absolute inset-0 bg-[linear-gradient(135deg,#3a3631,#1c1a17)]" />;
+  if (!src) return <div className="absolute inset-0 bg-[linear-gradient(135deg,#2b2b2b,#111111)]" />;
   return (
     <img
       key={src}
@@ -139,11 +139,11 @@ function Overlay({ p }: { p: PlacementX }) {
   const a = Math.max(0, Math.min(80, p.overlay)) / 100;
   return (
     <>
-      <div className="absolute inset-0" style={{ background: `rgb(28 26 23 / ${a})` }} />
+      <div className="absolute inset-0" style={{ background: `rgb(17 17 17 / ${a})` }} />
       {p.textAlign === 'left' ? (
         <div className="absolute inset-0 bg-gradient-to-r from-ink/55 via-ink/15 to-transparent" />
       ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(28_26_23/0.35),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(17_17_17/0.35),transparent_70%)]" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-ink/20" />
     </>
@@ -163,7 +163,7 @@ function SlideBody({ p, device, lang, font, index, count, placeholders }: { p: P
       <Overlay p={p} />
       {/* faux header (transparent over the hero) */}
       <div className={cn('absolute inset-x-0 top-0 flex items-center justify-between', mobile ? 'h-16 px-4' : 'h-20 px-8')}>
-        <Logo tone="light" className={mobile ? 'h-9!' : 'h-11!'} />
+        <Logo tone="light" className={mobile ? 'h-6!' : 'h-8!'} />
         {!mobile && (
           <div className="flex gap-7 text-[14.5px] font-semibold text-white/85">
             <NavItems lang={lang} />
@@ -180,7 +180,7 @@ function SlideBody({ p, device, lang, font, index, count, placeholders }: { p: P
             </div>
           )}
           <h1 className={cn('display text-shadow-soft text-white', mobile ? 'text-[46px] leading-[0.98]' : 'text-[88px] leading-[0.98]', !title && 'opacity-50')} style={heading}>
-            <Accent text={title || placeholders.title} accentClassName="text-brand-200" />
+            <Accent text={title || placeholders.title} accentClassName="text-brand-400" />
           </h1>
           {T(p.subtitle, lang) && <p className={cn('mt-6 max-w-xl leading-relaxed text-white/85', mobile ? 'text-[17px]' : 'text-lg')}>{T(p.subtitle, lang)}</p>}
           {(p.cta.href || sec) && (
@@ -239,9 +239,9 @@ function BannerBody({ p, device, lang, font, placeholders }: { p: PlacementX; de
         <Media p={p} device={device} />
         <Overlay p={p} />
         <div className={cn('absolute inset-0 flex flex-col justify-end', mobile ? 'p-6' : 'p-12', center && 'items-center text-center')}>
-          {T(p.eyebrow, lang) && <span className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-brand-200">{T(p.eyebrow, lang)}</span>}
+          {T(p.eyebrow, lang) && <span className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-brand-400">{T(p.eyebrow, lang)}</span>}
           <h2 className={cn('display mt-2 text-white', mobile ? 'text-[34px] leading-[1.02]' : 'max-w-2xl text-[56px] leading-[1.02]', !title && 'opacity-50')} style={FONT_PAIRS[font].heading}>
-            <Accent text={title || placeholders.title} accentClassName="text-brand-200" />
+            <Accent text={title || placeholders.title} accentClassName="text-brand-400" />
           </h2>
           {T(p.subtitle, lang) && <p className={cn('mt-3 max-w-lg text-white/85', mobile ? 'text-[15px]' : 'text-[17px]')}>{T(p.subtitle, lang)}</p>}
           {p.cta.href && (
@@ -277,7 +277,7 @@ function AnnouncementBody({ p, device, lang }: { p: PlacementX; device: Device; 
         </div>
       </div>
       <div className={cn('flex h-[72px] items-center justify-between border-b border-line bg-paper/95', mobile ? 'px-4' : 'px-8')}>
-        <Logo className={mobile ? 'h-9!' : 'h-11!'} />
+        <Logo className={mobile ? 'h-6!' : 'h-8!'} />
         {!mobile && (
           <div className="flex gap-7 text-[14.5px] font-semibold text-ink-soft">
             <NavItems lang={lang} />

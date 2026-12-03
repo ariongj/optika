@@ -70,11 +70,11 @@ export function PaymentSim({ phase, amount, merchant }: { phase: 'idle' | 'proce
         )}
         <dl className="mx-auto mt-7 grid max-w-xs grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line text-left ring-1 ring-line">
           <div className="bg-paper px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{t('merchant')}</dt>
+            <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('merchant')}</dt>
             <dd className="mt-0.5 truncate text-[13.5px] font-semibold text-ink">{merchant}</dd>
           </div>
           <div className="bg-paper px-4 py-3">
-            <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{t('amount')}</dt>
+            <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('amount')}</dt>
             <dd className="mt-0.5 text-[13.5px] font-bold tabular-nums text-ink">{money(amount, lang)}</dd>
           </div>
         </dl>

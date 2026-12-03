@@ -285,7 +285,7 @@ function render(route, m, shellFor = route) {
     .replace(/\s*<meta name="twitter:[^>]*>/g, '')
     .replace(/\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\s*<meta name="robots"[^>]*>/, '')
-    .replace('body{margin:0;background:#f7f3ee}', SHELL_CSS)
+    .replace('body{margin:0;background:#fafafa}', SHELL_CSS)
     .replace('</head>', `    ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>`);
 }
@@ -301,33 +301,33 @@ function render(route, m, shellFor = route) {
 const logoSource = fs.readFileSync('src/components/brand/Logo.tsx', 'utf8');
 const logoPath = (name) => logoSource.match(new RegExp(`const ${name} = '([^']+)'`))[1];
 const LOGO =
-  '<svg class="sh-logo" viewBox="0 -1 978 253">' +
-  ['ARCH', 'LENS_L', 'LENS_R'].map((n) => `<path d="${logoPath(n)}"/>`).join('') +
-  `<path d="${logoPath('MIFTARI')}" transform="translate(328 103.7) scale(1.4814)"/><path d="${logoPath('VISION')}" transform="translate(328 251) scale(1.4814)"/></svg>`;
+  '<svg class="sh-logo" viewBox="0 0 1557 274">' +
+  ['ARCH', 'LENS_L', 'LENS_R', 'WORDMARK'].map((n) => `<path d="${logoPath(n)}"/>`).join('') +
+  '</svg>';
 const icon = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const MENU = icon('<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>');
 const SEARCH = icon('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>');
 const HEART = icon('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>');
 const BAG = icon('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>');
 const SHELL_CSS = [
-  'body{margin:0;background:#f7f3ee}',
-  '.sh-bar{height:36px;background:#1c1a17}',
+  'body{margin:0;background:#fafafa}',
+  '.sh-bar{height:36px;background:#111111}',
   // content-box: 76px + the 1px border, as the real header — also once the app stylesheet (border-box everywhere) has
   // arrived but React hasn't mounted yet, so what stands below the header doesn't move by a pixel in between
-  '.sh-h{box-sizing:content-box;height:76px;border-bottom:1px solid rgb(227 217 204/.8);color:#1c1a17}',
+  '.sh-h{box-sizing:content-box;height:76px;border-bottom:1px solid rgb(229 229 229/.8);color:#111111}',
   '.sh-over{position:absolute;inset:36px 0 auto;z-index:1;border-color:transparent;color:#fff}',
   '.sh-c{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;max-width:1320px;height:76px;margin:0 auto;padding:0 16px}',
-  '.sh-logo{display:block;flex:none;height:42px;fill:currentColor}',
+  '.sh-logo{display:block;flex:none;height:28px;fill:currentColor}@media(min-width:360px){.sh-logo{height:30px}}',
   '.sh-i{display:grid;place-items:center;width:40px;height:40px}',
   '.sh-i svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   '.sh-m{margin-left:-8px}.sh-m svg{width:20px;height:20px}',
   '.sh-r{display:flex;align-items:center;gap:2px;margin-left:auto}',
   '.sh-w,.sh-b{display:none}',
-  '.sh-dark{height:calc(100svh - 113px);min-height:560px;background:#1c1a17}',
-  // measured heights of those heroes (the dark box's own min-height must not stretch them): services 649 / 634 / 575 px,
-  // categories 400 / 460 px (a long description makes a phone's a little taller; the app's box then takes over)
-  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:649px}.sh-cat{height:400px}',
-  '@media(min-width:640px){.sh-srv{height:634px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:575px}}',
+  '.sh-dark{height:calc(100svh - 113px);min-height:560px;background:#111111}',
+  // measured heights of those heroes (the dark box's own min-height must not stretch them): services 681 / 634 / 602 px,
+  // categories 409 / 460 px (a long description makes a phone's a little taller; the app's box then takes over)
+  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:681px}.sh-cat{height:409px}',
+  '@media(min-width:640px){.sh-srv{height:634px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:602px}}',
   // services and category heroes: the photo covers the whole dark box (PageHero / ShopHeader), under the same shading
   '.sh-hero{position:relative;overflow:hidden}.sh-hero img,.sh-hero i{position:absolute;inset:0;width:100%;height:100%}.sh-hero img{object-fit:cover}',
   // product page: the main photo where the gallery draws it (src/site/pages/ProductPage.tsx, product/Gallery.tsx):
@@ -335,17 +335,17 @@ const SHELL_CSS = [
   // with room on its left for the thumbnail strip (84px + 16px) when the product has more than one photo
   '.sh-p{box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;padding:24px 16px 0}',
   '.sh-pg{margin-top:43.5px}',
-  '.sh-pm{aspect-ratio:4/5;overflow:hidden;border-radius:24px;background:#efe7dc}',
+  '.sh-pm{aspect-ratio:4/5;overflow:hidden;border-radius:24px;background:#f2f2f2}',
   '.sh-pm img{display:block;width:100%;height:100%;object-fit:cover}',
   '.sh-load{position:fixed;inset:0 0 auto;z-index:2;height:2px;overflow:hidden;animation:sh-in .2s .9s both}',
-  '.sh-load:before{content:"";display:block;width:40%;height:100%;background:#b39c71;animation:sh-run 1.1s ease-in-out infinite}',
+  '.sh-load:before{content:"";display:block;width:40%;height:100%;background:#d4af37;animation:sh-run 1.1s ease-in-out infinite}',
   '@keyframes sh-in{from{opacity:0}}@keyframes sh-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}',
   '@media(prefers-reduced-motion:reduce){.sh-load:before{width:100%;animation:none}}',
   '@media(min-width:640px){.sh-c{padding:0 24px}.sh-w{display:grid}.sh-p{padding:32px 24px 0}.sh-pg{margin-top:51.5px}}',
   '@media(min-width:1024px){.sh-c{padding:0 32px}.sh-m{display:none}' +
     '.sh-p{padding:32px 32px 0}.sh-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-pl{grid-column:span 7/span 7}.sh-pt{padding-left:100px}}',
   '@media(min-width:1280px){.sh-b{display:block;flex:none;width:166px;margin-left:8px}.sh-pg{gap:64px}}',
-  '@media(min-width:1536px){.sh-logo{height:46px}}',
+  '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
 ].join('');
 function appShell(route) {
   const bar = '<div class="sh-load" aria-hidden="true"></div><div class="sh-bar"></div>';
@@ -353,7 +353,7 @@ function appShell(route) {
     `<div class="sh-h${over ? ' sh-over' : ''}" aria-hidden="true"><div class="sh-c"><span class="sh-i sh-m">${MENU}</span>${LOGO}` +
     `<span class="sh-r"><span class="sh-i">${SEARCH}</span><span class="sh-i sh-w">${HEART}</span><span class="sh-i">${BAG}</span><span class="sh-b"></span></span></div></div>`;
   // the smart-glasses launch page is dark from the top
-  if (route === 'syze-inteligjente') return `${bar}${header(true)}<div style="height:calc(100svh - 36px);min-height:600px;background:#07090a"></div>`;
+  if (route === 'syze-inteligjente') return `${bar}${header(true)}<div style="height:calc(100svh - 36px);min-height:600px;background:#0d0d0d"></div>`;
   // pages that open on something dark, so a light page doesn't flash first
   const first = route.split('/')[0];
   if (first === 'lentet' || first === 'optical-lab') return `${bar}${header()}<div class="sh-dark"></div>`;
@@ -365,12 +365,12 @@ function appShell(route) {
     return `<div class="sh-dark sh-hero ${cls}" aria-hidden="true"><img src="${BASE}${rel}" alt="" fetchpriority="high" decoding="sync"${shades.img}>${shades.layers.map((bg) => `<i style="background:${bg}"></i>`).join('')}</div>`;
   };
   if (first === 'sherbimet')
-    return `${bar}${header()}${heroBox('sh-srv', '/images/hero/exam.webp', { img: ' style="opacity:.55"', layers: ['linear-gradient(to top,#1c1a17,rgb(28 26 23/.5),rgb(28 26 23/.2))'] })}`;
+    return `${bar}${header()}${heroBox('sh-srv', '/images/hero/exam.webp', { img: ' style="opacity:.55"', layers: ['linear-gradient(to top,#111111,rgb(17 17 17/.5),rgb(17 17 17/.2))'] })}`;
   if (route.startsWith('produktet/')) {
     const cat = db.categories.find((c) => `produktet/${c.slug}` === route);
     // smart glasses open on their own dark launch banner, not on a photo
     const photo = cat && !/\/images\/(?:smart\/|cat\/smart)/.test(cat.image) ? cat.image : '';
-    return `${bar}${header()}${heroBox('sh-cat', photo, { img: '', layers: ['linear-gradient(90deg,rgb(28 26 23/.9) 0%,rgb(28 26 23/.62) 42%,rgb(28 26 23/.12) 100%)', 'linear-gradient(to top,rgb(28 26 23/.7),transparent,rgb(28 26 23/.3))'] })}`;
+    return `${bar}${header()}${heroBox('sh-cat', photo, { img: '', layers: ['linear-gradient(90deg,rgb(17 17 17/.9) 0%,rgb(17 17 17/.62) 42%,rgb(17 17 17/.12) 100%)', 'linear-gradient(to top,rgb(17 17 17/.7),transparent,rgb(17 17 17/.3))'] })}`;
   }
   // a product: its first photo, in place. On a slow phone that is seconds before the JavaScript has it.
   const photo = productPhoto.get(route);
@@ -383,10 +383,10 @@ function appShell(route) {
   const src = `${BASE}${heroRel}`;
   const portrait = heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `<source media="(max-width: 767px)" srcset="${BASE}${heroPortrait}">` : '';
   return (
-    `${bar}${header(true)}<div aria-hidden="true" style="position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#1c1a17">` +
+    `${bar}${header(true)}<div aria-hidden="true" style="position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#111111">` +
     `<picture>${portrait}<img src="${src}" alt="" fetchpriority="high" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>` +
-    '<div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(28,26,23,.8),rgba(28,26,23,.4),rgba(28,26,23,.05))"></div>' +
-    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(28,26,23,.7),transparent,rgba(28,26,23,.3))"></div></div>'
+    '<div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></div>' +
+    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></div></div>'
   );
 }
 

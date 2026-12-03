@@ -154,9 +154,9 @@ function mv_route_unsubscribe(): never
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     echo '<!doctype html><html lang="' . $h($lang) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-        . '<title>' . $h($T['title']) . '</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f4ef;color:#1d2420;display:grid;place-items:center;min-height:100vh}'
-        . 'main{max-width:420px;margin:24px;padding:32px;background:#fff;border-radius:20px;box-shadow:0 10px 40px #0001}h1{font-size:22px;margin:0 0 12px}'
-        . 'button{margin-top:20px;font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:999px;background:#2c4a3a;color:#fff;cursor:pointer}</style></head><body><main>'
+        . '<title>' . $h($T['title']) . '</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fafafa;color:#111;display:grid;place-items:center;min-height:100vh}'
+        . 'main{max-width:420px;margin:24px;padding:32px;background:#fff;border-radius:20px;box-shadow:0 0 0 1px #e5e5e5}h1{font-size:22px;margin:0 0 12px}'
+        . 'button{margin-top:20px;font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:999px;background:#a67c00;color:#111;cursor:pointer}</style></head><body><main>'
         . '<h1>' . $h($T['title']) . '</h1>'
         . ($form ? '<p>' . $h($T['ask']) . '</p><form method="post" action="?u=' . $h(rawurlencode($id)) . '&amp;lang=' . $h($lang) . '"><input type="hidden" name="u" value="' . $h($id) . '"><button type="submit">' . $h($T['btn']) . '</button></form>' : '<p>' . $h($msg) . '</p>')
         . '</main></body></html>';

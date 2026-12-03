@@ -30,7 +30,7 @@ import { FieldLabel, GroupTitle, Notice, Segmented, Tip, ctl } from '@/admin/com
 import { SiteFrame } from '@/admin/components/store/SiteFrame';
 import { StorePreview } from '@/admin/components/store/StorePreview';
 import {
-  BRAND_PRESETS, DENSITY, FONT_PAIRS, normHex, readTheme, storefrontVars, themePatch, whiteContrast, type Density, type FontPair, type LogoVariant, type StoreTheme,
+  BRAND_PRESETS, DENSITY, FONT_PAIRS, LOGO_MAX, LOGO_MIN, normHex, readTheme, storefrontVars, themePatch, type Density, type FontPair, type LogoVariant, type StoreTheme,
 } from '@/admin/components/store/theme';
 
 interface Form {
@@ -140,7 +140,7 @@ export default function OnlineStore() {
                       <FieldLabel htmlFor="logo-size" aside={<span className="text-[12.5px] font-semibold tabular-nums text-ink">{form.theme.logoSize} px</span>}>
                         {t('logoSize')}
                       </FieldLabel>
-                      <input id="logo-size" type="range" min={32} max={56} step={2} value={form.theme.logoSize} onChange={(e) => setTheme({ logoSize: Number(e.target.value) })} className="h-8 w-full cursor-pointer accent-[#1a1a1a]" />
+                      <input id="logo-size" type="range" min={LOGO_MIN} max={LOGO_MAX} step={2} value={form.theme.logoSize} onChange={(e) => setTheme({ logoSize: Number(e.target.value) })} className="h-8 w-full cursor-pointer accent-[#1a1a1a]" />
                       <p className="text-xs text-muted">{t('logo_h')}</p>
                     </div>
                   </div>
@@ -200,11 +200,6 @@ export default function OnlineStore() {
                   })}
                 </div>
                 <Palette hex={form.brandColor} />
-                {isHex(form.brandColor) && whiteContrast(form.brandColor) < 4.5 && (
-                  <Notice icon={TriangleAlert} tone="warn" className="mt-3">
-                    {t('contrastWarn', { r: whiteContrast(form.brandColor).toFixed(1) })}
-                  </Notice>
-                )}
               </section>
 
               {/* Fonts */}
@@ -359,7 +354,7 @@ export default function OnlineStore() {
                     <div className="mb-1.5 text-[13px] font-semibold text-ink-soft">{t('maintPreview')}</div>
                     <div className="grid min-h-[132px] place-items-center rounded-xl border border-line bg-paper px-5 py-6 text-center" style={storefrontVars(form.brandColor)}>
                       <div>
-                        <Logo className="mx-auto h-9!" />
+                        <Logo className="mx-auto h-7!" />
                         <p className="mx-auto mt-3 max-w-[300px] text-[12.5px] leading-relaxed text-ink-soft">{lt(form.theme.maintenance.message, lang)}</p>
                       </div>
                     </div>
@@ -613,7 +608,7 @@ function LogoTile({ label, variant, size, dark }: { label: string; variant: Logo
   return (
     <div className={cn('flex flex-col overflow-hidden rounded-xl border', dark ? 'border-black/20 bg-ink' : 'border-line bg-paper')}>
       <div className="grid flex-1 place-items-center px-3 py-5">
-        <span className="flex [&>svg]:h-full! [&>svg]:w-auto" style={{ height: size }}>
+        <span className="flex max-w-full [&>svg]:h-full! [&>svg]:w-auto [&>svg]:max-w-full" style={{ height: size }}>
           {variant === 'full' ? <Logo tone={dark ? 'light' : 'dark'} /> : <LogoMark tone={dark ? 'light' : 'dark'} />}
         </span>
       </div>

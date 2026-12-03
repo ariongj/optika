@@ -1,8 +1,6 @@
 import { startTransition, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/fraunces/opsz-italic.css';
+import './styles/fonts.css';
 import './index.css';
 import App from './App';
 import { appPath } from './lib/paths';
@@ -53,7 +51,7 @@ if (framedByOtherSite()) {
   link.target = '_top';
   link.rel = 'noopener';
   link.textContent = 'Miftari Vision →';
-  link.style.cssText = 'display:block;padding:24px;font:600 16px system-ui,sans-serif;color:#1c1a17';
+  link.style.cssText = 'display:block;padding:24px;font:600 16px system-ui,sans-serif;color:#111111';
   root.replaceChildren(link);
 } else {
   // Server-backed build: the shop's data (and, for staff, the session) is fetched before the first render. The demo

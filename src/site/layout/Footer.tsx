@@ -55,7 +55,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
   ];
 
   return (
-    <footer className={`relative overflow-hidden text-paper ${dark ? 'border-t border-white/[0.08] bg-[#07090a]' : 'mt-24 bg-ink'}`}>
+    <footer className={`relative overflow-hidden text-paper ${dark ? 'border-t border-white/[0.08] bg-[#0d0d0d]' : 'mt-24 bg-ink'}`}>
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-60" />
       <div className="container-x relative">
         {/* Newsletter */}
@@ -109,10 +109,10 @@ export function Footer({ dark = false }: { dark?: boolean }) {
         {/* Columns */}
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Logo tone="light" accent className="h-14" />
+            <Logo tone="light" className="h-10" />
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-paper/60">{t('footerAbout')}</p>
             <div className="mt-5">
-              <div className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-paper/40">{f('group')}</div>
+              <div className="text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/40">{f('group')}</div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {DIVISIONS.map((d) => (
                   <span key={d} className="rounded-full border border-white/12 px-2.5 py-1 text-[11.5px] font-semibold text-paper/70">
@@ -146,13 +146,13 @@ export function Footer({ dark = false }: { dark?: boolean }) {
             <h3 className={headCls}>{t('footer_contact')}</h3>
             <ul className="space-y-1 text-[14.5px] text-paper/80 sm:space-y-4">
               <li className="flex items-center gap-3 sm:items-start">
-                <MapPin className="sm:mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
+                <MapPin className="sm:mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                 <a href={settings.mapUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
                   {settings.address}, {settings.city}, {f('country')}
                 </a>
               </li>
               <li className="flex items-center gap-3 sm:items-start">
-                <Phone className="h-4 w-4 shrink-0 text-brand-300 sm:mt-0.5" />
+                <Phone className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
                 <span>
                   <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
                     {settings.phone}
@@ -168,18 +168,18 @@ export function Footer({ dark = false }: { dark?: boolean }) {
                 </span>
               </li>
               <li className="flex items-center gap-3 sm:items-start">
-                <Mail className="h-4 w-4 shrink-0 text-brand-300 sm:mt-0.5" />
+                <Mail className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
                 <a href={`mailto:${settings.email}`} className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
                   {settings.email}
                 </a>
               </li>
               <li className="flex items-center gap-3 sm:items-start">
-                <Clock className="h-4 w-4 shrink-0 text-brand-300 sm:mt-0.5" />
+                <Clock className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
                 <span>{l(settings.hours)}</span>
               </li>
               {ig && (
                 <li className="flex items-center gap-3 sm:items-start">
-                  <InstagramIcon className="h-4 w-4 shrink-0 text-brand-300 sm:mt-0.5" />
+                  <InstagramIcon className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
                   <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
                     @{ig}
                   </a>
@@ -232,7 +232,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
 /* ------------------------------------------------------------------ */
 /* Link columns from the CMS footer menu                               */
 /* ------------------------------------------------------------------ */
-const headCls = 'mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-paper/45';
+const headCls = 'mb-4 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45';
 const linkCls = 'link-u text-paper/80 hover:text-white';
 
 interface FooterGroup {
@@ -267,9 +267,9 @@ function TryOnLabel({ label }: { label: string }) {
   const tc = useDict(common);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <ScanFace className="h-3.5 w-3.5 text-brand-300" />
+      <ScanFace className="h-3.5 w-3.5 text-brand-400" />
       {label}
-      <span className="ml-1 rounded-full bg-brand-600/60 px-1.5 py-px text-[10px] font-bold uppercase tracking-[0.12em] text-white">{tc('badge_new')}</span>
+      <span className="ml-1 shrink-0 whitespace-nowrap rounded-full bg-brand-400 px-1.5 py-px text-[10px] font-mono font-medium uppercase tracking-[0.08em] text-ink">{tc('badge_new')}</span>
     </span>
   );
 }
@@ -297,14 +297,14 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
         {groups.map((g) =>
           g.heading ? (
             <details key={g.id} className="group border-b border-white/10">
-              <summary className="flex h-14 cursor-pointer list-none items-center justify-between text-[12px] font-bold uppercase tracking-[0.2em] text-paper/70 [&::-webkit-details-marker]:hidden">
+              <summary className="flex h-14 cursor-pointer list-none items-center justify-between text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/70 [&::-webkit-details-marker]:hidden">
                 {g.heading}
                 <ChevronDown className="h-4 w-4 transition-transform duration-300 group-open:rotate-180" />
               </summary>
               <ul className="-mt-1 pb-4 text-[15px]">
                 {g.links.map((n) => (
                   <li key={n.id}>
-                    <FooterLink node={n} className={cn('flex min-h-11 items-center', isPromo(n) ? 'font-semibold text-brand-200' : 'text-paper/80')}>
+                    <FooterLink node={n} className={cn('flex min-h-11 items-center', isPromo(n) ? 'font-semibold text-brand-400' : 'text-paper/80')}>
                       {!n.external && isTryOn(n.to) ? <TryOnLabel label={l(n.label)} /> : l(n.label)}
                     </FooterLink>
                   </li>
@@ -345,7 +345,7 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
               <ul className={cn('space-y-2.5 text-[14.5px]', !g.heading && gi > 0 && 'mt-8')}>
                 {g.links.map((n) => (
                   <li key={n.id}>
-                    <FooterLink node={n} className={isPromo(n) ? 'link-u font-semibold text-brand-200 hover:text-white' : linkCls}>
+                    <FooterLink node={n} className={isPromo(n) ? 'link-u font-semibold text-brand-400 hover:text-white' : linkCls}>
                       {!n.external && isTryOn(n.to) ? <TryOnLabel label={l(n.label)} /> : l(n.label)}
                     </FooterLink>
                   </li>
@@ -395,7 +395,7 @@ function DefaultColumns() {
           ))}
           {saleTo && (
             <li>
-              <Link to={saleTo} className="link-u font-semibold text-brand-200 hover:text-white">
+              <Link to={saleTo} className="link-u font-semibold text-brand-400 hover:text-white">
                 {t('sale')}
               </Link>
             </li>

@@ -137,12 +137,12 @@ export function TrustSection({ data, overlap }: { data: DataOf<'trust'>; overlap
   return (
     <section className={cn('relative z-10', overlap ? '-mt-[64px]' : 'pt-14')}>
       <div className="container-x">
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(28,26,23,0.45)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(17,17,17,0.45)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
           {data.items.map((it, i) => {
             const Icon = ICONS[it.icon] ?? Sparkles;
             return (
               <div key={i} className="flex items-start gap-4 bg-white px-5 py-5 sm:px-6 sm:py-6">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand text-ink">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>
@@ -197,9 +197,9 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
                     <div>
                       <h3 className={cn('display leading-none text-white', cols === 4 ? 'text-[34px] sm:text-[40px] lg:text-[32px] xl:text-[38px]' : 'text-[34px] sm:text-[40px]')}>{l(c.name)}</h3>
                       <p className="mt-2 text-[14px] text-white/75">{l(c.tagline)}</p>
-                      <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.18em] text-white/55">{h(pluralOne(n, lang) ? 'productsOne' : 'productsMany', { n })}</p>
+                      <p className="mt-3 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-white/55">{h(pluralOne(n, lang) ? 'productsOne' : 'productsMany', { n })}</p>
                     </div>
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:-rotate-45 group-hover:bg-brand-600 group-hover:text-white">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:-rotate-45 group-hover:bg-brand-600 group-hover:text-on-brand">
                       <ArrowRight className="h-5 w-5" />
                     </span>
                   </div>
@@ -322,24 +322,24 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
               <Img src={data.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ink/30" />
               {pct && (
-                <div className="absolute left-6 top-6 grid h-28 w-28 rotate-[-10deg] place-items-center rounded-full bg-brand-600 text-center text-white shadow-2xl sm:h-32 sm:w-32">
+                <div className="absolute left-6 top-6 grid h-28 w-28 rotate-[-10deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-2xl sm:h-32 sm:w-32">
                   <span className="display text-[34px] leading-none sm:text-[40px]">{pct}</span>
                 </div>
               )}
             </div>
             <div className="bg-grain relative flex flex-col justify-center p-6 min-[360px]:p-8 sm:p-12 lg:p-16">
-              <div className="eyebrow text-brand-200">{l(data.eyebrow)}</div>
+              <div className="eyebrow eyebrow-dark">{l(data.eyebrow)}</div>
               <h2 className="display mt-4 text-[38px] leading-[1.02] text-white sm:text-[54px]">
-                <Accent text={l(data.title)} accentClassName="text-brand-200!" />
+                <Accent text={l(data.title)} accentClassName="text-brand-400!" />
               </h2>
               <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/70">{l(data.text)}</p>
               <div className="mt-8">
-                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-paper/45">{h('endsIn')}</div>
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{h('endsIn')}</div>
                 <div className="mt-3 flex gap-2 sm:gap-3">
                   {cells.map(([v, label]) => (
                     <div key={label} className="w-[68px] rounded-2xl bg-white/[0.07] py-3 text-center ring-1 ring-white/10 sm:w-20">
                       <div className="display text-3xl tabular-nums text-white sm:text-4xl">{String(v).padStart(2, '0')}</div>
-                      <div className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-paper/45">{label}</div>
+                      <div className="mt-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{label}</div>
                     </div>
                   ))}
                 </div>
@@ -357,7 +357,7 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
                     className="group inline-flex h-13 max-w-full items-center gap-3 rounded-full border border-dashed border-white/35 px-4 text-left text-white transition hover:border-white min-[360px]:px-5"
                     title={h('useCode')}
                   >
-                    <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.14em] text-paper/55">{h('useCode')}</span>
+                    <span className="text-[11px] font-mono font-medium uppercase leading-tight tracking-[0.08em] text-paper/55">{h('useCode')}</span>
                     <span className="font-mono text-[15px] font-bold tracking-wider">{data.code}</span>
                     {/* the narrowest phones have no room for the icon: the whole button copies the code anyway */}
                     <Copy className="h-4 w-4 shrink-0 opacity-60 group-hover:opacity-100 max-[359px]:hidden" />
@@ -388,10 +388,10 @@ export function ProcessSection({ data }: { data: DataOf<'process'> }) {
           <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
             {data.steps.map((s, i) => (
               <Reveal as="li" key={i} delay={i * 110} className="relative">
-                <div className="relative z-10 grid h-14 w-14 place-items-center rounded-full bg-paper text-brand-700 ring-1 ring-line">
+                <div className="relative z-10 grid h-14 w-14 place-items-center rounded-full bg-paper text-ink ring-1 ring-line">
                   <span className="display text-xl">{String(i + 1).padStart(2, '0')}</span>
                 </div>
-                <div className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
+                <div className="mt-6 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                   {h('step')} {i + 1}
                 </div>
                 <h3 className="mt-2 text-xl font-bold text-ink">{l(s.title)}</h3>
@@ -441,14 +441,14 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
                   onFocus={() => setActive(i)}
                   className="group flex w-full items-start gap-6 border-b border-line py-7 text-left"
                 >
-                  <span className={cn('display mt-1 w-10 text-lg tabular-nums transition-colors', active === i ? 'text-brand-600' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className={cn('display mt-1 w-10 text-lg tabular-nums transition-colors', active === i ? 'text-ink' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1">
                     <span className={cn('display block text-[30px] leading-tight transition-colors', active === i ? 'text-ink' : 'text-ink/60 group-hover:text-ink/80')}>{l(it.title)}</span>
                     <span className={cn('grid transition-all duration-500', active === i ? 'mt-2 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                       <span className="overflow-hidden text-[15px] leading-relaxed text-muted">{l(it.text)}</span>
                     </span>
                   </span>
-                  <ArrowUpRight className={cn('mt-2 h-6 w-6 transition-all', active === i ? 'text-brand-600' : 'text-ink/25')} />
+                  <ArrowUpRight className={cn('mt-2 h-6 w-6 transition-all', active === i ? 'text-brand-700' : 'text-ink/25')} />
                 </Link>
               </li>
             ))}
@@ -459,7 +459,7 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
                 <Img key={i} src={it.image} alt={l(it.title)} className={cn('absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700', active === i ? 'scale-100 opacity-100!' : 'scale-105 opacity-0!')} />
               ))}
               <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/90 p-4 backdrop-blur-md">
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">{String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</div>
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</div>
                 <div className="mt-1 font-semibold text-ink">{l(items[active]?.title)}</div>
               </div>
             </div>
@@ -475,7 +475,7 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
                   <Img src={it.image} small alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="display text-sm text-brand-600">{String(i + 1).padStart(2, '0')}</div>
+                  <div className="display text-sm text-brand-700">{String(i + 1).padStart(2, '0')}</div>
                   <h3 className="mt-1 text-lg font-bold">{l(it.title)}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{l(it.text)}</p>
                   <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13.5px] font-semibold text-ink">
@@ -543,7 +543,7 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
           <div className="aspect-[5/6] overflow-hidden rounded-[32px] bg-sand">
             <Img src={data.image} alt="" className="h-full w-full object-cover" />
           </div>
-          <div className="absolute -bottom-8 left-6 right-6 rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(28,26,23,0.45)] ring-1 ring-line sm:left-auto sm:right-[-24px] sm:w-[380px]">
+          <div className="absolute -bottom-8 left-6 right-6 rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-[-24px] sm:w-[380px]">
             <MessageCircle className="h-6 w-6 text-brand-600" />
             <p className="display mt-3 text-[22px] leading-snug text-ink">„{l(data.quote)}“</p>
           </div>
@@ -694,15 +694,15 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
               <Img src={data.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-75" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10" />
               <div className="relative flex h-full flex-col justify-end p-7 sm:p-10">
-                <div className="eyebrow text-brand-200">{l(data.eyebrow)}</div>
+                <div className="eyebrow eyebrow-dark">{l(data.eyebrow)}</div>
                 <h2 className="display mt-3 text-[34px] leading-[1.04] text-white sm:text-5xl">
-                  <Accent text={l(data.title)} accentClassName="text-brand-200!" />
+                  <Accent text={l(data.title)} accentClassName="text-brand-400!" />
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{l(data.text)}</p>
                 <ul className="mt-6 space-y-2.5">
                   {[h('benefit1'), h('benefit2'), h('benefit3')].map((b) => (
                     <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-600">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-brand-400">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                       {b}
@@ -728,35 +728,35 @@ export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
     <section className="pb-24 sm:pb-28">
       <div className="container-x">
         <Reveal>
-          <div className="relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-[36px] bg-[#07090a] p-3 text-white ring-1 ring-inset ring-white/[0.06] sm:p-4 lg:grid-cols-[1.08fr_1fr] lg:gap-10">
-            {/* soft mint glow + hairline grid */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 50% 70% at 28% 50%, rgb(111 211 165 / 0.14), rgb(44 74 58 / 0.1) 50%, transparent 80%)' }} />
+          <div className="relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-[36px] bg-[#0d0d0d] p-3 text-white ring-1 ring-inset ring-white/[0.06] sm:p-4 lg:grid-cols-[1.08fr_1fr] lg:gap-10">
+            {/* soft glow + hairline grid */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 50% 70% at 28% 50%, rgb(255 255 255 / 0.08), transparent 75%)' }} />
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_60%_80%_at_70%_50%,#000,transparent_75%)]"
               style={{ backgroundImage: 'linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
             />
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[28px] bg-[#0b0f0d] ring-1 ring-white/[0.07]">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[28px] bg-[#111111] ring-1 ring-white/[0.07]">
               <Img src={data.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
               {isRender(data.image) && <RenderChip tone="dark" className="absolute left-4 top-4" />}
             </div>
             <div className="px-2 pb-5 pt-2 min-[360px]:px-3 sm:px-5 lg:py-8 lg:pl-0 lg:pr-10">
-              <div className="inline-flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.22em] text-[#6fd3a5]">
+              <div className="inline-flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.22em] text-[#d4af37]">
                 <span aria-hidden className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6fd3a5] opacity-60 [animation-duration:2.4s]" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6fd3a5]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af37] opacity-60 [animation-duration:2.4s]" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af37]" />
                 </span>
                 {l(data.eyebrow)}
               </div>
               <h2 className="mt-4 text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[46px]">
-                <Accent text={l(data.title)} accentClassName="font-normal text-[#8fe2bd]" />
+                <Accent text={l(data.title)} accentClassName="font-normal text-[#e3c766]" />
               </h2>
               {l(data.text) && <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/60 sm:text-[16.5px]">{l(data.text)}</p>}
               {points.length > 0 && (
                 <ul className="mt-6 space-y-2.5">
                   {points.map((pt) => (
                     <li key={pt} className="flex items-start gap-3 text-[15px] font-medium text-white/85">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#6fd3a5]/15 text-[#6fd3a5] ring-1 ring-inset ring-[#6fd3a5]/30">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#d4af37]/15 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/30">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                       {pt}
@@ -771,13 +771,13 @@ export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
                     variant="ghost"
                     size="lg"
                     iconRight={<ArrowRight className="h-4 w-4 max-[359px]:hidden" />}
-                    className="bg-[#6fd3a5]! text-[#06110c]! shadow-[0_0_40px_-10px_rgb(111_211_165/0.8)] hover:bg-[#8fe2bd]! max-[359px]:px-5"
+                    className="bg-[#d4af37]! text-[#111111]! shadow-[0_0_40px_-10px_rgb(212_175_55/0.8)] hover:bg-[#e3c766]! max-[359px]:px-4 max-[359px]:text-[14px]"
                   >
                     {l(data.primary.label)}
                   </CtaLink>
                 )}
                 {data.secondary.href && l(data.secondary.label) && (
-                  <CtaLink to={data.secondary.href} variant="outlineLight" size="lg" icon={<CalendarCheck className="h-4 w-4 text-[#6fd3a5]" />} className="border-white/20!">
+                  <CtaLink to={data.secondary.href} variant="outlineLight" size="lg" icon={<CalendarCheck className="h-4 w-4 text-[#d4af37]" />} className="border-white/20!">
                     {l(data.secondary.label)}
                   </CtaLink>
                 )}

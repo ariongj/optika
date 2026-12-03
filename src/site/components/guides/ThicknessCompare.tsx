@@ -65,7 +65,7 @@ export const ThicknessCompare = memo(function ThicknessCompare({ strength, onStr
     <div className="rounded-[32px] bg-white p-5 ring-1 ring-line sm:p-8 lg:p-10">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div id="lg-power" className="text-[12px] font-bold uppercase tracking-[0.18em] text-muted">
+          <div id="lg-power" className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
             {t('power')}
           </div>
           <ChoiceGroup
@@ -90,7 +90,7 @@ export const ThicknessCompare = memo(function ThicknessCompare({ strength, onStr
         />
       </div>
 
-      <div className="mt-8 flex items-baseline justify-between gap-4 border-b border-line pb-3 text-[12px] font-bold uppercase tracking-[0.16em] text-muted">
+      <div className="mt-8 flex items-baseline justify-between gap-4 border-b border-line pb-3 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
         <span>
           {t('power')}: <span className="tabular-nums text-ink">{powerLabel}</span>
         </span>
@@ -108,7 +108,7 @@ export const ThicknessCompare = memo(function ThicknessCompare({ strength, onStr
                 <div className="display text-[26px] leading-none text-ink tabular-nums sm:text-[32px]">{r.label}</div>
                 <div className="mt-1 text-[11.5px] font-semibold leading-tight text-muted sm:text-[12.5px]">{l(r.name)}</div>
                 {rec && (
-                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand-600 px-1 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white sm:px-2 sm:py-0.5">
+                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand-600 px-1 py-1 text-[10px] font-mono font-medium uppercase tracking-[0.08em] text-on-brand sm:px-2 sm:py-0.5">
                     <Check className="h-3 w-3 sm:hidden" strokeWidth={3} aria-hidden />
                     <span className="max-sm:sr-only">{t('recommended')}</span>
                   </div>
@@ -118,7 +118,7 @@ export const ThicknessCompare = memo(function ThicknessCompare({ strength, onStr
                 <defs>
                   <linearGradient id={`${gid}-${r.label}`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#eef4f0" />
-                    <stop offset="1" stopColor={rec ? '#cbbfa9' : '#cfddd5'} />
+                    <stop offset="1" stopColor={rec ? '#cfcfcf' : '#dcdcdc'} />
                   </linearGradient>
                 </defs>
                 <motion.path
@@ -126,12 +126,12 @@ export const ThicknessCompare = memo(function ThicknessCompare({ strength, onStr
                   animate={{ d: lensPath(r.th.centre, r.th.edge) }}
                   transition={transition}
                   fill={`url(#${gid}-${r.label})`}
-                  stroke="#776440"
+                  stroke="#a67c00"
                   strokeOpacity={rec ? 0.85 : 0.45}
                   strokeWidth="1.4"
                   strokeLinejoin="round"
                 />
-                <motion.path initial={false} animate={{ d: markerPath(r.th.centre, r.th.edge, sign) }} transition={transition} stroke="#a4774c" strokeWidth="1.4" fill="none" />
+                <motion.path initial={false} animate={{ d: markerPath(r.th.centre, r.th.edge, sign) }} transition={transition} stroke="#a67c00" strokeWidth="1.4" fill="none" />
               </svg>
               <div className="relative text-right">
                 <div className="text-[18px] font-bold tabular-nums text-ink sm:text-[22px]">

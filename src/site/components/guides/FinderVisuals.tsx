@@ -20,7 +20,7 @@ export function FaceGlyph({ face, className }: { face: Face; className?: string 
     return (
       <svg viewBox="0 0 80 96" className={className} aria-hidden fill="none">
         <path d={FACE_PATH.oval} stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.6" strokeDasharray="4 4" />
-        <text x="40" y="56" textAnchor="middle" fontSize="26" fontFamily="Fraunces, serif" fill="currentColor" opacity="0.7">
+        <text x="40" y="56" textAnchor="middle" fontSize="26" fontFamily="var(--font-mono)" fill="currentColor" opacity="0.7">
           ?
         </text>
       </svg>
@@ -95,7 +95,7 @@ export function MaterialSwatch({ material, className }: { material: Material; cl
   return (
     <span
       aria-hidden
-      className={cn('relative block rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_6px_14px_-8px_rgba(28,26,23,0.5)] ring-1 ring-ink/10', material === 'clear' && 'ring-ink/20', className)}
+      className={cn('relative block rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_6px_14px_-8px_rgba(17,17,17,0.5)] ring-1 ring-ink/10', material === 'clear' && 'ring-ink/20', className)}
       style={SWATCH[material]}
     >
       {material === 'clear' && <span className="absolute inset-[18%] rounded-full border border-dashed border-ink/20" />}
@@ -117,7 +117,7 @@ export function WidthGlyph({ fit, className }: { fit: Fit; className?: string })
         {[14, 34, 54, 74, 94].map((x) => (
           <path key={x} d={`M${x} 26v8`} stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.4" />
         ))}
-        <text x="60" y="20" textAnchor="middle" fontSize="14" fontFamily="Fraunces, serif" fill="currentColor" opacity="0.7">
+        <text x="60" y="20" textAnchor="middle" fontSize="14" fontFamily="var(--font-mono)" fill="currentColor" opacity="0.7">
           ?
         </text>
       </svg>
@@ -144,8 +144,8 @@ export function MatchRing({ pct, label, className }: { pct: number; label: strin
   return (
     <span className={cn('grid h-14 w-14 place-items-center rounded-full bg-white/95 shadow-md backdrop-blur', className ?? 'relative')} title={label}>
       <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#efe7dc" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#776440" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#f2f2f2" strokeWidth="3.5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#a67c00" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
       </svg>
       <span aria-hidden className="relative text-[13px] font-bold tabular-nums text-ink">
         {pct}

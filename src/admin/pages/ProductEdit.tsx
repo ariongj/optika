@@ -562,7 +562,7 @@ function Editor({ source }: { source?: ProductX }) {
 
             <div className="lg:sticky lg:top-[76px]">
               <Card title={t('c_preview')} description={t('c_preview_d')}>
-                <div className="rounded-xl bg-[#f7f3ee] px-6 py-6" style={brandVars(settings.brandColor)}>
+                <div className="rounded-xl bg-[#fafafa] px-6 py-6" style={brandVars(settings.brandColor)}>
                   <div
                     className="mx-auto max-w-[230px]"
                     onClickCapture={(e) => {

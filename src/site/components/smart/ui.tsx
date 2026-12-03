@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 /* Small building blocks of the dark launch page                       */
 /* ------------------------------------------------------------------ */
 
-/** Headline in Manrope with tight tracking; `*word*` becomes the Fraunces-italic mint accent. */
+/** Bold headline with tight tracking; `*word*` becomes the medium-weight gold accent. */
 export function Headline({ text, as: Tag = 'h2', className }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
   return (
@@ -24,23 +24,23 @@ export function Headline({ text, as: Tag = 'h2', className }: { text: string; as
   );
 }
 
-/** Mono HUD kicker: "01 — Specs" with a short mint rule. */
+/** Mono HUD kicker: "01 — Specs" with a short gold rule. */
 export function Kicker({ n, children, className, tone = 'dark' }: { n?: string; children: ReactNode; className?: string; tone?: 'dark' | 'light' }) {
   return (
     <div className={cn('sg-mono flex items-center gap-3 text-[11px]', tone === 'dark' ? 'text-white/55' : 'text-muted', className)}>
-      {n && <span className={tone === 'dark' ? 'text-[#6fd3a5]' : 'text-brand-600'}>{n}</span>}
-      <span aria-hidden className={cn('h-px w-8', tone === 'dark' ? 'bg-[#6fd3a5]/50' : 'bg-brand-600/40')} />
+      {n && <span className={tone === 'dark' ? 'text-[#d4af37]' : 'text-brand-700'}>{n}</span>}
+      <span aria-hidden className={cn('h-px w-8', tone === 'dark' ? 'bg-[#d4af37]/50' : 'bg-brand-600/40')} />
       <span>{children}</span>
     </div>
   );
 }
 
-/** Glowing mint status dot (with a soft ping unless reduced motion). */
+/** Gold status dot (with a soft ping unless reduced motion). */
 export function LiveDot({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn('relative inline-flex h-2 w-2 shrink-0', className)}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6fd3a5] opacity-60 [animation-duration:2.4s]" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6fd3a5] shadow-[0_0_10px_2px_rgb(111_211_165/0.7)]" />
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af37] opacity-60 [animation-duration:2.4s]" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_10px_2px_rgb(212_175_55/0.7)]" />
     </span>
   );
 }
@@ -115,7 +115,7 @@ export function Backdrop({ glow = 'right', grid = true, className }: { glow?: 'r
         <div
           className="sg-glow absolute inset-0"
           style={{
-            background: `radial-gradient(ellipse 50% 45% at ${pos}, rgb(111 211 165 / 0.16), rgb(44 74 58 / 0.12) 45%, transparent 75%)`,
+            background: `radial-gradient(ellipse 50% 45% at ${pos}, rgb(255 255 255 / 0.09), transparent 72%)`,
           }}
         />
       )}

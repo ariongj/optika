@@ -246,7 +246,7 @@ export function SmartStory() {
                 x="0"
                 y="150"
                 fill="none"
-                stroke="#6fd3a5"
+                stroke="#d4af37"
                 strokeOpacity="0.5"
                 strokeWidth="1.2"
                 fontSize="176"
@@ -258,8 +258,8 @@ export function SmartStory() {
               </text>
             </svg>
             <div className="sg-mono flex items-center gap-3 text-[11px] text-white/55">
-              <span className="text-[#6fd3a5]">{num}</span>
-              <span aria-hidden className="h-px w-12 bg-[#6fd3a5]" />
+              <span className="text-[#d4af37]">{num}</span>
+              <span aria-hidden className="h-px w-12 bg-[#d4af37]" />
               {TAG[sp] && <span>{TAG[sp]}</span>}
             </div>
             <h3 className="mt-3 text-[30px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[40px] lg:text-[56px]">{t(TITLE[sp])}</h3>
@@ -271,7 +271,7 @@ export function SmartStory() {
   );
 
   return (
-    <section id="brenda" className="relative bg-[#07090a] text-white">
+    <section id="brenda" className="relative bg-[#0d0d0d] text-white">
       <div ref={track} className="relative" style={{ height: `${(INTRO + n * STEP + 1) * 100}svh` }}>
         <div ref={screen} className="sticky top-0 h-[100svh] overflow-hidden">
           {/* the glow builds as the camera moves in */}
@@ -279,7 +279,7 @@ export function SmartStory() {
             aria-hidden
             className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-700 ease-out"
             style={{
-              background: 'radial-gradient(ellipse 50% 45% at 55% 46%, rgb(111 211 165 / 0.2), transparent 70%)',
+              background: 'radial-gradient(ellipse 50% 45% at 55% 46%, rgb(255 255 255 / 0.09), transparent 70%)',
               opacity: 0.4 + zoom * 0.9,
               transform: `scale(${1 + zoom * 0.3})`,
             }}
@@ -314,8 +314,8 @@ export function SmartStory() {
               {!reduce && !inIntro && (
                 <div key={k} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                   <div className="sg-scan absolute inset-y-[10%] left-0 w-1/3">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6fd3a5]/[0.06] to-[#6fd3a5]/[0.13]" />
-                    <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#b5f0d3] to-transparent shadow-[0_0_18px_2px_rgb(111_211_165/0.6)]" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#d4af37]/[0.06] to-[#d4af37]/[0.13]" />
+                    <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#ecd892] to-transparent shadow-[0_0_18px_2px_rgb(212_175_55/0.6)]" />
                   </div>
                 </div>
               )}
@@ -325,9 +325,9 @@ export function SmartStory() {
           {/* legibility: the text sits on a soft fade, never on bright metal */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#07090a] via-[#07090a]/75 to-transparent lg:h-[46%]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/75 to-transparent lg:h-[46%]"
           />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#07090a] to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0d0d0d] to-transparent" />
 
           {/* opening: a big centred line over the assembled glasses */}
           <div ref={intro} className="container-x pointer-events-none absolute inset-x-0 top-[13svh] text-center will-change-transform lg:top-[11svh]">
@@ -342,9 +342,9 @@ export function SmartStory() {
           {/* progress (desktop: the right half, clear of the corner badge) */}
           <div className="container-x pointer-events-none absolute inset-x-0 bottom-[4svh]">
             <div className="sg-mono ml-auto flex items-center gap-3 text-[10.5px] text-white/55 lg:w-1/2">
-              <span className="text-[#6fd3a5]">{String(k + 1).padStart(2, '0')}</span>
+              <span className="text-[#d4af37]">{String(k + 1).padStart(2, '0')}</span>
               <span className="relative h-px flex-1 bg-white/10">
-                <span ref={rail} className="absolute inset-0 origin-left scale-x-0 bg-[#6fd3a5]" />
+                <span ref={rail} className="absolute inset-0 origin-left scale-x-0 bg-[#d4af37]" />
               </span>
               <span>{String(n).padStart(2, '0')}</span>
             </div>
@@ -358,7 +358,7 @@ export function SmartStory() {
           >
             {t('scroll')}
             <span className="relative block h-10 w-px overflow-hidden bg-white/10">
-              <span className="sg-cue absolute inset-0 bg-[#6fd3a5]" />
+              <span className="sg-cue absolute inset-0 bg-[#d4af37]" />
             </span>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ArrowRight, Home, Search } from 'lucide-react';
+import { BrandPattern } from '@/components/brand/Logo';
 import { Accent, Img } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -65,14 +66,14 @@ export default function NotFound() {
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
         <div aria-hidden className="bg-grain absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(70%_55%_at_50%_0%,var(--color-sand)_0%,transparent_75%)]" />
+        <BrandPattern className="absolute inset-x-0 bottom-0 -z-10 opacity-70" />
 
-        <div className="container-x flex flex-col items-center pb-16 pt-12 text-center sm:pb-20 sm:pt-16">
+        <div className="container-x flex flex-col items-center pb-36 pt-12 text-center sm:pb-40 sm:pt-16">
           <div className="eyebrow animate-fade-up">{t('eyebrow')}</div>
 
           <div aria-hidden className="display mt-5 flex animate-fade-up select-none items-baseline justify-center text-[148px] leading-[0.78] tracking-[-0.04em] text-ink [animation-delay:60ms] sm:text-[230px] lg:text-[280px]">
             <span>4</span>
-            <span className="group relative mx-[0.06em] inline-block h-[0.66em] w-[0.66em] -translate-y-[0.02em] overflow-hidden rounded-full bg-sand shadow-[0_30px_60px_-30px_rgba(28,26,23,0.55)] ring-[0.03em] ring-ink">
+            <span className="group relative mx-[0.06em] inline-block h-[0.66em] w-[0.66em] -translate-y-[0.02em] overflow-hidden rounded-full bg-sand shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] ring-[0.03em] ring-ink">
               {lens && <Img src={lens.image} small eager alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-[5px] transition-[filter,transform] duration-700 group-hover:scale-100 group-hover:blur-0" />}
               <span className="absolute inset-0 bg-gradient-to-t from-ink/30 to-transparent" />
               {/* lens glare */}
@@ -107,7 +108,7 @@ export default function NotFound() {
               const v = q.trim();
               navigate(v ? `/kerko?q=${encodeURIComponent(v)}` : '/kerko');
             }}
-            className="mt-6 flex w-full max-w-md animate-fade-up items-center gap-2 rounded-full border border-line bg-white p-1.5 pl-5 shadow-[0_14px_40px_-28px_rgba(28,26,23,0.5)] transition-colors [animation-delay:260ms] focus-within:border-ink/30"
+            className="mt-6 flex w-full max-w-md animate-fade-up items-center gap-2 rounded-full border border-line bg-white p-1.5 pl-5 shadow-[0_14px_40px_-28px_rgba(17,17,17,0.5)] transition-colors [animation-delay:260ms] focus-within:border-ink/30"
           >
             <Search className="h-4 w-4 shrink-0 text-muted" />
             <input
@@ -118,7 +119,7 @@ export default function NotFound() {
               enterKeyHint="search"
               className="h-10 min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-muted"
             />
-            <button type="submit" className="h-10 shrink-0 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-paper transition-colors hover:bg-brand-600">
+            <button type="submit" className="h-10 shrink-0 rounded-full bg-ink px-5 text-[13.5px] font-semibold text-paper transition-colors hover:bg-ink-soft">
               {t('searchBtn')}
             </button>
           </form>

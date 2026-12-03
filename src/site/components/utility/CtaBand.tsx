@@ -27,9 +27,9 @@ export function CtaBand({
         </div>
       )}
       <div className={cn('bg-grain flex flex-col justify-center p-7 sm:p-10 lg:p-14', !image && 'md:col-span-2')}>
-        {eyebrow && <div className="eyebrow text-brand-200">{eyebrow}</div>}
+        {eyebrow && <div className="eyebrow eyebrow-dark">{eyebrow}</div>}
         <h2 className="display mt-3 max-w-xl text-[30px] leading-[1.06] text-white sm:text-[40px]">
-          <Accent text={title} accentClassName="text-brand-200!" />
+          <Accent text={title} accentClassName="text-brand-400!" />
         </h2>
         {text && <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-paper/70">{text}</p>}
         {actions && <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{actions}</div>}

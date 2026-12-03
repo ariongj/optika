@@ -5,7 +5,7 @@
 // highlight materials so the stage can animate and project them.
 import * as THREE from 'three';
 import type { SmartColorway, SmartPart, SmartShape, SmartVariant } from './types';
-import { MINT, LED_WHITE, createLook, glowSprite, type Look } from './materials';
+import { GOLD, LED_WHITE, createLook, glowSprite, type Look } from './materials';
 import {
   TAU,
   bendGeometry,
@@ -602,7 +602,7 @@ function addGlow(b: Built, part: SmartPart, parent: THREE.Object3D, pos: THREE.V
 
 /** Ghost (x-ray) copy that shows a hidden part through the temple while it is highlighted. */
 function ghostOf(b: Built, part: SmartPart, mesh: THREE.Mesh) {
-  const mat = new THREE.MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false });
   const g = new THREE.Mesh(mesh.geometry, mat);
   g.renderOrder = 30;
   mesh.add(g);
@@ -688,7 +688,7 @@ function buildTemple(b: Built, variant: SmartVariant, shape: SmartShape, start: 
     m.position.copy(s.p);
     orientTo(m, s.normal);
     g.add(m);
-    if (opts.right) addGlow(b, 'mics', g, s.p.clone().addScaledVector(s.normal, 0.6), MINT, 7, 0.8);
+    if (opts.right) addGlow(b, 'mics', g, s.p.clone().addScaledVector(s.normal, 0.6), GOLD, 7, 0.8);
   }
 
   // polished rivets on the outer face
@@ -707,19 +707,19 @@ function buildTemple(b: Built, variant: SmartVariant, shape: SmartShape, start: 
     addMover(b, touchMesh, v3(7, 0, 0), 0.24);
     const ts = templeSurface(curve, wFn, hFn, E, 0.26, 0.05, 0.4);
     addAnchor(b, 'touch', touchMesh, ts.p, ts.normal);
-    addGlow(b, 'touch', touchMesh, ts.p.clone().addScaledVector(ts.normal, 1.5), MINT, 30, 0.55);
+    addGlow(b, 'touch', touchMesh, ts.p.clone().addScaledVector(ts.normal, 1.5), GOLD, 30, 0.55);
 
     addAnchor(b, 'speaker', g, gs.p, gs.normal);
     addAnchor(b, 'battery', battery, v3(0, 0, 0), v3(0, 0, 1).applyQuaternion(battery.quaternion.clone().invert()), true);
     const ms = templeSurface(curve, wFn, hFn, E, 0.068, Math.PI / 2, 0.3);
     if (shape === 'aviator' || shape === 'wrap') addAnchor(b, 'mics', g, ms.p, ms.normal);
-    addGlow(b, 'battery', battery, v3(0, 0, 0), MINT, 34, 0.5);
+    addGlow(b, 'battery', battery, v3(0, 0, 0), GOLD, 34, 0.5);
   }
-  addGlow(b, 'speaker', g, gs.p.clone().addScaledVector(gs.normal, 1.5), MINT, 22, 0.7);
+  addGlow(b, 'speaker', g, gs.p.clone().addScaledVector(gs.normal, 1.5), GOLD, 22, 0.7);
 
   // sound-wave rings below the grille
   for (let i = 0; i < 3; i += 1) {
-    const mat = new THREE.MeshBasicMaterial({ color: MINT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     const mesh = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), mat);
     mesh.position.copy(gs.p).addScaledVector(gs.normal, 1.2);
     orientTo(mesh, gs.normal);
@@ -964,8 +964,8 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
     addMover(b, dg, v3(0, 0, 21), 0.12);
     const dp = v3(dc.x, dc.y, surf(dc.x, dc.y));
     addAnchor(b, 'display', dg, dp, nrm(dc.x, dc.y));
-    addGlow(b, 'display', dg, dp.clone().add(v3(0, 0, 1)), MINT, 40, 0.45);
-    b.emissive.push({ part: 'display', mat: look.displayGlass, color: MINT, k: 0.35 });
+    addGlow(b, 'display', dg, dp.clone().add(v3(0, 0, 1)), GOLD, 40, 0.45);
+    b.emissive.push({ part: 'display', mat: look.displayGlass, color: GOLD, k: 0.35 });
   }
 
   yield;
@@ -979,8 +979,8 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
     front.add(cam);
     addMover(b, cam, camN.clone().multiplyScalar(19).add(v3(centreCamera ? 0 : -2, 2.5, 0)), 0);
     addAnchor(b, 'camera', cam, v3(0, 0, 0.6), v3(0, 0, 1));
-    addGlow(b, 'camera', cam, v3(0, 0, 1.2), MINT, 26, 0.75);
-    b.emissive.push({ part: 'camera', mat: look.cameraRing, color: MINT, k: 1.6 }, { part: 'camera', mat: look.cameraInner, color: MINT, k: 0.7 });
+    addGlow(b, 'camera', cam, v3(0, 0, 1.2), GOLD, 26, 0.75);
+    b.emissive.push({ part: 'camera', mat: look.cameraRing, color: GOLD, k: 1.6 }, { part: 'camera', mat: look.cameraInner, color: GOLD, k: 0.7 });
 
     const led = ledModule(look, centreCamera ? 1.05 : Math.min(1.25, cornerRadius * 0.48));
     led.position.copy(centreCamera ? v3(cornerR.x, cornerR.y, cornerR.z) : cornerR);
@@ -999,9 +999,9 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
     m.position.copy(mp);
     front.add(m);
     if (!b.anchors.mics) addAnchor(b, 'mics', front, mp, v3(0, 0, 1));
-    addGlow(b, 'mics', front, mp.clone().add(v3(0, 0, 0.6)), MINT, 9, 0.9);
+    addGlow(b, 'mics', front, mp.clone().add(v3(0, 0, 0.6)), GOLD, 9, 0.9);
   }
-  b.emissive.push({ part: 'mics', mat: look.micRing, color: MINT, k: 2.4 });
+  b.emissive.push({ part: 'mics', mat: look.micRing, color: GOLD, k: 2.4 });
 
   yield;
   // ------------------------------------------------------------------ temples + hinges
@@ -1019,16 +1019,16 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
     yield;
     if (side > 0) {
       addAnchor(b, 'hinge', h.group, h.top, v3(0.35, 1, -0.2));
-      addGlow(b, 'hinge', h.group, h.top.clone().add(v3(1.2, 0.6, 1.5)), MINT, 26, 1);
+      addGlow(b, 'hinge', h.group, h.top.clone().add(v3(1.2, 0.6, 1.5)), GOLD, 26, 1);
     }
   }
   b.emissive.push(
-    { part: 'speaker', mat: look.grille, color: MINT, k: 1.6 },
-    { part: 'speaker', mat: look.driver, color: MINT, k: 0.4 },
-    { part: 'touch', mat: look.touch, color: MINT, k: 1.4 },
-    { part: 'battery', mat: look.batteryBand, color: MINT, k: 2.2 },
-    { part: 'battery', mat: look.battery, color: MINT, k: 0.12 },
-    { part: 'hinge', mat: look.hinge, color: MINT, k: 0.9 },
+    { part: 'speaker', mat: look.grille, color: GOLD, k: 1.6 },
+    { part: 'speaker', mat: look.driver, color: GOLD, k: 0.4 },
+    { part: 'touch', mat: look.touch, color: GOLD, k: 1.4 },
+    { part: 'battery', mat: look.batteryBand, color: GOLD, k: 2.2 },
+    { part: 'battery', mat: look.battery, color: GOLD, k: 0.12 },
+    { part: 'hinge', mat: look.hinge, color: GOLD, k: 0.9 },
   );
 
   // pantoscopic tilt of the front around the hinge axis

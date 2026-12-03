@@ -14,9 +14,9 @@ const SIGMA = 0.85;
 const THUMB = cn(
   'pointer-events-none absolute inset-0 m-0 h-6 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none',
   '[&::-webkit-slider-runnable-track]:h-6 [&::-webkit-slider-runnable-track]:bg-transparent',
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-[2px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_2px_rgb(0_0_0/0.18),0_0_0_1px_rgb(28_26_23/0.18),0_4px_10px_-2px_rgb(28_26_23/0.3)] [&::-webkit-slider-thumb]:transition-transform active:[&::-webkit-slider-thumb]:cursor-grabbing active:[&::-webkit-slider-thumb]:scale-110',
-  'focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(28_26_23/0.25),0_0_0_6px_rgb(154_46_46/0.18)]',
-  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[10px] [&::-moz-range-thumb]:w-[10px] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-ink [&::-moz-range-thumb]:shadow-[0_0_0_1px_rgb(28_26_23/0.18),0_4px_10px_-2px_rgb(28_26_23/0.3)]',
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-[2px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_2px_rgb(0_0_0/0.18),0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)] [&::-webkit-slider-thumb]:transition-transform active:[&::-webkit-slider-thumb]:cursor-grabbing active:[&::-webkit-slider-thumb]:scale-110',
+  'focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.25),0_0_0_6px_rgb(154_46_46/0.18)]',
+  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[10px] [&::-moz-range-thumb]:w-[10px] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-ink [&::-moz-range-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)]',
 );
 
 /** Price filter: distribution histogram, dual-thumb slider and min/max inputs. */
@@ -133,7 +133,7 @@ function PriceBox({ label, value, onCommit }: { label: string; value: number; on
   };
   return (
     <label className="min-w-0 flex-1 cursor-text rounded-xl border border-line bg-white px-3 py-1.5 transition-colors focus-within:border-ink/40 focus-within:ring-4 focus-within:ring-ink/5 hover:border-ink/25">
-      <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted">{label}</span>
+      <span className="block text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
       <span className="flex items-baseline gap-1">
         <input
           inputMode="numeric"

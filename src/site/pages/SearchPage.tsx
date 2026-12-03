@@ -280,7 +280,7 @@ export default function SearchPage() {
             )}
             <button
               type="submit"
-              className="hidden h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-paper transition-colors hover:bg-brand-600 sm:inline-flex"
+              className="hidden h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-[14px] font-semibold text-paper transition-colors hover:bg-ink-soft sm:inline-flex"
             >
               {t('submit')}
               <ArrowRight className="h-4 w-4" />
@@ -320,7 +320,7 @@ export default function SearchPage() {
           {/* Matching categories */}
           {groups.length > 0 && (
             <div className="no-scrollbar -mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              <span className="mr-1 hidden shrink-0 text-[11px] font-bold uppercase tracking-[0.18em] text-muted sm:inline">{t('inCategories')}</span>
+              <span className="mr-1 hidden shrink-0 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:inline">{t('inCategories')}</span>
               <Chip active={!activeCat} onClick={() => setCatFilter(null)}>
                 {t('all')} <span className="tabular-nums opacity-60">{results.length}</span>
               </Chip>
@@ -367,7 +367,7 @@ export default function SearchPage() {
               <p className="mt-4 max-w-md text-[16px] leading-relaxed text-muted">{t('noText', { q })}</p>
             </div>
             <div className="animate-fade-up rounded-3xl border border-line bg-white p-5 [animation-delay:80ms] sm:p-8 lg:col-span-7">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
+              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                 <Sparkles className="h-3.5 w-3.5 text-brand-600" /> {t('tryPopular')}
               </div>
               <Suggestions items={popular} onPick={pickSuggestion} className="mt-5" />
@@ -384,7 +384,7 @@ export default function SearchPage() {
               <p className="mt-3 max-w-md text-[16px] leading-relaxed text-muted">{t('startText')}</p>
             </div>
             <div className="lg:col-span-7">
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('popular')}</div>
+              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('popular')}</div>
               <Suggestions items={popular} onPick={pickSuggestion} className="mt-4" />
             </div>
           </div>

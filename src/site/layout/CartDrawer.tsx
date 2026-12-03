@@ -74,7 +74,7 @@ export function CartLine({ line, compact }: { line: PricedLine; compact?: boolea
             </Link>
             {line.optionsLabel && <p className="mt-1 text-[12.5px] leading-snug text-muted">{line.optionsLabel}</p>}
             {rx && (
-              <p className="mt-1 flex items-start gap-1.5 text-[12px] font-medium leading-snug text-oak">
+              <p className="mt-1 flex items-start gap-1.5 text-[12px] font-medium leading-snug text-brand-700">
                 <FileText className="mt-0.5 h-3 w-3 shrink-0" /> {td('rxNote')}
               </p>
             )}

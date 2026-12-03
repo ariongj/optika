@@ -72,7 +72,7 @@ export function FilterButton({ count, onClick, className }: { count: number; onC
     >
       <SlidersHorizontal className="h-4 w-4" />
       {t('filters')}
-      {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold text-white">{count}</span>}
+      {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-paper">{count}</span>}
     </button>
   );
 }
@@ -94,7 +94,7 @@ export function FilterPills({ pills, onClear, className }: { pills: Pill[]; onCl
           )}
         >
           {p.label}
-          <span className={cn('grid h-5 w-5 place-items-center rounded-full transition-colors', p.tone === 'brand' ? 'group-hover:bg-brand-600 group-hover:text-white' : 'text-muted group-hover:bg-ink group-hover:text-paper')}>
+          <span className={cn('grid h-5 w-5 place-items-center rounded-full transition-colors', p.tone === 'brand' ? 'group-hover:bg-ink group-hover:text-white' : 'text-muted group-hover:bg-ink group-hover:text-paper')}>
             <X className="h-3 w-3" strokeWidth={2.6} />
           </span>
         </button>

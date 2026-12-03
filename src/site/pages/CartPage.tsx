@@ -203,11 +203,11 @@ export default function CartPage() {
                 {/* Eye-exam nudge */}
                 <div className="relative mt-8 flex flex-col gap-4 overflow-hidden rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center sm:p-7">
                   <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
-                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-brand-200">
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-brand-400">
                     <Eye className="h-5 w-5" />
                   </span>
                   <div className="relative min-w-0 flex-1">
-                    <h2 className="font-display text-[22px] leading-tight text-white">{rx ? t('examTitle') : t('examTitleNoRx')}</h2>
+                    <h2 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-white">{rx ? t('examTitle') : t('examTitleNoRx')}</h2>
                     <p className="mt-1 text-[14px] leading-relaxed text-paper/65">{rx ? t('examText') : t('examTextNoRx')}</p>
                   </div>
                   <Button variant="light" className="relative self-start sm:self-center" onClick={() => openBooking('exam')}>

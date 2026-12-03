@@ -100,7 +100,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
           <motion.div key={s.id} initial="hidden" animate="show" exit="exit" className="max-w-3xl">
             <motion.div
               variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur-md"
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
               {l(s.eyebrow)}
@@ -109,7 +109,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
               className="display text-shadow-soft text-[46px] leading-[0.98] text-white sm:text-7xl lg:text-[92px]"
             >
-              <Accent text={l(s.title)} accentClassName="text-brand-200!" />
+              <Accent text={l(s.title)} accentClassName="text-brand-400!" />
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
@@ -140,7 +140,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
       {count > 1 && (
         <div className="absolute bottom-[86px] right-0 w-full sm:bottom-32">
           <div className="container-x flex items-center justify-start gap-5 sm:justify-end">
-            <span className="font-display text-sm tabular-nums text-white/80">
+            <span className="font-mono text-[12px] tabular-nums text-white/80">
               <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
             </span>
             <div className="flex gap-1">

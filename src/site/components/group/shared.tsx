@@ -162,7 +162,7 @@ export function GroupFamily({ current }: { current: Division }) {
                     <Img src={d.image} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <div className={cn('text-[11px] font-bold uppercase tracking-[0.18em]', here ? 'text-brand-200' : 'text-muted')}>{here ? `${t(d.type)} · ${t('here')}` : t(d.type)}</div>
+                    <div className={cn('font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]', here ? 'text-brand-400' : 'text-muted')}>{here ? `${t(d.type)} · ${t('here')}` : t(d.type)}</div>
                     <h3 className={cn('display mt-1.5 text-[24px] leading-tight', here ? 'text-white' : 'text-ink')}>{d.name}</h3>
                     <p className={cn('mt-1.5 text-[14px] leading-relaxed', here ? 'text-paper/70' : 'text-muted')}>{t(d.id)}</p>
                     {!here && (
@@ -182,7 +182,7 @@ export function GroupFamily({ current }: { current: Division }) {
                       {body}
                     </div>
                   ) : (
-                    <Link to={d.to} className={cn(cls, 'bg-white ring-1 ring-line hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(28,26,23,0.4)]')}>
+                    <Link to={d.to} className={cn(cls, 'bg-white ring-1 ring-line hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)]')}>
                       {body}
                     </Link>
                   )}
@@ -192,7 +192,7 @@ export function GroupFamily({ current }: { current: Division }) {
           </div>
           <Reveal delay={200}>
             <div className="mt-10 flex flex-wrap items-center gap-2.5 px-2 sm:px-0">
-              <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">{t('more')}</span>
+              <span className="mr-1 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
               {links.map((l) => (
                 <Link
                   key={l.to}

@@ -52,7 +52,7 @@ export default function FrameFinder() {
               </Button>
             </div>
             <div className="relative hidden h-[360px] lg:block" aria-hidden>
-              <div className="absolute right-[34%] top-0 h-[310px] w-[60%] overflow-hidden rounded-[32px] bg-sand-2 shadow-[0_30px_60px_-40px_rgba(28,26,23,0.6)]">
+              <div className="absolute right-[34%] top-0 h-[310px] w-[60%] overflow-hidden rounded-[32px] bg-sand-2 shadow-[0_30px_60px_-40px_rgba(17,17,17,0.6)]">
                 <Img src="/images/lookbook/editorial.webp" eager alt="" className="h-full w-full object-cover" />
               </div>
               <div className="absolute bottom-0 right-0 h-[260px] w-[44%] overflow-hidden rounded-[28px] bg-sand-2 ring-[6px] ring-paper">
@@ -98,7 +98,7 @@ export default function FrameFinder() {
                   <h3 className="display mt-4 text-[24px] leading-tight text-ink">{l(face.label)}</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-muted">{l(face.hint)}</p>
                   <div className="mt-auto pt-5">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">{t('tryShapes')}</div>
+                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('tryShapes')}</div>
                     <ul className="mt-2.5 space-y-2">
                       {g.shapes.map((s) => (
                         <li key={s} className="flex items-center gap-3 text-[13.5px] font-semibold text-ink-soft">
@@ -129,7 +129,7 @@ export default function FrameFinder() {
                 ] as const
               ).map(([n, k, d]) => (
                 <div key={k} className="flex gap-4">
-                  <dt className="display w-14 shrink-0 text-[28px] leading-none text-brand-600 tabular-nums">{n}</dt>
+                  <dt className="display w-14 shrink-0 text-[28px] leading-none text-brand-700 tabular-nums">{n}</dt>
                   <dd>
                     <div className="text-[15px] font-bold text-ink">{t(k)}</div>
                     <p className="mt-0.5 text-[14.5px] leading-relaxed text-muted">{t(d)}</p>
@@ -163,9 +163,9 @@ export default function FrameFinder() {
 
 /** Front view with lens/bridge dimensions + the temple with its printed size. Numbers only — labels are in HTML. */
 function SizeDiagram() {
-  const ink = '#1c1a17';
-  const brand = '#776440';
-  const oak = '#a4774c';
+  const ink = '#111111';
+  const brand = '#a67c00';
+  const oak = '#a67c00';
   return (
     <svg viewBox="0 0 360 230" className="h-auto w-full" role="img" aria-label="52□18 145">
       {/* dimension: lens width */}
@@ -182,7 +182,7 @@ function SizeDiagram() {
       <path d="M58 72C64 68 72 67 80 67" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       {/* temple */}
       <path d="M30 170H300C316 170 326 176 334 190" stroke={ink} strokeWidth="14" strokeLinecap="round" fill="none" />
-      <text x="140" y="170" dominantBaseline="central" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" fill="#f7f3ee">52□18 145</text>
+      <text x="140" y="170" dominantBaseline="central" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" fill="#fafafa">52□18 145</text>
       <path d="M30 202H334M30 196v12M334 196v12" stroke={brand} strokeWidth="1.4" />
       <text x="182" y="222" textAnchor="middle" fontSize="15" fontWeight="700" fill={brand}>145</text>
     </svg>

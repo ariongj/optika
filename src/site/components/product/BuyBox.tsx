@@ -116,7 +116,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
   if (priceOnRequest(p)) {
     return (
       <div className="mt-6">
-        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-oak">{t('sg_eyebrow')}</div>
+        <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('sg_eyebrow')}</div>
         <Price product={p} size="xl" className="mt-2" />
         <div className="mt-2 text-[12.5px] text-muted">{t('sg_priceNote')}</div>
       </div>
@@ -126,7 +126,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
   if (p.quoteOnly) {
     return (
       <div className="mt-6">
-        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-oak">{t('quoteOnly')}</div>
+        <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('quoteOnly')}</div>
         <Price product={p} size="xl" className="mt-2" />
         <div className="mt-2 text-[12.5px] text-muted">{t('vatIncl')}</div>
       </div>
@@ -164,7 +164,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
   const low = !toOrder && p.stock <= 5;
   if (priceOnRequest(p))
     return (
-      <div className="mt-5 flex items-center gap-2 text-[13.5px] font-semibold text-oak">
+      <div className="mt-5 flex items-center gap-2 text-[13.5px] font-semibold text-brand-700">
         <CalendarCheck className="h-4 w-4 shrink-0" />
         {t('sg_stock')}
       </div>
@@ -172,7 +172,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
   return (
     <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px] font-semibold">
       {toOrder ? (
-        <span className="inline-flex items-center gap-2 text-oak">
+        <span className="inline-flex items-center gap-2 text-brand-700">
           <FlaskConical className="h-4 w-4" />
           {isLensPackage(p) ? t('lensDays', { days: labDays(p) }) : t('madeToOrder', { days })}
         </span>
@@ -222,7 +222,7 @@ function RxNote({ cfg, onBook }: { cfg: Configurator; onBook: () => void }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="text-[14.5px] font-bold text-ink">{t('rxTitle')}</span>
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-oak">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand-700">
                   <Clock className="h-3.5 w-3.5" /> {t('rxDays', { days })}
                 </span>
               </div>
@@ -231,7 +231,7 @@ function RxNote({ cfg, onBook }: { cfg: Configurator; onBook: () => void }) {
                 <button
                   type="button"
                   onClick={onBook}
-                  className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper transition-colors hover:bg-brand-700"
+                  className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper transition-colors hover:bg-ink-soft"
                 >
                   <CalendarCheck className="h-4 w-4" /> {t('rxBook')}
                 </button>
@@ -270,7 +270,7 @@ function CareCard({ cfg }: { cfg: Configurator }) {
         aria-hidden
         className={cn(
           'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-600/20',
-          on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink/25 bg-white',
+          on ? 'border-ink bg-ink text-paper' : 'border-ink/25 bg-white',
         )}
       >
         <Check className={cn('h-3.5 w-3.5 transition-transform', on ? 'scale-100' : 'scale-0')} strokeWidth={3} />
@@ -323,10 +323,10 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
   };
 
   return (
-    <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(28,26,23,0.55)] sm:p-6">
+    <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-paper/55">{t('total')}</div>
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('total')}</div>
           <div className="mt-1.5 text-[13px] leading-snug text-paper/70">
             <div className="tabular-nums">{qtyText}</div>
             <AnimatePresence initial={false}>
@@ -344,7 +344,7 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
         <button
           type="button"
           onClick={add}
-          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-4 text-[15.5px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] min-[360px]:px-6"
+          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {justAdded ? (
@@ -366,7 +366,7 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
           title={t('tryOnHint')}
           className="group mt-3 flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/15 px-5 py-2 text-[14px] font-semibold text-paper/90 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
         >
-          <ScanFace className="h-[18px] w-[18px] text-brand-200 transition-transform group-hover:scale-110" />
+          <ScanFace className="h-[18px] w-[18px] text-brand-400 transition-transform group-hover:scale-110" />
           {t('tryOn')}
         </Link>
       )}
@@ -391,7 +391,7 @@ export function WishButton({ productId, tone = 'dark', className }: { productId:
       className={cn(
         'grid h-14 w-14 shrink-0 place-items-center rounded-full transition-all duration-200 active:scale-95',
         tone === 'dark' ? 'bg-white/10 text-white hover:bg-white/20' : 'border border-line bg-white text-ink hover:border-ink/30',
-        wish && (tone === 'dark' ? 'bg-white text-brand-600 hover:bg-white' : 'border-brand-200 bg-brand-50 text-brand-600'),
+        wish && (tone === 'dark' ? 'bg-white text-brand-700 hover:bg-white' : 'border-brand-200 bg-brand-50 text-brand-700'),
         className,
       )}
     >
@@ -412,13 +412,13 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
   return (
     <div className="space-y-6">
       <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} />
-      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(28,26,23,0.55)] sm:p-6">
-        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200">{t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}</div>
+      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
+        <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('quoteLead')}</p>
         <ol className="mt-5 space-y-3">
           {steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-[14px] font-semibold">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold tabular-nums text-brand-200">{i + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold tabular-nums text-brand-400">{i + 1}</span>
               {s}
             </li>
           ))}
@@ -427,7 +427,7 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
           <button
             type="button"
             onClick={onQuote}
-            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 text-[15.5px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
+            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 text-[15.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
           >
             <FileText className="h-5 w-5" /> {t('quoteTitle')}
           </button>
@@ -450,13 +450,13 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
   return (
     <div className="space-y-6">
       <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} onRequest />
-      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(28,26,23,0.55)] sm:p-6">
-        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200">{t('sg_eyebrow')}</div>
+      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
+        <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('sg_eyebrow')}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('sg_lead')}</p>
         <ol className="mt-5 space-y-3">
           {steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-[14px] font-semibold">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold tabular-nums text-brand-200">{i + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-bold tabular-nums text-brand-400">{i + 1}</span>
               {s}
             </li>
           ))}
@@ -465,7 +465,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
           <button
             type="button"
             onClick={onRequest}
-            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-[14px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
+            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
           >
             {/* the narrowest phones get the short wording, so the label is never cut */}
             <Send className="hidden h-5 w-5 shrink-0 min-[380px]:block" /> <span className="truncate min-[350px]:hidden">{t('sg_requestShort')}</span>
@@ -477,7 +477,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
           to="/rezervo?sherbimi=sv-smart"
           className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-2 text-center text-[14px] font-semibold text-paper/90 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
         >
-          <CalendarCheck className="h-4 w-4 shrink-0 text-brand-200" /> {t('sg_book')}
+          <CalendarCheck className="h-4 w-4 shrink-0 text-brand-400" /> {t('sg_book')}
         </Link>
         <Link to="/syze-inteligjente" className="group mt-4 flex min-h-10 items-center justify-center gap-1.5 text-[13px] font-semibold text-paper/70 hover:text-white">
           {t('sg_guide')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

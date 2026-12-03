@@ -3,7 +3,7 @@ import { defineDict } from '@/i18n';
 /**
  * /syze-inteligjente — smart glasses landing page (v2, dark launch page). Honesty rules: only the facts already in the
  * catalogue (Ray-Ban Meta Gen 3, Ray-Ban Meta Audio, Oakley Meta HSTN, Meta Ray-Ban Display), no prices, no dealer
- * claims, everything model-dependent hedged ("sipas modelit"). HUD labels are shown in IBM Plex Mono, upper case.
+ * claims, everything model-dependent hedged ("sipas modelit"). HUD labels are shown in JetBrains Mono, upper case.
  */
 export const SG = defineDict({
   me: {

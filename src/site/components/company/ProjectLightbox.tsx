@@ -149,13 +149,13 @@ export function ProjectLightbox({
               <h2 className="display mt-4 text-[30px] leading-[1.06] text-ink sm:text-[38px]">{l(p.title)}</h2>
               <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5">
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('location')}</dt>
+                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('location')}</dt>
                   <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
                     <MapPin className="h-4 w-4 text-brand-600" /> {p.location || '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('year')}</dt>
+                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('year')}</dt>
                   <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
                     <CalendarDays className="h-4 w-4 text-brand-600" /> {p.year}
                   </dd>
@@ -191,7 +191,7 @@ export function ProjectLightbox({
             {n > 1 && (
               <div className="mt-auto pt-8">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('more')}</span>
+                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
                   <span className="hidden text-[12px] text-muted lg:inline">{t('keys')}</span>
                 </div>
                 <div ref={strip} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">

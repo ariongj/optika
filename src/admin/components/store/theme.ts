@@ -26,9 +26,13 @@ export interface StoreTheme {
   domain: { name: string; checkedAt?: string };
 }
 
+/** Range of the header logo's height, px (the horizontal lock-up is 5.7 times as wide as it is tall). */
+export const LOGO_MIN = 22;
+export const LOGO_MAX = 40;
+
 export const DEFAULT_THEME = (phone = '+383 43 777 667'): StoreTheme => ({
   logo: 'full',
-  logoSize: 44,
+  logoSize: 30,
   font: 'classic',
   density: 'comfortable',
   shareImage: '/images/hero/optical.webp',
@@ -53,6 +57,8 @@ export function readTheme(settings: Settings): StoreTheme {
   return {
     ...base,
     ...t,
+    // themes saved before the 2026 lock-up measured a much taller logo
+    logoSize: t.logoSize && t.logoSize <= LOGO_MAX ? t.logoSize : base.logoSize,
     maintenance: { ...base.maintenance, ...t.maintenance, message: { ...base.maintenance.message, ...t.maintenance?.message } },
     slideshow: { ...base.slideshow, ...t.slideshow },
     domain: { ...base.domain, ...t.domain },
@@ -81,49 +87,41 @@ export const normHex = (v: string) => {
   return h.length === 4 ? `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}` : h;
 };
 
-/** WCAG contrast of white text on the colour (buttons are white on brand-600). */
-export function whiteContrast(hex: string) {
-  const v = normHex(hex).slice(1);
-  const ch = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-  return 1.05 / (lum + 0.05);
-}
-
 /* ------------------------------------------------------------------ */
 /* Storefront preview inside the neutral CMS                           */
 /* ------------------------------------------------------------------ */
-/** The warm storefront tokens (src/index.css) — the admin remaps them to greys, a preview restores them locally. */
-const WARM_TOKENS: Record<string, string> = {
-  '--color-ink': '#1c1a17',
-  '--color-ink-soft': '#3a3631',
-  '--color-muted': '#6f675e',
-  '--color-paper': '#f7f3ee',
-  '--color-sand': '#efe7dc',
-  '--color-sand-2': '#e6dccd',
-  '--color-line': '#e3d9cc',
-  '--color-canvas': '#f3f0eb',
+/** The storefront tokens (src/styles/app.css) — the admin remaps them to greys, a preview restores them locally. */
+const STORE_TOKENS: Record<string, string> = {
+  '--color-ink': '#111111',
+  '--color-ink-soft': '#2b2b2b',
+  '--color-muted': '#666666',
+  '--color-paper': '#fafafa',
+  '--color-sand': '#f2f2f2',
+  '--color-sand-2': '#e9e9e9',
+  '--color-line': '#e5e5e5',
+  '--color-canvas': '#f2f2f2',
 };
 
 /** Inline style that makes a subtree look like the public site (brand scale + warm tokens). */
 export function storefrontVars(brand: string): CSSProperties {
-  return { ...brandVars(isHex(brand) ? brand : DEFAULT_BRAND), ...(WARM_TOKENS as CSSProperties) };
+  return { ...brandVars(isHex(brand) ? brand : DEFAULT_BRAND), ...(STORE_TOKENS as CSSProperties) };
 }
 
 export const FONT_PAIRS: Record<FontPair, { heading: CSSProperties; body: CSSProperties; label: string }> = {
   classic: {
-    heading: { fontFamily: 'var(--font-display)', fontWeight: 400, letterSpacing: '-0.02em' },
+    heading: { fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.035em' },
     body: { fontFamily: 'var(--font-sans)' },
-    label: 'Fraunces + Manrope',
+    label: 'Montserrat Bold',
   },
   modern: {
-    heading: { fontFamily: 'var(--font-sans)', fontWeight: 750, letterSpacing: '-0.035em' },
+    heading: { fontFamily: 'var(--font-sans)', fontWeight: 600, letterSpacing: '-0.03em' },
     body: { fontFamily: 'var(--font-sans)' },
-    label: 'Manrope',
+    label: 'Montserrat SemiBold',
   },
   elegant: {
-    heading: { fontFamily: 'var(--font-display)', fontWeight: 330, letterSpacing: '-0.025em' },
-    body: { fontFamily: 'var(--font-display)', letterSpacing: '0.005em' },
-    label: 'Fraunces',
+    heading: { fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.025em' },
+    body: { fontFamily: 'var(--font-sans)' },
+    label: 'Montserrat Medium',
   },
 };
 
@@ -134,5 +132,5 @@ export const DENSITY: Record<Density, { pad: number; gap: number; radius: number
   airy: { pad: 28, gap: 16, radius: 18, scale: 1.14 },
 };
 
-/** "Shihni ndryshe. Jini vetvetja." → "Shihni ndryshe. Jini *vetvetja.*" (last word in the italic brand serif). */
+/** "Shihni ndryshe. Jini vetvetja." → "Shihni ndryshe. Jini *vetvetja.*" (last word in the lighter accent weight). */
 export const accentLast = (text: string) => (text.includes('*') ? text : text.replace(/(\S+)\s*$/, '*$1*'));

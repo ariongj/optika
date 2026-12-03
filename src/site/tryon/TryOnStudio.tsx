@@ -76,7 +76,7 @@ const MODES: { id: Mode; icon: typeof Video; key: 'modeLive' | 'modePhoto' | 'mo
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO = 12 * 1024 * 1024;
-const VIEWER_BG = 'radial-gradient(120% 90% at 50% 38%, #4b453d 0%, #2d2925 42%, #1c1a17 78%)';
+const VIEWER_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
 /** detectForVideo failures in a row before the tracker is re-created on the CPU. */
 const MAX_DETECT_ERRORS = 3;
 /** A GPU tracker that sees no face for this long while the video plays is treated as broken. */
@@ -131,14 +131,14 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, s: num
   ctx.fillRect(0, h - 90 * s, w, 90 * s);
   ctx.fillStyle = '#fff';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `600 ${15 * s}px "Manrope Variable", Manrope, system-ui, sans-serif`;
+  ctx.font = `600 ${15 * s}px "Montserrat Variable", Montserrat, system-ui, sans-serif`;
   ctx.fillText(title, 18 * s, h - 36 * s);
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.font = `500 ${12 * s}px "Manrope Variable", Manrope, system-ui, sans-serif`;
+  ctx.font = `500 ${12 * s}px "Montserrat Variable", Montserrat, system-ui, sans-serif`;
   ctx.fillText(sub, 18 * s, h - 17 * s);
   ctx.textAlign = 'right';
-  ctx.font = `italic 400 ${15 * s}px "Fraunces Variable", Fraunces, Georgia, serif`;
-  ctx.fillText('Miftari Vision', w - 18 * s, h - 17 * s);
+  ctx.font = `700 ${13 * s}px "Montserrat Variable", Montserrat, system-ui, sans-serif`;
+  ctx.fillText('MIFTARI VISION', w - 18 * s, h - 17 * s);
   ctx.textAlign = 'left';
 }
 
@@ -957,14 +957,14 @@ export function TryOnStudio() {
     c.height = Math.round(H * s);
     const ctx = c.getContext('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#1c1a17';
+    ctx.fillStyle = '#111111';
     ctx.fillRect(0, 0, c.width, c.height);
     const m = modeRef.current;
     if (m === 'viewer') {
       const g = ctx.createRadialGradient(c.width / 2, c.height * 0.38, 0, c.width / 2, c.height * 0.38, Math.max(c.width, c.height) * 0.7);
-      g.addColorStop(0, '#4b453d');
-      g.addColorStop(0.55, '#2d2925');
-      g.addColorStop(1, '#1c1a17');
+      g.addColorStop(0, '#2b2b2b');
+      g.addColorStop(0.55, '#1a1a1a');
+      g.addColorStop(1, '#111111');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
     }
@@ -1028,7 +1028,7 @@ export function TryOnStudio() {
     c.height = h;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#f7f3ee';
+    ctx.fillStyle = '#fafafa';
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(ia, 0, 0, wa, h);
     ctx.drawImage(ib, wa + gap, 0, wb, h);
@@ -1260,7 +1260,7 @@ export function TryOnStudio() {
       data-delegate={delegate ?? undefined}
       data-status={status}
       className={cn(
-        'relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(28,26,23,0.9)] outline-none',
+        'relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] outline-none',
         // phones: a tall, nearly full-bleed camera view; tablets 4:3; desktop 16:10
         '-mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]',
         mode === 'viewer' && 'cursor-grab touch-pan-y active:cursor-grabbing',
@@ -1431,7 +1431,7 @@ export function TryOnStudio() {
   );
 
   const round = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white/60 text-ink transition hover:border-ink/35 hover:bg-white active:scale-95';
-  const buyCls = 'inline-flex h-12 min-w-0 flex-1 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-600 px-4 text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition hover:bg-brand-700 active:scale-[0.98]';
+  const buyCls = 'inline-flex h-12 min-w-0 flex-1 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-600 px-4 text-[14.5px] font-semibold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition hover:bg-brand-500 active:scale-[0.98]';
   const disclosureRows: { icon: ReactNode; title: string; sub: string; body: ReactNode }[] = [
     {
       icon: <SlidersHorizontal className="h-4 w-4" />,
@@ -1591,7 +1591,7 @@ export function TryOnStudio() {
 
             <div className="mt-6 border-t border-line pt-5">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft">{t('measurements')}</span>
+                <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('measurements')}</span>
                 <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{t('approx')}</span>
               </div>
               <MeasureTiles dims={dims} />

@@ -343,14 +343,14 @@ export function MeasureForm({
             {exam && (
               <div className="sm:col-span-2">
                 <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{f('rx')}</span>
-                <div className="inline-flex flex-wrap gap-1 rounded-full bg-paper p-1 ring-1 ring-line">
+                <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-paper p-1 ring-1 ring-line">
                   {(['yes', 'no'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       aria-pressed={form.rx === v}
                       onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))}
-                      className={cn('min-h-10 rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
+                      className={cn('min-h-10 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
                     >
                       {f(v === 'yes' ? 'rx_yes' : 'rx_no')}
                     </button>

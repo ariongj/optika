@@ -42,7 +42,7 @@ export default function RouteError() {
     <main className="grid min-h-svh place-items-center bg-paper px-5 py-16 text-ink">
       <div className="w-full max-w-md text-center">
         <a href={href('/')} className="inline-block" aria-label={t('home')}>
-          <Logo className="mx-auto h-12" />
+          <Logo className="mx-auto h-10 max-w-full" />
         </a>
         <h1 className="display mt-10 text-[34px] leading-tight sm:text-[42px]">{t('title')}</h1>
         <p className="mx-auto mt-4 max-w-sm text-[15.5px] leading-relaxed text-muted">{t('text')}</p>
@@ -51,7 +51,7 @@ export default function RouteError() {
           <button
             type="button"
             onClick={() => location.reload()}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 px-6 text-[15px] font-semibold text-on-brand transition-colors hover:bg-brand-500"
           >
             <RotateCw className="h-4 w-4" /> {t('reload')}
           </button>

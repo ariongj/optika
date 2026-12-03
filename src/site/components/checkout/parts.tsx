@@ -60,7 +60,7 @@ export function CheckoutSteps({ current, className }: { current: 0 | 1 | 2 | 3 |
               className={cn(
                 'grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold transition-colors duration-300',
                 done && 'bg-ink text-paper',
-                active && 'bg-brand-600 text-white ring-4 ring-brand-600/15',
+                active && 'bg-brand-600 text-on-brand ring-4 ring-brand-600/15',
                 !done && !active && 'border border-ink/20 bg-white text-muted',
               )}
             >
@@ -450,7 +450,7 @@ export function TrustNotes({ className, compact }: { className?: string; compact
     <ul className={cn('space-y-3.5', className)}>
       {items.map(({ icon: Icon, title, text }) => (
         <li key={title} className="flex items-start gap-3">
-          <span className={cn('grid shrink-0 place-items-center rounded-xl bg-white text-brand-600 ring-1 ring-line', compact ? 'h-8 w-8' : 'h-10 w-10')}>
+          <span className={cn('grid shrink-0 place-items-center rounded-xl bg-white text-brand-700 ring-1 ring-line', compact ? 'h-8 w-8' : 'h-10 w-10')}>
             <Icon className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} />
           </span>
           <span className="min-w-0 pt-0.5">

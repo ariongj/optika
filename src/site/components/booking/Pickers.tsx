@@ -65,7 +65,7 @@ export function ServicePicker({ services, value, onChange, ctx }: { services: Se
                 {img ? (
                   <Img src={img} small alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="grid h-full w-full place-items-center text-brand-600">
+                  <span className="grid h-full w-full place-items-center text-brand-700">
                     <Eye className="h-6 w-6" strokeWidth={1.6} />
                   </span>
                 )}
@@ -137,18 +137,18 @@ export function DayPicker({ days, value, onChange, now }: { days: DayInfo[]; val
               className={cn(
                 'relative flex w-[76px] shrink-0 snap-start flex-col items-center rounded-2xl border px-1.5 pb-2.5 pt-2 text-center transition-[border-color,background-color,box-shadow] sm:w-auto',
                 off ? 'cursor-not-allowed border-dashed border-line bg-paper/60 text-muted' : 'cursor-pointer',
-                on ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-14px_rgba(28,26,23,0.7)]' : !off && 'border-line bg-white text-ink hover:border-ink/35',
+                on ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-14px_rgba(17,17,17,0.7)]' : !off && 'border-line bg-white text-ink hover:border-ink/35',
                 focusRing,
               )}
             >
               <input type="radio" name="bk-day" value={d.key} checked={on} disabled={off} onChange={() => onChange(d.key)} className="sr-only" aria-label={full} />
-              <span className={cn('max-w-full truncate text-[11px] font-bold uppercase tracking-[0.08em]', on ? 'text-paper/70' : 'text-muted')}>{relative}</span>
+              <span className={cn('max-w-full truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em]', on ? 'text-paper/70' : 'text-muted')}>{relative}</span>
               <span className={cn('display mt-0.5 text-[26px] leading-none', off && !on && 'text-muted/70')}>{d.date.getDate()}</span>
               <span className={cn('mt-0.5 text-[11px]', on ? 'text-paper/70' : 'text-muted')}>{date(d.date, lang, { month: 'short' })}</span>
               <span
                 className={cn(
                   'mt-1.5 line-clamp-1 max-w-full text-[10.5px] font-semibold leading-tight',
-                  on ? 'text-brand-200' : off ? 'text-muted/80' : 'text-emerald-700',
+                  on ? 'text-brand-400' : off ? 'text-muted/80' : 'text-emerald-700',
                 )}
               >
                 {status}
@@ -223,7 +223,7 @@ export function TimePicker({
       <div className="space-y-5">
         {groups.map((g) => (
           <div key={g.key}>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{t(g.key)}</div>
+            <div className="mb-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t(g.key)}</div>
             <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5 xl:grid-cols-6">
               {g.slots.map((s) => (
                 <SlotButton key={s.start} slot={s} on={s.start === value} onChange={onChange} />
@@ -246,7 +246,7 @@ function SlotButton({ slot, on, onChange }: { slot: DaySlot; on: boolean; onChan
       className={cn(
         'relative grid h-11 place-items-center rounded-xl border text-[14.5px] font-semibold tabular-nums transition-[border-color,background-color,color,box-shadow]',
         !free ? 'cursor-not-allowed border-transparent bg-paper text-muted/60 line-through decoration-muted/40' : 'cursor-pointer',
-        on ? 'border-brand-600 bg-brand-600 text-white shadow-[0_10px_22px_-12px_var(--color-brand-700)]' : free && 'border-line bg-white text-ink hover:border-ink/35',
+        on ? 'border-ink bg-ink text-paper shadow-[0_10px_22px_-12px_rgb(17 17 17/0.6)]' : free && 'border-line bg-white text-ink hover:border-ink/35',
         focusRing,
       )}
       title={free ? undefined : t('taken')}
@@ -279,7 +279,7 @@ export function NoSlots({ onNext, canNext }: { onNext: () => void; canNext: bool
           <Phone className="h-4 w-4" /> {settings.phone}
         </a>
         {wa && (
-          <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#04210f] transition hover:brightness-95">
+          <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#111111] transition hover:brightness-95">
             <WhatsAppIcon className="h-4 w-4" /> {t('whatsapp')}
           </a>
         )}

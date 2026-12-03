@@ -143,7 +143,7 @@ export function AnnouncementsSection({ s, set }: SectionProps) {
 /* ------------------------------------------------------------------ */
 /* Izgled                                                              */
 /* ------------------------------------------------------------------ */
-export const DEFAULT_BRAND = '#776440';
+export const DEFAULT_BRAND = '#a67c00';
 
 const PRESETS: { hex: string; key: Key }[] = [
   { hex: DEFAULT_BRAND, key: 'preset_brand' },
@@ -158,10 +158,10 @@ const normHex = (v: string) => {
   const h = v.trim().replace(/^#?/, '#').toLowerCase();
   return h.length === 4 ? `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}` : h;
 };
-/** Accepts "2c4a3a" as well as "#2c4a3a". */
+/** Accepts "a67c00" as well as "#a67c00". */
 const withHash = (v: string) => v.trim().replace(/^#?/, '#');
 
-/** "Sve za vaš dom" → "Sve za vaš *dom*" (last word in the italic brand serif). */
+/** "Sve za vaš dom" → "Sve za vaš *dom*" (last word in the lighter accent weight). */
 const accentLast = (text: string) => (text.includes('*') ? text : text.replace(/(\S+)\s*$/, '*$1*'));
 
 export function AppearanceSection({ s, set, savedBrand }: SectionProps & { savedBrand: string }) {
@@ -254,9 +254,9 @@ export function AppearanceSection({ s, set, savedBrand }: SectionProps & { saved
         </div>
 
         {/* Live sample of the storefront in the chosen colour */}
-        <div aria-hidden className="pointer-events-none select-none self-start overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_12px_32px_-20px_rgb(28_26_23/0.35)]">
+        <div aria-hidden className="pointer-events-none select-none self-start overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_12px_32px_-20px_rgb(17_17_17/0.35)]">
           <div className="flex items-center justify-between border-b border-line/70 bg-white px-4 py-2.5">
-            <Logo className="h-8!" />
+            <Logo className="h-6!" />
             <span className="flex gap-1">
               <span className="h-1.5 w-5 rounded-full bg-ink/10" />
               <span className="h-1.5 w-5 rounded-full bg-ink/10" />

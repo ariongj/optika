@@ -7,7 +7,7 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { cn } from '@/lib/utils';
 
-/** Eyebrow + serif title (supports *accent*) + optional subtitle and action. */
+/** Eyebrow + title (supports *accent*) + optional subtitle and action. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -28,9 +28,9 @@ export function SectionHeading({
   return (
     <div className={cn('flex flex-col gap-6', align === 'center' ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between', className)}>
       <div className={cn('max-w-2xl', align === 'center' && 'mx-auto')}>
-        {eyebrow && <div className={cn('eyebrow mb-3', tone === 'light' && 'text-brand-200')}>{eyebrow}</div>}
+        {eyebrow && <div className={cn('eyebrow mb-3', tone === 'light' && 'eyebrow-dark')}>{eyebrow}</div>}
         <h2 className={cn('display text-[34px] leading-[1.05] sm:text-5xl', tone === 'light' ? 'text-white' : 'text-ink')}>
-          <Accent text={title} accentClassName={tone === 'light' ? 'text-brand-200!' : undefined} />
+          <Accent text={title} accentClassName={tone === 'light' ? 'text-brand-400!' : undefined} />
         </h2>
         {subtitle && <p className={cn('mt-4 text-[16px] leading-relaxed', tone === 'light' ? 'text-paper/70' : 'text-muted')}>{subtitle}</p>}
       </div>
@@ -79,9 +79,9 @@ export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: 
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-ink/20" />
         <div className="container-x pb-14 pt-16 sm:pb-20 sm:pt-24">
           {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
-          {eyebrow && <div className="eyebrow mb-3 mt-8 text-brand-200">{eyebrow}</div>}
+          {eyebrow && <div className="eyebrow mb-3 mt-8 eyebrow-dark">{eyebrow}</div>}
           <h1 className={cn('display max-w-3xl text-[42px] leading-[1.02] text-white sm:text-6xl', !eyebrow && 'mt-8')}>
-            <Accent text={title} accentClassName="text-brand-200!" />
+            <Accent text={title} accentClassName="text-brand-400!" />
           </h1>
           {subtitle && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-paper/75">{subtitle}</p>}
           {children}

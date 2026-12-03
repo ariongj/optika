@@ -36,7 +36,7 @@ export function StageCard({
     <div className="no-scrollbar absolute inset-0 z-10 flex overflow-y-auto p-3 pb-16 pt-16 sm:p-8 sm:pt-20">
       {/* m-auto centres the card but, unlike place-items, never pushes a tall card out of reach above the top */}
       <div className="m-auto w-full max-w-[380px] motion-safe:animate-fade-up rounded-3xl bg-ink/60 p-5 text-center text-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/12 backdrop-blur-xl sm:p-8">
-        <span className={cn('mx-auto grid h-11 w-11 place-items-center rounded-2xl sm:h-14 sm:w-14', tone === 'alert' ? 'bg-amber-400/15 text-amber-200' : 'bg-white/10 text-brand-200')}>{icon}</span>
+        <span className={cn('mx-auto grid h-11 w-11 place-items-center rounded-2xl sm:h-14 sm:w-14', tone === 'alert' ? 'bg-amber-400/15 text-amber-200' : 'bg-white/10 text-brand-400')}>{icon}</span>
         <h2 className="display mt-3 text-[22px] leading-[1.12] sm:mt-5 sm:text-[28px]">{title}</h2>
         {text && <p className="mt-2 text-[13.5px] leading-relaxed text-white/70 sm:mt-2.5 sm:text-[14px]">{text}</p>}
         {detail && (
@@ -444,7 +444,7 @@ export function ControlCard({ title, onReset, resetLabel, children }: { title: s
   return (
     <div className="rounded-3xl bg-white p-4 ring-1 ring-line sm:px-6 sm:py-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft">{title}</span>
+        <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{title}</span>
         {onReset && <ResetButton onClick={onReset} label={resetLabel} />}
       </div>
       <div className="mt-2">{children}</div>
@@ -523,7 +523,7 @@ export function StepsList() {
     <ol className="space-y-3">
       {TRY_STEPS.map(({ icon: Icon, title, text }, i) => (
         <li key={title} className="flex gap-3">
-          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ink text-paper">
             <Icon className="h-4 w-4" />
             <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-paper text-[10px] font-bold text-brand-700 ring-1 ring-line">{i + 1}</span>
           </span>

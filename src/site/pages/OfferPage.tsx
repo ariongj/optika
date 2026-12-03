@@ -49,7 +49,7 @@ export default function OfferPage() {
         <div className="border-b border-ink/10 bg-ink text-paper">
           <div className="container-x flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-[13px]">
             <span className="inline-flex items-center gap-2 font-bold">
-              <Eye className="h-4 w-4 text-brand-200" />
+              <Eye className="h-4 w-4 text-brand-400" />
               {t('preview')}
             </span>
             <span className="text-paper/70">{t('previewText', { state: t(`st_${state}` as OTKey) })}</span>

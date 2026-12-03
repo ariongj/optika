@@ -80,7 +80,7 @@ export default function SmartGlasses() {
   }, [count]);
 
   return (
-    <div ref={page} className="sg-page bg-[#07090a] text-white">
+    <div ref={page} className="sg-page bg-[#0d0d0d] text-white">
       <SmartHero onReady={heroReady} />
       {[
         <SmartSpecs key="specs" />,

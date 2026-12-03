@@ -6,7 +6,7 @@ import { defineDict } from '@/i18n';
  */
 export const LB = defineDict({
   me: {
-    eyebrow: 'Optical Lab · Miftari Vision Group',
+    eyebrow: 'Optical Lab · B2B',
     title: 'Vaš recept. *Naša preciznost.*',
     subtitle: 'Optical Lab spaja recept, mere i okvir u jedan proces: izradu, centriranje, montažu i završnu proveru — za naše kupce i za optike na Kosovu i u EU.',
     ctaPartner: 'Postanite partner',
@@ -123,7 +123,7 @@ export const LB = defineDict({
     a6: 'Ovaj deo je za poslovnu saradnju. Za lične naočare izaberite sočiva u prodavnici ili zakažite pregled vida — vaša sočiva se izrađuju upravo u ovoj laboratoriji.',
   },
   sq: {
-    eyebrow: 'Optical Lab · Miftari Vision Group',
+    eyebrow: 'Optical Lab · B2B',
     title: 'Receta juaj. *Precizioni ynë.*',
     subtitle: 'Optical Lab lidh recetën, matjet dhe kornizën në një proces të vetëm: përgatitje, centrim, montim dhe kontroll përfundimtar — për klientët tanë dhe për optika në Kosovë e në BE.',
     ctaPartner: 'Bëhuni partner',
@@ -240,7 +240,7 @@ export const LB = defineDict({
     a6: 'Kjo pjesë është për bashkëpunim mes bizneseve. Për syze personale, zgjidhni lentet në dyqan ose rezervoni kontrollin e syve — lentet tuaja punohen pikërisht në këtë laborator.',
   },
   en: {
-    eyebrow: 'Optical Lab · Miftari Vision Group',
+    eyebrow: 'Optical Lab · B2B',
     title: 'Your prescription. *Our precision.*',
     subtitle: 'Optical Lab brings prescription, measurements and frame together in one process: surfacing, centring, mounting and a final check — for our own clients and for opticians in Kosovo and the EU.',
     ctaPartner: 'Become a partner',

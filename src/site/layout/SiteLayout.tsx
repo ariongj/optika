@@ -4,7 +4,7 @@ import { Link, slashed } from '@/lib/router-links';
 import { scrollToSection } from '@/lib/utils';
 import { Construction, LayoutDashboard, MessageCircle, Phone } from 'lucide-react';
 import { readTheme } from '@/admin/components/store/theme';
-import { Logo } from '@/components/brand/Logo';
+import { LogoStacked } from '@/components/brand/Logo';
 import { waDigits } from '@/lib/format';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -64,11 +64,11 @@ function DemoBadge() {
       aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`}
       className={`group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 z-30 ${compact ? 'hidden min-[1400px]:flex' : tryOn ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink sm:left-4 sm:pr-4`}
     >
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-600 sm:h-7 sm:w-7">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-brand-400 sm:h-7 sm:w-7">
         <LayoutDashboard className="h-3.5 w-3.5" />
       </span>
       <span className={compact ? 'hidden group-hover:inline group-focus-visible:inline' : 'hidden sm:inline'}>{t('demoBanner')}</span>
-      <span className={`hidden text-brand-200 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline'}`}>{t('demoBannerCta')} →</span>
+      <span className={`hidden text-brand-400 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline'}`}>{t('demoBannerCta')} →</span>
     </Link>
   );
 }
@@ -86,11 +86,11 @@ function MaintenancePage() {
   return (
     <main className="grid min-h-[100svh] place-items-center bg-paper px-5 py-16 text-center">
       <div className="max-w-[460px]">
-        <Logo className="mx-auto h-11 w-auto" />
+        <LogoStacked className="mx-auto h-24 w-auto" />
         <span className="mx-auto mt-10 grid h-12 w-12 place-items-center rounded-full bg-amber-100 text-amber-800">
           <Construction className="h-5 w-5" />
         </span>
-        <h1 className="mt-5 font-display text-[clamp(28px,6vw,40px)] font-semibold leading-tight text-ink">{t('maintTitle')}</h1>
+        <h1 className="mt-5 font-display text-[clamp(28px,6vw,40px)] font-bold leading-tight tracking-[-0.03em] text-ink">{t('maintTitle')}</h1>
         {message && <p className="mt-3 text-[15.5px] leading-relaxed text-ink-soft">{message}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {settings.phone && (
@@ -206,7 +206,7 @@ export function SiteLayout() {
     <div className="flex min-h-screen flex-col">
       {maintenance && <MaintenanceNotice />}
       <Header transparentTop={(isHome && heroFirst) || darkPage} dark={darkPage} />
-      <main className={darkPage ? 'flex-1 bg-[#07090a]' : 'flex-1'}>
+      <main className={darkPage ? 'flex-1 bg-[#0d0d0d]' : 'flex-1'}>
         <Suspense fallback={<PageLoading />}>
           <Outlet />
         </Suspense>

@@ -861,7 +861,7 @@ export default function Checkout() {
                           <p className="mt-1 text-[13px] leading-relaxed text-muted">{t('cardPanelText', { company: settings.companyName })}</p>
                           <div className="mt-3 flex flex-wrap items-center gap-3">
                             <CardBrands />
-                            <span className="inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.12em] text-muted">
+                            <span className="inline-flex items-center gap-1 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                               <Lock className="h-3 w-3" /> 3-D Secure
                             </span>
                           </div>

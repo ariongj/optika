@@ -11,7 +11,7 @@ export function NotFoundBlock({ icon, eyebrow, title, text, actions, children }:
           404
         </div>
         <div className="relative">
-          <span className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-brand-600 text-white shadow-[0_18px_40px_-18px_var(--color-brand-700)]">{icon}</span>
+          <span className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-ink text-paper shadow-[0_18px_40px_-18px_rgb(17 17 17/0.6)]">{icon}</span>
           <div className="eyebrow mt-7">{eyebrow}</div>
           <h1 className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[52px]">
             <Accent text={title} />

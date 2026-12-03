@@ -64,10 +64,10 @@ const T = defineDict({
 /** Editorial typography on top of `.prose-cms`: lead paragraph with drop cap, larger headings, tip-style quotes. */
 const ARTICLE = cn(
   'text-[17px] sm:text-[18px]',
-  '[&_p]:leading-[1.8] [&_li]:leading-[1.7] [&_ul]:space-y-2 [&_li::marker]:text-brand-600',
+  '[&_p]:leading-[1.8] [&_li]:leading-[1.7] [&_ul]:space-y-2 [&_li::marker]:text-brand-700',
   '[&_h2]:mt-12 [&_h2]:scroll-mt-28 [&_h2]:text-[28px] [&_h2]:leading-tight sm:[&_h2]:text-[32px]',
   '[&>p:first-child]:mt-0 [&>p:first-child]:text-[19px] [&>p:first-child]:text-ink sm:[&>p:first-child]:text-[21px] [&>p:first-child]:leading-[1.7]',
-  '[&>p:first-child::first-letter]:float-left [&>p:first-child::first-letter]:mr-3 [&>p:first-child::first-letter]:mt-[6px] [&>p:first-child::first-letter]:font-display [&>p:first-child::first-letter]:text-[74px] [&>p:first-child::first-letter]:leading-[0.8] [&>p:first-child::first-letter]:text-brand-600',
+  '[&>p:first-child::first-letter]:float-left [&>p:first-child::first-letter]:mr-3 [&>p:first-child::first-letter]:mt-[6px] [&>p:first-child::first-letter]:font-display [&>p:first-child::first-letter]:text-[74px] [&>p:first-child::first-letter]:leading-[0.8] [&>p:first-child::first-letter]:text-brand-700',
   '[&_blockquote]:my-10 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-[3px] [&_blockquote]:bg-sand/70 [&_blockquote]:py-6 [&_blockquote]:pl-6 [&_blockquote]:pr-6 [&_blockquote]:text-[21px] [&_blockquote]:leading-snug sm:[&_blockquote]:pl-8 sm:[&_blockquote]:text-[23px]',
 );
 
@@ -125,7 +125,7 @@ function Toc({ items, bodyRef, label }: { items: string[]; bodyRef: RefObject<HT
   const go = (i: number) => bodyRef.current?.querySelectorAll('h2')[i]?.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
   return (
     <nav aria-label={label}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{label}</div>
+      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
       <ol className="mt-4 border-l border-line">
         {items.map((h, i) => (
           <li key={i}>
@@ -194,7 +194,7 @@ export default function PostPage() {
       >
         {posts.length > 0 && (
           <>
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('nf_suggest')}</div>
+            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('nf_suggest')}</div>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               {posts.slice(0, 3).map((p) => (
                 <Link key={p.id} to={postHref(p)} className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-sand/60 sm:flex-col sm:items-start">
@@ -202,7 +202,7 @@ export default function PostPage() {
                     <Img src={p.cover} small alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="min-w-0 sm:px-1 sm:pb-1">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">{l(p.tag)}</div>
+                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{l(p.tag)}</div>
                     <div className="mt-1 line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink group-hover:text-brand-700">{plain(l(p.title))}</div>
                   </div>
                 </Link>
@@ -228,7 +228,7 @@ export default function PostPage() {
               <h1 className="display mt-8 animate-fade-up text-[38px] leading-[1.05] text-ink sm:text-[56px] lg:text-[64px]">{title}</h1>
               <p className="mx-auto mt-5 max-w-2xl animate-fade-up text-[17px] leading-relaxed text-muted [animation-delay:80ms] sm:text-[19px]">{l(post.excerpt)}</p>
               <div className="mt-8 flex animate-fade-up flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[13.5px] font-semibold text-muted [animation-delay:160ms]">
-                <Link to={`/keshilla?tag=${tagKey(post)}`} className="rounded-full bg-brand-50 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-brand-700 transition-colors hover:bg-brand-100">
+                <Link to={`/keshilla?tag=${tagKey(post)}`} className="rounded-full bg-brand-50 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700 transition-colors hover:bg-brand-100">
                   {l(post.tag)}
                 </Link>
                 <span className="h-1 w-1 rounded-full bg-muted/40" />
@@ -274,13 +274,13 @@ export default function PostPage() {
                 <div className="flex items-center gap-4">
                   <AuthorAvatar name={post.author} className="h-14 w-14" />
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('by')}</div>
+                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('by')}</div>
                     <div className="mt-0.5 text-[16px] font-bold text-ink">{post.author}</div>
                     <div className="mt-0.5 max-w-[34ch] text-[13px] leading-snug text-muted">{t('authorNote')}</div>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2.5 sm:items-end">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{c('shareArticle')}</span>
+                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{c('shareArticle')}</span>
                   <ShareButtons title={title} variant="row" />
                 </div>
               </div>

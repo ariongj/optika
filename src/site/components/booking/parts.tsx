@@ -40,13 +40,13 @@ export const StepCard = forwardRef<
           aria-hidden
           className={cn(
             'grid h-9 w-9 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors',
-            done ? 'bg-brand-600 text-white' : locked ? 'bg-sand text-muted' : 'bg-ink text-paper',
+            done ? 'bg-ink text-paper' : locked ? 'bg-sand text-muted' : 'bg-brand-600 text-on-brand',
           )}
         >
           {done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : n}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{t('step', { n })}</div>
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('step', { n })}</div>
           <h2 id={id} className="display mt-0.5 text-[24px] leading-tight text-ink sm:text-[27px]">
             {title}
           </h2>

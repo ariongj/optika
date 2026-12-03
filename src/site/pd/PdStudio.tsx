@@ -54,7 +54,7 @@ const MAX_DETECT_ERRORS = 3;
 const GPU_EMPTY_MS = 6000;
 /** After the countdown, how long to wait for a frame the measurement can be taken from. */
 const CARD_WAIT_MS = 3000;
-const STAGE_BG = 'radial-gradient(120% 90% at 50% 38%, #4b453d 0%, #2d2925 42%, #1c1a17 78%)';
+const STAGE_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
 const GOLD = '#e3cf9f';
 
 /** Rounded rectangle path; a plain one where the browser has no roundRect (Safari before 16). */
@@ -698,7 +698,7 @@ export function PdStudio() {
           <ul className="mb-1 space-y-1.5 text-left lg:hidden">
             {prep.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2.5 text-[13px] font-medium leading-snug text-white/85">
-                <Icon className="h-4 w-4 shrink-0 text-brand-200" /> {text}
+                <Icon className="h-4 w-4 shrink-0 text-brand-400" /> {text}
               </li>
             ))}
           </ul>
@@ -820,7 +820,7 @@ export function PdStudio() {
       data-pd-stage
       data-phase={phase}
       data-hint={live ? hint : undefined}
-      className="relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(28,26,23,0.9)] -mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]"
+      className="relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] -mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]"
       onClick={() => {
         if (videoPaused) videoRef.current?.play().catch(() => undefined);
       }}
@@ -900,9 +900,9 @@ export function PdStudio() {
 
   const panel = result ? (
     <div className="space-y-4">
-      <section aria-live="polite" data-pd-result className="rounded-[28px] bg-ink p-6 text-paper shadow-[0_30px_70px_-40px_rgba(28,26,23,0.9)] sm:p-7">
+      <section aria-live="polite" data-pd-result className="rounded-[28px] bg-ink p-6 text-paper shadow-[0_30px_70px_-40px_rgba(17,17,17,0.9)] sm:p-7">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200">{t('resultEyebrow')}</span>
+          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('resultEyebrow')}</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-paper/85">
             {result.method === 'card' ? <CreditCard className="h-3.5 w-3.5" /> : <ScanFace className="h-3.5 w-3.5" />}
             {t('noteBadge')}
@@ -935,7 +935,7 @@ export function PdStudio() {
             }}
             className="group mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-white/[0.07] p-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.12]"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-200">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
               <CreditCard className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
@@ -967,7 +967,7 @@ export function PdStudio() {
               <Icon className="h-5 w-5" />
             </span>
             <span className="min-w-0 text-[14.5px] font-semibold leading-snug text-ink">
-              <span className="mr-1.5 tabular-nums text-brand-600/60">{i + 1}.</span>
+              <span className="mr-1.5 font-mono text-brand-700">{i + 1}.</span>
               {text}
             </span>
           </li>
@@ -1001,7 +1001,7 @@ export function PdStudio() {
               ] as const
             ).map(([title, text], i) => (
               <li key={title} className="flex gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-[12px] font-bold text-white">{i + 1}</span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-bold text-paper">{i + 1}</span>
                 <span className="min-w-0 text-[13.5px] leading-relaxed text-muted">
                   <strong className="block font-semibold text-ink">{t(title)}</strong>
                   {t(text)}

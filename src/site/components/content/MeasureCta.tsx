@@ -16,15 +16,15 @@ export function MeasureCta({ image, className }: { image?: string; className?: s
     <div className={cn('relative isolate grid overflow-hidden rounded-[32px] bg-ink text-white lg:grid-cols-[1.12fr_1fr]', className)}>
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
       <div className="relative z-10 order-last p-7 sm:p-12 lg:order-first lg:p-14">
-        <div className="eyebrow text-brand-200">{c('cta_eyebrow')}</div>
+        <div className="eyebrow eyebrow-dark">{c('cta_eyebrow')}</div>
         <h2 className="display mt-4 text-[34px] leading-[1.04] sm:text-[46px]">
-          <Accent text={c('cta_title')} accentClassName="text-brand-200!" />
+          <Accent text={c('cta_title')} accentClassName="text-brand-400!" />
         </h2>
         <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-paper/70">{c('cta_text')}</p>
         <ul className="mt-7 space-y-3">
           {[c('cta_b1'), c('cta_b2'), c('cta_b3')].map((b) => (
             <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white/90">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                 <Check className="h-3.5 w-3.5" />
               </span>
               {b}

@@ -70,22 +70,22 @@ export function MapCard({ className }: { className?: string }) {
         rel="noreferrer"
         aria-hidden
         tabIndex={-1}
-        className="group relative block min-h-[340px] flex-1 overflow-hidden bg-[#ece4d7] sm:min-h-[400px]"
+        className="group relative block min-h-[340px] flex-1 overflow-hidden bg-[#e5e5e5] sm:min-h-[400px]"
       >
         <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.035]" aria-hidden>
           <defs>
             <path id={`${pathId}-main`} d={MAIN_ROAD} />
             <path id={`${pathId}-river`} d={RIVER} />
           </defs>
-          <rect width={VW} height={VH} fill="#ece4d7" />
+          <rect width={VW} height={VH} fill="#e5e5e5" />
 
           {/* City blocks + minor streets, slightly rotated for an organic feel */}
           <g transform={`rotate(-11 ${VW / 2} ${VH / 2})`}>
             {blocks.map((b, i) => (
-              <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={5} fill={b.park ? '#d2dac2' : '#e0d3c0'} fillOpacity={b.park ? 1 : b.o} />
+              <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={5} fill={b.park ? '#d7d7d7' : '#d4d4d4'} fillOpacity={b.park ? 1 : b.o} />
             ))}
             {Array.from({ length: 17 }, (_, k) => (k - 3) * CELL).map((p) => (
-              <g key={p} stroke="#fbf8f3" strokeLinecap="round">
+              <g key={p} stroke="#f8f8f8" strokeLinecap="round">
                 <line x1={p} y1={-300} x2={p} y2={VH + 300} strokeWidth={(p / CELL) % 2 === 0 ? 9 : 5} />
                 <line x1={-300} y1={p} x2={VW + 300} y2={p} strokeWidth={(p / CELL) % 2 === 0 ? 9 : 5} />
               </g>
@@ -93,34 +93,34 @@ export function MapCard({ className }: { className?: string }) {
           </g>
 
           {/* Riverside park, rivers and a bridge */}
-          <path d={PARK} fill="#d2dac2" />
-          <path d={TRIBUTARY} fill="none" stroke="#b4c8c7" strokeWidth={14} strokeLinecap="round" />
-          <path d={TRIBUTARY} fill="none" stroke="#c6d6d5" strokeWidth={11} strokeLinecap="round" />
-          <path d={RIVER} fill="none" stroke="#b4c8c7" strokeWidth={30} strokeLinecap="round" />
-          <path d={RIVER} fill="none" stroke="#c6d6d5" strokeWidth={26} strokeLinecap="round" />
+          <path d={PARK} fill="#d7d7d7" />
+          <path d={TRIBUTARY} fill="none" stroke="#c4c4c4" strokeWidth={14} strokeLinecap="round" />
+          <path d={TRIBUTARY} fill="none" stroke="#d3d3d3" strokeWidth={11} strokeLinecap="round" />
+          <path d={RIVER} fill="none" stroke="#c4c4c4" strokeWidth={30} strokeLinecap="round" />
+          <path d={RIVER} fill="none" stroke="#d3d3d3" strokeWidth={26} strokeLinecap="round" />
           <g fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round">
             <path d="M 70 86 q 10 -6 20 0 t 20 0" />
             <path d="M 560 70 q 10 -6 20 0 t 20 0" />
             <path d="M 700 88 q 10 -6 20 0 t 20 0" />
           </g>
-          <text fill="#7f9796" fontSize={11} fontWeight={700} letterSpacing={3} dy={4} style={{ fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
+          <text fill="#929292" fontSize={11} fontWeight={700} letterSpacing={3} dy={4} style={{ fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
             <textPath href={`#${pathId}-river`} startOffset="14%">
               {c('map_river')}
             </textPath>
           </text>
 
           {/* Main roads */}
-          <path d={CROSS_ROAD} fill="none" stroke="#d9cbb6" strokeWidth={19} strokeLinecap="round" />
-          <path d={CROSS_ROAD} fill="none" stroke="#fffdf9" strokeWidth={14} strokeLinecap="round" />
+          <path d={CROSS_ROAD} fill="none" stroke="#cccccc" strokeWidth={19} strokeLinecap="round" />
+          <path d={CROSS_ROAD} fill="none" stroke="#fdfdfd" strokeWidth={14} strokeLinecap="round" />
           {/* Bridge where the cross road meets the river */}
           <g>
-            <rect x={366} y={88} width={30} height={46} rx={3} fill="#fffdf9" stroke="#cbbba4" strokeWidth={2} transform="rotate(-6 381 111)" />
-            <line x1={362} y1={92} x2={362} y2={130} stroke="#b7a68c" strokeWidth={2} transform="rotate(-6 381 111)" />
-            <line x1={400} y1={92} x2={400} y2={130} stroke="#b7a68c" strokeWidth={2} transform="rotate(-6 381 111)" />
+            <rect x={366} y={88} width={30} height={46} rx={3} fill="#fdfdfd" stroke="#bdbdbd" strokeWidth={2} transform="rotate(-6 381 111)" />
+            <line x1={362} y1={92} x2={362} y2={130} stroke="#a8a8a8" strokeWidth={2} transform="rotate(-6 381 111)" />
+            <line x1={400} y1={92} x2={400} y2={130} stroke="#a8a8a8" strokeWidth={2} transform="rotate(-6 381 111)" />
           </g>
-          <path d={MAIN_ROAD} fill="none" stroke="#dcc49a" strokeWidth={25} strokeLinecap="round" />
-          <path d={MAIN_ROAD} fill="none" stroke="#f6e6c4" strokeWidth={20} strokeLinecap="round" />
-          <text fill="#8f7d62" fontSize={11} fontWeight={700} letterSpacing={2.4} dy={4} style={{ fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
+          <path d={MAIN_ROAD} fill="none" stroke="#c6c6c6" strokeWidth={25} strokeLinecap="round" />
+          <path d={MAIN_ROAD} fill="none" stroke="#e7e7e7" strokeWidth={20} strokeLinecap="round" />
+          <text fill="#7f7f7f" fontSize={11} fontWeight={700} letterSpacing={2.4} dy={4} style={{ fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}>
             <textPath href={`#${pathId}-main`} startOffset="19%">
               {street}
             </textPath>
@@ -131,7 +131,7 @@ export function MapCard({ className }: { className?: string }) {
         </svg>
 
         {/* soft vignette + grain */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(226,216,200,0.75))]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(217,217,217,0.75))]" />
         <div className="bg-grain pointer-events-none absolute inset-0" />
 
         {/* Pin */}
@@ -145,9 +145,9 @@ export function MapCard({ className }: { className?: string }) {
             {/* a pair of glasses */}
             <circle cx="15.2" cy="20" r="3.7" fill="none" className="stroke-brand-600" strokeWidth={2.2} />
             <circle cx="24.8" cy="20" r="3.7" fill="none" className="stroke-brand-600" strokeWidth={2.2} />
-            <path d="M18.6 19.2 Q20 17.9 21.4 19.2" fill="none" stroke="#1c1a17" strokeWidth={1.6} strokeLinecap="round" />
+            <path d="M18.6 19.2 Q20 17.9 21.4 19.2" fill="none" stroke="#111111" strokeWidth={1.6} strokeLinecap="round" />
           </svg>
-          <div className="absolute bottom-[68px] left-0 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white py-1.5 pl-2 pr-3.5 text-[12.5px] font-bold text-ink shadow-[0_14px_30px_-14px_rgba(28,26,23,0.5)] ring-1 ring-line">
+          <div className="absolute bottom-[68px] left-0 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white py-1.5 pl-2 pr-3.5 text-[12.5px] font-bold text-ink shadow-[0_14px_30px_-14px_rgba(17,17,17,0.5)] ring-1 ring-line">
             <LogoMark className="h-[14px]" />
             {settings.companyName}
           </div>
@@ -158,7 +158,7 @@ export function MapCard({ className }: { className?: string }) {
           <span className="text-[10px] font-extrabold tracking-[0.08em] text-ink">{c('map_north')}</span>
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
             <path d="M12 2 16 12 12 10.4 8 12Z" className="fill-brand-600" />
-            <path d="M12 22 8 12 12 13.6 16 12Z" fill="#c9bba6" />
+            <path d="M12 22 8 12 12 13.6 16 12Z" fill="#bcbcbc" />
           </svg>
         </div>
         <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-ink-soft ring-1 ring-line backdrop-blur">

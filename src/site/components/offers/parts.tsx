@@ -24,12 +24,12 @@ export function Countdown({ to, tone = 'light', className }: { to: string; tone?
   const dark = tone === 'dark';
   return (
     <div className={className}>
-      <div className={cn('text-[11px] font-bold uppercase tracking-[0.2em]', dark ? 'text-paper/50' : 'text-muted')}>{cd.done ? t('endedNow') : t('endsIn')}</div>
+      <div className={cn('text-[11px] font-mono font-medium uppercase tracking-[0.08em]', dark ? 'text-paper/50' : 'text-muted')}>{cd.done ? t('endedNow') : t('endsIn')}</div>
       <div className="mt-3 flex gap-2 sm:gap-3" role="timer" aria-live="off">
         {cells.map(([v, label]) => (
-          <div key={label} className={cn('w-[66px] rounded-2xl py-3 text-center sm:w-[76px]', dark ? 'bg-white/[0.07] ring-1 ring-white/10' : 'bg-white shadow-[0_14px_30px_-24px_rgba(28,26,23,0.6)] ring-1 ring-line')}>
+          <div key={label} className={cn('w-[66px] rounded-2xl py-3 text-center sm:w-[76px]', dark ? 'bg-white/[0.07] ring-1 ring-white/10' : 'bg-white shadow-[0_14px_30px_-24px_rgba(17,17,17,0.6)] ring-1 ring-line')}>
             <div className={cn('display text-[30px] leading-none tabular-nums sm:text-[36px]', dark ? 'text-white' : 'text-ink')}>{String(v).padStart(2, '0')}</div>
-            <div className={cn('mt-1.5 text-[10px] font-bold uppercase tracking-[0.16em]', dark ? 'text-paper/45' : 'text-muted')}>{label}</div>
+            <div className={cn('mt-1.5 text-[10px] font-mono font-medium uppercase tracking-[0.08em]', dark ? 'text-paper/45' : 'text-muted')}>{label}</div>
           </div>
         ))}
       </div>
@@ -63,7 +63,7 @@ export function CodeBox({ code, className }: { code: string; className?: string 
         title={t('copy')}
         className="group inline-flex h-12 items-center justify-between gap-4 rounded-full border border-dashed border-ink/30 bg-white px-5 text-left transition-colors hover:border-ink"
       >
-        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{t('codeLabel')}</span>
+        <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('codeLabel')}</span>
         <span className="font-mono text-[17px] font-bold tracking-[0.12em] text-ink">{code}</span>
         <Copy className="h-4 w-4 text-muted transition-colors group-hover:text-ink" aria-label={t('copy')} />
       </button>
@@ -72,7 +72,7 @@ export function CodeBox({ code, className }: { code: string; className?: string 
           <Check className="h-4 w-4" /> {t('appliedShort')}
         </span>
       ) : (
-        <button type="button" onClick={apply} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-paper transition-colors hover:bg-brand-600">
+        <button type="button" onClick={apply} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-paper transition-colors hover:bg-ink-soft">
           <ShoppingBag className="h-4 w-4" /> {t('apply')}
         </button>
       )}
@@ -91,7 +91,7 @@ export function OfferCard({ offer, wide, className }: { offer: Offer; wide?: boo
     <Link
       to={`/oferta/${offer.slug}`}
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_30px_60px_-36px_rgba(28,26,23,0.5)]',
+        'group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_30px_60px_-36px_rgba(17,17,17,0.5)]',
         wide && 'md:flex-row',
         className,
       )}

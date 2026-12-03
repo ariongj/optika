@@ -42,7 +42,7 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
           <Link
             key={c.id}
             to={`/produktet/${c.slug}`}
-            className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-2.5 pr-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-[0_18px_40px_-24px_rgba(28,26,23,0.35)]"
+            className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-2.5 pr-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-[0_18px_40px_-24px_rgba(17,17,17,0.35)]"
           >
             <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand">
               <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
@@ -50,7 +50,7 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
             <span className="min-w-0 flex-1">
               <span className="block text-[15.5px] font-bold text-ink">{l(c.name)}</span>
               <span className="mt-0.5 block truncate text-[13px] text-muted">{l(c.tagline)}</span>
-              <span className="mt-1 block text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{count(c.id)}</span>
+              <span className="mt-1 block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{count(c.id)}</span>
             </span>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white">
               <ArrowRight className="h-4 w-4" />
@@ -72,7 +72,7 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
           </span>
           <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
             <h3 className="display text-[24px] leading-none text-white sm:text-[28px]">{l(c.name)}</h3>
-            <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/65">{count(c.id)}</p>
+            <p className="mt-2 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/65">{count(c.id)}</p>
           </div>
         </Link>
       ))}

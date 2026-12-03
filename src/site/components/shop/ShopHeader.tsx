@@ -53,42 +53,42 @@ export function CategoryBanner({ category, products, sale }: { category: Categor
   return (
     <section className="relative isolate overflow-hidden bg-ink">
       <Img src={category.image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(28_26_23/0.9)_0%,rgb(28_26_23/0.62)_42%,rgb(28_26_23/0.12)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
       <div className="container-x flex min-h-[400px] flex-col pb-10 pt-7 sm:min-h-[460px] sm:pb-14 sm:pt-9">
         <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <div className="mt-auto pt-14 animate-fade-up">
-          <div className="eyebrow text-brand-200">{l(category.tagline)}</div>
+          <div className="eyebrow eyebrow-dark">{l(category.tagline)}</div>
           <h1 className="display mt-3 text-[56px] leading-[0.95] text-white sm:text-[84px]">{l(category.name)}</h1>
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-paper/75 sm:text-[17px]">{l(category.description)}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <span className={pill}>
-              <LayoutGrid className="h-3.5 w-3.5 text-brand-200" /> {countLabel(t, lang, products.length)}
+              <LayoutGrid className="h-3.5 w-3.5 text-brand-400" /> {countLabel(t, lang, products.length)}
             </span>
             {cheapest && !cheapest.quoteOnly && (
               <span className={pill}>
-                <Tag className="h-3.5 w-3.5 text-brand-200" />
+                <Tag className="h-3.5 w-3.5 text-brand-400" />
                 {t('fromPrice', { price: money(basePrice(cheapest), lang, { decimals: basePrice(cheapest) % 1 !== 0 }) })}
                 {cheapest.unit !== 'kom' ? ` ${perUnit(cheapest.unit, lang)}` : ''}
               </span>
             )}
             {lab && (
               <span className={pill}>
-                <FlaskConical className="h-3.5 w-3.5 text-brand-200" /> {t('labMade')}
+                <FlaskConical className="h-3.5 w-3.5 text-brand-400" /> {t('labMade')}
               </span>
             )}
             {rx && (
               <span className={cn(pill, 'max-sm:hidden')}>
-                <Glasses className="h-3.5 w-3.5 text-brand-200" /> {t('rxAvail')}
+                <Glasses className="h-3.5 w-3.5 text-brand-400" /> {t('rxAvail')}
               </span>
             )}
             {care && (
               <span className={cn(pill, 'max-md:hidden')}>
-                <ShieldPlus className="h-3.5 w-3.5 text-brand-200" /> {t('careAvail')}
+                <ShieldPlus className="h-3.5 w-3.5 text-brand-400" /> {t('careAvail')}
               </span>
             )}
             {sale && (
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-lg">
+              <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-lg">
                 <Percent className="h-3.5 w-3.5" /> {ts('sale')}
                 {maxPct > 0 && ` · ${t('upTo')} −${maxPct}%`}
               </span>
@@ -110,35 +110,35 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
   const onReq = products.length > 0 && products.every(priceOnRequest);
   const pill = 'inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold text-white/85 ring-1 ring-inset ring-white/12 backdrop-blur-md';
   return (
-    <section className="relative isolate overflow-hidden bg-[#07090a] text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 45% 70% at 78% 50%, rgb(111 211 165 / 0.16), rgb(44 74 58 / 0.1) 50%, transparent 80%)' }} />
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 45% 70% at 78% 50%, rgb(255 255 255 / 0.09), transparent 75%)' }} />
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10 opacity-40 mix-blend-overlay" />
       <div className="container-x grid items-center gap-8 pb-10 pt-7 sm:pb-12 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] lg:gap-14">
         <div className="min-w-0 animate-fade-up">
           <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
-          <div className="mt-8 inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#6fd3a5] sm:mt-10">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#6fd3a5] shadow-[0_0_10px_2px_rgb(111_211_165/0.7)]" />
+          <div className="mt-8 inline-flex items-center gap-2.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-[#d4af37] sm:mt-10">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37] shadow-[0_0_10px_2px_rgb(212_175_55/0.7)]" />
             {l(category.tagline)}
           </div>
           <h1 className="mt-3 text-[46px] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[68px]">{l(category.name)}</h1>
           <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/60 sm:text-[17px]">{l(category.description)}</p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className={pill}>
-              <LayoutGrid className="h-3.5 w-3.5 text-[#6fd3a5]" /> {countLabel(t, lang, products.length)}
+              <LayoutGrid className="h-3.5 w-3.5 text-[#d4af37]" /> {countLabel(t, lang, products.length)}
             </span>
             {onReq && (
               <span className={pill}>
-                <Tag className="h-3.5 w-3.5 text-[#6fd3a5]" /> {tc('priceOnRequest')}
+                <Tag className="h-3.5 w-3.5 text-[#d4af37]" /> {tc('priceOnRequest')}
               </span>
             )}
             <span className={cn(pill, 'max-sm:hidden')}>
-              <CalendarCheck className="h-3.5 w-3.5 text-[#6fd3a5]" /> {t('smartTry')}
+              <CalendarCheck className="h-3.5 w-3.5 text-[#d4af37]" /> {t('smartTry')}
             </span>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               to="/syze-inteligjente"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#6fd3a5] px-5 text-sm font-semibold text-[#06110c] shadow-[0_0_36px_-10px_rgb(111_211_165/0.8)] transition-colors hover:bg-[#8fe2bd]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#d4af37] px-5 text-sm font-semibold text-[#111111] shadow-[0_0_36px_-10px_rgb(212_175_55/0.8)] transition-colors hover:bg-[#e3c766]"
             >
               {t('smartGuide')} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -146,11 +146,11 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
               to="/rezervo?sherbimi=sv-smart"
               className="inline-flex h-11 items-center gap-2 rounded-full bg-white/[0.06] px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.11]"
             >
-              <CalendarCheck className="h-4 w-4 text-[#6fd3a5]" /> {t('smartBook')}
+              <CalendarCheck className="h-4 w-4 text-[#d4af37]" /> {t('smartBook')}
             </Link>
           </div>
         </div>
-        <div className="relative hidden aspect-[4/3] overflow-hidden rounded-3xl bg-[#0b0f0d] ring-1 ring-white/10 sm:block lg:aspect-[4/4.2]">
+        <div className="relative hidden aspect-[4/3] overflow-hidden rounded-3xl bg-[#111111] ring-1 ring-white/10 sm:block lg:aspect-[4/4.2]">
           <Img src={category.image} eager alt="" className="absolute inset-0 h-full w-full object-cover" />
           <RenderChip tone="dark" className="absolute left-4 top-4" />
         </div>
@@ -187,9 +187,9 @@ export function AllHeader({ products, categories, sale, params }: { products: Pr
           </div>
           {sale ? (
             maxPct > 0 && (
-            <div className="hidden h-36 w-36 rotate-[-8deg] place-items-center rounded-full bg-brand-600 text-center text-white shadow-[0_24px_50px_-20px_var(--color-brand-700)] lg:grid">
+            <div className="hidden h-36 w-36 rotate-[-8deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-[0_24px_50px_-20px_var(--color-brand-700)] lg:grid">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-100">{t('upTo')}</div>
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-100">{t('upTo')}</div>
                 <div className="display text-[44px] leading-none">−{maxPct}%</div>
               </div>
             </div>
@@ -207,7 +207,7 @@ export function AllHeader({ products, categories, sale, params }: { products: Pr
                 <div key={label as string} className="text-right">
                   <dt className="sr-only">{label}</dt>
                   <dd className="display text-[44px] leading-none text-ink">{v}</dd>
-                  <dd className="mt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{label}</dd>
+                  <dd className="mt-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</dd>
                 </div>
               ))}
             </dl>
@@ -283,7 +283,7 @@ export function CategoryChips({
   const chip = (on: boolean) =>
     cn(
       'inline-flex h-11 shrink-0 items-center gap-2 rounded-full border text-[14px] font-semibold transition-all duration-200',
-      on ? 'border-ink bg-ink text-paper shadow-[0_8px_20px_-12px_rgb(28_26_23/0.7)]' : 'border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink',
+      on ? 'border-ink bg-ink text-paper shadow-[0_8px_20px_-12px_rgb(17_17_17/0.7)]' : 'border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink',
     );
 
   return (
@@ -314,7 +314,7 @@ export function CategoryChips({
             className={cn(
               'inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-bold transition-all duration-200',
               sale
-                ? 'border-brand-600 bg-brand-600 text-white shadow-[0_10px_24px_-12px_var(--color-brand-700)]'
+                ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-12px_rgb(17 17 17/0.6)]'
                 : 'border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-400 hover:bg-brand-100',
             )}
           >

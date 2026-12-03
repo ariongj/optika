@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { SmartColorway, SmartVariant } from './types';
 
-export const MINT = new THREE.Color('#57e6aa');
+export const GOLD = new THREE.Color('#e3b93c');
 export const LED_WHITE = new THREE.Color('#fff4e6');
 
 function canvas(w: number, h: number) {
@@ -205,17 +205,17 @@ export function hudTexture() {
   const c = canvas(w, h);
   const ctx = c.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
-  const ink = '#9dffd6';
-  ctx.shadowColor = 'rgba(80,255,180,0.9)';
+  const ink = '#ecd892';
+  ctx.shadowColor = 'rgba(212,175,55,0.8)';
   ctx.shadowBlur = 10;
-  ctx.strokeStyle = 'rgba(157,255,214,0.5)';
+  ctx.strokeStyle = 'rgba(236,216,146,0.55)';
   ctx.lineWidth = 3;
   roundRect(ctx, 10, 10, w - 20, h - 20, 34);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(40,120,90,0.16)';
+  ctx.fillStyle = 'rgba(120,96,20,0.16)';
   ctx.fill();
   ctx.fillStyle = ink;
-  ctx.font = '700 44px "Manrope", "Segoe UI", system-ui, sans-serif';
+  ctx.font = '700 44px "Montserrat Variable", "Segoe UI", system-ui, sans-serif';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('09:41', 40, 76);
   // status dots
@@ -242,9 +242,9 @@ export function hudTexture() {
   ctx.lineTo(190, 150);
   ctx.lineTo(150, 184);
   ctx.stroke();
-  ctx.font = '800 76px "Manrope", "Segoe UI", system-ui, sans-serif';
+  ctx.font = '800 76px "Montserrat Variable", "Segoe UI", system-ui, sans-serif';
   ctx.fillText('120 m', 222, 196);
-  ctx.font = '600 30px "Manrope", "Segoe UI", system-ui, sans-serif';
+  ctx.font = '600 30px "Montserrat Variable", "Segoe UI", system-ui, sans-serif';
   ctx.globalAlpha = 0.85;
   ctx.fillText('Rr. Mbretëresha Teutë', 222, 244);
   ctx.globalAlpha = 1;
@@ -296,7 +296,7 @@ interface ColorwaySpec {
 }
 
 const COLORWAYS: Record<SmartColorway, ColorwaySpec> = {
-  black: { base: '#09090a', roughness: 0.2, clearcoat: 1, hardware: 'silver', wire: 'gold', lensTop: '#2a3a31', lensBottom: '#33463b' },
+  black: { base: '#09090a', roughness: 0.2, clearcoat: 1, hardware: 'silver', wire: 'gold', lensTop: '#303234', lensBottom: '#3c3f41' },
   tortoise: { base: '#ffffff', roughness: 0.17, clearcoat: 1, tortoise: true, hardware: 'gold', wire: 'gold', lensTop: '#4a3322', lensBottom: '#a4876a' },
   clear: { base: '#eef3f2', roughness: 0.06, clearcoat: 1, crystal: true, hardware: 'silver', wire: 'silver', lensTop: '#c9d6d8', lensBottom: '#e2eaeb' },
   sand: { base: '#a27c55', roughness: 0.22, clearcoat: 1, hardware: 'gold', wire: 'gold', lensTop: '#4f3a29', lensBottom: '#b49a7c' },
@@ -425,12 +425,12 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
   const micRing = metal('gunmetal', { roughness: 0.3, emissive: new THREE.Color(0, 0, 0) });
   const micHole = new THREE.MeshBasicMaterial({ color: '#000000' });
   const battery = new THREE.MeshPhysicalMaterial({ color: '#bfc4c8', metalness: 1, roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.2, emissive: new THREE.Color(0, 0, 0) });
-  const batteryBand = new THREE.MeshStandardMaterial({ color: '#2c4a3a', roughness: 0.4, metalness: 0.2, emissive: new THREE.Color(0, 0, 0) });
+  const batteryBand = new THREE.MeshStandardMaterial({ color: '#4a3c12', roughness: 0.4, metalness: 0.2, emissive: new THREE.Color(0, 0, 0) });
   const driver = new THREE.MeshStandardMaterial({ color: '#1b1c1f', roughness: 0.5, metalness: 0.3, emissive: new THREE.Color(0, 0, 0) });
   const rubber = new THREE.MeshPhysicalMaterial({ color: colorway === 'black' ? '#1d1f22' : '#3a3d40', roughness: 0.78, metalness: 0, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color('#5a5f64') });
   const pad = new THREE.MeshPhysicalMaterial({ color: '#f2efe9', roughness: 0.2, transmission: transparentBg ? 0 : 0.8, transparent: transparentBg, opacity: transparentBg ? 0.6 : 1, thickness: 0.02 });
   const displayGlass = new THREE.MeshPhysicalMaterial({
-    color: '#a8f0d8',
+    color: '#efe3bd',
     roughness: 0.08,
     metalness: 0,
     transparent: true,

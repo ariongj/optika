@@ -268,7 +268,7 @@ export function createGlass(envCube: THREE.Texture) {
     uHeatRange: { value: 1 },
     // a touch over the legend's colours, so they are still those colours after the stage's tone curve
     uHeat0: { value: linear('#3b2d16').multiplyScalar(1.5) },
-    uHeat1: { value: linear('#ad9466').multiplyScalar(1.45) },
+    uHeat1: { value: linear('#d4af37').multiplyScalar(1.45) },
     uHeat2: { value: linear('#fff1cf').multiplyScalar(1.3) },
     uEdgeBody: { value: linear('#62706d') },
     uEdgeRim: { value: linear('#e9f2ef') },

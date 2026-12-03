@@ -36,7 +36,7 @@ export function PostMeta({ post, className, long }: { post: Post; className?: st
 }
 
 function TagChip({ children, className }: { children: string; className?: string }) {
-  return <span className={cn('rounded-full bg-white/92 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink shadow-sm backdrop-blur', className)}>{children}</span>;
+  return <span className={cn('rounded-full bg-white/92 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-ink shadow-sm backdrop-blur', className)}>{children}</span>;
 }
 
 /** Blog card. `horizontal` puts the cover beside the text from `sm` up. */

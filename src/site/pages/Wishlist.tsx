@@ -144,7 +144,7 @@ export default function Wishlist() {
               <h1 className="display flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[40px] leading-[1.04] text-ink sm:text-[56px]">
                 <Accent text={t('title')} />
                 {!empty && (
-                  <span className="translate-y-[-0.35em] rounded-full bg-brand-600 px-3 py-1 font-sans text-[13px] font-bold tracking-normal text-white sm:text-[14px]">
+                  <span className="translate-y-[-0.35em] rounded-full bg-ink px-3 py-1 font-sans text-[13px] font-bold tracking-normal text-paper sm:text-[14px]">
                     {t(pluralOne(items.length, lang) ? 'productOne' : 'productMany', { n: items.length })}
                   </span>
                 )}

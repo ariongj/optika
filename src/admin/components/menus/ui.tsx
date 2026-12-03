@@ -51,15 +51,15 @@ export function TypeIcon({ type, size = 'md', className }: { type: MenuItemType;
   );
 }
 
-/** Re-enables the warm Optika storefront palette inside the neutral CMS (live previews). */
+/** Re-enables the storefront palette inside the neutral CMS (live previews). */
 export function storeVars(brandColor: string): CSSProperties {
   return {
     ...brandVars(brandColor),
-    '--color-ink': '#1c1a17',
-    '--color-ink-soft': '#3a3631',
-    '--color-muted': '#6f675e',
-    '--color-paper': '#f7f3ee',
-    '--color-sand': '#efe7dc',
-    '--color-line': '#e3d9cc',
+    '--color-ink': '#111111',
+    '--color-ink-soft': '#2b2b2b',
+    '--color-muted': '#666666',
+    '--color-paper': '#fafafa',
+    '--color-sand': '#f2f2f2',
+    '--color-line': '#e5e5e5',
   } as CSSProperties;
 }

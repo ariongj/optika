@@ -9,7 +9,7 @@ export function Label({ children, htmlFor, className, required }: { children: Re
   return (
     <label htmlFor={htmlFor} className={cn('mb-1.5 block text-[13px] font-semibold text-ink-soft', className)}>
       {children}
-      {required && <span className="ml-0.5 text-brand-600">*</span>}
+      {required && <span className="ml-0.5 text-brand-700">*</span>}
     </label>
   );
 }
@@ -111,7 +111,7 @@ export function Checkbox({ checked, onChange, label, description, className, dis
         aria-hidden
         className={cn(
           'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-600/20',
-          checked ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink/25 bg-white',
+          checked ? 'border-ink bg-ink text-paper' : 'border-ink/25 bg-white',
         )}
       >
         <svg viewBox="0 0 16 16" className={cn('h-3.5 w-3.5 transition-transform', checked ? 'scale-100' : 'scale-0')} fill="none" stroke="currentColor" strokeWidth={2.4}>
@@ -138,7 +138,7 @@ export function Switch({ checked, onChange, label, size = 'md', disabled }: { ch
         className={cn(
           'relative shrink-0 rounded-full transition-colors duration-200',
           size === 'sm' ? 'h-5 w-9' : 'h-6 w-11',
-          checked ? 'bg-brand-600' : 'bg-ink/20',
+          checked ? 'bg-ink' : 'bg-ink/20',
         )}
       >
         <span

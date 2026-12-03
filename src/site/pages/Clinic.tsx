@@ -3,7 +3,7 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, Check, Clock, FileText, Glasses, Info, Package, Pill, ScanEye, ShieldCheck, Stethoscope } from 'lucide-react';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
-import { LogoMark } from '@/components/brand/Logo';
+import { DivisionLockup } from '@/components/brand/Logo';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { ProcessSteps } from '@/site/components/company/Blocks';
@@ -99,7 +99,6 @@ export default function Clinic() {
             </p>
           </div>
           <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="absolute -right-6 -top-6 hidden h-40 w-40 rounded-full bg-brand-100/70 blur-2xl lg:block" />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
               <Img src="/images/s/klinika.webp" eager alt="Klinika Miftari" className="h-full w-full object-cover object-[40%_50%]" />
               <div className="absolute left-5 top-5 flex flex-wrap gap-1.5">
@@ -110,14 +109,8 @@ export default function Clinic() {
                 ))}
               </div>
             </div>
-            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(28,26,23,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-paper ring-1 ring-line">
-                <LogoMark className="h-9" />
-              </span>
-              <div className="min-w-0">
-                <div className="display text-[22px] leading-tight text-ink">Miftari Vision Group</div>
-                <div className="mt-0.5 text-[12px] font-bold uppercase tracking-[0.16em] text-brand-700">{t('floatText')}</div>
-              </div>
+            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
+              <DivisionLockup division={t('floatText')} />
             </div>
           </div>
         </div>
@@ -137,12 +130,12 @@ export default function Clinic() {
                 <Reveal key={c.topic} delay={i * 100} className="h-full">
                   <article
                     className={cn(
-                      'group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(28,26,23,0.4)] sm:p-8',
+                      'group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)] sm:p-8',
                       featured ? 'bg-ink text-white ring-ink' : 'bg-white ring-line',
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className={cn('grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6', featured ? 'bg-white/10 text-brand-200 ring-1 ring-white/15' : 'bg-brand-600 text-white')}>
+                      <span className={cn('grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6', featured ? 'bg-white/10 text-brand-400 ring-1 ring-white/15' : 'bg-ink text-paper')}>
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className={cn('display text-[15px]', featured ? 'text-paper/50' : 'text-muted')}>{pad2(i + 1)}</span>
@@ -158,7 +151,7 @@ export default function Clinic() {
                       className={cn('mt-auto inline-flex items-center gap-1.5 self-start pt-8 text-sm font-semibold', featured ? 'text-white' : 'text-ink')}
                     >
                       <span className="link-u">{t(c.cta)}</span>
-                      <ArrowRight className={cn('h-4 w-4 transition-transform group-hover:translate-x-0.5', featured ? 'text-brand-200' : 'text-brand-600')} />
+                      <ArrowRight className={cn('h-4 w-4 transition-transform group-hover:translate-x-0.5', featured ? 'text-brand-400' : 'text-brand-700')} />
                     </button>
                   </article>
                 </Reveal>
@@ -182,13 +175,13 @@ export default function Clinic() {
                   <div className={cn('h-full w-full overflow-hidden rounded-full ring-1', i === 0 ? 'ring-2 ring-brand-200' : 'ring-white/15')}>
                     <Img src={f.image} small alt="" className="h-full w-full object-cover" />
                   </div>
-                  <span className="display absolute -right-1 top-0 grid h-10 w-10 place-items-center rounded-full bg-brand-600 text-[15px] text-white ring-4 ring-ink">{pad2(i + 1)}</span>
+                  <span className="display absolute -right-1 top-0 grid h-10 w-10 place-items-center rounded-full bg-brand-600 text-[15px] text-on-brand ring-4 ring-ink">{pad2(i + 1)}</span>
                 </div>
                 <div className="mt-6 text-center">
                   <h3 className="display text-[24px] leading-tight">{t(f.title)}</h3>
                   <p className="mx-auto mt-2 max-w-[260px] text-[14.5px] leading-relaxed text-paper/70">{t(f.text)}</p>
                   {f.to && f.link && (
-                    <Link to={f.to} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-200 transition-colors hover:text-white">
+                    <Link to={f.to} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-400 transition-colors hover:text-white">
                       {t(f.link)} <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   )}
@@ -254,9 +247,9 @@ export default function Clinic() {
               <div className="relative isolate flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
                 <Img src="/images/hero/exam.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[30%_50%]" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/80 to-ink/30 sm:via-ink/65 sm:to-ink/10" />
-                <div className="eyebrow text-brand-200">{t('bookEyebrow')}</div>
+                <div className="eyebrow eyebrow-dark">{t('bookEyebrow')}</div>
                 <h2 className="display mt-3 text-[34px] leading-[1.04] text-white sm:text-[46px]">
-                  <Accent text={t('bookTitle')} accentClassName="text-brand-200!" />
+                  <Accent text={t('bookTitle')} accentClassName="text-brand-400!" />
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{t('bookText')}</p>
                 <ul className="mt-6 space-y-2.5">
@@ -268,7 +261,7 @@ export default function Clinic() {
                     .filter((p) => p.text)
                     .map(({ icon: Icon, text }) => (
                       <li key={text} className="flex items-center gap-3 text-[15px] font-medium text-white">
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                           <Icon className="h-3.5 w-3.5" />
                         </span>
                         {text}
@@ -277,13 +270,13 @@ export default function Clinic() {
                 </ul>
                 <p className="mt-6 text-[12.5px] leading-relaxed text-paper/60">{t('formNote')}</p>
                 <div className="mt-6 border-t border-white/15 pt-6">
-                  <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-paper/55">{t('preferPhone')}</div>
+                  <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('preferPhone')}</div>
                   <ContactButtons tone="light" className="mt-3" />
                 </div>
               </div>
               <div className="flex min-w-0 flex-col gap-3">
                 <div className="rounded-3xl bg-white/70 px-5 py-4 ring-1 ring-line sm:px-6">
-                  <div className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">{t('topic')}</div>
+                  <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('topic')}</div>
                   <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label={t('topic')}>
                     {COVERS.map((c) => (
                       <button
@@ -293,7 +286,7 @@ export default function Clinic() {
                         onClick={() => setTopic(c.topic)}
                         className={cn(
                           'rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors',
-                          topic === c.topic ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink-soft hover:border-ink/30',
+                          topic === c.topic ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30',
                         )}
                       >
                         {t(c.title)}

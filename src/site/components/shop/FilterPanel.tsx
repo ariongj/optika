@@ -170,7 +170,7 @@ export function FilterPanel({ filters, setFilters, sale, setSale, facets, catego
                     on ? 'border-ink font-semibold text-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line text-ink-soft enabled:hover:border-ink/35 enabled:hover:text-ink',
                   )}
                 >
-                  <span className="relative h-6 w-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(28_26_23/0.12)]" style={{ background: FAMILY_SWATCH[id] }}>
+                  <span className="relative h-6 w-6 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(17_17_17/0.12)]" style={{ background: FAMILY_SWATCH[id] }}>
                     {on && (
                       <span className={cn('absolute inset-0 grid place-items-center', LIGHT_FAMILIES.includes(id) ? 'text-ink' : 'text-white')}>
                         <Check className="h-3 w-3" strokeWidth={3.2} />

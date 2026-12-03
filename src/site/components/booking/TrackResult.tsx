@@ -156,12 +156,12 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
         <Progress order={order} lab={lab} t={t} />
 
         {eta && (
-          <div className="mt-6 flex items-start gap-3.5 rounded-2xl bg-brand-600 p-4 text-white sm:p-5">
+          <div className="mt-6 flex items-start gap-3.5 rounded-2xl bg-ink p-4 text-paper sm:p-5">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15">
               <FlaskConical className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">{t('labTitle')}</div>
+              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-white/65">{t('labTitle')}</div>
               {eta.date.getTime() >= startToday() ? (
                 <>
                   <p className="mt-0.5 text-[16px] font-semibold">{t('labEta', { date: midDay(eta.date, lang) })}</p>
@@ -267,7 +267,7 @@ function fulfilmentKey(o: Order) {
 function Fact({ icon: Icon, label, children }: { icon: ComponentType<{ className?: string }>; label: string; children: ReactNode }) {
   return (
     <div className="bg-white p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+      <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>
@@ -312,7 +312,7 @@ function Progress({ order, lab, t }: { order: Order; lab: boolean; t: TT }) {
             <span
               className={cn(
                 'relative z-[1] grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold',
-                s.state === 'done' && 'bg-brand-600 text-white',
+                s.state === 'done' && 'bg-ink text-paper',
                 s.state === 'current' && 'bg-white text-brand-700 ring-2 ring-brand-600 shadow-[0_0_0_5px_var(--color-brand-100)]',
                 s.state === 'todo' && 'bg-paper text-muted ring-1 ring-inset ring-line',
                 s.state === 'cancelled' && 'bg-red-600 text-white',
@@ -324,7 +324,7 @@ function Progress({ order, lab, t }: { order: Order; lab: boolean; t: TT }) {
               <span className={cn('block text-[14px] font-semibold leading-snug', s.state === 'todo' ? 'text-muted' : s.state === 'cancelled' ? 'text-red-700' : 'text-ink')}>{s.label}</span>
               {s.at && s.state !== 'todo' && <span className="mt-0.5 block text-[12px] text-muted">{date(s.at, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
               {s.state === 'current' && (
-                <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">
+                <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-600" />
@@ -422,7 +422,7 @@ function Help({ order }: { order: Order }) {
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative">
         <h3 className="display text-[26px] leading-tight text-white sm:text-[30px]">
-          <Accent text={t('helpTitle')} accentClassName="text-brand-200!" />
+          <Accent text={t('helpTitle')} accentClassName="text-brand-400!" />
         </h3>
         <p className="mt-1.5 text-[14px] text-paper/65">{t('helpText', { n: order.number })}</p>
         <div className="mt-5 flex flex-wrap gap-2.5">
@@ -431,7 +431,7 @@ function Help({ order }: { order: Order }) {
               href={`https://wa.me/${wa}?text=${encodeURIComponent(t('waMsg', { n: order.number }))}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#04210f] transition hover:brightness-95"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#111111] transition hover:brightness-95"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" /> {t('whatsapp')}
             </a>

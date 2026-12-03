@@ -19,7 +19,7 @@ function Big({ children, unit }: { children: ReactNode; unit?: string }) {
   return (
     <div className="flex items-baseline gap-2">
       <span className="text-[58px] font-semibold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
-      {unit && <span className="sg-mono text-[12px] text-[#6fd3a5]">{unit}</span>}
+      {unit && <span className="sg-mono text-[12px] text-[#d4af37]">{unit}</span>}
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function SmartSpecs() {
   ];
 
   return (
-    <section id="specs" className="relative isolate scroll-mt-16 overflow-hidden bg-[#07090a] py-20 text-white sm:py-28">
+    <section id="specs" className="relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -54,7 +54,7 @@ export function SmartSpecs() {
           {/* camera — a viewfinder over a photo */}
           <div onPointerMove={glowMove} className="sg-card group relative col-span-2 min-h-[340px] overflow-hidden rounded-[28px] lg:row-span-2 lg:min-h-[460px]">
             <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 saturate-[0.8] transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07090a] via-[#07090a]/35 to-[#07090a]/50" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/35 to-[#0d0d0d]/50" />
             {/* viewfinder corners + crosshair */}
             <div aria-hidden className="absolute inset-5 sm:inset-7">
               {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
@@ -73,7 +73,7 @@ export function SmartSpecs() {
                 <span className="text-[88px] font-semibold leading-[0.9] tracking-[-0.055em] sm:text-[120px]">
                   <CountUp to={12} />
                 </span>
-                <span className="sg-mono text-[14px] text-[#6fd3a5]">MP</span>
+                <span className="sg-mono text-[14px] text-[#d4af37]">MP</span>
               </div>
               <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-white/65">{t('s_cam_text')}</p>
             </div>
@@ -100,7 +100,7 @@ export function SmartSpecs() {
             </div>
             <div ref={battRef} aria-hidden className="mt-4 flex h-3.5 items-center gap-1">
               <span className="relative h-full flex-1 overflow-hidden rounded-[4px] ring-1 ring-inset ring-white/25">
-                <span className={cn('sg-fill absolute inset-y-[3px] left-[3px] right-[3px] rounded-[2px] bg-gradient-to-r from-[#2c4a3a] to-[#6fd3a5]', battIn ? 'scale-x-[0.86]' : 'scale-x-0')} />
+                <span className={cn('sg-fill absolute inset-y-[3px] left-[3px] right-[3px] rounded-[2px] bg-gradient-to-r from-[#6b5000] to-[#d4af37]', battIn ? 'scale-x-[0.86]' : 'scale-x-0')} />
               </span>
               <span className="h-1.5 w-[3px] rounded-r-sm bg-white/30" />
             </div>
@@ -116,7 +116,7 @@ export function SmartSpecs() {
               </Big>
               <span aria-hidden className="mb-1 flex h-9 items-end gap-[3px]">
                 {[0.5, 0.9, 0.65, 1, 0.7, 0.45].map((h, i) => (
-                  <span key={i} className="w-[3px] origin-bottom animate-[sg-eq_1.1s_ease-in-out_infinite] rounded-full bg-[#6fd3a5]" style={{ height: `${h * 100}%`, animationDelay: `${i * 0.12}s` }} />
+                  <span key={i} className="w-[3px] origin-bottom animate-[sg-eq_1.1s_ease-in-out_infinite] rounded-full bg-[#d4af37]" style={{ height: `${h * 100}%`, animationDelay: `${i * 0.12}s` }} />
                 ))}
               </span>
             </div>
@@ -138,7 +138,7 @@ export function SmartSpecs() {
           {features.map(({ icon: Icon, title, text, badge }) => (
             <Card key={title} className="col-span-2 max-lg:order-5 sm:col-span-1">
               <div className="flex items-center justify-between gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#6fd3a5]/10 text-[#6fd3a5] ring-1 ring-inset ring-[#6fd3a5]/20">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                   <Icon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
                 {badge && <span className="sg-mono rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] text-white/70 ring-1 ring-inset ring-white/10">{badge}</span>}

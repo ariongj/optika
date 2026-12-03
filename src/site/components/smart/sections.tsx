@@ -30,7 +30,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
   const kinds = kindLabels(t);
   if (!products.length) return null;
   return (
-    <section id="modelet" className="relative isolate scroll-mt-20 overflow-hidden bg-[#07090a] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
+    <section id="modelet" className="relative isolate scroll-mt-20 overflow-hidden bg-[#0d0d0d] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -58,9 +58,9 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
             return (
               <li key={p.id} className="w-[80%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
                 <article onPointerMove={glowMove} className="sg-card group flex h-full flex-col overflow-hidden rounded-[26px]">
-                  <Link to={`/produkt/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-[#0b0f0d] lg:aspect-square" aria-hidden tabIndex={-1}>
+                  <Link to={`/produkt/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-[#111111] lg:aspect-square" aria-hidden tabIndex={-1}>
                     <Img src={darkImage(p)} small eager={i < 2} alt={l(p.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
-                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#07090a]/80 to-transparent" />
+                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0d0d]/80 to-transparent" />
                     <RenderChip tone="dark" className="absolute left-4 top-4" />
                   </Link>
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -72,17 +72,17 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
                       ))}
                     </div>
                     <h3 className="mt-4 text-[19px] font-semibold leading-snug tracking-[-0.02em]">
-                      <Link to={`/produkt/${p.slug}`} className="hover:text-[#b5f0d3]">
+                      <Link to={`/produkt/${p.slug}`} className="hover:text-[#ecd892]">
                         {l(p.name).replace(/\s*\(Gen 3\)$/, '')}
                       </Link>
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-white/50">{l(p.short)}</p>
-                    <div className="sg-mono mt-auto pt-5 text-[11px] text-[#6fd3a5]">{tc('priceOnRequest')}</div>
+                    <div className="sg-mono mt-auto pt-5 text-[11px] text-[#d4af37]">{tc('priceOnRequest')}</div>
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         onClick={() => onAsk(p.id)}
-                        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-[12.5px] sm:px-4 sm:text-[13px] font-semibold text-[#06110c] transition-colors hover:bg-[#b5f0d3]"
+                        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-[12.5px] sm:px-4 sm:text-[13px] font-semibold text-[#111111] transition-colors hover:bg-[#ecd892]"
                       >
                         <Send className="h-3.5 w-3.5" /> {t('askAvail')}
                       </button>
@@ -118,7 +118,7 @@ export function WhyOptician() {
     { icon: ShieldPlus, title: t('why6Title'), text: t('why6Text') },
   ];
   return (
-    <section className="relative isolate overflow-hidden bg-[#07090a] py-20 text-white sm:py-28">
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
@@ -128,7 +128,7 @@ export function WhyOptician() {
             <p className="mt-5 max-w-md text-[15.5px] leading-relaxed text-white/55">{t('whyText')}</p>
             <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-[28px] ring-1 ring-white/10 sm:mt-10 lg:aspect-[4/3]">
               <Img src="/images/s/pershtatja.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[0.85]" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#07090a]/70 via-transparent to-transparent" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/70 via-transparent to-transparent" />
             </div>
           </Reveal>
         </div>
@@ -136,14 +136,14 @@ export function WhyOptician() {
           {items.map(({ icon: Icon, title, text, to, link }, i) => (
             <Reveal key={title} as="li" delay={(i % 2) * 70}>
               <div onPointerMove={glowMove} className="sg-card flex h-full items-start gap-4 rounded-[24px] p-4 sm:flex-col sm:gap-0 sm:p-6">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#6fd3a5]/10 text-[#6fd3a5] ring-1 ring-inset ring-[#6fd3a5]/20">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col self-stretch sm:mt-4">
                   <h3 className="text-[16px] font-semibold leading-snug text-white sm:text-[16.5px]">{title}</h3>
                   <p className="mt-1 text-[14px] leading-relaxed text-white/55 sm:mt-1.5 sm:text-[14.5px]">{text}</p>
                   {to && link && (
-                    <Link to={to} className="group mt-auto inline-flex min-h-10 items-center gap-1.5 pt-2 text-[13.5px] font-semibold text-white hover:text-[#b5f0d3] sm:pt-3">
+                    <Link to={to} className="group mt-auto inline-flex min-h-10 items-center gap-1.5 pt-2 text-[13.5px] font-semibold text-white hover:text-[#ecd892] sm:pt-3">
                       {link} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   )}
@@ -164,7 +164,7 @@ export function PrivacyBlock() {
   const t = useDict(SG);
   const items = [t('priv1'), t('priv2'), t('priv3'), t('priv4')];
   return (
-    <section className="relative bg-[#07090a] pb-20 text-white sm:pb-28">
+    <section className="relative bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <div className="container-x">
         <Reveal>
           <div className="relative isolate overflow-hidden rounded-[36px] border border-white/[0.08] bg-gradient-to-br from-[#0e1512] via-[#090c0b] to-[#070909] px-6 py-12 sm:px-10 sm:py-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-16">
@@ -188,7 +188,7 @@ export function PrivacyBlock() {
             <ol className="relative mt-10 grid gap-3 sm:grid-cols-2 lg:col-span-7 lg:mt-0">
               {items.map((it, i) => (
                 <li key={i} onPointerMove={glowMove} className="sg-card rounded-[22px] p-5">
-                  <span className="sg-mono text-[11px] text-[#6fd3a5]">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="sg-mono text-[11px] text-[#d4af37]">{String(i + 1).padStart(2, '0')}</span>
                   <p className="mt-3 text-[15px] leading-relaxed text-white/80">{it}</p>
                 </li>
               ))}
@@ -200,7 +200,7 @@ export function PrivacyBlock() {
   );
 }
 
-/** FAQ list in the page's glass style: numbered rows, a mint "+" that turns into "×". */
+/** FAQ list in the page's glass style: numbered rows, a gold "+" that turns into "×". */
 function FaqList({ items }: { items: { title: string; content: string }[] }) {
   const [open, setOpen] = useState<number | null>(0);
   const uid = useId();
@@ -209,7 +209,7 @@ function FaqList({ items }: { items: { title: string; content: string }[] }) {
       {items.map((it, i) => {
         const on = open === i;
         return (
-          <li key={i} className={cn('rounded-[22px] border transition-colors duration-300', on ? 'border-[#6fd3a5]/30 bg-white/[0.045]' : 'border-white/[0.08] bg-white/[0.015] hover:border-white/20')}>
+          <li key={i} className={cn('rounded-[22px] border transition-colors duration-300', on ? 'border-[#d4af37]/30 bg-white/[0.045]' : 'border-white/[0.08] bg-white/[0.015] hover:border-white/20')}>
             <button
               type="button"
               id={`${uid}-q${i}`}
@@ -218,13 +218,13 @@ function FaqList({ items }: { items: { title: string; content: string }[] }) {
               onClick={() => setOpen(on ? null : i)}
               className="flex w-full items-center gap-4 px-5 py-5 text-left sm:gap-5 sm:px-6"
             >
-              <span className={cn('sg-mono w-6 shrink-0 text-[11px] transition-colors', on ? 'text-[#6fd3a5]' : 'text-white/50')}>{String(i + 1).padStart(2, '0')}</span>
+              <span className={cn('sg-mono w-6 shrink-0 text-[11px] transition-colors', on ? 'text-[#d4af37]' : 'text-white/50')}>{String(i + 1).padStart(2, '0')}</span>
               <span className={cn('flex-1 text-[16px] font-semibold leading-snug tracking-[-0.01em] transition-colors sm:text-[17.5px]', on ? 'text-white' : 'text-white/80')}>{it.title}</span>
               <span
                 aria-hidden
                 className={cn(
                   'grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-inset transition-[transform,background-color,color] duration-300',
-                  on ? 'rotate-45 bg-[#6fd3a5] text-[#06110c] ring-[#6fd3a5]' : 'text-white/70 ring-white/15',
+                  on ? 'rotate-45 bg-[#d4af37] text-[#111111] ring-[#d4af37]' : 'text-white/70 ring-white/15',
                 )}
               >
                 <Plus className="h-4 w-4" strokeWidth={2.25} />
@@ -263,7 +263,7 @@ export function SmartFaq() {
   const qa = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => ({ title: t(`q${n}`), content: t(`a${n}`, { address }) }));
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
   return (
-    <section className="relative isolate overflow-hidden bg-[#07090a] py-20 text-white sm:py-28">
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <div aria-hidden className="absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       <Backdrop glow="right" grid={false} className="opacity-60" />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -283,7 +283,7 @@ export function SmartFaq() {
                       href={wa}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#6fd3a5] px-5 text-[13.5px] font-semibold text-[#06110c] transition-colors hover:bg-[#8fe2bd]"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#d4af37] px-5 text-[13.5px] font-semibold text-[#111111] transition-colors hover:bg-[#e3c766]"
                     >
                       <WhatsAppIcon className="h-4 w-4" /> WhatsApp
                     </a>
@@ -293,7 +293,7 @@ export function SmartFaq() {
                       href={telHref(settings.phone)}
                       className="inline-flex h-11 items-center gap-2 rounded-full bg-white/[0.06] px-5 text-[13.5px] font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.11]"
                     >
-                      <Phone className="h-4 w-4 text-[#6fd3a5]" /> {t('faqCall')}
+                      <Phone className="h-4 w-4 text-[#d4af37]" /> {t('faqCall')}
                     </a>
                   )}
                 </div>
@@ -323,18 +323,18 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
   const chip = (on: boolean) =>
     cn(
       'inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200',
-      on ? 'bg-white text-[#06110c] shadow-[0_0_24px_-6px_rgb(111_211_165/0.6)]' : 'bg-white/[0.04] text-white/75 ring-1 ring-inset ring-white/12 hover:text-white hover:ring-white/30',
+      on ? 'bg-white text-[#111111] shadow-[0_0_24px_-6px_rgb(212_175_55/0.6)]' : 'bg-white/[0.04] text-white/75 ring-1 ring-inset ring-white/12 hover:text-white hover:ring-white/30',
     );
 
   return (
-    <section id="kerkesa" className="relative isolate scroll-mt-24 overflow-hidden bg-[#07090a] pb-20 text-white sm:pb-28">
+    <section id="kerkesa" className="relative isolate scroll-mt-24 overflow-hidden bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <Reveal>
           <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-5">
             {/* the pitch, with the chosen model */}
             <div className="sg-card flex flex-col overflow-hidden rounded-[32px]">
-              <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#0b0f0d]">
+              <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#111111]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={picture}
@@ -347,7 +347,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                     <Img src={picture} small alt="" className={cn('h-full w-full object-cover', !product && 'object-[72%_50%]')} />
                   </motion.div>
                 </AnimatePresence>
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#07090a] via-[#07090a]/10 to-transparent" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/10 to-transparent" />
                 <RenderChip tone="dark" className="absolute left-4 top-4" />
                 <div className="absolute inset-x-5 bottom-4 flex items-center gap-2.5 sm:inset-x-7 sm:bottom-5">
                   <LiveDot />
@@ -363,7 +363,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                 <ul className="mt-6 space-y-2.5">
                   {[t('reqPoint1'), t('reqPoint2')].map((p) => (
                     <li key={p} className="flex items-center gap-3 text-[14.5px] font-medium text-white/85">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#6fd3a5]/15 text-[#6fd3a5] ring-1 ring-inset ring-[#6fd3a5]/30">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#d4af37]/15 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/30">
                         <Check className="h-3.5 w-3.5" strokeWidth={3} />
                       </span>
                       {p}
@@ -371,7 +371,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                   ))}
                   {wa && (
                     <li>
-                      <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-3 text-[14.5px] font-semibold text-white hover:text-[#b5f0d3]">
+                      <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-3 text-[14.5px] font-semibold text-white hover:text-[#ecd892]">
                         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#25d366] text-white">
                           <WhatsAppIcon className="h-3.5 w-3.5" />
                         </span>
@@ -383,7 +383,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                 <div className="mt-auto pt-8">
                   <div className="rounded-[22px] bg-white/[0.035] p-5 ring-1 ring-inset ring-white/10 sm:flex sm:items-center sm:gap-5 sm:p-6">
                     <div className="flex min-w-0 flex-1 items-start gap-4">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#6fd3a5]/10 text-[#6fd3a5] ring-1 ring-inset ring-[#6fd3a5]/20">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                         <CalendarCheck className="h-5 w-5" />
                       </span>
                       <div className="min-w-0">
@@ -430,7 +430,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
               <ol className="mt-auto grid grid-cols-3 gap-2 pt-8 sm:gap-3">
                 {[t('reqStep1'), t('reqStep2'), t('reqStep3')].map((s, i) => (
                   <li key={s} className="relative rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-inset ring-white/[0.08] sm:p-4">
-                    <span className="sg-mono text-[10.5px] text-[#6fd3a5]">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="sg-mono text-[10.5px] text-[#d4af37]">{String(i + 1).padStart(2, '0')}</span>
                     <p className="mt-2 text-[12.5px] font-medium leading-snug text-white/70 sm:text-[13.5px]">{s}</p>
                   </li>
                 ))}
@@ -450,7 +450,7 @@ export function BrandStrip() {
   const t = useDict(SG);
   const brands = ['Ray-Ban Meta', 'Oakley Meta', 'Meta'];
   return (
-    <section className="bg-[#07090a] pb-14 text-white sm:pb-16">
+    <section className="bg-[#0d0d0d] pb-14 text-white sm:pb-16">
       <div className="container-x">
         <div className="flex flex-col gap-4 border-y border-white/[0.08] py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -466,7 +466,7 @@ export function BrandStrip() {
               {t('brandsMore')}
             </span>
           </div>
-          <Link to="/produktet/syze-inteligjente" className="group inline-flex min-h-10 shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-[#6fd3a5] hover:text-[#b5f0d3]">
+          <Link to="/produktet/syze-inteligjente" className="group inline-flex min-h-10 shrink-0 items-center gap-1.5 text-[13.5px] font-semibold text-[#d4af37] hover:text-[#ecd892]">
             {t('modelsAll')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

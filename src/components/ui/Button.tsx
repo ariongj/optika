@@ -9,14 +9,14 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'iconSm';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-700 shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)]',
+    'bg-brand-600 text-on-brand hover:bg-brand-500 shadow-none',
   dark: 'bg-ink text-paper hover:bg-ink-soft',
   light: 'bg-white text-ink hover:bg-sand shadow-sm',
   outline: 'border border-ink/15 bg-white/40 text-ink hover:border-ink/35 hover:bg-white',
   outlineLight: 'border border-white/45 text-white hover:bg-white/12 backdrop-blur-sm',
   ghost: 'text-ink hover:bg-ink/[0.06]',
   danger: 'bg-red-600 text-white hover:bg-red-700',
-  soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
+  soft: 'bg-sand text-ink hover:bg-sand-2',
 };
 
 const SIZES: Record<ButtonSize, string> = {

@@ -36,11 +36,11 @@ export function LensTypes({ lenses }: { lenses: Product[] }) {
           <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{l(p.short)}</p>
           <dl className="mt-5 space-y-3 border-t border-line pt-5 text-[14px] leading-snug">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">{t('forWho')}</dt>
+              <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('forWho')}</dt>
               <dd className="mt-1 text-ink-soft">{l(forWho)}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-oak">{t('goodToKnow')}</dt>
+              <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('goodToKnow')}</dt>
               <dd className="mt-1 text-ink-soft">{l(know)}</dd>
             </div>
           </dl>
@@ -60,7 +60,7 @@ export function LensTypes({ lenses }: { lenses: Product[] }) {
 /** Small schematic of where a lens type is sharp (illustrative). */
 export function LensZones({ kind, className }: { kind: ZoneKind; className?: string }) {
   const id = useId().replace(/:/g, '');
-  const ring = <circle cx="60" cy="60" r="52" fill="none" stroke="#776440" strokeOpacity="0.55" strokeWidth="1.5" />;
+  const ring = <circle cx="60" cy="60" r="52" fill="none" stroke="#a67c00" strokeOpacity="0.55" strokeWidth="1.5" />;
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden>
       <defs>
@@ -69,7 +69,7 @@ export function LensZones({ kind, className }: { kind: ZoneKind; className?: str
         </clipPath>
         <radialGradient id={`${id}-glass`} cx="0.35" cy="0.3" r="0.9">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#dbe7e0" />
+          <stop offset="1" stopColor="#e2e2e2" />
         </radialGradient>
         <linearGradient id={`${id}-photo`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0.15" stopColor="#52585b" />
@@ -83,44 +83,44 @@ export function LensZones({ kind, className }: { kind: ZoneKind; className?: str
         {kind === 'single' && (
           <>
             <rect width="120" height="120" fill={`url(#${id}-glass)`} />
-            <circle cx="60" cy="60" r="34" fill="none" stroke="#776440" strokeOpacity="0.18" strokeDasharray="2 4" />
-            <path d="M54 60h12M60 54v12" stroke="#776440" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="60" cy="60" r="34" fill="none" stroke="#a67c00" strokeOpacity="0.18" strokeDasharray="2 4" />
+            <path d="M54 60h12M60 54v12" stroke="#a67c00" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
           </>
         )}
         {kind === 'progressive' && (
           <>
-            <rect width="120" height="120" fill="#cfc6b8" />
+            <rect width="120" height="120" fill="#c8c8c8" />
             <path
               d="M0 0H120V54C100 58 78 60 70 64C66 68 66 76 68 82C76 88 96 94 120 104V120H0V104C24 94 44 88 52 82C54 76 54 68 50 64C42 60 20 58 0 54Z"
               fill={`url(#${id}-glass)`}
               filter={`url(#${id}-blur)`}
             />
             <path d="M0 0H120V50C96 56 80 58 72 62C66 66 65 76 66 84C76 90 98 98 120 108V120H0V108C22 98 44 90 54 84C55 76 54 66 48 62C40 58 24 56 0 50Z" fill={`url(#${id}-glass)`} />
-            <text x="60" y="34" textAnchor="middle" fontSize="9" fontWeight="700" fill="#776440" opacity="0.7">∞</text>
-            <circle cx="60" cy="71" r="2" fill="#776440" opacity="0.55" />
-            <path d="M52 100h16" stroke="#776440" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
+            <text x="60" y="34" textAnchor="middle" fontSize="9" fontWeight="700" fill="#a67c00" opacity="0.7">∞</text>
+            <circle cx="60" cy="71" r="2" fill="#a67c00" opacity="0.55" />
+            <path d="M52 100h16" stroke="#a67c00" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round" />
           </>
         )}
         {kind === 'screen' && (
           <>
             <rect width="120" height="120" fill={`url(#${id}-glass)`} />
             <path d="M22 44a44 44 0 0 1 50-28" stroke="#7d8fd8" strokeOpacity="0.75" strokeWidth="7" strokeLinecap="round" fill="none" filter={`url(#${id}-blur)`} />
-            <rect x="40" y="52" width="40" height="26" rx="3" fill="none" stroke="#776440" strokeOpacity="0.5" strokeWidth="1.5" />
-            <path d="M54 84h12" stroke="#776440" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" />
+            <rect x="40" y="52" width="40" height="26" rx="3" fill="none" stroke="#a67c00" strokeOpacity="0.5" strokeWidth="1.5" />
+            <path d="M54 84h12" stroke="#a67c00" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" />
           </>
         )}
         {kind === 'photo' && (
           <>
             <rect width="120" height="120" fill={`url(#${id}-photo)`} />
-            <circle cx="34" cy="34" r="9" fill="none" stroke="#f3d9a6" strokeWidth="1.6" />
+            <circle cx="34" cy="34" r="9" fill="none" stroke="#e3c766" strokeWidth="1.6" />
             {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-              <path key={a} d="M34 19v-5" stroke="#f3d9a6" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 34 34)`} />
+              <path key={a} d="M34 19v-5" stroke="#e3c766" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${a} 34 34)`} />
             ))}
           </>
         )}
         {kind === 'sun' && (
           <>
-            <rect width="120" height="120" fill="#3f5444" />
+            <rect width="120" height="120" fill="#4a4a4a" />
             {Array.from({ length: 13 }, (_, k) => (
               <path key={k} d={`M0 ${10 + k * 8}H120`} stroke="#ffffff" strokeOpacity="0.1" strokeWidth="1" />
             ))}
@@ -129,9 +129,9 @@ export function LensZones({ kind, className }: { kind: ZoneKind; className?: str
         )}
         {kind === 'thin' && (
           <>
-            <rect width="120" height="120" fill="#f1ede6" />
-            <path d="M30 20 Q 42 60 30 100 L 46 100 Q 38 60 46 20 Z" fill="#dbe7e0" stroke="#776440" strokeOpacity="0.35" strokeWidth="1.2" />
-            <path d="M74 24 Q 82 60 74 96 L 84 96 Q 79 60 84 24 Z" fill="#cbbfa9" stroke="#776440" strokeOpacity="0.7" strokeWidth="1.2" />
+            <rect width="120" height="120" fill="#eeeeee" />
+            <path d="M30 20 Q 42 60 30 100 L 46 100 Q 38 60 46 20 Z" fill="#e2e2e2" stroke="#a67c00" strokeOpacity="0.35" strokeWidth="1.2" />
+            <path d="M74 24 Q 82 60 74 96 L 84 96 Q 79 60 84 24 Z" fill="#cfcfcf" stroke="#a67c00" strokeOpacity="0.7" strokeWidth="1.2" />
           </>
         )}
       </g>
@@ -169,14 +169,14 @@ export function Coatings({ lenses }: { lenses: Product[] }) {
         return (
           <Reveal key={c.id} as="article" delay={(i % 3) * 80} className="flex w-[84%] shrink-0 snap-start flex-col rounded-[28px] bg-white p-6 ring-1 ring-line sm:w-auto sm:p-7">
             <div className="flex items-center gap-3.5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink text-paper">
                 <Icon className="h-5 w-5" />
               </span>
               <h3 className="display text-[24px] leading-tight text-ink">{l(c.name)}</h3>
             </div>
             <div className="mt-5 space-y-4 text-[14.5px] leading-relaxed">
               <div className="flex gap-3">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-600 text-white" aria-hidden>
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>
                   <Check className="h-3 w-3" strokeWidth={3} />
                 </span>
                 <p className="text-ink-soft">
@@ -185,7 +185,7 @@ export function Coatings({ lenses }: { lenses: Product[] }) {
                 </p>
               </div>
               <div className="flex gap-3">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sand text-oak ring-1 ring-oak/25" aria-hidden>
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sand text-brand-700 ring-1 ring-line" aria-hidden>
                   <X className="h-3 w-3" strokeWidth={3} />
                 </span>
                 <p className="text-muted">
@@ -197,7 +197,7 @@ export function Coatings({ lenses }: { lenses: Product[] }) {
             <div className="mt-auto pt-6">
               {inPk.length > 0 && (
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{t('inPackages')}</div>
+                  <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('inPackages')}</div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {inPk.map((p) => (
                       <Link key={p.id} to={`/produkt/${p.slug}`} className="rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold text-ink-soft ring-1 ring-line transition hover:ring-ink/30">
@@ -258,7 +258,7 @@ export function IndexTable({ lenses }: { lenses: Product[] }) {
     <div className="overflow-hidden rounded-[28px] bg-white ring-1 ring-line">
       <table className="hidden w-full text-left md:table">
         <thead>
-          <tr className="border-b border-line bg-sand/50 text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">
+          <tr className="border-b border-line bg-sand/50 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
             <th scope="col" className="px-6 py-4">{t('colIndex')}</th>
             <th scope="col" className="px-4 py-4">{t('colThinner')}</th>
             <th scope="col" className="px-4 py-4">{t('colFor')}</th>
@@ -313,7 +313,7 @@ export function RxExplainer() {
   const l = useL();
   const [term, setTerm] = useState<RxTerm>('sph');
   const info = RX_TERMS.find((x) => x.id === term)!;
-  const hl = (col: RxTerm) => (term === col ? 'bg-brand-600 text-white' : '');
+  const hl = (col: RxTerm) => (term === col ? 'bg-ink text-paper' : '');
 
   return (
     // min-w-0 on both columns: a grid column is otherwise never narrower than its widest content, and the example
@@ -328,16 +328,16 @@ export function RxExplainer() {
           className="flex flex-wrap gap-2"
           options={RX_TERMS.map((x) => ({ id: x.id, label: <span className="tabular-nums">{x.short}</span> }))}
         />
-        <figure className="mt-5 rotate-[-0.6deg] rounded-[24px] bg-white p-4 shadow-[0_30px_60px_-40px_rgba(28,26,23,0.5)] ring-1 ring-line sm:p-7">
-          <figcaption className="flex items-center justify-between gap-3 border-b border-dashed border-line pb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
+        <figure className="mt-5 rotate-[-0.6deg] rounded-[24px] bg-white p-4 shadow-[0_30px_60px_-40px_rgba(17,17,17,0.5)] ring-1 ring-line sm:p-7">
+          <figcaption className="flex items-center justify-between gap-3 border-b border-dashed border-line pb-3 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
             <span>{t('rxExample')}</span>
-            <span className="font-display text-[15px] font-normal normal-case italic tracking-normal text-brand-600">Rx</span>
+            <span className="font-mono text-[14px] font-medium normal-case tracking-normal text-brand-700">Rx</span>
           </figcaption>
           {/* compact on phones so all six columns fit a 320 px screen; the scroll box stays only as a safety net */}
           <div className="no-scrollbar mt-4 overflow-x-auto">
             <table className="w-full border-separate border-spacing-x-0.5 border-spacing-y-1.5 text-center text-[13px] tabular-nums sm:border-spacing-x-1 sm:text-[14px]">
               <thead>
-                <tr className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-muted">
+                <tr className="text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                   <th scope="col" className={cn('rounded-lg px-0.5 min-[360px]:px-1 sm:px-1.5 py-1.5 text-left transition-colors motion-reduce:transition-none', hl('eye'))}>
                     <span className="sr-only">OD / OS</span>
                   </th>
@@ -351,12 +351,12 @@ export function RxExplainer() {
               <tbody>
                 {RX_ROWS.map((r) => (
                   <tr key={r.eye}>
-                    <th scope="row" className={cn('rounded-lg px-0.5 min-[360px]:px-1 sm:px-1.5 py-2 text-left transition-colors motion-reduce:transition-none', term === 'eye' ? 'bg-brand-600 text-white' : 'text-ink')}>
+                    <th scope="row" className={cn('rounded-lg px-0.5 min-[360px]:px-1 sm:px-1.5 py-2 text-left transition-colors motion-reduce:transition-none', term === 'eye' ? 'bg-ink text-paper' : 'text-ink')}>
                       <span className="block text-[14px] font-bold">{r.eye}</span>
                       <span className={cn('block text-[10.5px] font-semibold', term === 'eye' ? 'text-white/75' : 'text-muted')}>{t(r.label)}</span>
                     </th>
                     {RX_COLS.map((c) => (
-                      <td key={c} className={cn('rounded-lg px-0.5 min-[360px]:px-1 sm:px-1.5 py-2 font-semibold transition-colors motion-reduce:transition-none', term === c ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-600/30' : 'text-ink-soft')}>
+                      <td key={c} className={cn('rounded-lg px-0.5 min-[360px]:px-1 sm:px-1.5 py-2 font-mono text-[12px] font-medium tracking-tight transition-colors min-[360px]:text-[13px] motion-reduce:transition-none', term === c ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-600/30' : 'text-ink-soft')}>
                         {r.values[c as Exclude<RxTerm, 'eye'>]}
                       </td>
                     ))}
@@ -371,7 +371,7 @@ export function RxExplainer() {
       <div className="flex min-w-0 flex-col">
         <div className="rounded-[24px] bg-ink p-6 text-white sm:p-7" aria-live="polite">
           <div className="flex items-baseline gap-3">
-            <span className="display text-[34px] leading-none text-brand-200">{info.short}</span>
+            <span className="display text-[34px] leading-none text-brand-400">{info.short}</span>
             <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-paper/60">{l(info.name)}</span>
           </div>
           <p className="mt-4 text-[16px] leading-relaxed text-paper/85">{l(info.text)}</p>
@@ -402,9 +402,9 @@ export function LabBlock() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-ink via-ink/90 to-ink/60" />
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
       <div className="flex flex-col">
-        <div className="eyebrow text-brand-200">{t('labEyebrow')}</div>
+        <div className="eyebrow eyebrow-dark">{t('labEyebrow')}</div>
         <h2 className="display mt-4 text-[34px] leading-[1.05] sm:text-[48px]">
-          <Accent text={t('labTitle')} accentClassName="text-brand-200!" />
+          <Accent text={t('labTitle')} accentClassName="text-brand-400!" />
         </h2>
         <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/70">{t('labText')}</p>
         <div className="mt-8">
@@ -416,7 +416,7 @@ export function LabBlock() {
       <ol className="grid gap-3 sm:grid-cols-2">
         {LAB_STEPS.map((s, i) => (
           <li key={i} className="rounded-[22px] bg-white/[0.06] p-5 ring-1 ring-white/10 backdrop-blur-sm">
-            <span className="display text-[30px] leading-none text-brand-200">{String(i + 1).padStart(2, '0')}</span>
+            <span className="display text-[30px] leading-none text-brand-400">{String(i + 1).padStart(2, '0')}</span>
             <h3 className="mt-3 text-[16px] font-bold text-white">{l(s.title)}</h3>
             <p className="mt-1.5 text-[14px] leading-relaxed text-paper/70">{l(s.text)}</p>
           </li>

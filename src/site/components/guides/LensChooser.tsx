@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarCheck, Car, Check, FlaskConical, Glasses, Info, Layers, Monitor, ShoppingBag, Sun, SunMoon } from 'lucide-react';
 import type { L10n, Product } from '@/lib/types';
+import { CoverGround } from '@/components/brand/Logo';
 import { Accent, Img } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { openBooking } from '@/site/components/utility/Booking';
@@ -130,7 +131,7 @@ export const LensChooser = memo(function LensChooser({
       <div className="rounded-[28px] bg-paper p-5 sm:p-8">
         <div className="flex items-baseline justify-between gap-4">
           <h3 id="lg-q1" className="flex items-baseline gap-3 text-[19px] font-bold text-ink sm:text-[21px]">
-            <span className="display text-[15px] font-normal text-brand-600">01</span>
+            <span className="display text-[15px] font-normal text-brand-700">01</span>
             {t('q1')}
           </h3>
           <span className="shrink-0 text-[12px] font-semibold tabular-nums text-muted" aria-live="polite">
@@ -150,7 +151,7 @@ export const LensChooser = memo(function LensChooser({
               label: l(u.label),
               hint: l(u.hint),
               visual: (
-                <span className={cn('grid h-11 w-11 place-items-center rounded-full transition-colors', use === u.id ? 'bg-brand-600 text-white' : 'bg-sand text-ink-soft')}>
+                <span className={cn('grid h-11 w-11 place-items-center rounded-full transition-colors', use === u.id ? 'bg-ink text-paper' : 'bg-sand text-ink-soft')}>
                   <Icon className="h-5 w-5" />
                 </span>
               ),
@@ -160,7 +161,7 @@ export const LensChooser = memo(function LensChooser({
 
         <div className="mt-9 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 id="lg-q2" className="flex items-baseline gap-3 text-[19px] font-bold text-ink sm:text-[21px]">
-            <span className="display text-[15px] font-normal text-brand-600">02</span>
+            <span className="display text-[15px] font-normal text-brand-700">02</span>
             {t('q2')}
           </h3>
           <button type="button" onClick={() => scrollToId('receta')} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-700 hover:underline">
@@ -189,9 +190,9 @@ export const LensChooser = memo(function LensChooser({
 
       <div ref={panelRef} className="scroll-mt-24">
         <div className="relative isolate h-full overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8 lg:min-h-[560px]">
-          <div className="pointer-events-none absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-brand-600/35 blur-[90px]" />
+          <CoverGround className="-z-10" />
           <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
-          <div className="eyebrow text-brand-200">{t('recEyebrow')}</div>
+          <div className="eyebrow eyebrow-dark">{t('recEyebrow')}</div>
           <p className="sr-only" aria-live="polite">
             {rec ? `${t('recEyebrow')}: ${l(rec.product.name)}` : ''}
           </p>
@@ -208,9 +209,9 @@ export const LensChooser = memo(function LensChooser({
               </motion.div>
             ) : (
               <motion.div key="empty" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col">
-                <EmptyLens className="mx-auto mt-8 h-40 w-40 text-brand-200 sm:h-48 sm:w-48" step={answered} />
+                <EmptyLens className="mx-auto mt-8 h-40 w-40 text-brand-400 sm:h-48 sm:w-48" step={answered} />
                 <h3 className="display mt-6 text-center text-[28px] leading-tight sm:text-[32px]">
-                  <Accent text={t('recEmptyTitle')} accentClassName="text-brand-200!" />
+                  <Accent text={t('recEmptyTitle')} accentClassName="text-brand-400!" />
                 </h3>
                 <p className="mx-auto mt-3 max-w-sm text-center text-[15px] leading-relaxed text-paper/70">{t('recEmptyText')}</p>
               </motion.div>
@@ -266,7 +267,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/10">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[12.5px] font-semibold text-on-brand ring-1 ring-white/10">
           <Glasses className="h-3.5 w-3.5" />
           {indexLabel ? (rec.indexIsOption ? t('suggestedIndex', { index: indexLabel }) : t('indexConfirm', { index: indexLabel })) : t('indexAfterRx')}
         </span>
@@ -289,7 +290,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
       {rec.highNote && <p className="mt-4 rounded-2xl bg-white/[0.06] p-3.5 text-[13.5px] leading-relaxed text-paper/80 ring-1 ring-white/10">{t('highNote')}</p>}
 
       {unknown && (
-        <div className="mt-5 rounded-2xl bg-brand-600/40 p-4 ring-1 ring-brand-200/25">
+        <div className="mt-5 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12">
           <div className="text-[14.5px] font-bold text-white">{t('noRxTitle')}</div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-paper/80">{t('noRxText')}</p>
         </div>
@@ -314,7 +315,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
         <Link to={`/produkt/${rec.alt.slug}`} className="group mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.05] p-2.5 pr-4 ring-1 ring-white/10 transition hover:bg-white/10">
           <Img src={rec.alt.images[0]} small alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
           <span className="min-w-0 text-[13.5px] leading-snug text-paper/75">
-            <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-brand-200">{t('altLabel')}</span>
+            <span className="block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('altLabel')}</span>
             {t('altWhy', { name: l(rec.alt.name), why: l(rec.altWhy) })}
           </span>
           <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-paper/50 transition group-hover:translate-x-0.5 group-hover:text-white" />
@@ -323,7 +324,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-[13.5px]">
         <span className="text-paper/60">{t('needFrame')}</span>
-        <Link to="/gjej-kornizen" className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-brand-200">
+        <Link to="/gjej-kornizen" className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-brand-400">
           {t('findFrame')} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

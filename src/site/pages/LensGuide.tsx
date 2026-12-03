@@ -186,7 +186,7 @@ export default function LensGuide() {
         <div className="container-x">
           <Breadcrumbs items={[{ label: t('title') }]} tone="light" />
           <h1 className="display mt-3 max-w-4xl text-[32px] leading-[1.06] text-white sm:text-[44px]">
-            <Accent text={ts('title')} accentClassName="text-brand-200!" />
+            <Accent text={ts('title')} accentClassName="text-brand-400!" />
           </h1>
           <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-paper/75 sm:text-base">{ts('text')}</p>
           <LensSimulator strength={strength} onStrength={setStrength} lenses={lenses} />
@@ -194,7 +194,7 @@ export default function LensGuide() {
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[13.5px] font-medium text-paper/75">
               {FACTS.map(({ icon: Icon, key }) => (
                 <li key={key} className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-brand-200" /> {t(key)}
+                  <Icon className="h-4 w-4 text-brand-400" /> {t(key)}
                 </li>
               ))}
             </ul>

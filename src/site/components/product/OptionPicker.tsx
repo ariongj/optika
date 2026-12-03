@@ -89,7 +89,7 @@ export function OptionPicker({
                       aria-pressed={on}
                       className={cn(
                         'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[13.5px] font-semibold transition-all duration-200',
-                        on ? 'border-ink bg-ink text-paper shadow-[0_8px_18px_-10px_rgba(28,26,23,0.7)]' : 'border-line bg-white text-ink-soft hover:border-ink/35 hover:text-ink',
+                        on ? 'border-ink bg-ink text-paper shadow-[0_8px_18px_-10px_rgba(17,17,17,0.7)]' : 'border-line bg-white text-ink-soft hover:border-ink/35 hover:text-ink',
                       )}
                     >
                       {l(v.label)}
@@ -129,7 +129,7 @@ function LensCards({ option, value, onChange, onRequest }: { option: ProductOpti
               onClick={() => onChange(v.id)}
               className={cn(
                 'group relative flex items-center gap-3.5 rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 sm:px-4',
-                on ? 'border-ink bg-white shadow-[0_0_0_1px_var(--color-ink),0_14px_30px_-20px_rgba(28,26,23,0.55)]' : 'border-line bg-white/70 hover:border-ink/30 hover:bg-white',
+                on ? 'border-ink bg-white shadow-[0_0_0_1px_var(--color-ink),0_14px_30px_-20px_rgba(17,17,17,0.55)]' : 'border-line bg-white/70 hover:border-ink/30 hover:bg-white',
               )}
             >
               <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors', on ? 'bg-ink text-paper' : 'bg-sand text-ink-soft group-hover:text-ink')}>
@@ -143,7 +143,7 @@ function LensCards({ option, value, onChange, onRequest }: { option: ProductOpti
               <span
                 aria-hidden
                 className={cn(
-                  'absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-white shadow transition-all duration-200',
+                  'absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-paper shadow transition-all duration-200',
                   on ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
                 )}
               >

@@ -112,7 +112,7 @@ export function PresentStep(p: PresentProps) {
           <div className="space-y-4">
             <L10nInput label={t('f_landingTitle')} value={draft.landing.title} onChange={(title) => set({ landing: { ...draft.landing, title } })} hint={t('f_landingTitleHint')} />
             {l(draft.landing.title) && (
-              <div className="rounded-lg border border-line/70 px-3 py-2 text-[17px] font-semibold text-ink [&_em]:font-serif" style={brandVars(p.data.settings.brandColor)}>
+              <div className="rounded-lg border border-line/70 px-3 py-2 text-[17px] font-semibold text-ink" style={brandVars(p.data.settings.brandColor)}>
                 <Accent text={l(draft.landing.title)} />
               </div>
             )}

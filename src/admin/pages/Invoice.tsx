@@ -311,7 +311,7 @@ function Sheet({ order }: { order: Order }) {
       {/* Header: company + document meta */}
       <header className="grid gap-6 sm:grid-cols-[1fr_auto] sm:gap-10">
         <div>
-          <Logo className="h-[52px]" />
+          <Logo className="h-[38px]" />
           <div className="mt-3 space-y-px text-[11.5px] text-ink-soft">
             <p className="text-[13px] font-extrabold text-ink">
               {s.companyName}

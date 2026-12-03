@@ -66,18 +66,18 @@ export interface StudioTuning {
 export const DEFAULT_FRAMING: StageFraming = { fill: 0.74, fillHeight: 0.66, offsetX: 0, offsetY: 0, elevation: 0.16, fov: 22, restYaw: -0.5, restPitch: 0.06 };
 
 const STUDIO: Record<SmartBackground, StudioTuning> = {
-  light: { top: '#f3ede4', bottom: '#e7dece', glow: '#fffaf1', glowAmount: 0.14, glowX: 0.5, glowY: 0.56, glowW: 0.5, glowH: 0.42, vignette: 0.22, shadow: 1, exposure: 1.0, key: 2.2, rim: 0.9, fill: 0.55 },
-  dark: { top: '#0c0e0d', bottom: '#050606', glow: '#2c4a3a', glowAmount: 0.5, glowX: 0.5, glowY: 0.54, glowW: 0.46, glowH: 0.4, vignette: 0.55, shadow: 0, exposure: 1.05, key: 2.0, rim: 2.8, fill: 0.15 },
+  light: { top: '#f4f4f4', bottom: '#e6e6e6', glow: '#ffffff', glowAmount: 0.14, glowX: 0.5, glowY: 0.56, glowW: 0.5, glowH: 0.42, vignette: 0.22, shadow: 1, exposure: 1.0, key: 2.2, rim: 0.9, fill: 0.55 },
+  dark: { top: '#0d0d0d', bottom: '#060606', glow: '#3a3a3a', glowAmount: 0.5, glowX: 0.5, glowY: 0.54, glowW: 0.46, glowH: 0.4, vignette: 0.55, shadow: 0, exposure: 1.05, key: 2.0, rim: 2.8, fill: 0.15 },
   transparent: { top: '#000000', bottom: '#000000', glow: '#000000', glowAmount: 0, glowX: 0.5, glowY: 0.5, glowW: 0.5, glowH: 0.5, vignette: 0, shadow: 0, exposure: 1.05, key: 2.0, rim: 2.8, fill: 0.2 },
 };
 
 /* ------------------------------------------------------------------ */
 /* Environments                                                        */
 /* ------------------------------------------------------------------ */
-/** Dark product studio: near-black room, overhead softbox, two strip lights and a mint rim strip. */
+/** Dark product studio: near-black room, overhead softbox, two strip lights and a white rim strip. */
 function darkStudio() {
   const s = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.006, 0.0075, 0.007), side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.007, 0.007, 0.007), side: THREE.BackSide }));
   room.scale.set(40, 24, 40);
   s.add(room);
   const panel = (w: number, h: number, pos: THREE.Vector3, color: THREE.Color) => {
@@ -88,12 +88,12 @@ function darkStudio() {
   };
   panel(12, 5, new THREE.Vector3(0, 10, 1), new THREE.Color(1, 1, 1).multiplyScalar(4.4));
   panel(5, 12, new THREE.Vector3(-10, 2, 6), new THREE.Color(1, 0.97, 0.93).multiplyScalar(1.3));
-  panel(1.3, 10, new THREE.Vector3(10, 1.5, -6), new THREE.Color(0.75, 1, 0.88).multiplyScalar(4));
+  panel(1.3, 10, new THREE.Vector3(10, 1.5, -6), new THREE.Color(0.94, 0.94, 0.94).multiplyScalar(4));
   panel(1.1, 8, new THREE.Vector3(-9, 1, -8), new THREE.Color(0.85, 0.92, 1).multiplyScalar(2.2));
   panel(10, 3, new THREE.Vector3(0, 3, 12), new THREE.Color(1, 1, 1).multiplyScalar(0.9));
-  panel(20, 1.6, new THREE.Vector3(0, 1.4, -11), new THREE.Color(0.75, 1, 0.88).multiplyScalar(2.4));
+  panel(20, 1.6, new THREE.Vector3(0, 1.4, -11), new THREE.Color(0.94, 0.94, 0.94).multiplyScalar(2.4));
   panel(2, 9, new THREE.Vector3(9, 4, 4), new THREE.Color(1, 1, 1).multiplyScalar(1.6));
-  panel(14, 6, new THREE.Vector3(0, -6, 4), new THREE.Color(0.17, 0.29, 0.23).multiplyScalar(0.35));
+  panel(14, 6, new THREE.Vector3(0, -6, 4), new THREE.Color(0.26, 0.26, 0.26).multiplyScalar(0.35));
   return s;
 }
 
@@ -103,7 +103,7 @@ function lightStudio(renderer: THREE.WebGLRenderer) {
   // calmer walls so glossy black stays black between the highlights
   s.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh && m.material instanceof THREE.MeshStandardMaterial) m.material.color.setRGB(0.5, 0.47, 0.43);
+    if (m.isMesh && m.material instanceof THREE.MeshStandardMaterial) m.material.color.setRGB(0.47, 0.47, 0.47);
   });
   const panel = (w: number, h: number, pos: THREE.Vector3, k: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.97, 0.93).multiplyScalar(k), side: THREE.DoubleSide }));
@@ -372,7 +372,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
 
   const key = new THREE.DirectionalLight('#fff4e8', 2);
   key.position.set(-4, 6, 6);
-  const rim = new THREE.DirectionalLight('#c4f5e0', 2.6);
+  const rim = new THREE.DirectionalLight('#f3f3f3', 2.6);
   rim.position.set(6, 3, -6);
   const rim2 = new THREE.DirectionalLight('#d6e2ff', 1.2);
   rim2.position.set(-6, 2.5, -5);

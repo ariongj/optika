@@ -59,11 +59,11 @@ export function StorePreview({ brand, theme, lang, words }: { brand: string; the
             {words.eyebrow}
           </span>
           <div className="mt-2 text-[27px] leading-[1.02] text-white" style={f.heading}>
-            <Accent text={accentLast(lt(settings.tagline, lang))} accentClassName="text-brand-200" />
+            <Accent text={accentLast(lt(settings.tagline, lang))} accentClassName="text-brand-400" />
           </div>
           <p className="mt-2 max-w-[250px] text-[11px] leading-snug text-white/85">{words.text}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-600 px-3 text-[10.5px] font-semibold text-white">
+            <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-600 px-3 text-[10.5px] font-semibold text-on-brand">
               {words.cta} <ArrowRight className="h-3 w-3" />
             </span>
             <span className="inline-flex h-7 items-center rounded-full border border-white/45 px-3 text-[10.5px] font-semibold text-white">{words.cta2}</span>
@@ -78,7 +78,7 @@ export function StorePreview({ brand, theme, lang, words }: { brand: string; the
             <div key={p.id} className="overflow-hidden border border-line bg-white" style={{ borderRadius: d.radius }}>
               <div className="relative aspect-square bg-sand">
                 <img src={thumb(p.images[0])} alt="" className="h-full w-full object-cover" />
-                {sale && <span className="absolute left-1.5 top-1.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-[8px] font-bold text-white">{words.badge}</span>}
+                {sale && <span className="absolute left-1.5 top-1.5 rounded-full bg-brand-600 px-1.5 py-0.5 text-[8px] font-bold text-on-brand">{words.badge}</span>}
               </div>
               <div style={{ padding: d.gap * 0.75 }}>
                 <div className="line-clamp-1 text-[10.5px] font-semibold text-ink">{plain(lt(p.name, lang))}</div>

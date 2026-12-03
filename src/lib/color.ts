@@ -40,7 +40,22 @@ export function isHex(v: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 }
 
+/** The guideline gold (p.13): #A67C00 on light grounds, #D4AF37 (400) on dark ones; 700 is the same hue, dark enough for small text. */
+const GOLD_SCALE: Record<string, string> = {
+  50: '#f7f6f2',
+  100: '#efece3',
+  200: '#e0d9c4',
+  300: '#d9c27a',
+  400: '#d4af37',
+  500: '#b98d0e',
+  600: '#a67c00',
+  700: '#8a6700',
+  800: '#6b5000',
+  900: '#4a3800',
+};
+
 export function brandScale(hex: string): Record<string, string> {
+  if (hex.trim().toLowerCase() === DEFAULT_BRAND) return GOLD_SCALE;
   const [h, s, l] = hexToHsl(hex);
   const sat = (d: number) => Math.max(0, Math.min(100, s + d));
   return {
@@ -57,12 +72,21 @@ export function brandScale(hex: string): Record<string, string> {
   };
 }
 
-export const DEFAULT_BRAND = '#776440'; // Miftari Vision bronze (the identity's gold, dark enough for white text)
+export const DEFAULT_BRAND = '#a67c00'; // Miftari Vision gold on light grounds
+
+/** Text on a brand-600 fill: charcoal while it reads at 4.5:1 (the guideline's gold button), otherwise white. */
+export function onBrand(hex: string): string {
+  const m = hex.replace('#', '');
+  const v = m.length === 3 ? m.split('').map((c) => c + c).join('') : m;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (lum + 0.05) / 0.0556 >= 4.5 ? '#111111' : '#ffffff';
+}
 
 /* ------------------------------------------------------------------ */
 /* CMS v2: the admin is neutral — black, grey, white (proposal p.07).   */
 /* Under /admin the brand scale is remapped to greys (600 = #1A1A1A,    */
-/* 700 = #000) and the warm tokens to neutral ones, so every            */
+/* 700 = #000) and the storefront tokens to the CMS greys, so every            */
 /* `bg-brand-600` / `Button variant="primary"` renders black there.     */
 /* The storefront (and the builder's preview iframe, which is its own   */
 /* document) keeps the Miftari Vision brand.                             */
@@ -80,7 +104,7 @@ export const NEUTRAL_SCALE: Record<string, string> = {
   900: '#000000',
 };
 
-/** Warm storefront tokens → neutral admin tokens (top bar #1A1A1A, sidebar #EBEBEB, work area #F1F1F1). */
+/** Storefront tokens → neutral admin tokens (top bar #1A1A1A, sidebar #EBEBEB, work area #F1F1F1). */
 export const ADMIN_TOKENS: Record<string, string> = {
   '--color-ink': '#1a1a1a',
   '--color-ink-soft': '#3d3d3d',
@@ -98,6 +122,7 @@ let brandHex = DEFAULT_BRAND;
 function setScale(scale: Record<string, string>) {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(scale)) root.style.setProperty(`--color-brand-${k}`, v);
+  root.style.setProperty('--color-on-brand', onBrand(scale[600]));
 }
 
 function setThemeColor(color: string) {
@@ -126,7 +151,7 @@ export function setAdminTheme(on: boolean) {
     for (const k of Object.keys(ADMIN_TOKENS)) root.style.removeProperty(k);
     delete root.dataset.admin;
     setScale(brandScale(brandHex));
-    setThemeColor('#F7F3EE');
+    setThemeColor('#FAFAFA');
   }
 }
 
@@ -136,5 +161,5 @@ export function setAdminTheme(on: boolean) {
  */
 export function brandVars(hex: string): CSSProperties {
   const scale = brandScale(isHex(hex) ? hex : DEFAULT_BRAND);
-  return Object.fromEntries(Object.entries(scale).map(([k, v]) => [`--color-brand-${k}`, v])) as CSSProperties;
+  return { ...Object.fromEntries(Object.entries(scale).map(([k, v]) => [`--color-brand-${k}`, v])), '--color-on-brand': onBrand(scale[600]) } as CSSProperties;
 }

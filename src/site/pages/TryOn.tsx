@@ -63,10 +63,10 @@ export default function TryOn() {
             {TRY_STEPS.map(({ icon: Icon, title, text }, i) => (
               <Reveal key={title} as="li" delay={i * 90} className="relative rounded-[28px] bg-paper p-8 ring-1 ring-line">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="display text-[44px] leading-none text-brand-600/15">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="display text-[44px] leading-none text-ink/20">{String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <h3 className="mt-6 text-[19px] font-bold text-ink">{t(title)}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(text)}</p>
@@ -78,17 +78,17 @@ export default function TryOn() {
           <Reveal className="mt-8">
             <div className="grid grid-cols-[1.4fr_1fr] items-center gap-16 rounded-[32px] bg-ink p-12 text-paper">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-200">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">
                   <Box className="h-3.5 w-3.5" /> {t('approx')}
                 </span>
                 <h2 className="display mt-5 text-[42px] leading-[1.06] text-white">
-                  <Accent text={t('noteTitle')} accentClassName="text-brand-200!" />
+                  <Accent text={t('noteTitle')} accentClassName="text-brand-400!" />
                 </h2>
                 <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-paper/75">{t('noteText')}</p>
               </div>
               <div className="space-y-5">
                 <div className="flex gap-3 rounded-2xl bg-white/[0.06] p-5 text-[14px] leading-relaxed text-paper/80 ring-1 ring-white/10">
-                  <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-200" />
+                  <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                   <span>{t('notePrivacy')}</span>
                 </div>
                 <div className="flex flex-wrap gap-3">

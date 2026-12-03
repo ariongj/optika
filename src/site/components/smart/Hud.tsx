@@ -80,7 +80,7 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
               lines.current[i] = el;
             }}
             fill="none"
-            stroke="#6fd3a5"
+            stroke="#d4af37"
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
             style={{ opacity: 0, transition: 'opacity .35s ease' }}
@@ -96,12 +96,12 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
               labels.current[i] = el;
             }}
             className={cn(
-              'sg-mono absolute hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-md bg-[#07090a]/55 px-2.5 py-1.5 text-[11px] text-white/85 ring-1 ring-white/12 backdrop-blur-md xl:inline-flex',
+              'sg-mono absolute hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-md bg-[#0d0d0d]/55 px-2.5 py-1.5 text-[11px] text-white/85 ring-1 ring-white/12 backdrop-blur-md xl:inline-flex',
               left(c.corner) ? '-translate-x-full' : '',
             )}
             style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%`, opacity: 0, transition: 'opacity .35s ease' }}
           >
-            <span className="text-[#6fd3a5]">{c.tag ?? String(i + 1).padStart(2, '0')}</span>
+            <span className="text-[#d4af37]">{c.tag ?? String(i + 1).padStart(2, '0')}</span>
             {c.label}
           </span>
         );
@@ -112,7 +112,7 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
           ref={(el) => {
             dots.current[i] = el;
           }}
-          className="sg-dot absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#b5f0d3]"
+          className="sg-dot absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ecd892]"
           style={{ opacity: 0, transition: 'opacity .35s ease' }}
         />
       ))}

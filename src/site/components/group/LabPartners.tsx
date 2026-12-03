@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, FileText, FlaskConical, Globe2, Info, MapPin, Route, ShieldCheck, Workflow } from 'lucide-react';
+import { CoverGround } from '@/components/brand/Logo';
 import { Accent, Reveal } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
 import { SectionHeading } from '@/site/components/SectionHeading';
@@ -82,7 +83,7 @@ export function LabPartners() {
   return (
     <section id={PARTNER_ID} className="relative isolate scroll-mt-20 overflow-hidden bg-ink py-24 text-white sm:py-32">
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
-      <div className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(560px circle at 100% 0%, rgb(173 148 102 / 0.32), transparent 70%)' }} />
+      <CoverGround className="-z-10" />
       <div className="container-x">
         <Reveal>
           <SectionHeading tone="light" eyebrow={t('b2bEyebrow')} title={t('b2bTitle')} subtitle={t('b2bText')} />
@@ -91,7 +92,7 @@ export function LabPartners() {
         {/* Market tabs */}
         <Reveal delay={80}>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-paper/55">{t('market')}</span>
+            <span className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('market')}</span>
             <div role="tablist" aria-label={t('market')} className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/12">
               {(Object.keys(MARKETS) as Market[]).map((k) => {
                 const on = market === k;
@@ -106,7 +107,7 @@ export function LabPartners() {
                     onClick={() => setMarket(k)}
                     className={cn('inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-semibold transition-colors sm:px-5', on ? 'bg-white text-ink shadow-sm' : 'text-paper/75 hover:text-white')}
                   >
-                    <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wider', on ? 'bg-brand-600 text-white' : 'bg-white/10 text-paper/80')}>{MARKETS[k].code}</span>
+                    <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wider', on ? 'bg-brand-600 text-on-brand' : 'bg-white/10 text-paper/80')}>{MARKETS[k].code}</span>
                     {t(MARKETS[k].tab)}
                   </button>
                 );
@@ -117,11 +118,11 @@ export function LabPartners() {
 
         <div id="treg-panel" role="tabpanel" aria-labelledby={`treg-${market}`} className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
           <div key={market} className="animate-fade-in">
-            <div className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-brand-200">
+            <div className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-brand-400">
               {market === 'xk' ? <MapPin className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />} {t(m.tab)}
             </div>
             <h3 className="display mt-3 text-[32px] leading-[1.06] sm:text-[42px]">
-              <Accent text={t(m.title)} accentClassName="text-brand-200!" />
+              <Accent text={t(m.title)} accentClassName="text-brand-400!" />
             </h3>
             <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-paper/70">{t(m.text)}</p>
 
@@ -130,7 +131,7 @@ export function LabPartners() {
                 const Icon = CAP_ICONS[market][i];
                 return (
                   <li key={c.t} className="flex gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10 sm:p-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-200 ring-1 ring-white/15">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/15">
                       <Icon className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0">
@@ -142,11 +143,11 @@ export function LabPartners() {
               })}
             </ul>
 
-            <div className="mt-10 text-[12px] font-semibold uppercase tracking-[0.16em] text-paper/55">{t('howItStarts')}</div>
+            <div className="mt-10 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('howItStarts')}</div>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3">
               {m.steps.map((s, i) => (
                 <li key={s.t} className="border-t border-white/15 pt-4">
-                  <span className="display text-[30px] leading-none text-brand-200">{pad2(i + 1)}</span>
+                  <span className="display text-[30px] leading-none text-brand-400">{pad2(i + 1)}</span>
                   <span className="mt-3 block text-[15px] font-semibold text-white">{t(s.t)}</span>
                   <span className="mt-1 block text-[13.5px] leading-relaxed text-paper/60">{t(s.d)}</span>
                 </li>
@@ -163,9 +164,9 @@ export function LabPartners() {
         <Reveal>
           <div className="mt-16 grid gap-8 rounded-[32px] p-6 ring-1 ring-white/12 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div>
-              <div className="eyebrow text-brand-200">{t('docsEyebrow')}</div>
+              <div className="eyebrow eyebrow-dark">{t('docsEyebrow')}</div>
               <h3 className="display mt-3 text-[30px] leading-[1.06] sm:text-[38px]">
-                <Accent text={t('docsTitle')} accentClassName="text-brand-200!" />
+                <Accent text={t('docsTitle')} accentClassName="text-brand-400!" />
               </h3>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-paper/70">{t('docsText')}</p>
               <Button variant="light" className="mt-7" onClick={requestDocs} icon={<FileText className="h-4 w-4" />} iconRight={<ArrowRight className="h-4 w-4" />}>
@@ -176,7 +177,7 @@ export function LabPartners() {
               <ul className="divide-y divide-white/10 border-y border-white/10">
                 {m.docs.map((d) => (
                   <li key={d.t} className="flex gap-4 py-4">
-                    <FileText className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-200" />
+                    <FileText className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-400" />
                     <span className="min-w-0">
                       <span className="block text-[15px] font-semibold text-white">{t(d.t)}</span>
                       <span className="mt-1 block text-[14px] leading-relaxed text-paper/65">{t(d.d)}</span>
@@ -185,7 +186,7 @@ export function LabPartners() {
                 ))}
               </ul>
               <p className="mt-6 flex items-start gap-3 rounded-2xl bg-white/[0.06] px-4 py-3.5 text-[13.5px] leading-relaxed text-paper/80 ring-1 ring-white/10">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-200" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                 {t('docNote')}
               </p>
             </div>

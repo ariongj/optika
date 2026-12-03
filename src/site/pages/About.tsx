@@ -1,8 +1,8 @@
-import { ArrowRight, ArrowUpRight, Clock, FlaskConical, HeartHandshake, Mail, MapPin, Phone, ScanFace, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, Eye, FlaskConical, HeartHandshake, Mail, MapPin, Phone, Ruler } from 'lucide-react';
 import { Link } from '@/lib/router-links';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
-import { LogoMark } from '@/components/brand/Logo';
+import { BrandPattern, LogoMark } from '@/components/brand/Logo';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -40,13 +40,13 @@ const T = defineDict({
     valuesEyebrow: 'Naše vrednosti',
     valuesTitle: 'Ono u šta *verujemo*',
     valuesText: 'Četiri principa koja prate svaki par — od prvog pregleda do poslednjeg podešavanja.',
-    v1t: 'Iskren savet',
-    v1: 'Preporučujemo ono što vam zaista treba — ni skuplji okvir ni deblje sočivo od potrebnog.',
-    v2t: 'Laboratorijska izrada',
-    v2: 'Sočiva brusimo, centriramo i proveravamo u sopstvenoj laboratoriji, zato znamo kvalitet svakog para.',
-    v3t: 'Lično prilagođavanje',
-    v3: 'PD, visina centra, drške i jastučići — svaki par podešavamo prema vašem licu.',
-    v4t: 'Porodična tradicija',
+    v1t: 'Preciznost',
+    v1: 'PD, visina centra, drške i jastučići — svaki par merimo i podešavamo prema vašem licu.',
+    v2t: 'Jasnoća',
+    v2: 'Preporučujemo ono što vam zaista treba — ni skuplji okvir ni deblje sočivo od potrebnog.',
+    v3t: 'Umeće',
+    v3: 'Sočiva brusimo, centriramo i proveravamo u sopstvenoj laboratoriji, zato znamo kvalitet svakog para.',
+    v4t: 'Poverenje',
     v4: 'Trideset godina u Mitrovici: znanje se prenosi u porodici, a poverenje sa jedne generacije kupaca na drugu.',
     allServices: 'Sve usluge',
     showEyebrow: 'Optika',
@@ -83,13 +83,13 @@ const T = defineDict({
     valuesEyebrow: 'Vlerat tona',
     valuesTitle: 'Ajo në të cilën *besojmë*',
     valuesText: 'Katër parime që e shoqërojnë çdo palë — nga kontrolli i parë deri te rregullimi i fundit.',
-    v1t: 'Këshillim i sinqertë',
-    v1: 'Ju rekomandojmë atë që ju nevojitet vërtet — as kornizë më të shtrenjtë, as lente më të trashë se ç’duhet.',
-    v2t: 'Punim laboratorik',
-    v2: 'Lentet i presim, i centrojmë dhe i kontrollojmë në laboratorin tonë, prandaj e njohim cilësinë e çdo pale.',
-    v3t: 'Përshtatje personale',
-    v3: 'PD, lartësia e qendrës, krahët dhe mbështetëset e hundës — çdo palë e rregullojmë sipas fytyrës suaj.',
-    v4t: 'Traditë familjare',
+    v1t: 'Saktësi',
+    v1: 'PD, lartësia e qendrës, krahët dhe mbështetëset e hundës — çdo palë e masim dhe e rregullojmë sipas fytyrës suaj.',
+    v2t: 'Qartësi',
+    v2: 'Ju rekomandojmë atë që ju nevojitet vërtet — as kornizë më të shtrenjtë, as lente më të trashë se ç’duhet.',
+    v3t: 'Mjeshtëri',
+    v3: 'Lentet i presim, i centrojmë dhe i kontrollojmë në laboratorin tonë, prandaj e njohim cilësinë e çdo pale.',
+    v4t: 'Besim',
     v4: 'Tridhjetë vjet në Mitrovicë: dija kalon brenda familjes, ndërsa besimi nga një brez klientësh te tjetri.',
     allServices: 'Të gjitha shërbimet',
     showEyebrow: 'Optika',
@@ -126,13 +126,13 @@ const T = defineDict({
     valuesEyebrow: 'Our values',
     valuesTitle: 'What we *stand for*',
     valuesText: 'Four principles behind every pair — from the first exam to the final adjustment.',
-    v1t: 'Honest advice',
-    v1: 'We recommend what you actually need — never a pricier frame or a thicker lens than necessary.',
-    v2t: 'Lab craftsmanship',
-    v2: 'We edge, centre and check lenses in our own lab, so we know the quality of every single pair.',
-    v3t: 'Personal fitting',
-    v3: 'PD, fitting height, temples and nose pads — every pair is adjusted to your face.',
-    v4t: 'Family tradition',
+    v1t: 'Precision',
+    v1: 'PD, fitting height, temples and nose pads — every pair is measured and adjusted to your face.',
+    v2t: 'Clarity',
+    v2: 'We recommend what you actually need — never a pricier frame or a thicker lens than necessary.',
+    v3t: 'Craft',
+    v3: 'We edge, centre and check lenses in our own lab, so we know the quality of every single pair.',
+    v4t: 'Trust',
     v4: 'Thirty years in Mitrovica: know-how passed down in the family, trust passed from one generation of clients to the next.',
     allServices: 'All services',
     showEyebrow: 'The store',
@@ -146,10 +146,10 @@ const T = defineDict({
 });
 
 const VALUES = [
-  { icon: HeartHandshake, title: 'v1t', text: 'v1' },
-  { icon: FlaskConical, title: 'v2t', text: 'v2' },
-  { icon: ScanFace, title: 'v3t', text: 'v3' },
-  { icon: Users, title: 'v4t', text: 'v4' },
+  { icon: Ruler, title: 'v1t', text: 'v1' },
+  { icon: Eye, title: 'v2t', text: 'v2' },
+  { icon: FlaskConical, title: 'v3t', text: 'v3' },
+  { icon: HeartHandshake, title: 'v4t', text: 'v4' },
 ] as const;
 
 export default function About() {
@@ -207,17 +207,16 @@ export default function About() {
             </div>
           </div>
           <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="absolute -right-6 -top-6 hidden h-40 w-40 rounded-full bg-brand-100/70 blur-2xl lg:block" />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
               <Img src="/images/misc/about.webp" eager alt={settings.companyName} className="h-full w-full object-cover object-[50%_35%]" />
             </div>
-            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(28,26,23,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
+            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-paper ring-1 ring-line">
                 <LogoMark className="h-9" />
               </span>
               <div className="min-w-0">
                 <div className="display text-[22px] leading-tight text-ink">{l(settings.tagline)}</div>
-                <div className="mt-0.5 text-[12px] font-bold uppercase tracking-[0.16em] text-brand-700">{t('floatSub')}</div>
+                <div className="mt-0.5 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('floatSub')}</div>
               </div>
             </div>
           </div>
@@ -238,7 +237,7 @@ export default function About() {
                 </div>
                 <div className="rounded-[24px] bg-ink p-5 text-white">
                   <div className="display text-[44px] leading-none">30</div>
-                  <div className="mt-2 text-[12px] font-bold uppercase leading-snug tracking-[0.14em] text-paper/65">{t('yearsLabel')}</div>
+                  <div className="mt-2 text-[12px] font-mono font-medium uppercase leading-snug tracking-[0.08em] text-paper/65">{t('yearsLabel')}</div>
                 </div>
               </div>
             </div>
@@ -263,7 +262,7 @@ export default function About() {
                 <>
                   <div className="relative aspect-[4/3] overflow-hidden bg-sand">
                     <Img src={g.image} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-ink backdrop-blur-md">{g.type}</span>
+                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink backdrop-blur-md">{g.type}</span>
                   </div>
                   <div className="flex flex-1 flex-col p-6 sm:p-7">
                     <h3 className="display text-[28px] leading-tight text-ink">{g.name}</h3>
@@ -275,7 +274,7 @@ export default function About() {
                   </div>
                 </>
               );
-              const cls = 'group flex h-full flex-col overflow-hidden rounded-3xl bg-white text-left ring-1 ring-line transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(28,26,23,0.4)]';
+              const cls = 'group flex h-full flex-col overflow-hidden rounded-3xl bg-white text-left ring-1 ring-line transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)]';
               return (
                 <Reveal key={g.name} delay={i * 100} className="h-full">
                   {g.to ? (
@@ -294,7 +293,8 @@ export default function About() {
         </div>
       </section>
 
-      {/* Values */}
+      {/* Values, opened by the brand pattern */}
+      <BrandPattern className="mb-24 sm:mb-32" />
       <section className="pb-24 sm:pb-32">
         <div className="container-x grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <Reveal className="lg:sticky lg:top-32 lg:self-start">
@@ -307,9 +307,9 @@ export default function About() {
               return (
                 <Reveal key={v.title} delay={(i % 2) * 110} className="h-full">
                   <div className={cn('h-full', i % 2 === 1 && 'sm:translate-y-12')}>
-                    <div className={cn('group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(28,26,23,0.4)] sm:p-8', tone ? 'bg-sand/70 ring-sand-2' : 'bg-white ring-line')}>
+                    <div className={cn('group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)] sm:p-8', tone ? 'bg-sand/70 ring-sand-2' : 'bg-white ring-line')}>
                       <div className="flex items-center justify-between">
-                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white transition-transform duration-500 group-hover:-rotate-6">
+                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper transition-transform duration-500 group-hover:-rotate-6">
                           <Icon className="h-5 w-5" />
                         </span>
                         <span className="display text-[15px] text-muted">{pad2(i + 1)}</span>
@@ -369,7 +369,7 @@ export default function About() {
                           <Icon className="h-[18px] w-[18px]" />
                         </span>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{r.label}</div>
+                          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{r.label}</div>
                           {r.href ? (
                             <a
                               href={r.href}

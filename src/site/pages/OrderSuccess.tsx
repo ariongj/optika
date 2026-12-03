@@ -248,7 +248,7 @@ function Step({ icon: Icon, title, when, text, first, last }: { icon: ComponentT
   return (
     <li className={cn('relative flex gap-4', !last && 'pb-7')}>
       {!last && <span aria-hidden className="absolute bottom-0 left-5 top-11 w-px bg-line" />}
-      <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', first ? 'bg-brand-600 text-white shadow-[0_8px_20px_-10px_var(--color-brand-700)]' : 'bg-sand text-ink-soft')}>
+      <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', first ? 'bg-ink text-paper shadow-[0_8px_20px_-10px_rgb(17 17 17/0.6)]' : 'bg-sand text-ink-soft')}>
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <div className="min-w-0 pt-1">
@@ -284,17 +284,17 @@ function BankBox({ order }: { order: Order }) {
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-brand-200">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-brand-400">
             <Landmark className="h-5 w-5" />
           </span>
-          <h2 className="font-display text-[26px] leading-tight text-white">{t('bankTitle')}</h2>
+          <h2 className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-white">{t('bankTitle')}</h2>
         </div>
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-paper/65">{t('bankText')}</p>
         <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2">
           {rows.map((r) => (
             <div key={r.label} className="flex items-center justify-between gap-3 bg-ink/80 px-4 py-3.5">
               <div className="min-w-0">
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/50">{r.label}</dt>
+                <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/50">{r.label}</dt>
                 <dd className={cn('mt-0.5 break-words text-[14.5px] tabular-nums', r.strong ? 'font-bold text-white' : 'font-medium text-paper/85')}>{r.value}</dd>
               </div>
               {r.copy && (
@@ -344,7 +344,7 @@ function RxBox({ order, choice }: { order: Order; choice: RxChoice }) {
               href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#04210f] transition-transform hover:scale-[1.02]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#111111] transition-transform hover:scale-[1.02]"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" /> {t('rxWhatsapp')}
             </a>
@@ -430,7 +430,7 @@ function Success({ order }: { order: Order }) {
               .split('{email}')
               .flatMap((part, i) => (i === 0 ? [part] : [<strong key={i} className="font-semibold text-ink">{c.email}</strong>, part]))}
           </p>
-          <div className="mt-7 inline-flex animate-fade-up items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-[0_10px_30px_-18px_rgba(28,26,23,0.45)] ring-1 ring-line [animation-delay:480ms]">
+          <div className="mt-7 inline-flex animate-fade-up items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-[0_10px_30px_-18px_rgba(17,17,17,0.45)] ring-1 ring-line [animation-delay:480ms]">
             <span className="text-[13px] text-muted">{t('orderNo')}</span>
             <span className="text-[17px] font-bold tracking-wide text-ink">{order.number}</span>
             <button type="button" onClick={() => copy(order.number)} className="grid h-9 w-9 place-items-center rounded-full bg-sand text-ink-soft transition-colors hover:bg-ink hover:text-paper" aria-label={tk('copy')} title={tk('copy')}>
@@ -461,7 +461,7 @@ function Success({ order }: { order: Order }) {
           {/* Delivery · payment · contact */}
           <section className="grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:grid-cols-3">
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                 {pickup ? <Store className="h-3.5 w-3.5" /> : <Truck className="h-3.5 w-3.5" />}
                 {t('deliveryTo')}
               </div>
@@ -469,7 +469,7 @@ function Success({ order }: { order: Order }) {
               <p className="mt-1 text-[13.5px] leading-snug text-muted">{pickup ? settings.pickupAddress : fullAddress}</p>
             </div>
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                 <PayIcon className="h-3.5 w-3.5" />
                 {t('payment')}
               </div>
@@ -479,7 +479,7 @@ function Success({ order }: { order: Order }) {
               </Badge>
             </div>
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                 <PhoneCall className="h-3.5 w-3.5" />
                 {t('contact')}
               </div>
@@ -529,7 +529,7 @@ function Success({ order }: { order: Order }) {
                 href={`https://wa.me/${waDigits(settings.whatsapp)}?text=${encodeURIComponent(t('waOrderMsg', { n: order.number }))}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#04210f] transition hover:brightness-95"
+                className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#111111] transition hover:brightness-95"
               >
                 <WhatsAppIcon className="h-4 w-4" /> {t('waOrder')}
               </a>

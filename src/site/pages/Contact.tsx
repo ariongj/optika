@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, Clock, Eye, Mail, MapPin, Phone } from 'lucide-react';
 import type { HomeSection } from '@/lib/types';
+import { CoverGround } from '@/components/brand/Logo';
 import { Accent, Accordion, Reveal } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
 import { InstagramIcon, ViberIcon, WhatsAppIcon } from '@/components/brand/Social';
@@ -104,11 +105,11 @@ function ContactCard({ icon: Icon, label, hint, href, external, children }: { ic
   const inner = (
     <>
       <div className="flex flex-1 gap-4 sm:flex-col sm:gap-0">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-on-brand">
           <Icon className="h-5 w-5" />
         </span>
         <div className={cn('flex min-w-0 flex-1 flex-col sm:mt-7 sm:pr-0', href && 'pr-6')}>
-          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{label}</div>
+          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
           <div className="mt-1.5 break-words text-[17px] font-semibold leading-snug text-ink sm:mt-2 sm:text-[19px]">{children}</div>
           {hint && <div className={cn('mt-auto pt-2.5 text-[13.5px] leading-snug text-muted sm:pt-4', href && 'transition-colors group-hover:text-ink')}>{hint}</div>}
         </div>
@@ -123,7 +124,7 @@ function ContactCard({ icon: Icon, label, hint, href, external, children }: { ic
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noreferrer' : undefined}
-      className={cn(cls, 'transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-32px_rgba(28,26,23,0.5)] hover:ring-ink/15')}
+      className={cn(cls, 'transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-32px_rgba(17,17,17,0.5)] hover:ring-ink/15')}
     >
       {inner}
     </a>
@@ -209,14 +210,14 @@ export default function Contact() {
           <Reveal className="mt-5">
             <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="bg-grain pointer-events-none absolute inset-0" />
-              <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] opacity-25 blur-3xl" />
+              <CoverGround />
               <div className="relative flex items-center gap-5">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white shadow-lg">
                   <InstagramIcon className="h-7 w-7" />
                 </span>
                 <div>
                   <h2 className="display text-[26px] leading-tight sm:text-[30px]">
-                    <Accent text={t('socialTitle')} accentClassName="text-brand-200!" />
+                    <Accent text={t('socialTitle')} accentClassName="text-brand-400!" />
                   </h2>
                   <p className="mt-1 text-[14.5px] text-paper/65">{t('socialText')}</p>
                 </div>
@@ -256,10 +257,10 @@ export default function Contact() {
         <div className="container-x grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
           <Reveal>
             <SectionHeading eyebrow={t('formEyebrow')} title={t('formTitle')} subtitle={t('formText')} />
-            <MeasureForm type="contact" className="mt-10 shadow-[0_30px_60px_-45px_rgba(28,26,23,0.45)] lg:p-9" />
+            <MeasureForm type="contact" className="mt-10 shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)] lg:p-9" />
           </Reveal>
           <Reveal delay={120} className="h-full">
-            <MapCard className="h-full shadow-[0_30px_60px_-45px_rgba(28,26,23,0.45)]" />
+            <MapCard className="h-full shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)]" />
           </Reveal>
         </div>
       </section>

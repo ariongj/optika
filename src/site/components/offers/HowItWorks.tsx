@@ -68,10 +68,10 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
             {steps.map((s, i) => (
               <Reveal key={i} as="li" delay={i * 90} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:flex-col sm:gap-0 sm:p-6">
                 <div className="shrink-0">
-                  <span className="hidden text-[11px] font-bold uppercase tracking-[0.18em] text-muted sm:block">
+                  <span className="hidden text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:block">
                     {t('step')} {i + 1}
                   </span>
-                  <span className="display block text-[40px] leading-none text-brand-600 sm:mt-2 sm:text-[46px]" aria-hidden>
+                  <span className="display block text-[40px] leading-none text-brand-700 sm:mt-2 sm:text-[46px]" aria-hidden>
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>

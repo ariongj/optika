@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, Gauge, Globe2, Handshake, Timer } from 'lucide-react';
+import { DivisionLockup } from '@/components/brand/Logo';
 import { Accent, Img } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
@@ -40,9 +41,9 @@ export default function OpticalLab() {
         <div className="container-x grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-24 lg:pt-20">
           <div className="animate-fade-up">
             <Breadcrumbs tone="light" items={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Optical Lab' }]} />
-            <div className="eyebrow mb-4 mt-10 text-brand-200">{t('eyebrow')}</div>
+            <DivisionLockup tone="light" division={t('eyebrow')} className="mb-6 mt-10" />
             <h1 className="display max-w-xl text-[46px] leading-[1.0] sm:text-[68px]">
-              <Accent text={t('title')} accentClassName="text-brand-200!" />
+              <Accent text={t('title')} accentClassName="text-brand-400!" />
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-[1.7] text-paper/75">{t('subtitle')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -56,7 +57,7 @@ export default function OpticalLab() {
             <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/12 pt-6 text-[13.5px] font-medium text-paper/80">
               {facts.map(({ icon: Icon, text }) => (
                 <li key={text} className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-brand-200" /> {text}
+                  <Icon className="h-4 w-4 text-brand-400" /> {text}
                 </li>
               ))}
             </ul>
@@ -76,7 +77,7 @@ export default function OpticalLab() {
               </div>
             </div>
             <div className="absolute -bottom-5 left-4 inline-flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 text-[13px] font-semibold text-ink shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)] sm:left-8">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-white">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-paper">
                 <Gauge className="h-4 w-4" />
               </span>
               {t('chip')}
@@ -86,10 +87,10 @@ export default function OpticalLab() {
 
         {/* Context strip */}
         <div className="border-t border-white/10">
-          <ul className="container-x flex flex-wrap items-center gap-x-8 gap-y-2 py-5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-paper/60">
+          <ul className="container-x flex flex-wrap items-center gap-x-8 gap-y-2 py-5 text-[12.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/60">
             {strip.map(({ icon: Icon, text }) => (
               <li key={text} className="inline-flex items-center gap-2">
-                <Icon className="h-3.5 w-3.5 text-brand-200" /> {text}
+                <Icon className="h-3.5 w-3.5 text-brand-400" /> {text}
               </li>
             ))}
             <li className="inline-flex items-center gap-2">

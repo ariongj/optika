@@ -81,17 +81,17 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
         </div>
 
         <div className="relative min-w-0 animate-fade-up [animation-delay:120ms]">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand shadow-[0_40px_80px_-50px_rgba(28,26,23,0.7)] lg:aspect-square">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand shadow-[0_40px_80px_-50px_rgba(17,17,17,0.7)] lg:aspect-square">
             <Img src={offer.image} eager alt={l(offer.name)} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
           </div>
           {value && (
-            <div className="absolute -top-4 left-4 grid h-28 w-28 rotate-[-10deg] place-items-center rounded-full bg-brand-600 p-3 text-center text-white shadow-2xl ring-8 ring-paper sm:-left-6 sm:-top-6 sm:h-36 sm:w-36">
+            <div className="absolute -top-4 left-4 grid h-28 w-28 rotate-[-10deg] place-items-center rounded-full bg-brand-600 p-3 text-center text-on-brand shadow-2xl ring-8 ring-paper sm:-left-6 sm:-top-6 sm:h-36 sm:w-36">
               <span className={cn('display leading-[0.95]', value.length > 5 ? 'text-[19px] sm:text-[24px]' : 'text-[36px] sm:text-[46px]')}>{value}</span>
             </div>
           )}
           <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl bg-white/95 p-4 pr-5 shadow-xl backdrop-blur sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-[320px]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
               <NoteIcon className="h-5 w-5" />
             </span>
             <span className="min-w-0">

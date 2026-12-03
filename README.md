@@ -95,7 +95,7 @@ unchanged on the [`hostinger-php`](https://github.com/ariongj/optika/tree/hostin
 ## Tech
 
 Vite · React 19 · TypeScript · Tailwind CSS v4 · React Router 7 · Zustand · Motion · Recharts · Lucide icons · three.js and
-MediaPipe Face Landmarker (try-on, loaded only on that page) · Fraunces + Manrope fonts (self-hosted).
+MediaPipe Face Landmarker (try-on, loaded only on that page) · Montserrat + JetBrains Mono fonts (self-hosted), logo and colours from the Miftari Vision Brand Guidelines 2026 (95% monochrome, 5% gold: `src/styles/app.css`, `src/components/brand/Logo.tsx`).
 
 ```
 src/

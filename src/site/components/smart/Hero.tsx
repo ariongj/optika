@@ -38,7 +38,7 @@ export function KindSwitch({ value, onChange, labels, className }: { value: Kind
         <span
           aria-hidden
           style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
-          className="absolute inset-y-1 left-0 -z-10 rounded-full bg-white shadow-[0_0_24px_-4px_rgb(111_211_165/0.55)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.3,1.25,0.5,1)] motion-reduce:transition-none"
+          className="absolute inset-y-1 left-0 -z-10 rounded-full bg-white shadow-[0_0_24px_-4px_rgb(212_175_55/0.55)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.3,1.25,0.5,1)] motion-reduce:transition-none"
         />
       )}
       {KINDS.map((k) => {
@@ -50,7 +50,7 @@ export function KindSwitch({ value, onChange, labels, className }: { value: Kind
             role="radio"
             aria-checked={on}
             onClick={() => onChange(k)}
-            className={cn('relative isolate h-10 rounded-full px-4 text-[13px] font-semibold transition-colors sm:px-5', on ? 'text-[#06110c]' : 'text-white/70 hover:text-white')}
+            className={cn('relative isolate h-10 rounded-full px-4 text-[13px] font-semibold transition-colors sm:px-5', on ? 'text-[#111111]' : 'text-white/70 hover:text-white')}
           >
             {labels[k]}
           </button>
@@ -104,10 +104,10 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
   }, []);
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#07090a] text-white">
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
       <Backdrop glow="right" />
       {/* fade into the next (dark) section */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#07090a]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#0d0d0d]" />
 
       <div className="container-x grid min-h-[100svh] content-center gap-y-7 pb-14 pt-[104px] sm:pt-[116px] lg:grid-cols-12 lg:gap-y-0 lg:pb-24 lg:pt-[96px]">
         {/* kicker + headline */}
@@ -155,7 +155,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
             <button
               type="button"
               onClick={() => scrollToId('modelet')}
-              className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#6fd3a5] px-7 text-[15px] font-semibold text-[#06110c] shadow-[0_0_44px_-10px_rgb(111_211_165/0.75)] transition-[background,transform,box-shadow] duration-200 hover:bg-[#8fe2bd] hover:shadow-[0_0_54px_-8px_rgb(111_211_165/0.9)] active:scale-[0.98] max-sm:w-full max-sm:justify-center"
+              className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#d4af37] px-7 text-[15px] font-semibold text-[#111111] shadow-[0_0_44px_-10px_rgb(212_175_55/0.75)] transition-[background,transform,box-shadow] duration-200 hover:bg-[#e3c766] hover:shadow-[0_0_54px_-8px_rgb(212_175_55/0.9)] active:scale-[0.98] max-sm:w-full max-sm:justify-center"
             >
               {t('ctaModels')} <ArrowDown className="h-4 w-4" />
             </button>
@@ -163,7 +163,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
               to={BOOK_SMART}
               className="inline-flex h-13 items-center gap-2.5 rounded-full bg-white/[0.06] px-7 text-[15px] font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.11] max-sm:w-full max-sm:justify-center"
             >
-              <CalendarCheck className="h-4 w-4 text-[#6fd3a5]" /> {t('ctaBook')}
+              <CalendarCheck className="h-4 w-4 text-[#d4af37]" /> {t('ctaBook')}
             </Link>
           </div>
           {/* below xl: compact spec chips instead of the HUD labels */}
@@ -186,7 +186,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
       >
         {t('scroll')}
         <span className="relative block h-10 w-px overflow-hidden bg-white/10">
-          <span className="sg-cue absolute inset-0 bg-[#6fd3a5]" />
+          <span className="sg-cue absolute inset-0 bg-[#d4af37]" />
         </span>
       </button>
     </section>

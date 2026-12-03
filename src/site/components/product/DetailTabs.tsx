@@ -14,6 +14,9 @@ import { cn } from '@/lib/utils';
 import { PD } from './dict';
 import { frameSize, isLensPackage, labDays } from './optical';
 
+/** A bare measurement or code (49-19-142, 145 mm, MV-0123): set in JetBrains Mono, as in the brand guidelines. */
+const FIGURE = /^[\d\s.,×/+~–-]+(?:mm|g|%)?$|^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
+
 type Tab = 'desc' | 'specs' | 'shipping' | 'care';
 
 export function DetailTabs({ product, category }: { product: Product; category?: Category }) {
@@ -89,7 +92,7 @@ function Description({ product: p }: { product: Product }) {
             {p.specs.slice(0, 4).map((s, i) => (
               <span key={i} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-[13px]">
                 <span className="text-muted">{l(s.label)}</span>
-                <span className="font-semibold text-ink">{l(s.value)}</span>
+                <span className={cn('font-semibold text-ink', FIGURE.test(l(s.value)) && 'font-mono font-medium')}>{l(s.value)}</span>
               </span>
             ))}
           </div>
@@ -103,7 +106,7 @@ function Description({ product: p }: { product: Product }) {
             </div>
           )}
           <div className="p-5 sm:p-6">
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{t('highlights')}</div>
+            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('highlights')}</div>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5">
               {facts.map((f, i) => {
                 const Icon = f.icon;
@@ -116,7 +119,7 @@ function Description({ product: p }: { product: Product }) {
                       </span>
                       {f.label}
                     </dt>
-                    <dd className="text-[14px] font-bold text-ink">{f.value}</dd>
+                    <dd className={cn('text-[14px] font-bold text-ink', FIGURE.test(f.value) && 'font-mono font-medium')}>{f.value}</dd>
                   </div>
                 );
               })}
@@ -159,7 +162,7 @@ function Specs({ product: p, category }: { product: Product; category?: Category
           {rows.map(([k, v], i) => (
             <div key={i} className={cn('grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-5 py-4 text-[14.5px] sm:px-7', i % 2 === 1 && 'bg-paper/60', i > 0 && 'border-t border-line/70')}>
               <dt className="text-muted">{k}</dt>
-              <dd className="font-semibold text-ink">{v}</dd>
+              <dd className={cn('font-semibold text-ink', FIGURE.test(v) && 'font-mono font-medium')}>{v}</dd>
             </div>
           ))}
         </dl>
@@ -223,7 +226,7 @@ function SizeGuide({ size }: { size: { lens: number; bridge: number; temple: num
             <dt className="mt-1 text-[11.5px] font-semibold leading-tight text-muted">
               <span className="font-bold text-brand-700">{it.k}</span> · {it.name}
             </dt>
-            <dd className="text-[20px] font-bold tabular-nums text-ink">
+            <dd className="font-mono text-[20px] font-medium tabular-nums text-ink">
               {it.v}
               <span className="ml-0.5 text-[12px] font-semibold text-muted">mm</span>
             </dd>
@@ -307,7 +310,7 @@ function Shipping() {
           <ul className="space-y-5">
             {returns.map(({ icon: Icon, text }, i) => (
               <li key={i} className="flex items-start gap-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-200">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="pt-1.5 text-[14.5px] leading-snug text-paper/85">{text}</span>
@@ -317,7 +320,7 @@ function Shipping() {
           <div className="mt-6 border-t border-white/10 pt-5">
             <div className="text-[14.5px] font-bold text-white">{t('lensTitle')}</div>
             <p className="mt-1 text-[14px] leading-relaxed text-paper/70">{t('lensText')}</p>
-            <Link to="/faqe/kthimet-dhe-garancia" className="group mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-200 hover:text-white">
+            <Link to="/faqe/kthimet-dhe-garancia" className="group mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-400 hover:text-white">
               {t('returnsLink')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -356,7 +359,7 @@ function SmartOrderInfo() {
       <div>
         <div className="rounded-3xl bg-ink p-6 text-paper sm:p-7">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-200">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
               <CircleDot className="h-[18px] w-[18px]" />
             </span>
             <h3 className="text-[16px] font-bold text-white">{t('sg_privacyTitle')}</h3>

@@ -34,11 +34,11 @@ function baseImages(prefix: string): Plugin {
 }
 
 /**
- * Preload the two fonts every page paints with first (Manrope text, Fraunces display — Latin subsets), so they
- * download in parallel with the JavaScript instead of after it. Phones on slow networks see the real type sooner.
+ * Preload the font every page paints with first (Montserrat, Latin subset: text and headlines), so it
+ * downloads in parallel with the JavaScript instead of after it. Phones on slow networks see the real type sooner.
  */
 function preloadFonts(prefix: string): Plugin {
-  const CRITICAL = /assets\/(?:manrope-latin-wght-normal|fraunces-latin-opsz-normal)-[\w-]+\.woff2$/;
+  const CRITICAL = /assets\/montserrat-latin-wght-normal-[\w-]+\.woff2$/;
   return {
     name: 'optika-preload-fonts',
     apply: 'build',
@@ -73,7 +73,7 @@ function asyncCss(): Plugin {
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
             // until the first commit: no default body margin and the page colour (App.tsx removes it — unlayered, it
             // would otherwise beat the sheet's layered base styles). prerender-meta.mjs adds the first screen's rules.
-            '<style id="shell-css">body{margin:0;background:#f7f3ee}</style>',
+            '<style id="shell-css">body{margin:0;background:#fafafa}</style>',
           ].join('\n    '),
         );
       },

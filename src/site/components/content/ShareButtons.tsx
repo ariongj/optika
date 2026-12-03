@@ -65,7 +65,7 @@ export function ShareButtons({ title, variant = 'row', className }: { title: str
   if (variant === 'rail') {
     return (
       <div className={cn('flex flex-col items-start gap-2.5', className)}>
-        <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{c('share')}</span>
+        <span className="mb-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{c('share')}</span>
         <button type="button" onClick={copy} className={cn(iconBtn, done && 'border-emerald-600 bg-emerald-600 text-white hover:border-emerald-600 hover:bg-emerald-600')} aria-label={c('copyLink')} title={c('copyLink')}>
           {done ? <Check className="h-[18px] w-[18px]" /> : <Link2 className="h-[18px] w-[18px]" />}
         </button>

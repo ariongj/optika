@@ -35,7 +35,7 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
           animate={{ y: 0 }}
           exit={{ y: '110%' }}
           transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.45 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-20px_40px_-24px_rgba(28,26,23,0.35)] backdrop-blur-xl"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-20px_40px_-24px_rgba(17,17,17,0.35)] backdrop-blur-xl"
         >
           <div className="container-x flex h-[76px] items-center gap-3 sm:gap-4">
             <div className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sand sm:block">
@@ -46,13 +46,13 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
               {onReq ? (
                 <>
                   <div className="truncate text-[15px] font-bold leading-tight text-ink sm:hidden">{l(p.name)}</div>
-                  <div className="truncate text-[12.5px] font-semibold text-oak">{fromPrice}</div>
+                  <div className="truncate text-[12.5px] font-semibold text-brand-700">{fromPrice}</div>
                 </>
               ) : p.quoteOnly ? (
                 <>
                   <div className="text-[18px] font-bold leading-tight tabular-nums text-ink sm:hidden">{fromPrice}</div>
                   <div className="truncate text-[12.5px] text-muted">
-                    <span className="font-semibold text-oak">{t('quoteOnly')}</span>
+                    <span className="font-semibold text-brand-700">{t('quoteOnly')}</span>
                     <span className="hidden sm:inline"> · {fromPrice}</span>
                   </div>
                 </>
@@ -82,7 +82,7 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
             <button
               type="button"
               onClick={p.quoteOnly ? onQuote : onAdd}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition-[background,transform] hover:bg-brand-700 active:scale-[0.98] sm:px-7"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition-[background,transform] hover:bg-brand-500 active:scale-[0.98] sm:px-7"
             >
               {onReq ? <Send className="h-[18px] w-[18px]" /> : p.quoteOnly ? <FileText className="h-[18px] w-[18px]" /> : <ShoppingBag className="h-[18px] w-[18px]" />}
               {onReq ? (

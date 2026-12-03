@@ -6,7 +6,7 @@
  * If Cache Storage is unavailable or damaged (private modes, a full disk, a broken browser profile) every request
  * simply goes to the network — the worker must never be the reason a page doesn't load.
  * Bump VERSION to drop every cache on the next visit. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const ASSETS = `optika-assets-${VERSION}`;
 const IMAGES = `optika-images-${VERSION}`;
 const PAGES = `optika-pages-${VERSION}`;

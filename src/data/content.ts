@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
     T('Besplatna dostava širom Kosova za narudžbe preko 150 €', 'Transport falas në gjithë Kosovën për porosi mbi 150 €', 'Free delivery across Kosovo on orders over €150'),
     T('Kraj sezone: do −20% na naočare za sunce', 'Fund sezoni: deri −20% në syze dielli', 'End of season: up to −20% on sunglasses'),
   ],
-  brandColor: '#776440',
+  brandColor: '#a67c00',
   demoBanner: true,
   seo: {
     title: 'Miftari Vision — Syze optike, dielli dhe lente me recetë',

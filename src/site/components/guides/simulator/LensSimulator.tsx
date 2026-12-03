@@ -490,7 +490,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
                     {heat && (
                       <div className="rounded-xl bg-black/55 px-3 py-2 backdrop-blur-md">
                         <div className="text-[11px] font-semibold text-paper/75">{t('legend')}</div>
-                        <div className="mt-1.5 h-1.5 w-36 rounded-full bg-gradient-to-r from-[#3b2d16] via-[#ad9466] to-[#fff1cf]" />
+                        <div className="mt-1.5 h-1.5 w-36 rounded-full bg-gradient-to-r from-[#3b2d16] via-[#d4af37] to-[#fff1cf]" />
                         <div className="mt-1 flex w-36 justify-between text-[11px] font-semibold tabular-nums text-paper">
                           <span>{num(stats.min)}</span>
                           <span>{num(stats.max)} mm</span>
@@ -577,7 +577,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
                       setCylOpen(false);
                       changeRx(sph, 0);
                     }}
-                    className="-my-2 min-h-11 rounded px-1 text-[12.5px] font-semibold text-brand-200 underline underline-offset-2 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-brand-200"
+                    className="-my-2 min-h-11 rounded px-1 text-[12.5px] font-semibold text-brand-400 underline underline-offset-2 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-brand-200"
                   >
                     {t('cylRemove')}
                   </button>
@@ -653,7 +653,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
             <p className="mt-3 text-center text-[13px] font-medium text-paper/70">
               {t('noRx')}{' '}
               {/* 'rounded' (for the focus ring) opts out of the site-wide wider hit area, so it gets its own ::after */}
-              <button type="button" onClick={() => openBooking('exam')} className="relative rounded font-semibold text-brand-200 underline underline-offset-2 outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-[''] hover:text-white focus-visible:ring-2 focus-visible:ring-brand-200">
+              <button type="button" onClick={() => openBooking('exam')} className="relative rounded font-semibold text-brand-400 underline underline-offset-2 outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-[''] hover:text-white focus-visible:ring-2 focus-visible:ring-brand-200">
                 {tl('bookExam')}
               </button>
             </p>
@@ -739,7 +739,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
                     )}
                   >
                     <span className="display text-[26px] leading-none tabular-nums text-white">{m.label}</span>
-                    {m.n === recommended && <span className="absolute -top-2 right-2.5 whitespace-nowrap rounded-full bg-brand-300 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink">{tl('recommended')}</span>}
+                    {m.n === recommended && <span className="absolute -top-2 right-2.5 whitespace-nowrap rounded-full bg-brand-300 px-2 py-0.5 text-[9.5px] font-mono font-medium uppercase tracking-[0.08em] text-ink">{tl('recommended')}</span>}
                     <span className="mt-1 text-[12px] font-semibold text-paper/70">{l(m.name)}</span>
                     <span className="mt-2.5 text-[19px] font-bold tabular-nums text-white">
                       {num(s.max)} <span className="text-[12.5px] font-semibold text-paper/65">mm</span>
@@ -750,14 +750,14 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
                     <span className="mb-auto mt-1.5 text-[11.5px] font-medium text-paper/70">{pct > 0 ? t('thinner', { pct }) : t('reference')}</span>
                     <span className="mt-2 flex items-baseline justify-between gap-2 border-t border-white/10 pt-2">
                       <span className="text-[12px] font-medium tabular-nums text-paper/65">{num(s.pairWeight, 0)} g</span>
-                      <span className="text-[14px] font-bold tabular-nums text-brand-200">{buy ? fmt(unitPrice(buy.product, buy.options)) : ''}</span>
+                      <span className="text-[14px] font-bold tabular-nums text-brand-400">{buy ? fmt(unitPrice(buy.product, buy.options)) : ''}</span>
                     </span>
                     {unavailable && <span className="mt-1 text-[11.5px] font-semibold text-paper/75">{t('notOffered')}</span>}
                   </button>
                 );
               })}
             </div>
-            {stats.max > 9.5 && <p className="mt-3 text-[13px] font-semibold leading-snug text-brand-200">{t('tooThick')}</p>}
+            {stats.max > 9.5 && <p className="mt-3 text-[13px] font-semibold leading-snug text-brand-400">{t('tooThick')}</p>}
             {mode === 'lens' && (
               <details className="group mt-3.5 rounded-2xl bg-white/[0.035] ring-1 ring-white/10">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-[13.5px] font-semibold text-paper/85 outline-none focus-visible:ring-2 focus-visible:ring-brand-200 [&::-webkit-details-marker]:hidden">
@@ -815,7 +815,7 @@ function Step({ n, title, htmlFor, children }: { n: number; title: string; htmlF
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.16em] text-paper/60">{label}</div>
+      <div className="mb-2.5 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/60">{label}</div>
       {children}
     </div>
   );
@@ -869,7 +869,7 @@ function AxisDial({ axis }: { axis: number }) {
   const x = 9 * Math.cos(a);
   const y = 9 * Math.sin(a);
   return (
-    <svg viewBox="-12 -12 24 24" className="h-6 w-6 text-brand-200" aria-hidden>
+    <svg viewBox="-12 -12 24 24" className="h-6 w-6 text-brand-400" aria-hidden>
       <circle r="11" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
       <line x1={-x} y1={y} x2={x} y2={-y} stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
@@ -900,7 +900,7 @@ function Profile({ fit, sph, cyl, axis, n, label, nose, temple }: { fit: LensFit
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff1cf" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#ad9466" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#d4af37" stopOpacity="0.7" />
           </linearGradient>
         </defs>
         <path d={d} fill={`url(#${gid})`} stroke="#fff1cf" strokeWidth="0.8" strokeLinejoin="round" />

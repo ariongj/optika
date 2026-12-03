@@ -37,7 +37,7 @@ function prand(i: number, salt: number) {
   return x - Math.floor(x);
 }
 
-const COLORS = ['var(--color-brand-600)', 'var(--color-brand-300)', 'var(--color-oak)', 'var(--color-sage)', '#e9c46a', 'var(--color-ink)'];
+const COLORS = ['var(--color-brand-600)', 'var(--color-brand-300)', 'var(--color-ink)', 'var(--color-line)', '#d4af37', 'var(--color-ink)'];
 
 /** One gentle burst of paper confetti from the centre of its (relative) parent. */
 export function Confetti({ count = 46, className }: { count?: number; className?: string }) {

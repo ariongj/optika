@@ -183,10 +183,10 @@ export function FrameQuiz() {
       <AnimatePresence mode="wait" initial={false}>
         {!done ? (
           <motion.div key="quiz" {...(reduce ? { initial: false } : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } })}>
-            <div className="mx-auto max-w-5xl overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-56px_rgba(28,26,23,0.55)] ring-1 ring-line sm:rounded-[36px]">
+            <div className="mx-auto max-w-5xl overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-56px_rgba(17,17,17,0.55)] ring-1 ring-line sm:rounded-[36px]">
               {/* Step header */}
               <div className="flex items-center justify-between gap-4 px-5 pb-4 pt-5 sm:px-10 sm:pt-7">
-                <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-brand-600">{t('step', { n: step + 1, total: STEPS.length })}</span>
+                <span className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('step', { n: step + 1, total: STEPS.length })}</span>
                 <ol className="hidden items-center gap-1 md:flex">
                   {STEPS.map((s, i) => (
                     <li key={s.key}>
@@ -355,7 +355,7 @@ function Results({
 
       {/* Answers — each chip jumps back to its question */}
       <div className="mt-8 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">{t('yourAnswers')}</span>
+        <span className="mr-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('yourAnswers')}</span>
         {STEPS.map((s, i) => {
           const opt = (OPTIONS[s.key] as readonly { id: string; label: L10n }[]).find((o) => o.id === answers[s.key]);
           if (!opt) return null;
@@ -421,7 +421,7 @@ function MatchCard({ match, rank }: { match: FrameMatch; rank: number }) {
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <span className="truncate text-[11px] font-bold uppercase tracking-[0.16em] text-muted">{category ? l(category.name) : ''}</span>
+          <span className="truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{category ? l(category.name) : ''}</span>
           {ordered.length > 0 && (
             <span className="flex shrink-0 items-center -space-x-1" title={ordered.map((v) => l(v.label)).join(' · ')}>
               {ordered.slice(0, 4).map((v) => (
@@ -436,11 +436,11 @@ function MatchCard({ match, rank }: { match: FrameMatch; rank: number }) {
           </Link>
         </h3>
         <Price product={p} size="sm" className="mt-1.5" />
-        <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">{t('why')}</div>
+        <div className="mt-5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('why')}</div>
         <ul className="mt-2.5 space-y-2">
           {match.reasons.map((r, i) => (
             <li key={i} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink-soft">
-              <span className="mt-px grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-brand-600 text-white">
+              <span className="mt-px grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-ink text-paper">
                 <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
               </span>
               {l(r)}

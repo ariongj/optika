@@ -59,7 +59,7 @@ export function LabProcess({ id }: { id?: string }) {
                     <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
                       <ActiveIcon className="h-5 w-5" />
                     </span>
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-paper/75">{t('stepOf', { n: active + 1, total: STEPS.length })}</span>
+                    <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/75">{t('stepOf', { n: active + 1, total: STEPS.length })}</span>
                   </div>
                   <div className="display mt-3 text-[30px] leading-tight text-white">{t(step.title)}</div>
                   <div className="mt-5 grid grid-cols-5 gap-1.5">
@@ -90,13 +90,13 @@ export function LabProcess({ id }: { id?: string }) {
                   <span
                     className={cn(
                       'display relative z-10 grid h-14 w-14 place-items-center rounded-full text-[19px] ring-1 transition-colors duration-500',
-                      on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink ring-line',
+                      on ? 'bg-ink text-paper ring-ink' : 'bg-white text-ink ring-line',
                     )}
                   >
                     {pad2(i + 1)}
                   </span>
                   <Reveal className="pt-1.5">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
+                    <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                       <Icon className="h-3.5 w-3.5 text-brand-600" /> {t(s.key)}
                     </div>
                     <h3 className={cn('display mt-2.5 text-[28px] leading-[1.08] transition-colors duration-500 sm:text-[34px]', on ? 'text-ink' : 'text-ink lg:text-ink/40')}>{t(s.title)}</h3>
