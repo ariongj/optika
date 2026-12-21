@@ -84,3 +84,29 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 window.addEventListener('vite:preloadError', (event) => {
   if (reloadOnce()) event.preventDefault();
 });
+
+// A photo that failed to load (busy server, a gap in the phone's signal) is asked for again, twice at most, instead of
+// staying a broken picture until the page is reloaded. Image errors don't bubble, hence the capture phase.
+const retries = new WeakMap<HTMLImageElement, { url: string; n: number }>();
+window.addEventListener(
+  'error',
+  (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const url = img.currentSrc || img.src;
+    if (!url.startsWith(window.location.origin)) return;
+    const before = retries.get(img);
+    const n = before?.url === url ? before.n + 1 : 1;
+    if (n > 2) return;
+    retries.set(img, { url, n });
+    window.setTimeout(
+      () => {
+        // (still on the page, still the same picture, still missing)
+        // eslint-disable-next-line no-self-assign
+        if (img.isConnected && (img.currentSrc || img.src) === url && !img.naturalWidth) img.src = img.src;
+      },
+      n === 1 ? 1000 : 4000,
+    );
+  },
+  true,
+);
