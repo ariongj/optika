@@ -38,6 +38,13 @@ export function inStoreZone() {
   return localIsStore;
 }
 
+/** Does this browser's clock show the shop's time at that moment? (Vienna and Belgrade are different zones with one clock.) */
+export function sameClock(instant: string | number) {
+  if (inStoreZone()) return true;
+  const t = new Date(instant).getTime();
+  return !Number.isFinite(t) || toStoreWall(t).getTime() === Math.floor(t / 1000) * 1000;
+}
+
 function wallParts(t: number) {
   let f = fmt.get(STORE_TZ);
   if (!f) {
@@ -126,6 +133,19 @@ export function fromMin(min: number) {
 export function minutesOf(iso: string | number | Date) {
   const d = wallDate(iso);
   return d.getHours() * 60 + d.getMinutes();
+}
+
+/** ISO instant → "YYYY-MM-DDTHH:MM" on the shop's clock, for <input type="datetime-local"> */
+export function toStoreInput(iso?: string) {
+  if (!iso) return '';
+  const w = toStoreWall(iso);
+  return Number.isNaN(w.getTime()) ? '' : `${dayKey(w)}T${pad(w.getHours())}:${pad(w.getMinutes())}`;
+}
+
+/** "YYYY-MM-DDTHH:MM" typed on the shop's clock → ISO instant (undefined while incomplete) */
+export function fromStoreInput(v: string) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(v);
+  return m ? atMinutes(m[1], Number(m[2]) * 60 + Number(m[3])) : undefined;
 }
 
 /** Shop day + minutes on the shop's clock → ISO instant */

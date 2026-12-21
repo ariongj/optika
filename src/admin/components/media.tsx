@@ -33,6 +33,9 @@ export async function compressImage(file: File, max = 1600, quality = 0.82): Pro
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
+  // JPEG has no transparency: without this a see-through logo would get a black background
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
   ctx.drawImage(img, 0, 0, w, h);
   const url = canvas.toDataURL('image/jpeg', quality);
   return { url, width: w, height: h, size: Math.round((url.length * 3) / 4) };

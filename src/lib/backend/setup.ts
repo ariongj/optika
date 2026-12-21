@@ -30,6 +30,9 @@ export function splitDb(db: Partial<Db>): ShopImport {
 
 const zeroed = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? 0 : v])) as T;
 
+/** Free delivery is part of the shop's published terms (announcement bar, delivery page); every other rule is a campaign. */
+const KEEP_RULE = 'd-dergesa150';
+
 /** The built-in catalogue and content with every trace of the demo's sample business removed. */
 export function cleanStart(now = new Date()): ShopImport {
   const s = createSeed(now);
@@ -44,9 +47,13 @@ export function cleanStart(now = new Date()): ShopImport {
     settings: { ...s.settings, demoBanner: false, booking: { ...rules, exceptions: rules.exceptions.filter((e) => e.id !== 'ex-trajnim') } } as Db['settings'],
     // counters start from nothing: no invented sales, code uses or campaign figures
     products: s.products.map((p) => ({ ...p, sold: 0 })),
-    coupons: s.coupons.map((c) => ({ ...c, uses: 0 })),
-    discounts: s.discounts.map((d) => ({ ...d, uses: 0 })),
-    offers: s.offers.map((o) => ({ ...o, metrics: zeroed(o.metrics) })),
+    // the sample sales, codes and campaigns come along switched off: a real shop must not give 20% away because the demo
+    // did. The owner checks each one and turns it on (CMS → Offers / Discounts).
+    coupons: s.coupons.map((c) => ({ ...c, uses: 0, active: false })),
+    discounts: s.discounts.map((d) => ({ ...d, uses: 0, ...(d.id === KEEP_RULE ? {} : { status: 'draft' as const }) })),
+    offers: s.offers.map((o) => ({ ...o, status: 'draft' as const, metrics: zeroed(o.metrics) })),
+    home: s.home.map((x) => (x.type === 'promo' ? { ...x, enabled: false } : x)),
+    collections: s.collections.map((c) => (c.id === 'col-dielli-fund-sezoni' ? { ...c, published: false } : c)),
     // the privacy notice of a shop on its own server (the bundled one describes the demo)
     pages: s.pages.map((p) => (p.slug === 'privatesia' ? { ...p, body: hostedPrivacy(p.body) } : p)),
     seededAt: now.toISOString(),

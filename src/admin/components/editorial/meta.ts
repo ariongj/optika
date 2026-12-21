@@ -58,16 +58,5 @@ export const isLive = (r: Visible, date?: string, now?: number) => contentState(
 
 export const emptySeo = (): SeoMeta => ({ title: { me: '', sq: '', en: '' }, description: { me: '', sq: '', en: '' } });
 
-/** "2026-10-05T09:30" for <input type="datetime-local"> in local time. */
-export function toLocalInput(iso?: string) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
-export function fromLocalInput(v: string) {
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
+/** ISO ↔ <input type="datetime-local">, on the shop's clock */
+export { toStoreInput as toLocalInput, fromStoreInput as fromLocalInput } from '@/admin/components/appointments/dates';

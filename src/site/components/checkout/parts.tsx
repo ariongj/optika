@@ -403,13 +403,15 @@ export function useTotalsView(totals: Totals, opts: { showEstimateHint?: boolean
   const t = useDict(ck);
   const tc = useDict(common);
   const lang = useLang();
-  const settings = useSettings();
   const discountRows = useDiscountRows(totals.applied);
   // Care+ also frees delivery; once the amount threshold is met as well, that is the clearer reason to show
   const r = totals.freeShippingReason === 'installation' && totals.freeShippingThreshold != null && totals.freeShippingRemaining <= 0 ? 'threshold' : totals.freeShippingReason;
   const note =
     r === 'threshold'
-      ? t('free_threshold', { amount: money(totals.freeShippingThreshold ?? settings.freeShippingThreshold, lang, { decimals: false }) })
+      ? // a rule without an order amount (always free, or by number of items) has no figure to quote
+        totals.freeShippingThreshold
+        ? t('free_threshold', { amount: money(totals.freeShippingThreshold, lang, { decimals: false }) })
+        : undefined
       : r === 'installation'
         ? t('free_installation')
         : r === 'pickup'

@@ -317,10 +317,10 @@ export function SessionsPanel({ scope, lead }: { scope: 'mine' | 'all'; lead?: b
 /* ------------------------------------------------------------------ */
 const EVENT_SYMBOL: Record<string, string> = {
   login: '→', logout: '←', login_failed: '×', login_locked: '×', locked: '▪', password_change_failed: '×', user_deleted: '−', user_created: '+', session_revoked: '←',
-  subscribers_export: '↧',
+  subscribers_export: '↧', data_export: '↧', data_import: '↥', totp_off_failed: '×',
 };
 /** Events worth a second look (shown with a warning mark, never by colour alone). */
-const WARN = new Set(['login_failed', 'login_locked', 'locked', 'password_change_failed', 'recovered', 'totp_reset']);
+const WARN = new Set(['login_failed', 'login_locked', 'locked', 'password_change_failed', 'totp_off_failed', 'recovered', 'totp_reset']);
 
 const DETAIL: Record<string, AxKey> = {
   'unknown e-mail': 'd_unknown_email',
@@ -349,10 +349,11 @@ function detailText(detail: string, t: T, roleName: (id: string) => string): str
     let m: RegExpExecArray | null;
     let out = raw;
     if (known) out = t(known);
-    else if ((m = /^role (\w+) → (\w+)$/.exec(raw))) out = t('d_role_change', { from: roleName(m[1]), to: roleName(m[2]) });
+    else if ((m = /^(?:role )?(\w+) → (\w+)(?: \(team list\))?$/.exec(raw))) out = t('d_role_change', { from: roleName(m[1]), to: roleName(m[2]) });
     else if ((m = /^role (\w+)$/.exec(raw))) out = t('d_role', { role: roleName(m[1]) });
     else if ((m = /^locked for (\d+) min$/.exec(raw))) out = t('d_locked_for', { n: m[1] });
     else if ((m = /^(\w+), (\d+) rows$/.exec(raw))) out = t('d_rows', { channel: m[1], n: m[2] });
+    else if ((m = /^(?:init|replace): (\d+) documents$/.exec(raw))) out = t('d_import', { n: m[1] });
     if (!parts.includes(out)) parts.push(out);
   }
   return parts.join(' · ');

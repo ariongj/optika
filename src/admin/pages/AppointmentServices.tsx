@@ -281,7 +281,7 @@ export default function AppointmentServices() {
   const card = settings.integrations.find((x) => x.kind === 'payment');
   const cardStatus = card?.status === 'connected' ? t('intConnected') : card?.status === 'test' ? t('intTest') : t('intOff');
   const notif = (event: string) => settings.notifications.find((n) => n.event === event);
-  const today = dayKey(new Date());
+  const today = dayKey(Date.now());
   const exceptions = [...draft.exceptions].sort((a, b) => a.date.localeCompare(b.date));
 
   return (

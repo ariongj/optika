@@ -12,7 +12,7 @@ import { money } from '@/lib/format';
 import type { Booking, BookingStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ap } from './i18n';
-import { addDays, atMinutes, dayKey, dayName, dayMonth, fromMin, longDate, timeRange, weekdayIndex } from './dates';
+import { addDays, atMinutes, dayKey, dayName, dayMonth, fromMin, longDate, startOfDay, timeRange, weekdayIndex } from './dates';
 import { checkSlot, slotsForDay, windowFor } from './rules';
 import { CHEVRON, ServiceDot, StaffAvatar, useBookingRules, useLocationLabel, useReasonText } from './shared';
 
@@ -206,10 +206,10 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
     if (prefill.day) return prefill.day;
     // first open day from today
     for (let i = 0; i < 14; i++) {
-      const d = dayKey(addDays(new Date(), i));
+      const d = dayKey(addDays(startOfDay(Date.now()), i));
       if (windowFor(rules, d).open) return d;
     }
-    return dayKey(new Date());
+    return dayKey(Date.now());
   });
   const [pick, setPick] = useState<string | null>(() => (prefill.day && prefill.minutes != null ? atMinutes(prefill.day, prefill.minutes) : null));
   const [contact, setContact] = useState<Contact>(() => ({ name: fromInquiry?.name ?? '', phone: fromInquiry?.phone ?? '', email: fromInquiry?.email ?? '', city: fromInquiry?.city ?? '', inquiryId: fromInquiry?.id }));
@@ -234,7 +234,7 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
   const quickDays = useMemo(() => {
     const out: string[] = [];
     for (let i = 0; out.length < 6 && i < 21; i++) {
-      const d = dayKey(addDays(new Date(), i));
+      const d = dayKey(addDays(startOfDay(Date.now()), i));
       if (windowFor(rules, d).open) out.push(d);
     }
     return out;
@@ -386,7 +386,7 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
                 );
               })}
             </div>
-            <input type="date" value={day} min={dayKey(new Date())} onChange={(e) => { if (e.target.value) { setDay(e.target.value); setPick(null); setError(null); setBlocked(null); } }} className="h-12 rounded-lg border border-line bg-white px-3 text-[13.5px] outline-none focus:border-ink/40" aria-label={ta('date')} />
+            <input type="date" value={day} min={dayKey(Date.now())} onChange={(e) => { if (e.target.value) { setDay(e.target.value); setPick(null); setError(null); setBlocked(null); } }} className="h-12 rounded-lg border border-line bg-white px-3 text-[13.5px] outline-none focus:border-ink/40" aria-label={ta('date')} />
           </div>
 
           <div className="mt-3">

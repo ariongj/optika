@@ -50,7 +50,6 @@ export const DEFAULT_SETTINGS: Settings = {
   announcements: [
     T('Pregled vida po terminu — zakažite online', 'Kontroll i syve me termin — rezervoni online', 'Eye exams by appointment — book online'),
     T('Besplatna dostava širom Kosova za narudžbe preko 150 €', 'Transport falas në gjithë Kosovën për porosi mbi 150 €', 'Free delivery across Kosovo on orders over €150'),
-    T('Kraj sezone: do −20% na naočare za sunce', 'Fund sezoni: deri −20% në syze dielli', 'End of season: up to −20% on sunglasses'),
   ],
   brandColor: '#a67c00',
   demoBanner: true,
@@ -133,9 +132,9 @@ export function buildHome(now = new Date()): HomeSection[] {
             eyebrow: T('Naočare za sunce · UV400', 'Syze dielli · UV400', 'Sunglasses · UV400'),
             title: T('Sunce, sa *stilom*.', 'Dielli, me *stil*.', 'Sunshine, in *style*.'),
             subtitle: T(
-              'Polarizovana i UV400 sočiva — većinu modela izrađujemo i sa dioptrijom. Kraj sezone: do −20%.',
-              'Lente të polarizuara dhe UV400 — shumicën e modeleve i punojmë edhe me dioptri. Fund sezoni: deri −20%.',
-              'Polarised and UV400 lenses — most styles can also be made to your prescription. End of season: up to −20%.',
+              'Polarizovana i UV400 sočiva — većinu modela izrađujemo i sa dioptrijom.',
+              'Lente të polarizuara dhe UV400 — shumicën e modeleve i punojmë edhe me dioptri.',
+              'Polarised and UV400 lenses — most styles can also be made to your prescription.',
             ),
             primary: { label: T('Naočare za sunce', 'Shikoni syzet e diellit', 'Shop sunglasses'), href: '/produktet/syze-dielli' },
             secondary: { label: T('Sve akcije', 'Të gjitha ofertat', 'All offers'), href: '/produktet?akcija=1' },
@@ -244,11 +243,11 @@ export function buildHome(now = new Date()): HomeSection[] {
       enabled: true,
       data: {
         eyebrow: T('Kraj sezone', 'Fund sezoni', 'End of season'),
-        title: T('Naočare za sunce do *−20%*', 'Syze dielli deri *−20%*', 'Sunglasses up to *−20%*'),
+        title: T('Naočare za sunce *−20%*', 'Syze dielli *−20%*', 'Sunglasses *−20%*'),
         text: T(
-          'Letnji modeli po cenama za kraj sezone — popust se automatski obračunava u korpi. Sa kodom MIFTARI10 ostvarujete dodatnih 10%.',
-          'Modelet e verës me çmime fundsezoni — zbritja llogaritet automatikisht në shportë. Me kodin MIFTARI10 përfitoni edhe 10% shtesë.',
-          'Summer styles at end-of-season prices — the discount is applied automatically in the cart. Use code MIFTARI10 for an extra 10% off.',
+          'Letnji modeli po cenama za kraj sezone — popust se automatski obračunava u korpi. Uz kod MIFTARI10 dodatnih 10% za porudžbine od 100 €.',
+          'Modelet e verës me çmime fundsezoni — zbritja llogaritet automatikisht në shportë. Me kodin MIFTARI10 përfitoni edhe 10% shtesë për porosi nga 100 €.',
+          'Summer styles at end-of-season prices — the discount is applied automatically in the cart. Use code MIFTARI10 for an extra 10% off orders from €100.',
         ),
         image: '/images/misc/promo.webp',
         cta: { label: T('Pogledajte naočare za sunce', 'Shikoni syzet e diellit', 'Shop sunglasses'), href: '/produktet/syze-dielli' },

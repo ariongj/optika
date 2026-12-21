@@ -7,7 +7,7 @@ import { useSettings } from '@/store/hooks';
 import { date, waDigits } from '@/lib/format';
 import type { Lang, Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { addDays, dayKey, fromMin, inStoreZone, startOfDay, wallDate } from '@/admin/components/appointments/dates';
+import { addDays, dayKey, fromMin, sameClock, startOfDay, wallDate } from '@/admin/components/appointments/dates';
 import type { DaySlot } from '@/admin/components/appointments/rules';
 import { telHref } from '@/site/components/content/posts';
 import { SERVICE_IMAGE, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
@@ -233,7 +233,7 @@ export function TimePicker({
         ))}
       </div>
       {/* visitors abroad (diaspora): the times are the shop's, not their own clock */}
-      {!inStoreZone() && <p className="mt-4 text-[12.5px] leading-snug text-muted">{t('tzNote')}</p>}
+      {info.slots.length > 0 && !sameClock(info.slots[0].start) && <p className="mt-4 text-[12.5px] leading-snug text-muted">{t('tzNote')}</p>}
     </fieldset>
   );
 }

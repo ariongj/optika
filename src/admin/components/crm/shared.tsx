@@ -120,20 +120,8 @@ export function dayKey(d: Date | string) {
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 }
 
-/** ISO → value for <input type="datetime-local"> (local time). */
-export function toLocalInput(iso?: string) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
-export function fromLocalInput(v: string) {
-  if (!v) return undefined;
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
+/** ISO ↔ <input type="datetime-local">, on the shop's clock */
+export { toStoreInput as toLocalInput, fromStoreInput as fromLocalInput } from '@/admin/components/appointments/dates';
 
 /** Parse a "YYYY-MM-DD" (date-only) value as a local date, not UTC. */
 export function parseDay(v: string) {

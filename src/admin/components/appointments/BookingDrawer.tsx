@@ -17,7 +17,7 @@ import { dateTime, money } from '@/lib/format';
 import type { Booking, BookingStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ap } from './i18n';
-import { addDays, dayKey, longDate, timeRange } from './dates';
+import { addDays, dayKey, longDate, startOfDay, timeRange } from './dates';
 import { checkSlot, slotsForDay } from './rules';
 import { BookingStatusBadge, CHEVRON, ServiceDot, StaffAvatar, tint, useBookingRules, useLocationLabel, useReasonText } from './shared';
 
@@ -480,7 +480,7 @@ function ReschedulePanel({ booking: b, onDone }: { booking: Booking; onDone: () 
   const rules = useBookingRules();
   const reasonText = useReasonText();
   const svc = services.find((s) => s.id === b.serviceId);
-  const [day, setDay] = useState(() => (new Date(b.start).getTime() < Date.now() ? dayKey(addDays(new Date(), 1)) : dayKey(b.start)));
+  const [day, setDay] = useState(() => (new Date(b.start).getTime() < Date.now() ? dayKey(addDays(startOfDay(Date.now()), 1)) : dayKey(b.start)));
   const [staffId, setStaffId] = useState(b.staffId);
   const [pick, setPick] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -512,7 +512,7 @@ function ReschedulePanel({ booking: b, onDone }: { booking: Booking; onDone: () 
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="mb-1 block text-[12px] font-semibold text-ink-soft">{ta('date')}</span>
-          <input type="date" value={day} min={dayKey(new Date())} onChange={(e) => { setDay(e.target.value); setPick(null); setError(null); }} className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13.5px] outline-none focus:border-ink/40" />
+          <input type="date" value={day} min={dayKey(Date.now())} onChange={(e) => { setDay(e.target.value); setPick(null); setError(null); }} className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13.5px] outline-none focus:border-ink/40" />
         </label>
         <label className="block">
           <span className="mb-1 block text-[12px] font-semibold text-ink-soft">{ta('staff')}</span>

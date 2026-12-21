@@ -238,7 +238,7 @@ export function usePageTitle(title: string | undefined) {
     const here = slashed(window.location.pathname);
     // (the home page's title is the one set in the CMS, Online Store → SEO: always the current setting)
     if (opened && here === opened.path && lang === 'sq' && title) document.title = opened.title;
-    else document.title = title ? `${title} — ${settings.companyName}` : settings.seo.title;
+    else document.title = !title ? settings.seo.title : title.includes(settings.companyName) ? title : `${title} — ${settings.companyName}`;
     // after moving within the app, the address that was the canonical one belongs to another page
     if (canonicalTag && opened) canonicalTag.href = here === opened.path ? opened.canonical : window.location.origin + here;
   }, [title, settings.companyName, settings.seo.title, lang, pathname]);

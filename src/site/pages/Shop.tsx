@@ -117,11 +117,22 @@ function ShopView({ slug }: { slug?: string }) {
   }
   useEffect(() => {
     if (fKey === urlKey) return;
-    const id = window.setTimeout(() => {
+    const write = () => {
+      window.clearTimeout(id);
       setSync((s) => ({ ...s, wrote: fKey }));
       patchParams(filtersToParams(filters), true);
-    }, 300);
-    return () => window.clearTimeout(id);
+    };
+    const id = window.setTimeout(write, 300);
+    // leaving within that pause (a tap on a product straight after a filter): the address goes first, so Back returns
+    // to the filtered list
+    const leaving = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('a[href]')) write();
+    };
+    document.addEventListener('click', leaving, true);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener('click', leaving, true);
+    };
   }, [fKey, urlKey, filters, patchParams]);
 
   /* ---------------------------- Derived ----------------------------- */

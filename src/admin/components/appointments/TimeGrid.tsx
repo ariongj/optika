@@ -88,8 +88,7 @@ export function TimeGrid({
   const team = useMemo(() => new Map(staff.map((s) => [s.id, s])), [staff]);
   const height = (GRID_TO - GRID_FROM) * pxPerMin;
   const hours = useMemo(() => Array.from({ length: (GRID_TO - GRID_FROM) / 60 + 1 }, (_, i) => GRID_FROM + i * 60), []);
-  const nowDate = new Date(now);
-  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const nowMin = minutesOf(now);
 
   const slotAt = (col: GridColumn, y: number) => {
     const min = GRID_FROM + Math.floor(y / pxPerMin / 30) * 30;

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router';
 import type { Category, CmsPage, Collection, L10n, Lang, Offer, Placement, PlacementKind, PlacementPosition, Product } from '@/lib/types';
 import { date } from '@/lib/format';
+import { wallDate } from '@/admin/components/appointments/dates';
 import { lt } from '@/i18n';
 import { site } from '@/i18n/site';
 import { SE } from './i18n';
@@ -52,7 +53,7 @@ export function scheduleOf(p: Pick<Placement, 'startsAt' | 'endsAt'>, offer?: Pi
   return { start, end, inherited: false };
 }
 
-const dd = (iso: string) => String(new Date(iso).getDate()).padStart(2, '0');
+const dd = (iso: string) => String(wallDate(iso).getDate()).padStart(2, '0');
 
 // Chrome ships without Albanian date data (Intl silently falls back to English), so the Albanian months are local.
 const SQ_MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
@@ -60,7 +61,7 @@ const SQ_SHORT = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gus', 'sht',
 
 /** "04 tetor", "04 tet 2027", "04 tetor, 09:00" — Albanian without Intl, ME / EN through Intl. */
 export function dayLabel(iso: string, lang: Lang, opts: { month?: 'long' | 'short'; year?: boolean; time?: boolean } = {}) {
-  const d = new Date(iso);
+  const d = wallDate(iso);
   const month = opts.month ?? 'long';
   if (lang === 'sq') {
     const m = (month === 'long' ? SQ_MONTHS : SQ_SHORT)[d.getMonth()];
@@ -77,10 +78,10 @@ export function dayLabel(iso: string, lang: Lang, opts: { month?: 'long' | 'shor
 export function rangeLabel(start: string | undefined, end: string | undefined, lang: Lang, words: { from: string; until: string }, now = Date.now()): string | null {
   const s = start && ms(start)! > now ? start : undefined;
   if (!end) return s ? `${words.from} ${dayLabel(s, lang)}` : null;
-  const otherYear = new Date(end).getFullYear() !== new Date(now).getFullYear();
+  const otherYear = wallDate(end).getFullYear() !== wallDate(now).getFullYear();
   if (!start) return `${words.until} ${dayLabel(end, lang, { year: otherYear })}`;
-  const a = new Date(start);
-  const b = new Date(end);
+  const a = wallDate(start);
+  const b = wallDate(end);
   const sameYear = a.getFullYear() === b.getFullYear();
   if (sameYear && a.getMonth() === b.getMonth()) {
     return a.getDate() === b.getDate() ? dayLabel(end, lang, { year: otherYear }) : `${dd(start)}–${dayLabel(end, lang, { year: otherYear })}`;
@@ -89,14 +90,8 @@ export function rangeLabel(start: string | undefined, end: string | undefined, l
   return `${dayLabel(start, lang, { month: 'short', year: y })} – ${dayLabel(end, lang, { month: 'short', year: y })}`;
 }
 
-/** ISO ↔ <input type="datetime-local"> */
-export function toLocalInput(iso?: string) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : undefined);
+/** ISO ↔ <input type="datetime-local">, on the shop's clock */
+export { toStoreInput as toLocalInput, fromStoreInput as fromLocalInput } from '@/admin/components/appointments/dates';
 
 /* ------------------------------------------------------------------ */
 /* Link / destination                                                  */

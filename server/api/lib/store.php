@@ -13,13 +13,22 @@ function mv_data_dir(): string
     static $dir = null;
     if (is_string($dir)) return $dir;
     $cfg = (string) mv_config()['data_dir'];
-    $candidates = array_values(array_filter([
-        $cfg,
+    // a folder named in the settings is the only one used
+    $candidates = $cfg !== '' ? [$cfg] : [
         // next to public_html: /home/u…/domains/example.com/miftari-vision-data
         dirname(__DIR__, 3) . '/miftari-vision-data',
-        // fallback inside the API folder; its .htaccess denies all web access
+        // for hosts that allow nothing outside the web root: inside the API folder; its .htaccess denies all web access
         dirname(__DIR__) . '/storage',
-    ]));
+    ];
+    // The folder that already holds the shop's database is the one, always. If it cannot be written to right now, say so:
+    // moving on to the next folder would open an empty shop with a new set-up code, and split the data in two.
+    foreach ($candidates as $c) {
+        if (@is_file("$c/miftari-vision.sqlite")) {
+            if (!is_writable($c)) mv_fail(500, 'storage_unavailable');
+            $candidates = [$c];
+            break;
+        }
+    }
     foreach ($candidates as $c) {
         if ((is_dir($c) || @mkdir($c, 0750, true)) && is_writable($c)) {
             $dir = rtrim(str_replace('\\', '/', $c), '/');

@@ -22,6 +22,7 @@ import { Conversation } from '@/admin/components/contacts/Conversation';
 import { CustomerLink } from '@/admin/components/contacts/CustomerLink';
 import { BookingModal } from '@/admin/components/contacts/BookingModal';
 import { STATUSES, assignableStaff, bookingsFor, dueOf, kindOf, quoteState, sourceKey, sourceOf, sourcePath, type CustomerIndex, type InquiryX } from '@/admin/components/contacts/model';
+import { addDays, atMinutes, startOfDay } from '@/admin/components/appointments/dates';
 import { fromLocalInput, mailHref, parseDay, telHref, toLocalInput, useNow, waHref } from './shared';
 
 const T = defineDict({
@@ -192,12 +193,9 @@ const T = defineDict({
   },
 });
 
-/** Follow-up quick pick: `days` from today at `hour`:00 (local). */
+/** Follow-up quick pick: `days` from today at `hour`:00 on the shop's clock. */
 function at(days: number, hour: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  d.setHours(hour, 0, 0, 0);
-  return d.toISOString();
+  return atMinutes(addDays(startOfDay(Date.now()), days), hour * 60);
 }
 
 export function InquiryDrawer({

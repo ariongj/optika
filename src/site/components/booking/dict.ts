@@ -40,7 +40,7 @@ export const bk = defineDict({
     freeShort: '{n} slobodno',
     full: 'Popunjeno',
     none: 'Nema više',
-    tzNote: 'Vremena su po lokalnom vremenu Kosova (CET).',
+    tzNote: 'Vremena su po lokalnom vremenu Kosova.',
     closed: 'Zatvoreno',
     daysLabel: 'Izaberite dan',
 
@@ -170,7 +170,7 @@ export const bk = defineDict({
     freeShort: '{n} të lira',
     full: 'E plotë',
     none: 'Pa orare',
-    tzNote: 'Oraret janë sipas orës lokale të Kosovës (CET).',
+    tzNote: 'Oraret janë sipas orës lokale të Kosovës.',
     closed: 'Mbyllur',
     daysLabel: 'Zgjidhni ditën',
 
@@ -299,7 +299,7 @@ export const bk = defineDict({
     freeShort: '{n} free',
     full: 'Fully booked',
     none: 'No times',
-    tzNote: 'Times are Kosovo local time (CET).',
+    tzNote: 'Times are Kosovo local time.',
     closed: 'Closed',
     daysLabel: 'Choose a day',
 

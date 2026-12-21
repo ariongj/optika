@@ -2,6 +2,7 @@
 import type { Booking, DraftOrder, Inquiry, InquiryStatus, Lang, Order, Quote, Staff } from '@/lib/types';
 import { can } from '@/lib/permissions';
 import { round2 } from '@/lib/utils';
+import { addDays, startOfDay } from '@/admin/components/appointments/dates';
 import { aggregateCustomers, type CustomerRow } from '@/admin/components/crm/customers';
 
 /* ------------------------------------------------------------------ */
@@ -190,8 +191,7 @@ export function bookingsFor(id: string, bookings: Booking[]) {
 
 /** Default slot for "Krijo termin": the customer's preferred day if still ahead, else the next working day — 10:00. */
 export function defaultSlot(q: Inquiry, now = Date.now()) {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
+  const today = startOfDay(now);
   const m = q.preferredDate ? /^(\d{4})-(\d{2})-(\d{2})/.exec(q.preferredDate) : null;
   let d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
   if (!d || d <= today) {
@@ -244,8 +244,7 @@ export function daysLeft(validUntil: string, now: number) {
 
 /** ISO date (YYYY-MM-DD, local) `days` from today — for validity / follow-up quick picks. */
 export function isoDayFromNow(days: number, now = Date.now()) {
-  const d = new Date(now);
-  d.setDate(d.getDate() + days);
+  const d = addDays(startOfDay(now), days);
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }

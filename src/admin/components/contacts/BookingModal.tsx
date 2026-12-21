@@ -10,6 +10,7 @@ import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { checkBooking, type BookingConflict } from '@/lib/bookings';
 import { dateTime } from '@/lib/format';
+import { fromStoreInput } from '@/admin/components/appointments/dates';
 import { CInput, CSelect, CTextarea } from './fields';
 import { defaultSlot, kindOf, type InquiryX } from './model';
 
@@ -137,8 +138,7 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
   const location = settings.locations.find((x) => x.id === service?.location);
 
   const startIso = useMemo(() => {
-    const d = f.day && f.time ? new Date(`${f.day}T${f.time}`) : null;
-    return d && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+    return (f.day && f.time && fromStoreInput(`${f.day}T${f.time}`)) || null;
   }, [f.day, f.time]);
   const start = startIso ? new Date(startIso) : null;
   const check = useMemo((): { ok: true } | { ok: false; reason: BookingConflict } => {

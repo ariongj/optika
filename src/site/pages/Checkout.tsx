@@ -350,7 +350,7 @@ export default function Checkout() {
   const [form, setForm] = useState<FormState>(() => ({ ...EMPTY, ...draft.form }));
   const [delivery, setDelivery] = useState<DeliveryMethod>(draft.delivery ?? 'delivery');
   // pickup only while a location offers it (Settings → Locations)
-  const pickupOn = settings.locations.some((x) => x.pickup);
+  const pickupOn = (settings.locations ?? []).some((x) => x.pickup);
   useEffect(() => {
     if (!pickupOn && delivery === 'pickup') setDelivery('delivery');
   }, [pickupOn, delivery]);
@@ -569,7 +569,10 @@ export default function Checkout() {
     homeFree === 'installation' && homeTotals.freeShippingRemaining > 0
       ? t('freeInstallation')
       : homeFree
-        ? t('freeThreshold', { amount: money(homeTotals.freeShippingThreshold ?? settings.freeShippingThreshold, lang, { decimals: false }) })
+        ? // no figure when the rule has none (always free, or by number of items): the price beside it already says "free"
+          homeTotals.freeShippingThreshold
+          ? t('freeThreshold', { amount: money(homeTotals.freeShippingThreshold, lang, { decimals: false }) })
+          : null
         : null,
     zone ? t('deliveryDays', { days: zone.days }) : !homeFree ? t('deliveryChooseCity') : null,
   ]

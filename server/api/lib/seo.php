@@ -215,7 +215,8 @@ function mv_seo_render(string $route, array $m): string
     $settings = mv_single('settings');
     if (is_array($settings) && !empty($settings['companyName'])) $brand = (string) $settings['companyName'];
     $url = mv_seo_abs("$route/");
-    $title = mv_seo_plain($m['title']) . " · $brand";
+    $title = mv_seo_plain($m['title']);
+    if (!str_contains($title, $brand)) $title .= " · $brand"; // a title written in the CMS may already carry the brand
     if (mb_strlen($title) > 70) $title = mv_seo_plain($m['title']); // a long title keeps its own words, not the brand
     $desc = mv_seo_clip($m['description']);
     $image = mv_seo_image((string) ($m['image'] ?: '/images/hero/optical.webp'));

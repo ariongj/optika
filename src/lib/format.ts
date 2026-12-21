@@ -1,4 +1,5 @@
 import type { Lang, Unit } from './types';
+import { wallDate } from '@/admin/components/appointments/dates';
 
 const LOCALE: Record<Lang, string> = { me: 'de-DE', sq: 'de-DE', en: 'en-IE' };
 const DATE_LOCALE: Record<Lang, string> = { me: 'sr-Latn', sq: 'sq-AL', en: 'en-GB' };
@@ -79,8 +80,9 @@ function sqParts(d: Date, opts: Intl.DateTimeFormatOptions) {
     .join('');
 }
 
+/** A moment (ISO string) reads on the shop's clock, wherever the browser is; a Date or a plain day is shown as it is. */
 export function date(iso: string | Date, lang: Lang = 'sq', opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  const d = wallDate(iso);
   try {
     if (lang === 'sq' && !hasNativeAlbanian()) return sqParts(d, opts);
     return dateFormat(DATE_LOCALE[lang], opts).format(d);

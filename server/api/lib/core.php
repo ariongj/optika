@@ -29,6 +29,9 @@ function mv_config(): array
         // Largest accepted upload (bytes) and request body (bytes).
         'upload_max' => 8 * 1024 * 1024,
         'body_max' => 4 * 1024 * 1024,
+        // Largest backup file the owner can restore (every order the shop ever took is in it). PHP's own post_max_size and
+        // memory_limit must allow it too: api/.user.ini asks for that.
+        'import_max' => 32 * 1024 * 1024,
     ];
     $file = dirname(__DIR__) . '/config.php';
     if (is_file($file)) {
@@ -81,13 +84,13 @@ function mv_method(): string
 }
 
 /** JSON body of a POST. Only application/json is accepted, so a cross-site HTML form can never reach the API. */
-function mv_body(): array
+function mv_body(?int $limit = null): array
 {
     static $body = null;
     if (is_array($body)) return $body;
     $type = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? ''));
     if (!str_starts_with($type, 'application/json')) mv_fail(415, 'json_required');
-    $max = (int) mv_config()['body_max'];
+    $max = $limit ?? (int) mv_config()['body_max'];
     $len = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
     if ($len > $max) mv_fail(413, 'too_large');
     $raw = file_get_contents('php://input', false, null, 0, $max + 1);

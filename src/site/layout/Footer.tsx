@@ -107,8 +107,8 @@ export function Footer({ dark = false }: { dark?: boolean }) {
         </div>
 
         {/* Columns */}
-        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2.4fr)_minmax(0,2.4fr)_minmax(0,3.2fr)]">
+          <div>
             <Logo tone="light" className="h-10" />
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-paper/60">{t('footerAbout')}</p>
             <div className="mt-5">
@@ -142,7 +142,7 @@ export function Footer({ dark = false }: { dark?: boolean }) {
 
           {menu.length ? <MenuColumns nodes={menu} /> : <DefaultColumns />}
 
-          <div className="lg:col-span-4">
+          <div>
             <h3 className={headCls}>{t('footer_contact')}</h3>
             <ul className="space-y-1 text-[14.5px] text-paper/80 sm:space-y-4">
               <li className="flex items-center gap-3 sm:items-start">
@@ -328,7 +328,7 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
   return (
     <>
       {slots.map((slot, si) => (
-        <div key={si} className={groups.length === 1 ? 'lg:col-span-4' : 'lg:col-span-2'}>
+        <div key={si} className={groups.length === 1 ? 'lg:col-span-2' : ''}>
           {slot.map((g, gi) => (
             <div key={g.id}>
               {g.heading && (
@@ -383,7 +383,7 @@ function DefaultColumns() {
   const pages = useMemo(() => allPages.filter((p) => p.published && p.showInFooter), [allPages]);
   return (
     <>
-      <div className="lg:col-span-2">
+      <div>
         <h3 className={headCls}>{t('footer_shop')}</h3>
         <ul className="space-y-2.5 text-[14.5px]">
           {cats.map((c) => (
@@ -413,7 +413,7 @@ function DefaultColumns() {
         </ul>
       </div>
 
-      <div className="lg:col-span-2">
+      <div>
         <h3 className={headCls}>{t('footer_company')}</h3>
         <ul className="space-y-2.5 text-[14.5px]">
           {[

@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { date } from '@/lib/format';
 import type { Lang } from '@/lib/types';
+import { wallDate } from '@/admin/components/appointments/dates';
 
 /**
  * Chrome ships without Albanian Intl data, so `Intl.DateTimeFormat('sq')` silently falls back to English.
@@ -36,7 +37,7 @@ function sqDate(d: Date, o: Intl.DateTimeFormatOptions) {
 
 /** `date()` with a real Albanian fallback. */
 export function fmtDate(d: Date | string, lang: Lang, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  const x = typeof d === 'string' ? new Date(d) : d;
+  const x = wallDate(d);
   if (lang === 'sq' && !SQ_NATIVE) return sqDate(x, opts);
   return date(x, lang, opts);
 }

@@ -10,6 +10,7 @@ import { money, timeAgo, unitLabel } from '@/lib/format';
 import type { Lang } from '@/lib/types';
 import { daysUntil, expiringOffers, lowStockProducts, openReturns, pendingBookings, pendingPayments, unassignedContacts, unfulfilledOrders } from './data';
 import { fmtDate } from './dates';
+import { wallDate } from '@/admin/components/appointments/dates';
 import { D, pluralKey } from './i18n';
 import { Empty } from './lists';
 
@@ -21,8 +22,8 @@ interface Item {
   to: string;
 }
 
-const shortDate = (iso: string, lang: Lang) => fmtDate(new Date(iso), lang, { day: 'numeric', month: 'short' });
-const dateTimeShort = (iso: string, lang: Lang) => fmtDate(new Date(iso), lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const shortDate = (iso: string, lang: Lang) => fmtDate(wallDate(iso), lang, { day: 'numeric', month: 'short' });
+const dateTimeShort = (iso: string, lang: Lang) => fmtDate(wallDate(iso), lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /**
  * "Kërkojnë vëmendje" (PDF p.08 + p.38 operational reports): each queue links straight to its filtered list,

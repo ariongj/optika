@@ -73,6 +73,11 @@ browsing; the only outside request is the form delivery to Web3Forms when `WEB3F
 (analytics, the offer statistics switch in `src/lib/launch.ts`) needs an opt-in first, and the privacy notice
 (*Faqe → Privatësia*) must be updated to match.
 
+### The real shop (own domain, with a server)
+
+The same code builds a server-backed shop (PHP 8.1+ and SQLite under `server/`) with staff accounts, orders and backups:
+`node scripts/package-hostinger.mjs --site https://<domain>`. Step by step: [server/GO-LIVE.md](server/GO-LIVE.md).
+
 ## The previous PHP site
 
 The earlier React + PHP version (Hostinger deployment with server-side accounts, orders and the staff portal) is preserved

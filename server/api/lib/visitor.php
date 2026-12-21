@@ -178,7 +178,8 @@ function mv_route_order(): never
         $byDiscount = [];
         foreach ($discounts as $d) $byDiscount[(string) $d['id']] = $d;
         $once = [];
-        foreach ($totals['applied'] as $a) if (!empty($byDiscount[$a['id']]['oncePerCustomer'])) $once[(string) $a['id']] = (string) ($a['code'] ?? $a['id']);
+        // (codes only: an automatic rule cannot be taken off the bag, so it must never stop a returning customer's order)
+        foreach ($totals['applied'] as $a) if (!empty($byDiscount[$a['id']]['oncePerCustomer']) && ($byDiscount[$a['id']]['method'] ?? '') === 'code') $once[(string) $a['id']] = (string) ($a['code'] ?? $a['id']);
         if ($once) {
             foreach (mv_docs('orders') as $o) {
                 if (($o['status'] ?? '') === 'cancelled') continue;

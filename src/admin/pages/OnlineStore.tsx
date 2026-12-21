@@ -23,7 +23,7 @@ import { activePlacements } from '@/lib/offers';
 import { brandScale, DEFAULT_BRAND, isHex } from '@/lib/color';
 import { dateTime, timeAgo } from '@/lib/format';
 import { BASE, href } from '@/lib/paths';
-import type { Settings } from '@/lib/types';
+import type { Lang, Settings } from '@/lib/types';
 import { cn, sleep, thumb } from '@/lib/utils';
 import { SD, TH } from '@/admin/components/store/i18n';
 import { FieldLabel, GroupTitle, Notice, Segmented, Tip, ctl } from '@/admin/components/store/parts';
@@ -52,6 +52,8 @@ export default function OnlineStore() {
 
   const settings = useSettings();
   const updateSettings = useDb((s) => s.updateSettings);
+  /** Settings → Languages */
+  const langDefault = (settings as typeof settings & { ext?: { langDefault?: Lang } }).ext?.langDefault ?? 'sq';
 
   /* ---------------- form (theme + preferences), saved together ---------------- */
   const saved = useMemo(() => formOf(settings), [settings]);
@@ -368,10 +370,10 @@ export default function OnlineStore() {
                   <div>
                     <div className="text-[14px] font-semibold text-ink">{t('languages')}</div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {LANGS.filter((x) => settings.languages[x.code] || x.code === 'sq').map((x) => (
+                      {LANGS.filter((x) => settings.languages[x.code] || x.code === langDefault).map((x) => (
                         <span key={x.code} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-[12.5px] font-semibold text-ink">
                           <Check className="h-3.5 w-3.5" /> {x.label}
-                          {x.code === 'sq' && <span className="font-normal text-muted">· {t('langDefault')}</span>}
+                          {x.code === langDefault && <span className="font-normal text-muted">· {t('langDefault')}</span>}
                         </span>
                       ))}
                     </div>

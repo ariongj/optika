@@ -10,6 +10,7 @@ import { useDict } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useCategories } from '@/store/hooks';
 import { cn } from '@/lib/utils';
+import { fromStoreInput } from '@/admin/components/appointments/dates';
 import { B } from './i18n';
 import { TRUST_ICONS } from './meta';
 
@@ -322,13 +323,5 @@ export function IconBtn({ children, label, onClick, disabled, danger, className 
 /* ------------------------------------------------------------------ */
 /* datetime-local helpers                                              */
 /* ------------------------------------------------------------------ */
-export function isoToLocalInput(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
-export function localInputToIso(v: string) {
-  if (!v) return '';
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString();
-}
+export { toStoreInput as isoToLocalInput } from '@/admin/components/appointments/dates';
+export const localInputToIso = (v: string) => fromStoreInput(v) ?? '';

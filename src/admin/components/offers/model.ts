@@ -8,6 +8,7 @@ import { discountState } from '@/lib/discounts';
 import { stockLevels } from '@/lib/inventory';
 import { offerState } from '@/lib/offers';
 import { plain } from '@/components/ui/misc';
+import { wallDate } from '@/admin/components/appointments/dates';
 import { uid } from '@/lib/utils';
 import type { OfKey } from './i18n';
 
@@ -51,18 +52,8 @@ export function emptyOffer(ownerId: string): OfferX {
 /* Dates                                                               */
 /* ------------------------------------------------------------------ */
 const pad = (n: number) => String(n).padStart(2, '0');
-/** ISO → value for <input type="datetime-local"> (local time). */
-export function toLocalInput(iso?: string) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-export function fromLocalInput(v: string): string | undefined {
-  if (!v) return undefined;
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
-}
+/** ISO ↔ <input type="datetime-local">, on the shop's clock */
+export { toStoreInput as toLocalInput, fromStoreInput as fromLocalInput } from '@/admin/components/appointments/dates';
 const ms = (iso?: string) => (iso ? new Date(iso).getTime() : NaN);
 /** Same minute? (dates copied from a rule are compared loosely) */
 export const sameMoment = (a?: string, b?: string) => (!a && !b) || (!!a && !!b && Math.abs(ms(a) - ms(b)) < 60000);
@@ -75,7 +66,7 @@ const MONTHS: Record<Lang, string[]> = {
 };
 /** "26. sep" (ME) · "26 shtator" (SQ) · "26 Sep" (EN), optionally with the year and the time. */
 export function fmtDay(iso: string, lang: Lang, opts: { year?: boolean; time?: boolean } = {}) {
-  const d = new Date(iso);
+  const d = wallDate(iso);
   if (Number.isNaN(d.getTime())) return '';
   const m = MONTHS[lang][d.getMonth()];
   let s = lang === 'me' ? `${d.getDate()}. ${m}` : `${d.getDate()} ${m}`;

@@ -388,7 +388,7 @@ function mv_docs_empty(): bool
 function mv_route_import(array $user): never
 {
     if ($user['role'] !== 'owner') mv_fail(403, 'forbidden');
-    $b = mv_body();
+    $b = mv_body((int) mv_config()['import_max']);
     $mode = (string) ($b['mode'] ?? 'init');
     if ($mode === 'init' && !mv_docs_empty()) mv_fail(409, 'not_empty');
     if ($mode === 'replace' && ($b['confirm'] ?? '') !== 'REPLACE') mv_fail(422, 'confirm_needed');

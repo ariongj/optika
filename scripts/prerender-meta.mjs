@@ -48,7 +48,8 @@ const clip = (v, n = 158) => {
   return t.length <= n ? t : `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…`;
 };
 const brand = s.companyName || 'Miftari Vision';
-const titled = (t) => `${plain(t)} · ${brand}`;
+/** (a title written in the CMS may already carry the brand: not twice) */
+const titled = (t) => (plain(t).includes(brand) ? plain(t) : `${plain(t)} · ${brand}`);
 /** "Main — detail": the detail is dropped when the whole title would run past what results pages show (~65 chars). */
 const fitTitle = (main, detail) => (detail && titled(`${main} — ${detail}`).length <= 65 ? `${main} — ${detail}` : main);
 /** schema.org BreadcrumbList for a trail of [name, route] (route '' = home). */
@@ -228,6 +229,7 @@ for (const po of db.posts.filter((x) => x.published))
     description: po.seo?.description || po.excerpt.sq,
     image: po.cover,
     type: 'article',
+    preload: openingImage(po.cover),
     lastmod: String(po.publishedAt ?? '').slice(0, 10),
     jsonld: [{
       '@context': 'https://schema.org',

@@ -9,7 +9,7 @@ import { ap } from '@/admin/components/appointments/i18n';
 import { TimeGrid, type GridColumn } from '@/admin/components/appointments/TimeGrid';
 import { BookingDrawer } from '@/admin/components/appointments/BookingDrawer';
 import { AddBookingModal, type AddBookingPrefill } from '@/admin/components/appointments/AddBookingModal';
-import { addDays, dayHeader, dayKey, dayMonth, fromMin, isoWeek, mondayOf, rangeLabel, timeRange, weekdayIndex } from '@/admin/components/appointments/dates';
+import { addDays, dayHeader, dayKey, dayMonth, fromMin, isoWeek, mondayOf, rangeLabel, startOfDay, timeRange, weekdayIndex } from '@/admin/components/appointments/dates';
 import { windowFor } from '@/admin/components/appointments/rules';
 import { CHEVRON, STATUSES, ServiceDot, StaffAvatar, StatusMark, firstName, isLive, tint, useBookingRules, useMedia } from '@/admin/components/appointments/shared';
 import { matches } from '@/admin/components/crm/shared';
@@ -183,8 +183,8 @@ export default function Appointments() {
     return () => window.clearInterval(id);
   }, []);
 
-  const [anchor, setAnchor] = useState(() => mondayOf(linked ? linked.start : new Date()));
-  const [day, setDay] = useState(() => dayKey(linked ? linked.start : weekdayIndex(new Date()) > 5 ? addDays(mondayOf(new Date()), 7) : new Date()));
+  const [anchor, setAnchor] = useState(() => mondayOf(linked ? linked.start : Date.now()));
+  const [day, setDay] = useState(() => dayKey(linked ? linked.start : weekdayIndex(startOfDay(Date.now())) > 5 ? addDays(mondayOf(Date.now()), 7) : Date.now()));
   const [view, setView] = useState<View>('week');
   const [loc, setLoc] = useState('all');
   const team = useMemo(() => staff.filter((m) => m.active && services.some((s) => s.staffIds.includes(m.id))), [staff, services]);
@@ -316,8 +316,8 @@ export default function Appointments() {
   };
   const goWeek = (delta: number) => setAnchor((a) => addDays(a, delta * 7));
   const goToday = () => {
-    setAnchor(mondayOf(new Date()));
-    setDay(dayKey(new Date()));
+    setAnchor(mondayOf(Date.now()));
+    setDay(dayKey(Date.now()));
   };
   const confirm = (b: Booking) => {
     setBookingStatus(b.id, 'confirmed');
@@ -330,7 +330,7 @@ export default function Appointments() {
 
   const statItems = [
     { id: 'week', label: t('statWeek'), value: stats.week, hint: weekLabel },
-    { id: 'today', label: t('statToday'), value: stats.today, hint: dayMonth(new Date(now), lang) },
+    { id: 'today', label: t('statToday'), value: stats.today, hint: dayMonth(startOfDay(now), lang) },
     { id: 'pending', label: t('statPending'), value: stats.pending, hint: statusF === 'pending' ? t('filterOn') : t('filterHint'), onClick: () => setStatusF(statusF === 'pending' ? 'all' : 'pending'), active: statusF === 'pending' },
     { id: 'load', label: t('statHours'), value: `${num(stats.hours, lang, 1)} h`, hint: t('statHoursHint', { pct: stats.load }) },
   ];
