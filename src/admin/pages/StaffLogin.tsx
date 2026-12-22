@@ -60,7 +60,8 @@ export function SignInForm({ recovery, onRecover, onDone, again }: { recovery?: 
     setError('');
     try {
       await signIn(email.trim(), password, needCode ? code.replace(/\s/g, '') : '');
-      onDone?.(); // stays "busy" until the CMS page replaces this one
+      if (onDone) onDone(); // stays "busy" until the CMS page replaces this one
+      else setBusy(false);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'code_required') {
         // the password was right: the account has 2-step sign-in on

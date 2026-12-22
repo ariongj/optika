@@ -122,7 +122,10 @@ function mv_single_problem(string $role, string $key, $old, $new): string
         $a = is_array($old) ? $old : [];
         $b = is_array($new) ? $new : [];
         foreach (array_keys(mv_diff_keys($a, $b)) as $k) {
-            if (!mv_can($role, MV_SETTINGS_KEYS[$k] ?? 'settings', 'edit')) return 'forbidden';
+            $m = MV_SETTINGS_KEYS[$k] ?? 'settings';
+            if (!mv_can($role, $m, 'edit')) return 'forbidden';
+            // look, search texts and the maintenance switch show on the site as soon as they are saved
+            if ($m === 'onlineStore' && !mv_can($role, $m, 'publish')) return 'publish_needed';
         }
         return '';
     }
@@ -160,13 +163,34 @@ function mv_step_problem(string $role, string $col, ?array $old, array $new): st
     return '';
 }
 
+/** The clock of a computer in the shop may be a little ahead of the server's (ms). */
+const MV_CLOCK_SLACK = 300000;
+
+/** Is a slide or banner on the site, or does it get there by itself? (not when its own or its offer's dates are over) */
+function mv_placement_live(?array $p): bool
+{
+    return in_array($p['status'] ?? '', MV_LIVE_STATUSES, true) && !mv_placement_over($p, mv_docs('offers'), mv_ms() + MV_CLOCK_SLACK);
+}
+
+/** "End offer": only its end moves to now. That is the right to archive, on screen too (OfferEdit, Offers). */
+function mv_ends_offer(string $col, ?array $old, ?array $new): bool
+{
+    if ($col !== 'offers' || !in_array($old['status'] ?? '', ['active', 'paused'], true) || ($new['status'] ?? '') !== 'active') return false;
+    if (array_diff(array_keys(mv_diff_keys($old, $new)), ['status', 'endsAt'])) return false;
+    $end = mv_parse_ms($new['endsAt'] ?? null);
+    return $end !== null && $end <= mv_ms() + MV_CLOCK_SLACK;
+}
+
 /**
- * Does this write change what visitors see, in a list whose entries have no status? A lookbook story or a menu is on the
- * site as soon as it is saved; a collection's details may be edited by its team, but not switched on or off.
+ * Does this write change what visitors see, or will see by itself? An active offer, discount, slide or banner; a lookbook
+ * story or a menu is on the site as soon as it is saved. A collection's details may be edited by its team, but not
+ * switched on or off.
  */
 function mv_touches_live(string $col, ?array $old, ?array $new): bool
 {
     return match ($col) {
+        'offers', 'discounts' => in_array($old['status'] ?? '', MV_LIVE_STATUSES, true) || in_array($new['status'] ?? '', MV_LIVE_STATUSES, true),
+        'placements' => mv_placement_live($old) || mv_placement_live($new),
         'pages', 'posts' => !empty($old['published']) || !empty($new['published']),
         'collections' => $new !== null && !empty($old['published']) !== !empty($new['published']),
         'projects', 'menus' => true,
@@ -185,6 +209,7 @@ function mv_write_problem(string $role, string $col, ?array $old, ?array $new): 
     if (!$c) return 'unknown_collection';
     if (isset($c['append'])) return $old === null && $new !== null ? '' : 'append_only';
     if ($new !== null && ($step = mv_step_problem($role, $col, $old, $new)) !== '') return $step;
+    if (mv_ends_offer($col, $old, $new) && mv_can($role, 'offers', 'edit') && mv_can($role, 'offers', 'archive')) return '';
     $action = $new === null ? 'delete' : 'edit';
     // deleting is the owning module's right alone (who may delete a draft order may not delete an order)
     $modules = $new === null ? [$c['module']] : array_merge([$c['module']], $c['also'] ?? []);

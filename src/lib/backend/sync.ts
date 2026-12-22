@@ -7,7 +7,7 @@
 //  - shares edits instantly with this browser's other staff tabs (e.g. the CMS preview frame).
 import { create } from 'zustand';
 import { toast } from 'sonner';
-import type { Db } from '@/lib/types';
+import type { Db, RoleId } from '@/lib/types';
 import { defineDict } from '@/i18n';
 import { DATA_KEYS, useDb } from '@/store/db';
 import { useCustomerStore, type CustomerProfile, type ManualCustomer } from '@/admin/components/customers/store';
@@ -67,6 +67,8 @@ const bases = new Map<string, Base>();
 const queue = new Map<string, Op>();
 const inflight = new Map<string, Op>();
 let cursor = 0;
+/** The role the data on this page was loaded for: another one sees more or less of it (pull) */
+let loadedFor: RoleId | undefined;
 let applying = 0;
 let started = false;
 
@@ -90,6 +92,7 @@ const T = defineDict({
     forbidden: 'Vaša uloga ne sme ovo da menja. Vraćena je sačuvana verzija.',
     publish_needed: 'Objavljivanje može samo uloga koja sme da objavljuje. Vraćena je sačuvana verzija.',
     last_owner: 'Prodavnica mora da ima bar jednog vlasnika.',
+    reduced: 'Ova narudžba je bila učitana sa vašom ranijom ulogom. Sada je prikazana cela — unesite izmenu ponovo.',
     too_large: 'Preveliko za čuvanje. Slike otpremite u Fajlove, ne lepite ih u tekst.',
     unknown_collection: 'Ova vrsta podataka ne može da se sačuva.',
     invalid: 'Nije sačuvano: podaci nisu ispravni.',
@@ -101,6 +104,7 @@ const T = defineDict({
     forbidden: 'Roli juaj nuk mund ta ndryshojë këtë. U kthye versioni i ruajtur.',
     publish_needed: 'Publikimin mund ta bëjë vetëm një rol që ka të drejtë të publikojë. U kthye versioni i ruajtur.',
     last_owner: 'Dyqani duhet të ketë të paktën një pronar.',
+    reduced: 'Kjo porosi ishte hapur me rolin tuaj të mëparshëm. Tani shfaqet e plotë — bëjeni ndryshimin përsëri.',
     too_large: 'Shumë e madhe për t’u ruajtur. Fotot ngarkojini te Skedarët, mos i ngjisni në tekst.',
     unknown_collection: 'Ky lloj të dhënash nuk mund të ruhet.',
     invalid: 'Nuk u ruajt: të dhënat nuk janë të sakta.',
@@ -112,6 +116,7 @@ const T = defineDict({
     forbidden: 'Your role may not change this. The saved version is back.',
     publish_needed: 'Publishing needs a role that may publish. The saved version is back.',
     last_owner: 'The shop must keep at least one owner.',
+    reduced: 'This order was loaded with your earlier role. It is shown in full now — please make the change again.',
     too_large: 'Too large to save. Upload pictures to Files instead of pasting them into the text.',
     unknown_collection: 'This kind of data cannot be saved.',
     invalid: 'Not saved: the data is not valid.',
@@ -376,7 +381,27 @@ function schedule(delay = 450) {
 }
 
 /** The server's reasons for refusing a change (each has its text above). */
-const REASONS = ['forbidden', 'publish_needed', 'last_owner', 'too_large', 'unknown_collection', 'invalid'] as const;
+const REASONS = ['forbidden', 'publish_needed', 'last_owner', 'reduced', 'too_large', 'unknown_collection', 'invalid'] as const;
+
+/** The server takes 4 MB at once. A batch stays below that (in characters); a change that is larger by itself goes alone. */
+const MAX_SEND = 3_000_000;
+const MAX_ITEMS = 150;
+/** Items in the next batch: fewer after the server found one too large, until everything is sent. */
+let most = MAX_ITEMS;
+
+/** What one waiting change adds to the request: itself and the version it started from. */
+const sizeOf = (op: Op) => (op.data === null ? 0 : JSON.stringify(op.data).length) + (bases.get(key(op.col, op.id))?.json.length ?? 0);
+
+function nextBatch(): Op[] {
+  const out: Op[] = [];
+  let size = 0;
+  for (const op of queue.values()) {
+    size += sizeOf(op);
+    if (out.length && (out.length >= most || size > MAX_SEND)) break;
+    out.push(op);
+  }
+  return out;
+}
 
 /** Send what is waiting (in batches) and apply the answers. */
 export async function flush(): Promise<void> {
@@ -384,7 +409,7 @@ export async function flush(): Promise<void> {
   if (sending || !queue.size || useSession.getState().ended) return;
   sending = true;
   window.clearTimeout(timer);
-  const batch = [...queue.values()].slice(0, 150);
+  const batch = nextBatch();
   for (const op of batch) {
     const k = key(op.col, op.id);
     queue.delete(k);
@@ -430,15 +455,30 @@ export async function flush(): Promise<void> {
     applyDocs(fromServer);
     broadcast(final);
     if (refused.length) toast.error([...new Set(refused)].join(' '), { id: 'mv-refused' });
+    if (!queue.size) most = MAX_ITEMS;
     status({ state: queue.size ? 'saving' : 'idle', savedAt: Date.now() });
   } catch (err) {
+    const tooLarge = err instanceof ApiError && err.status === 413;
     // not sent: back in the queue, unless a newer edit of the same item is already waiting
     for (const op of batch) {
       const k = key(op.col, op.id);
       inflight.delete(k);
-      if (!queue.has(k)) queue.set(k, op);
+      if (queue.has(k)) continue;
+      if (!tooLarge || batch.length > 1) {
+        queue.set(k, op);
+        continue;
+      }
+      // too large even by itself: back to the saved version, so that it does not hold up everything else
+      const base = bases.get(k);
+      const saved = { col: op.col, id: op.id, rev: base?.rev ?? 0, data: base?.data ?? null };
+      applyDocs([saved]);
+      broadcast([saved]);
+      toast.error(say('too_large'), { id: 'mv-refused' });
     }
-    if (err instanceof ApiError && err.status === 401) status({ state: 'error' });
+    if (tooLarge) {
+      most = queue.size ? Math.ceil(batch.length / 2) : MAX_ITEMS;
+      status({ state: queue.size ? 'saving' : 'idle' });
+    } else if (err instanceof ApiError && err.status === 401) status({ state: 'error' });
     else {
       const first = !backoff;
       backoff = Math.min(60_000, backoff ? backoff * 2 : 2000);
@@ -463,6 +503,24 @@ export async function flush(): Promise<void> {
 let polling: number | undefined;
 let pullBusy = false;
 
+/** The whole shop again, over the open page: first what is waiting here, so that nothing typed is lost. */
+async function loadAnew(): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    await flush();
+    if (sending || queue.size) {
+      if (retryAt > Date.now() || useSession.getState().ended) return; // no connection, or signed out: a later look does it
+      await new Promise((done) => window.setTimeout(done, 250));
+      continue;
+    }
+    const role = useSession.getState().user?.role;
+    const snap = await api<Snapshot & { ok: true }>('admin/snapshot');
+    if (queue.size || inflight.size) continue; // edited meanwhile: send that first
+    applySnapshot(snap);
+    loadedFor = role;
+    return;
+  }
+}
+
 /** Fetch documents changed on the server since the last look. */
 export async function pull(): Promise<void> {
   if (pullBusy || !started) return;
@@ -470,11 +528,18 @@ export async function pull(): Promise<void> {
   if (useSession.getState().ended) return void renewSession();
   pullBusy = true;
   try {
+    // another role now: the lists it may see, and whole orders instead of reduced ones, come with everything else
+    if (loadedFor !== useSession.getState().user?.role) return void (await loadAnew());
     for (let page = 0; page < 20; page++) {
-      const r = await api<{ user?: string; rev: number; more: boolean; docs: ChangeDoc[] }>(`admin/changes?since=${cursor}`);
+      const r = await api<{ user?: string; role?: string; rev: number; more: boolean; docs: ChangeDoc[] }>(`admin/changes?since=${cursor}`);
       // another account signed in in this browser: its data does not belong on this person's page
       if (r.user && r.user !== useSession.getState().user?.id) {
         window.dispatchEvent(new CustomEvent('mv:signed-out'));
+        break;
+      }
+      // the owner gave this person another role: take it over, then load what it may see (startStaffData)
+      if (r.role && r.role !== useSession.getState().user?.role) {
+        void renewSession();
         break;
       }
       const docs = r.docs
@@ -518,15 +583,16 @@ export async function startStaffData(): Promise<void> {
   useBackend.setState({ mode: 'staff' });
   const snap = await api<Snapshot & { ok: true }>('admin/snapshot');
   applySnapshot(snap);
+  loadedFor = useSession.getState().user?.role;
   const ready = !!snap.singles.settings;
   useBackend.setState({ loaded: true, ready });
   if (started) return;
   started = true;
   useDb.subscribe(onDbChange);
   useCustomerStore.subscribe(onCrmChange);
-  // signed in again over the open page: send what was waiting, then see what others changed
+  // signed in again over the open page, or with another role: send what was waiting, then see what others changed
   useSession.subscribe((s, prev) => {
-    if (prev.ended && !s.ended && s.status === 'in') void flush().then(pull);
+    if (s.status === 'in' && ((prev.ended && !s.ended) || s.user?.role !== loadedFor)) void flush().then(pull);
   });
   polling = window.setInterval(() => {
     if (document.visibilityState === 'visible') void pull();

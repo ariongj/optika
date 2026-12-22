@@ -38,7 +38,8 @@ export function MeasureStep({
   discount?: Discount;
   data: OfferData;
   linked: Placement[];
-  onUtm: (utm: string) => void;
+  /** Missing: the offer cannot be changed by this role (links can still be built and copied) */
+  onUtm?: (utm: string) => void;
   onEnd: (opts: { content: boolean; rule: boolean }) => void;
   canEnd: boolean;
   canExport: boolean;
@@ -183,7 +184,7 @@ function FunnelBar({ label, value, max, rate, lang }: { label: string; value: nu
 }
 
 /* ================================================================== */
-function UtmBuilder({ offer, data, onUtm }: { offer: OfferX; data: OfferData; onUtm: (utm: string) => void }) {
+function UtmBuilder({ offer, data, onUtm }: { offer: OfferX; data: OfferData; onUtm?: (utm: string) => void }) {
   const t = useOT();
   const l = useL('admin');
   const collection = offer.collectionId ? data.collections.find((c) => c.id === offer.collectionId) : undefined;
@@ -263,8 +264,9 @@ function UtmBuilder({ offer, data, onUtm }: { offer: OfferX; data: OfferData; on
             size="xs"
             shape="rounded"
             variant="outline"
+            disabled={!onUtm}
             onClick={() => {
-              onUtm(qs);
+              onUtm?.(qs);
               toast(t('utm_saved'));
             }}
           >

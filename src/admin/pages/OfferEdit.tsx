@@ -4,7 +4,7 @@ import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, CalendarCheck2, Copy, ExternalLink, Flag, Megaphone, Pause, Play, Rocket, RotateCcw, Trash2, XCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarCheck2, Copy, ExternalLink, Flag, Lock, Megaphone, Pause, Play, Rocket, RotateCcw, Trash2, XCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Thumb } from '@/admin/components/kit';
@@ -14,7 +14,7 @@ import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
 import { useCan, useCurrentStaff } from '@/store/hooks';
-import { offerState } from '@/lib/offers';
+import { offerState, placementState } from '@/lib/offers';
 import { ROLE_META } from '@/lib/permissions';
 import { href } from '@/lib/paths';
 import { cn, slugify } from '@/lib/utils';
@@ -30,7 +30,7 @@ import { PresentStep } from '@/admin/components/offers/PresentStep';
 import { MeasureStep } from '@/admin/components/offers/MeasureStep';
 import { PublishModal, type PublishOptions } from '@/admin/components/offers/PublishModal';
 import { EndedBanner, Stepper, SummaryRow, useStepTitles, type StepInfo } from '@/admin/components/offers/EditorParts';
-import { ActionMenu, OfferStatusPill, StaffAvatar, contentLines, periodLines, ruleLines, useOT, type MenuItem } from '@/admin/components/offers/ui';
+import { ActionMenu, Note, OfferStatusPill, StaffAvatar, contentLines, periodLines, ruleLines, useOT, type MenuItem } from '@/admin/components/offers/ui';
 
 export default function OfferEdit() {
   const { id = 'novi' } = useParams();
@@ -84,6 +84,8 @@ function Editor({ id }: { id: string }) {
 
   const canEdit = can('offers', 'edit');
   const canPublish = can('offers', 'publish');
+  // an active offer (also a coming one) is on the site or gets there by itself: not without the right to publish
+  const lockedLive = canEdit && !canPublish && stored?.status === 'active';
 
   /* ----------------------------- state ----------------------------- */
   const [init] = useState(() => {
@@ -166,7 +168,7 @@ function Editor({ id }: { id: string }) {
 
   /* ----------------------------- save ------------------------------ */
   const save = (patch: Partial<OfferX> = {}, quiet = false): OfferX | null => {
-    if (!canEdit) return null;
+    if (!canEdit || lockedLive) return null;
     const next: OfferX = { ...draft, ...patch, slug: slugify(draft.slug) };
     if (!LANG_CODES.some((lg) => next.name[lg]?.trim())) {
       toast.error(t('ck_nameMissing'));
@@ -246,6 +248,14 @@ function Editor({ id }: { id: string }) {
   };
 
   const endNow = (o: { content: boolean; rule: boolean }) => {
+    if (stored && !canPublish) {
+      // the right to end an offer is not the right to change it: only its end goes onto the stored one
+      act.end(stored, o);
+      const { status, endsAt } = useDb.getState().offers.find((x) => x.id === stored.id)!;
+      set({ status, endsAt });
+      setBase((b) => ({ ...b, offer: { ...b.offer, status, endsAt } }));
+      return;
+    }
     const next = save({ status: 'active', endsAt: new Date().toISOString() }, true);
     if (!next) return;
     const s = useDb.getState();
@@ -263,13 +273,20 @@ function Editor({ id }: { id: string }) {
     const liveNow = savedState === 'active';
     const pos = KIND_POSITION[kind];
     const order = Math.max(0, ...data.placements.filter((p) => p.position === pos).map((p) => p.order), ...created.filter((p) => p.position === pos).map((p) => p.order)) + 1;
-    setCreated((c) => [...c, placementFromOffer(draft, kind, order, liveNow ? 'draft' : 'active')]);
-    setCreatedNote(liveNow ? `${t('createdFromOffer')} ${t('createdAsDraft')}` : t('createdFromOffer'));
+    setCreated((c) => [...c, placementFromOffer(draft, kind, order, liveNow || !canPublish ? 'draft' : 'active')]);
+    setCreatedNote(liveNow ? `${t('createdFromOffer')} ${t('createdAsDraft')}` : canPublish ? t('createdFromOffer') : `${t('createdFromOffer')} ${t('createdToApprove')}`);
   };
-  const onLink = (pid: string) => setLinkedIds((ids) => (ids.includes(pid) ? ids : [...ids, pid]));
+  /** Linking hides a slide that is switched on until the offer runs, unlinking brings it back: a change on the site. */
+  const lockedPlacement = (pid: string) => {
+    const p = canPublish ? undefined : data.placements.find((x) => x.id === pid);
+    if (p?.status !== 'active' || placementState(p, Date.now(), data.offers.find((x) => x.id === p.offerId)) === 'expired') return false;
+    toast.error(t('lockedPlacement'));
+    return true;
+  };
+  const onLink = (pid: string) => !lockedPlacement(pid) && setLinkedIds((ids) => (ids.includes(pid) ? ids : [...ids, pid]));
   const onUnlink = (pid: string) => {
     if (createdIds.has(pid)) setCreated((c) => c.filter((x) => x.id !== pid));
-    else setLinkedIds((ids) => ids.filter((x) => x !== pid));
+    else if (!lockedPlacement(pid)) setLinkedIds((ids) => ids.filter((x) => x !== pid));
   };
 
   /* ---------------------------- actions ---------------------------- */
@@ -408,52 +425,57 @@ function Editor({ id }: { id: string }) {
 
       {savedState === 'expired' && stored?.endsAt && <EndedBanner text={t('endedOn', { d: fullDate(stored.endsAt, lang) })} />}
 
+      {lockedLive && <Note icon={Lock} className="mb-4">{t('lockedLive')}</Note>}
+
       <Stepper step={step} onStep={(s) => goStep(s)} steps={stepInfo} />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
-          {step === 1 && <PrepareStep draft={draft} set={set} mode={mode} setMode={setMode} data={data} isNew={isNew} slugTaken={slugTaken} />}
-          {step === 2 && (
-            <PresentStep
-              draft={draft}
-              set={set}
-              data={data}
-              mode={mode}
-              discount={discount}
-              participating={participating}
-              linked={linked}
-              createdIds={createdIds}
-              homeBlock={homeBlock}
-              onHomeBlock={setHomeBlock}
-              onCreate={onCreate}
-              onLink={onLink}
-              onUnlink={onUnlink}
-              createdNote={createdNote}
-              savedSlug={stored?.slug ?? null}
-              live={savedState === 'active'}
-              dirty={dirty}
-              checks={checks}
-              onFix={onFix}
-              publishBar={publishBar}
-            />
-          )}
-          {step === 3 && (
-            <div id="of-end-wrap">
-              <MeasureStep
-                offer={stored ? { ...stored, utm: draft.utm } : draft}
-                state={savedState}
-                discount={discount}
+        <div className="min-w-0 space-y-5">
+          {/* (ending has its own right: step 3 stays usable while the offer itself is locked) */}
+          <fieldset disabled={!canEdit || (lockedLive && step !== 3)} className="min-w-0 space-y-5">
+            {step === 1 && <PrepareStep draft={draft} set={set} mode={mode} setMode={setMode} data={data} isNew={isNew} slugTaken={slugTaken} />}
+            {step === 2 && (
+              <PresentStep
+                draft={draft}
+                set={set}
                 data={data}
+                mode={mode}
+                discount={discount}
+                participating={participating}
                 linked={linked}
-                onUtm={(utm) => set({ utm })}
-                onEnd={endNow}
-                canEnd={can('offers', 'archive')}
-                canExport={can('offers', 'export')}
-                canPauseRule={can('discounts', 'publish')}
+                createdIds={createdIds}
+                homeBlock={homeBlock}
+                onHomeBlock={setHomeBlock}
+                onCreate={onCreate}
+                onLink={onLink}
+                onUnlink={onUnlink}
+                createdNote={createdNote}
+                savedSlug={stored?.slug ?? null}
+                live={savedState === 'active'}
+                dirty={dirty}
+                checks={checks}
+                onFix={onFix}
+                publishBar={publishBar}
               />
-              <div id="of-end" className="scroll-mt-32" />
-            </div>
-          )}
+            )}
+            {step === 3 && (
+              <div id="of-end-wrap">
+                <MeasureStep
+                  offer={stored ? { ...stored, utm: draft.utm } : draft}
+                  state={savedState}
+                  discount={discount}
+                  data={data}
+                  linked={linked}
+                  onUtm={lockedLive ? undefined : (utm) => set({ utm })}
+                  onEnd={endNow}
+                  canEnd={can('offers', 'archive')}
+                  canExport={can('offers', 'export')}
+                  canPauseRule={can('discounts', 'publish')}
+                />
+                <div id="of-end" className="scroll-mt-32" />
+              </div>
+            )}
+          </fieldset>
 
           {/* step navigation */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -470,7 +492,7 @@ function Editor({ id }: { id: string }) {
               </Button>
             )}
           </div>
-        </fieldset>
+        </div>
 
         {/* summary (p.27 style) */}
         <aside className="min-w-0 space-y-5 xl:sticky xl:top-[76px] xl:self-start">
@@ -536,7 +558,7 @@ function Editor({ id }: { id: string }) {
         onConfirm={publish}
       />
 
-      {canEdit && <SaveBar dirty={dirty || (isNew && keyOf(draft, linkedIds, created) !== keyOf(base.offer, base.linked, []))} onSave={() => save()} onDiscard={discard} />}
+      {canEdit && !lockedLive && <SaveBar dirty={dirty || (isNew && keyOf(draft, linkedIds, created) !== keyOf(base.offer, base.linked, []))} onSave={() => save()} onDiscard={discard} />}
     </div>
   );
 }

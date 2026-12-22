@@ -8,6 +8,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import zlib from 'node:zlib';
+import { pathToFileURL } from 'node:url';
+import { build } from 'vite';
 
 /** Minimal fetch() over node:http (undici trips over the PHP built-in server's connection handling). */
 async function hfetch(url, { method = 'GET', headers = {}, body } = {}) {
@@ -174,8 +176,18 @@ ok(!('orders' in pub) && !('inquiries' in pub) && !('audit' in pub), 'no orders/
 ok(pub.bookings.every((b) => b.customerName === '' && b.phone === '' && !('email' in b)), 'bookings redacted');
 ok(pub.staff.every((m) => m.email === ''), 'staff e-mails hidden');
 const codeDiscounts = seed.lists.discounts.filter((d) => d.method === 'code' && d.status !== 'draft');
-const advertised = new Set(seed.lists.offers.filter((o) => o.status !== 'draft' && o.discountId).map((o) => o.discountId));
+const running = seed.lists.offers.filter((o) => o.status === 'active' && Date.parse(o.startsAt) <= Date.now() && !(Date.parse(o.endsAt) <= Date.now()));
+const advertised = new Set(running.filter((o) => o.discountId).map((o) => o.discountId));
 ok(pub.discounts.filter((d) => d.method === 'code').every((d) => advertised.has(d.id)), 'only advertised codes public', pub.discounts.map((d) => d.code));
+ok(running.every((o) => pub.offers.some((x) => x.id === o.id)) && pub.offers.every((o) => o.status === 'active' && Date.parse(o.startsAt) <= Date.now()), 'offers public only from their start on', pub.offers.map((o) => o.id));
+{
+  // a rule on a collection that has no page of its own: its products are public (the bag is priced with them), its texts are not
+  const hidden = seed.lists.collections.filter((c) => !c.published);
+  const used = new Set(seed.lists.discounts.filter((d) => d.status !== 'draft').flatMap((d) => [...(d.appliesTo.scope === 'collections' ? d.appliesTo.ids : []), ...(d.bxgy?.buyScope === 'collections' ? d.bxgy.buyIds : []), ...(d.bxgy?.getScope === 'collections' ? d.bxgy.getIds : [])]));
+  ok(hidden.some((c) => used.has(c.id)) && hidden.every((c) => pub.collections.some((x) => x.id === c.id) === used.has(c.id)), 'collections of the rules are public, other unpublished ones are not');
+  ok(pub.collections.filter((c) => !c.published).every((c) => !c.title.sq && !c.description.sq && !c.slug && !c.image), 'nothing but its products of an unpublished collection');
+}
+ok(pub.placements.every((p) => !('name' in p)) && pub.staff.every((m) => m.active && m.role === 'reception'), 'internal names of banners and roles of staff stay inside');
 ok(JSON.stringify(pub).indexOf('owner@example.test') < 0, 'owner e-mail not in public data');
 
 /* ---------- staff snapshot & sync ---------- */
@@ -202,6 +214,15 @@ ok(r.results[0].reason === 'unknown_collection' && r.results[1].reason === 'unkn
   r = await owner.post('admin/sync', { ops: [{ col: 'products', id: pid, base: cur[1], prev: cur[3], data: { ...cur[3], extraObj: {}, extraList: [] } }] });
   const back = (await owner.get('admin/snapshot')).lists.products.find(([id]) => id === pid)[3];
   ok(r.results[0].status === 'ok' && JSON.stringify(back.extraObj) === '{}' && JSON.stringify(back.extraList) === '[]', 'empty object / list round trip', { extraObj: back.extraObj, extraList: back.extraList });
+}
+{
+  // two people fill in a group that was not there yet (SEO): both texts are kept, without a clash
+  const cur = (await owner.get('admin/snapshot')).lists.products.find(([, , , p]) => !p.seo && p.id !== pid);
+  const seo = (k, v) => ({ title: '', description: '', [k]: v });
+  const send = (data) => owner.post('admin/sync', { ops: [{ col: 'products', id: cur[0], base: cur[1], prev: cur[3], data: { ...cur[3], ...data } }] });
+  await send({ seo: seo('title', 'Titulli') });
+  r = await send({ seo: seo('description', 'Pershkrimi') });
+  ok(r.results[0].status === 'merged' && !r.results[0].clash && r.results[0].data.seo.title === 'Titulli' && r.results[0].data.seo.description === 'Pershkrimi', 'a new group filled in by two people keeps both', r.results[0]);
 }
 const ch = await owner.get(`admin/changes?since=${snap.rev}`);
 ok(ch.ok && ch.docs.some((d) => d[0] === 'products' && d[1] === pid) && ch.rev >= rev1, 'change feed lists the edit', ch);
@@ -237,6 +258,33 @@ ok('cost' in after || !('cost' in seed.lists.products.find((p) => p.id === opid)
 const s0 = (await owner.get('admin/snapshot')).singles.settings;
 r = await orders.post('admin/sync', { ops: [{ col: '$', id: 'settings', base: s0[0], prev: s0[1], data: { ...s0[1], companyName: 'X' } }] });
 ok(r.results[0].status === 'rejected', 'orders role cannot change settings', r.results[0]);
+{
+  // marketing prepares offers and discounts; what is on the site changes only with the right to publish
+  r = await owner.post('admin/users', { name: 'Vesa Fushata', email: 'marketing@example.test', role: 'marketing' });
+  const marketing = client('marketing');
+  r = await marketing.post('auth/link-accept', { token: r.link.token, password: 'Fushata-E-Re-77' });
+  const mine = await marketing.get('admin/snapshot');
+  const put = async (col, id, change) => {
+    const [, base, , prev] = (await owner.get('admin/snapshot')).lists[col].find((x) => x[0] === id);
+    return (await marketing.post('admin/sync', { ops: [{ col, id, base, prev, data: { ...prev, ...change } }] })).results[0];
+  };
+  const live = running[0];
+  const refused = [
+    await put('discounts', seed.lists.discounts.find((d) => d.status === 'active').id, { value: 90 }),
+    await put('offers', live.id, { name: { ...live.name, sq: 'X' } }),
+    await put('placements', seed.lists.placements.find((p) => p.status === 'active' && !p.offerId && !p.endsAt).id, { status: 'draft' }),
+  ];
+  const [b, s] = mine.singles.settings;
+  refused.push((await marketing.post('admin/sync', { ops: [{ col: '$', id: 'settings', base: b, prev: s, data: { ...s, seo: { ...s.seo, title: 'X' } } }] })).results[0]);
+  ok(refused.every((x) => x.status === 'rejected' && x.reason === 'publish_needed'), 'live offer, discount, slide and theme need the right to publish', refused.map((x) => x.reason ?? x.status));
+  ok((await put('offers', live.id, { endsAt: new Date().toISOString() })).status === 'ok', 'ending an offer is the right to archive');
+  await owner.post('admin/sync', { ops: [{ col: 'offers', id: live.id, base: 0, data: live }] });
+  // the reduced copy of an order (no notes, no history) can never be written back over the whole one
+  const [oid, rev, , copy] = mine.lists.orders[0];
+  r = await owner.post('admin/sync', { ops: [{ col: 'orders', id: oid, base: rev, prev: copy, data: { ...copy, tags: ['x'] } }] });
+  const whole = (await owner.get('admin/snapshot')).lists.orders.find((x) => x[0] === oid)[3];
+  ok(copy.reduced && r.results[0].reason === 'reduced' && JSON.stringify(r.results[0].data) === JSON.stringify(whole) && !whole.reduced, 'reduced order copy refused, the whole order comes back', r.results[0].reason);
+}
 r = await orders.post('admin/import', { mode: 'replace', confirm: 'REPLACE', lists: {}, singles: {} });
 ok(r.status === 403, 'only the owner imports', r);
 r = await orders.get('admin/users');
@@ -397,9 +445,36 @@ if (health.pricing) {
   ok(r.ok && r.order?.number && r.stock?.[0]?.id === prod.id, 'order placed', r);
   r = await visitor.post('track', { number: r.order.number, contact: '+383 44 987 654' });
   ok(r.ok, 'new order trackable by phone', r);
+  // the bag on the page is priced from the public copy, the order from everything: the same total, also with a rule on a collection without a page
+  await build({ configFile: path.join('server', 'tests', 'pricing', 'vite.ssr.config.mjs'), logLevel: 'warn' });
+  const { priceCart } = await import(pathToFileURL(path.resolve('server', 'tests', 'pricing', '.cache', 'ts', 'entry.mjs')).href);
+  const rule = seed.lists.discounts.find((d) => d.id === 'd-korniza-lente');
+  const bag = ['p-como-cat-eye-o001', rule.bxgy.getIds[0]].map((id, i) => {
+    const p = pub.products.find((x) => x.id === id);
+    return { key: `k${i}`, productId: id, qty: 1, installation: false, options: Object.fromEntries((p.options ?? []).map((o) => [o.id, o.values[0].id])) };
+  });
+  const now = await anon.get('public');
+  const shown = priceCart(bag, now.products, now.settings, { lang: 'sq', codes: [], discounts: now.discounts, collections: now.collections, delivery: 'pickup', city: '' });
+  ok(shown.applied.some((a) => a.id === rule.id), 'the page applies the frame + lens rule', shown.applied);
+  r = await visitor.post('order', { input: { ...input, items: bag }, total: shown.total });
+  ok(r.ok && Math.abs(r.order?.total - shown.total) < 0.005, 'frame + lens ordered at the total the page showed', { page: shown.total, server: r.total ?? r.order?.total, error: r.error });
   r = await visitor.post('order', { input: { ...input, items: [{ ...item, qty: 999 }] }, total });
   ok(r.status === 409 && r.error === 'stock', 'too many → stock', r);
 } else console.log('(skipped orders: pricing.php not installed yet)');
+
+/* ---------- page heads: what staff type is text there, never code ---------- */
+{
+  const cur = (await owner.get('admin/snapshot')).lists.products.find(([, , , p]) => p.id === 'p-como-cat-eye-o001');
+  const name = '</script><b id="mv-x"> $1 \\1 €5';
+  r = await owner.post('admin/sync', { ops: [{ col: 'products', id: cur[0], base: cur[1], prev: cur[3], data: { ...cur[3], name: { ...cur[3].name, sq: name } } }] });
+  const page = await hfetch(`${BASE}/produkt/${cur[3].slug}/`);
+  const text = await page.text();
+  const ld = [...text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => m[1]);
+  if (text.includes('</head>')) {
+    ok(!text.includes('<b id="mv-x">') && ld.length > 0 && ld.map((x) => JSON.parse(x)).some((j) => j.name === name), 'a name with </script> stays inside the page data', ld[0]);
+    ok(/<title>[^<]*\$1 \\1 €5/.test(text), 'a name with $1 comes out as written', text.match(/<title>.*?<\/title>/)?.[0]);
+  } else console.log('(skipped page heads: only the API is installed here)');
+}
 
 /* ---------- uploads ---------- */
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

@@ -88,7 +88,7 @@ function mv_seo_docs(string $col): array
         if (!is_array($v) || !is_string($v['slug'] ?? null) || $v['slug'] === '') continue;
         $live = match ($col) {
             'products' => mv_in_shop($v),
-            'offers' => ($v['status'] ?? 'draft') !== 'draft',
+            'offers' => mv_offer_state($v) === 'active', // (a coming one is not announced, an ended one not offered any more)
             'collections' => !empty($v['published']),
             'pages', 'posts' => mv_content_open($v),
             default => true,
@@ -241,12 +241,13 @@ function mv_seo_render(string $route, array $m): string
         "<meta name=\"twitter:image\" content=\"{$e($image)}\" />",
     ];
     foreach ($m['jsonld'] as $j) {
-        $head[] = '<script type="application/ld+json">' . str_replace('<', '<', (string) json_encode($j, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) . '</script>';
+        $head[] = '<script type="application/ld+json">' . json_encode($j, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
     }
     $strip = ['#\s*<title>.*?</title>#s', '#\s*<meta name="description"[^>]*>#', '#\s*<meta property="og:[^>]*>#', '#\s*<meta name="twitter:[^>]*>#',
         '#\s*<link rel="canonical"[^>]*>#', '#\s*<meta name="robots"[^>]*>#', '#\s*<script type="application/ld\+json">.*?</script>#s'];
     $html = preg_replace($strip, '', $html) ?? $html;
-    return preg_replace('#</head>#', '    ' . implode("\n    ", $head) . "\n  </head>", $html, 1) ?? $html;
+    // (by callback: in a plain replacement text "$1" and "\1" of a title would be read as places to fill in)
+    return preg_replace_callback('#</head>#', fn() => '    ' . implode("\n    ", $head) . "\n  </head>", $html, 1) ?? $html;
 }
 
 function mv_seo_send(int $status, string $type, string $body): never

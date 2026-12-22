@@ -48,8 +48,9 @@ export default function OnlineStore() {
   const ta = useDict(adm, 'admin');
   const lang = useLang('admin');
   const can = useCan();
-  const canEdit = can('onlineStore', 'edit');
   const canPublish = can('onlineStore', 'publish');
+  // everything here shows on the site as soon as it is saved
+  const canEdit = can('onlineStore', 'edit') && canPublish;
 
   const settings = useSettings();
   const updateSettings = useDb((s) => s.updateSettings);
@@ -108,7 +109,7 @@ export default function OnlineStore() {
 
       {!canEdit && (
         <Notice icon={Lock} className="mb-4">
-          {t('readOnly')}
+          {can('onlineStore', 'edit') ? ts('noPermPublish') : t('readOnly')}
         </Notice>
       )}
 
