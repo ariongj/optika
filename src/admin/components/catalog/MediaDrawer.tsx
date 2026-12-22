@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import {
   AlertTriangle, BookOpen, Camera, ChevronLeft, ChevronRight, Database, ExternalLink, FileText, FolderTree, GalleryHorizontalEnd, Home,
-  Images, Layers, Megaphone, Package, PencilLine, Replace, Trash2,
+  Images, Layers, Lock, Megaphone, Package, PencilLine, Replace, Trash2,
 } from 'lucide-react';
 import { Drawer, Modal } from '@/components/ui/Overlay';
 import { Button } from '@/components/ui/Button';
@@ -28,7 +28,7 @@ export const MEDIA_T = defineDict({
     uploaded: 'Otpremljeno',
     library: 'Iz kataloga',
     alt: 'Alternativni tekst',
-    altHint: 'Kratak opis slike — pomaže Google pretrazi i čitačima ekrana.',
+    altHint: 'Kratak opis slike na albanskom, za čitače ekrana i Google. Kod proizvoda i članaka stoji umesto naziva; na drugim jezicima ostaje naziv.',
     altPh: 'npr. Okvir Prism M2 od titana, crni',
     altSaved: 'Alt tekst je sačuvan',
     altMissing: 'Nedostaje alt tekst',
@@ -42,7 +42,9 @@ export const MEDIA_T = defineDict({
     urlCopied: 'URL je kopiran',
     embedded: 'Fajl je sačuvan u pregledaču (demo) — u produkciji dobija trajnu adresu na serveru.',
     usage: 'Gde se koristi',
-    usageNone: 'Fajl se trenutno ne koristi nigde — možete ga slobodno obrisati.',
+    usageNone: 'Fajl se trenutno ne koristi nigde na sajtu.',
+    shopPhoto: 'Stranice prodavnice',
+    noDeleteShop: 'Ova fotografija je deo stranica prodavnice, zato se ne briše iz biblioteke.',
     open: 'Otvori original',
     deleteTitle: 'Obrisati „{name}“?',
     deleteText: 'Fajl će biti uklonjen iz biblioteke. Ova radnja se ne može poništiti.',
@@ -73,6 +75,7 @@ export const MEDIA_T = defineDict({
     kind_post: 'Blog',
     kind_page: 'Stranica',
     kind_model: 'Model sadržaja',
+    kind_shop: 'Ugrađeno u stranicu, ne menja se u CMS-u',
     sec_hero: 'Hero slajder',
     sec_trust: 'Prednosti',
     sec_categories: 'Kategorije',
@@ -95,7 +98,7 @@ export const MEDIA_T = defineDict({
     uploaded: 'I ngarkuar',
     library: 'Nga katalogu',
     alt: 'Teksti alternativ',
-    altHint: 'Përshkrim i shkurtër i imazhit — ndihmon kërkimin në Google dhe lexuesit e ekranit.',
+    altHint: 'Përshkrim i shkurtër i fotos në shqip, për lexuesit e ekranit dhe Google. Te produktet dhe artikujt zë vendin e emrit; në gjuhët e tjera mbetet emri.',
     altPh: 'p.sh. Kornizë titani Prism M2, e zezë',
     altSaved: 'Teksti alt u ruajt',
     altMissing: 'Mungon teksti alt',
@@ -109,7 +112,9 @@ export const MEDIA_T = defineDict({
     urlCopied: 'URL u kopjua',
     embedded: 'Skedari është ruajtur në shfletues (demo) — në prodhim merr një adresë të përhershme në server.',
     usage: 'Ku përdoret',
-    usageNone: 'Skedari aktualisht nuk përdoret askund — mund ta fshini lirisht.',
+    usageNone: 'Skedari aktualisht nuk përdoret askund në faqe.',
+    shopPhoto: 'Faqet e dyqanit',
+    noDeleteShop: 'Kjo foto është pjesë e faqeve të dyqanit, prandaj nuk fshihet nga biblioteka.',
     open: 'Hap origjinalin',
     deleteTitle: 'Të fshihet „{name}“?',
     deleteText: 'Skedari do të hiqet nga biblioteka. Ky veprim nuk mund të zhbëhet.',
@@ -140,6 +145,7 @@ export const MEDIA_T = defineDict({
     kind_post: 'Blog',
     kind_page: 'Faqe',
     kind_model: 'Model përmbajtjeje',
+    kind_shop: 'Pjesë e vetë faqes, nuk ndryshohet në CMS',
     sec_hero: 'Sllajderi hero',
     sec_trust: 'Përparësitë',
     sec_categories: 'Kategoritë',
@@ -162,7 +168,7 @@ export const MEDIA_T = defineDict({
     uploaded: 'Uploaded',
     library: 'From catalogue',
     alt: 'Alt text',
-    altHint: 'A short description of the image — helps Google search and screen readers.',
+    altHint: 'A short description of the photo in Albanian, for screen readers and Google. On products and articles it replaces the name; the other languages keep the name.',
     altPh: 'e.g. Prism M2 titanium frame, black',
     altSaved: 'Alt text saved',
     altMissing: 'Alt text missing',
@@ -176,7 +182,9 @@ export const MEDIA_T = defineDict({
     urlCopied: 'URL copied',
     embedded: 'The file is stored in the browser (demo) — in production it gets a permanent server address.',
     usage: 'Where it is used',
-    usageNone: 'This file is not used anywhere — it is safe to delete.',
+    usageNone: 'This file is not used anywhere on the site at the moment.',
+    shopPhoto: 'Shop pages',
+    noDeleteShop: 'This photo is part of the shop’s own pages, so it is not deleted from the library.',
     open: 'Open original',
     deleteTitle: 'Delete “{name}”?',
     deleteText: 'The file will be removed from the library. This cannot be undone.',
@@ -207,6 +215,7 @@ export const MEDIA_T = defineDict({
     kind_post: 'Blog',
     kind_page: 'Page',
     kind_model: 'Content model',
+    kind_shop: 'Built into the page, not changed in the CMS',
     sec_hero: 'Hero slider',
     sec_trust: 'Benefits',
     sec_categories: 'Categories',
@@ -259,6 +268,7 @@ export const KIND_ICON: Record<UsageKind, ComponentType<{ className?: string }>>
   post: BookOpen,
   page: FileText,
   model: Database,
+  shop: Lock,
 };
 
 export function fileFormat(m: MediaItem) {
@@ -272,7 +282,7 @@ export function useUsageLabel() {
   const t = useDict(MEDIA_T, 'admin');
   const l = useL('admin');
   return useCallback(
-    (r: UsageRef) => ((r.kind === 'home' || r.kind === 'homeDraft') && r.section ? t(`sec_${r.section as HomeSectionType}`) : r.name ? l(r.name) : r.label ?? ''),
+    (r: UsageRef) => ((r.kind === 'home' || r.kind === 'homeDraft') && r.section ? t(`sec_${r.section as HomeSectionType}`) : r.kind === 'shop' ? t('shopPhoto') : r.name ? l(r.name) : r.label ?? ''),
     [t, l],
   );
 }
@@ -322,7 +332,8 @@ function MediaDetails({ item, usage, onDeleted }: { item: MediaItem; usage: Usag
   const isData = item.url.startsWith('data:');
   const dirty = alt.trim() !== (item.alt ?? '').trim();
   const canEdit = can('content', 'edit');
-  const canDelete = can('content', 'delete');
+  const inShop = usage.some((u) => u.kind === 'shop');
+  const canDelete = can('content', 'delete') && !inShop;
 
   // File size for bundled images: ask the server (HEAD) — "when known"; cached on the media record
   useEffect(() => {
@@ -445,11 +456,12 @@ function MediaDetails({ item, usage, onDeleted }: { item: MediaItem; usage: Usag
           ) : (
             <UsageList refs={usage} where={where} />
           )}
+          {inShop && <Hint>{t('noDeleteShop')}</Hint>}
         </div>
       </div>
 
       <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-2 border-t border-line bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
-        <span title={canDelete ? undefined : t('noDelete')}>
+        <span title={canDelete ? undefined : t(inShop ? 'noDeleteShop' : 'noDelete')}>
           <Button variant="ghost" shape="rounded" size="sm" icon={<Trash2 className="h-4 w-4" />} className="text-red-600 hover:bg-red-50" disabled={!canDelete} onClick={() => setDeleting(true)}>
             {ta('delete')}
           </Button>
@@ -480,18 +492,27 @@ function UsageList({ refs, where, compact }: { refs: UsageRef[]; where: (r: Usag
     <ul className={cn('divide-y divide-line/70 overflow-hidden rounded-lg border border-line bg-white', compact && 'max-h-[220px] overflow-y-auto')}>
       {refs.map((u) => {
         const Icon = KIND_ICON[u.kind];
+        const row = (
+          <>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-canvas text-ink-soft group-hover:bg-white">
+              <Icon className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-semibold text-ink">{where(u)}</span>
+              <span className="block text-[11.5px] text-muted">{t(`kind_${u.kind}`)}</span>
+            </span>
+          </>
+        );
         return (
           <li key={`${u.kind}-${u.id}`}>
-            <Link to={u.to} className="group flex items-center gap-3 px-3 py-2 transition-colors hover:bg-canvas/60">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-canvas text-ink-soft group-hover:bg-white">
-                <Icon className="h-3.5 w-3.5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-ink">{where(u)}</span>
-                <span className="block text-[11.5px] text-muted">{t(`kind_${u.kind}`)}</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
-            </Link>
+            {u.to ? (
+              <Link to={u.to} className="group flex items-center gap-3 px-3 py-2 transition-colors hover:bg-canvas/60">
+                {row}
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+              </Link>
+            ) : (
+              <div className="flex items-center gap-3 px-3 py-2">{row}</div>
+            )}
           </li>
         );
       })}

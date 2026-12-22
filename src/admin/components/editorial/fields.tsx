@@ -7,6 +7,7 @@ import type { L10n, Lang } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { href as withBase } from '@/lib/paths';
 import { adm } from '@/admin/i18n';
+import { LogoMark } from '@/components/brand/Logo';
 import { ed } from './i18n';
 
 /* ------------------------------------------------------------------ */
@@ -55,7 +56,7 @@ export function TextField({
         />
         {trailing}
       </div>
-      {error ? <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p> : hint ? <Hint>{hint}</Hint> : null}
+      {error ? <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{error}</p> : hint ? <Hint>{hint}</Hint> : null}
     </div>
   );
 }
@@ -134,7 +135,7 @@ export function SlugField({
         )}
       </div>
       {error ? (
-        <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p>
+        <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{error}</p>
       ) : (
         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
           {auto && <Sparkles className="h-3 w-3 text-brand-600" />}
@@ -182,6 +183,7 @@ export function TranslationStatus({ fields, className }: { fields: { label: stri
 /* ------------------------------------------------------------------ */
 export function EditorActions({
   href,
+  preview,
   isNew,
   dirty,
   onSave,
@@ -194,6 +196,8 @@ export function EditorActions({
 }: {
   /** Storefront path, e.g. "/faqe/dostava" (the base path is added here) */
   href: string;
+  /** Not public yet (draft, scheduled): staff see it with ?preview=1 */
+  preview: boolean;
   isNew: boolean;
   dirty: boolean;
   onSave: () => void;
@@ -214,8 +218,8 @@ export function EditorActions({
           <ExternalLink className="h-3.5 w-3.5" /> {t('viewOnSite')}
         </span>
       ) : (
-        <a href={withBase(href)} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'outline', size: 'sm', shape: 'rounded' })}>
-          <ExternalLink className="h-3.5 w-3.5" /> {t('viewOnSite')}
+        <a href={withBase(preview ? `${href}?preview=1` : href)} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'outline', size: 'sm', shape: 'rounded' })}>
+          <ExternalLink className="h-3.5 w-3.5" /> {t(preview ? 'previewOnSite' : 'viewOnSite')}
         </a>
       )}
       {!isNew && (
@@ -298,7 +302,9 @@ export function SearchPreview({ domain, path, title, description, className }: {
       <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{t('serpTitle')}</div>
       <div className="rounded-xl border border-line/80 bg-canvas/40 p-4">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand-700 ring-1 ring-line">S</span>
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white ring-1 ring-line">
+            <LogoMark className="h-3.5!" />
+          </span>
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[13px] font-medium text-ink">Miftari Vision</div>
             <div className="truncate text-[12px] text-muted">

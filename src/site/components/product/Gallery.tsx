@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { Modal } from '@/components/ui/Overlay';
 import { useDict } from '@/i18n';
+import { usePhotoAlt } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 import { PD } from './dict';
 import { RenderChip, isRender } from '@/site/components/smart/render';
@@ -14,6 +15,7 @@ import { RenderChip, isRender } from '@/site/components/smart/render';
  */
 export function Gallery({ images, alt, className }: { images: string[]; alt: string; className?: string }) {
   const t = useDict(PD);
+  const altOf = usePhotoAlt();
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const track = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
             >
               <div className="h-full w-full transition-transform duration-500 ease-out lg:group-hover/slide:scale-[1.35]">
                 {/* the first photo is what the page opens on: fetched first, and decoded before it is shown so it never blinks */}
-                {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={i === 0 ? alt : ''} className="h-full w-full object-cover" />}
+                {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} className="h-full w-full object-cover" />}
               </div>
             </button>
           ))}

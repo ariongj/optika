@@ -27,9 +27,10 @@ const tmp = path.join('node_modules', '.optika-seed');
 await build({
   logLevel: 'warn',
   publicDir: false,
-  build: { ssr: 'src/data/seed.ts', outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false },
+  build: { ssr: true, rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts'] }, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
+const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
 
@@ -222,9 +223,11 @@ for (const p of db.products.filter((x) => x.status === 'active' && (x.channels ?
 }
 for (const c of db.collections.filter((x) => x.published)) put(`koleksioni/${c.slug}`, { title: c.seo?.title || c.title.sq, description: c.seo?.description || c.description.sq, image: c.image });
 for (const o of db.offers.filter((x) => x.status !== 'draft')) put(`oferta/${o.slug}`, { title: o.landing?.title?.sq || o.name.sq, description: o.landing?.text?.sq || o.description.sq, image: o.image });
-for (const pg of db.pages.filter((x) => x.published)) put(`faqe/${pg.slug}`, { title: pg.seo?.title || pg.title.sq, description: pg.seo?.description || pg.body.sq, image: '/images/misc/contact.webp' });
-for (const po of db.posts.filter((x) => x.published))
+// (hidden pages and articles open by their address, but search engines are not sent there; scheduled ones are not out yet)
+for (const pg of db.pages.filter((x) => isOpen(x))) put(`faqe/${pg.slug}`, { title: pg.seo?.title || pg.title.sq, description: pg.seo?.description || pg.body.sq, image: '/images/misc/contact.webp', noindex: pg.hidden });
+for (const po of db.posts.filter((x) => isOpen(x)))
   put(`keshilla/${po.slug}`, {
+    noindex: po.hidden,
     title: po.seo?.title || po.title.sq,
     description: po.seo?.description || po.excerpt.sq,
     image: po.cover,

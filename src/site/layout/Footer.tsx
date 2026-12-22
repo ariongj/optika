@@ -17,6 +17,7 @@ import { CARD_PAYMENTS } from '@/lib/launch';
 import { BACKEND } from '@/lib/backend/api';
 import { formErrorKey, sendSubscribe, visitorErrors } from '@/lib/backend/visitor';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
+import { useLive } from '@/site/components/content/posts';
 import { waDigits } from '@/lib/format';
 
 /** Footer-only copy (the shared footer strings live in `site`). */
@@ -379,8 +380,7 @@ function DefaultColumns() {
   const l = useL();
   const saleTo = useSaleHref();
   const cats = useCategories();
-  const allPages = useDb((s) => s.pages);
-  const pages = useMemo(() => allPages.filter((p) => p.published && p.showInFooter), [allPages]);
+  const pages = useLive(useDb((s) => s.pages)).filter((p) => p.showInFooter);
   return (
     <>
       <div>

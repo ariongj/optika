@@ -1,15 +1,13 @@
 // One content model: its fields (definition) and a glimpse of its entries, which stay in the owning editor.
 import { Link } from 'react-router';
-import { ArrowRight, Asterisk, CalendarClock, CircleCheck, CircleDashed, Globe, Info, Languages, Lock, Pencil, Plus } from 'lucide-react';
+import { ArrowRight, Asterisk, CalendarClock, Info, Languages } from 'lucide-react';
 import { Drawer } from '@/components/ui/Overlay';
-import { Switch } from '@/components/ui/Field';
-import { buttonClass, Button } from '@/components/ui/Button';
-import { StateChip } from '@/admin/components/editorial/ui';
+import { buttonClass } from '@/components/ui/Button';
 import { useDict, useL } from '@/i18n';
-import { cn, thumb } from '@/lib/utils';
+import { thumb } from '@/lib/utils';
 import { md } from './dict';
 import { validationHint } from './FieldEditor';
-import { DESCRIPTION_KEY, EDITORS, FIELD_ICON, isSystem, modelIcon, modelPublic, modelStatus, withRules, type EntryPreview, type FieldX, type ModelX } from './model';
+import { DESCRIPTION_KEY, EDITORS, FIELD_ICON, modelIcon, withRules, type EntryPreview, type FieldX, type ModelX } from './model';
 
 const SAMPLE = 4;
 
@@ -17,22 +15,12 @@ export function ModelDrawer({
   model,
   open,
   entries,
-  canEdit,
-  canPublish,
   onClose,
-  onEditField,
-  onAddField,
-  onPatch,
 }: {
   model: ModelX | undefined;
   open: boolean;
   entries: { count: number; items: EntryPreview[] };
-  canEdit: boolean;
-  canPublish: boolean;
   onClose: () => void;
-  onEditField: (key: string) => void;
-  onAddField: () => void;
-  onPatch: (p: Partial<ModelX>) => void;
 }) {
   const t = useDict(md, 'admin');
   const l = useL('admin');
@@ -42,8 +30,6 @@ export function ModelDrawer({
   const editor = EDITORS[model.source];
   const descKey = DESCRIPTION_KEY[model.source];
   const fields = model.fields.map((f) => withRules(model, f));
-  const active = modelStatus(model) === 'active';
-  const isPublic = modelPublic(model);
 
   return (
     <Drawer
@@ -66,41 +52,27 @@ export function ModelDrawer({
     >
       <div className="space-y-4 px-5 py-5 sm:px-6">
         {/* Summary */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StateChip icon={active ? CircleCheck : CircleDashed} tone={active ? 'ok' : 'warn'}>
-            {active ? t('active') : t('draft')}
-          </StateChip>
-          <StateChip icon={isPublic ? Globe : Lock} tone={isPublic ? 'neutral' : 'muted'}>
-            {isPublic ? t('public') : t('private')}
-          </StateChip>
-          <span className="text-[12.5px] text-muted">
+        <div>
+          <p className="text-[13.5px] text-ink-soft">{t(descKey ?? 'md_custom')}</p>
+          <p className="mt-1 text-[12.5px] text-muted">
             {t('fieldsN', { n: fields.length })} · {t('entriesN', { n: entries.count })}
-          </span>
+          </p>
         </div>
-        <p className="text-[13.5px] text-ink-soft">{t(descKey ?? 'md_custom')}</p>
 
         {/* Fields */}
         <section className="overflow-hidden rounded-xl border border-line/80 bg-white">
-          <header className="flex items-start justify-between gap-3 border-b border-line/70 px-4 py-3">
-            <div className="min-w-0">
-              <h3 className="text-[14.5px] font-semibold text-ink">{t('fields')}</h3>
-              <p className="text-[12.5px] text-muted">{t('fieldsText')}</p>
-            </div>
-            {canEdit && (
-              <Button size="sm" variant="outline" shape="rounded" icon={<Plus className="h-4 w-4" />} onClick={onAddField}>
-                {t('addField')}
-              </Button>
-            )}
+          <header className="border-b border-line/70 px-4 py-3">
+            <h3 className="text-[14.5px] font-semibold text-ink">{t('fields')}</h3>
+            <p className="text-[12.5px] text-muted">{t('fieldsText')}</p>
           </header>
-          <div className="hidden grid-cols-[150px_minmax(0,1fr)_120px_32px] gap-3 border-b border-line bg-canvas/60 px-4 py-2 text-[12px] font-semibold text-muted sm:grid">
+          <div className="hidden grid-cols-[150px_minmax(0,1fr)_120px] gap-3 border-b border-line bg-canvas/60 px-4 py-2 text-[12px] font-semibold text-muted sm:grid">
             <span>{t('colKey')}</span>
             <span>{t('colLabel')}</span>
             <span>{t('colType')}</span>
-            <span className="sr-only">{t('editField')}</span>
           </div>
           <ul className="divide-y divide-line/70">
             {fields.map((f) => (
-              <FieldRow key={f.key} f={f} canEdit={canEdit} onEdit={() => onEditField(f.key)} />
+              <FieldRow key={f.key} f={f} />
             ))}
           </ul>
         </section>
@@ -170,18 +142,6 @@ export function ModelDrawer({
           )}
         </section>
 
-        {/* Settings */}
-        <section className="rounded-xl border border-line/80 bg-white">
-          <header className="border-b border-line/70 px-4 py-3">
-            <h3 className="text-[14.5px] font-semibold text-ink">{t('settings')}</h3>
-            {!canPublish && <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-muted"><Lock className="h-3 w-3" /> {t('noPublish')}</p>}
-          </header>
-          <div className="divide-y divide-line/70">
-            <SettingRow label={t('statusLabel')} hint={t('statusHint')} checked={active} disabled={!canPublish} onChange={(v) => onPatch({ status: v ? 'active' : 'draft' })} />
-            <SettingRow label={t('publicLabel')} hint={t('publicHint')} checked={isPublic} disabled={!canPublish} onChange={(v) => onPatch({ public: v })} />
-          </div>
-        </section>
-
         {/* PDF p.36 */}
         <div className="space-y-2 rounded-xl bg-ink/[0.035] px-4 py-3 text-[13px] text-ink-soft ring-1 ring-inset ring-ink/[0.07]">
           <p className="flex gap-2">
@@ -202,25 +162,18 @@ export function ModelDrawer({
   );
 }
 
-function FieldRow({ f, canEdit, onEdit }: { f: FieldX; canEdit: boolean; onEdit: () => void }) {
+function FieldRow({ f }: { f: FieldX }) {
   const t = useDict(md, 'admin');
   const l = useL('admin');
   const Icon = FIELD_ICON[f.type];
   return (
-    <li
-      onClick={onEdit}
-      className={cn('grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-canvas/60 sm:grid-cols-[150px_minmax(0,1fr)_120px_32px]')}
-    >
+    <li className="grid items-start gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[150px_minmax(0,1fr)_120px]">
       <div className="flex min-w-0 items-center gap-1.5 sm:pt-px">
         <code className="truncate font-mono text-[12.5px] font-semibold text-ink">{f.key}</code>
       </div>
-      <span className="row-span-2 self-center sm:hidden">
-        <EditBtn canEdit={canEdit} onEdit={onEdit} label={t('editField')} />
-      </span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[13.5px] font-semibold text-ink">{l(f.label)}</span>
-          {!isSystem(f) && <span className="rounded-md bg-white px-1.5 py-px text-[11px] font-semibold text-ink ring-1 ring-inset ring-ink/25">{t('custom')}</span>}
           {f.required && (
             <span title={t('required')} className="inline-flex items-center gap-0.5 rounded-md bg-ink/[0.06] px-1.5 py-px text-[11px] font-semibold text-ink-soft">
               <Asterisk className="h-3 w-3" /> {t('required')}
@@ -240,38 +193,6 @@ function FieldRow({ f, canEdit, onEdit }: { f: FieldX; canEdit: boolean; onEdit:
       <span className="hidden items-center gap-1.5 text-[13px] font-medium text-ink-soft sm:inline-flex sm:pt-px">
         <Icon className="h-4 w-4 text-muted" /> {t(`t_${f.type}`)}
       </span>
-      <span className="hidden sm:block">
-        <EditBtn canEdit={canEdit} onEdit={onEdit} label={t('editField')} />
-      </span>
     </li>
-  );
-}
-
-function EditBtn({ canEdit, onEdit, label }: { canEdit: boolean; onEdit: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={(e) => {
-        e.stopPropagation();
-        onEdit();
-      }}
-      className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-ink/[0.06] hover:text-ink"
-    >
-      {canEdit ? <Pencil className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-    </button>
-  );
-}
-
-function SettingRow({ label, hint, checked, disabled, onChange }: { label: string; hint: string; checked: boolean; disabled: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <div className="flex items-start justify-between gap-4 px-4 py-3">
-      <div className="min-w-0">
-        <div className="text-[13.5px] font-semibold text-ink">{label}</div>
-        <div className="mt-0.5 text-[12.5px] leading-snug text-muted">{hint}</div>
-      </div>
-      <Switch checked={checked} onChange={onChange} disabled={disabled} size="sm" />
-    </div>
   );
 }

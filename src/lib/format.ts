@@ -75,6 +75,7 @@ function sqParts(d: Date, opts: Intl.DateTimeFormatOptions) {
         const short = EN_DAYS_SHORT.indexOf(p.value);
         if (short >= 0) return SQ_DAYS_SHORT[short];
       }
+      if (p.type === 'literal' && p.value === ' at ') return ', '; // between the date and the time
       return p.value;
     })
     .join('');

@@ -1,119 +1,62 @@
 // Content / Models (PDF p.36 "Modele dhe fusha"): reusable structured content — FAQ, services, projects,
-// locations. The model definition (fields: text, number, choice, image, link, date, boolean, reference +
-// validation, translation, draft/active, public permission) is edited here; the entries stay in the module
-// that owns them ("Shiko regjistrimet"). Functional modules such as appointments keep their own logic.
+// locations. A read-only overview: the fields are what the site and the editors are built with, so nothing here
+// could change them; the entries are edited in the module that owns them ("Shiko regjistrimet"). Functional
+// modules such as appointments keep their own logic.
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
-import { ArrowRight, Boxes, Braces, CalendarClock, ChevronRight, CircleCheck, CircleDashed, Eye, Lock, Rows3 } from 'lucide-react';
-import { PageHeader, Card, confirmDialog } from '@/admin/components/kit';
-import { Notice, StateChip } from '@/admin/components/editorial/ui';
+import { ArrowRight, Boxes, Braces, CalendarClock, ChevronRight, Rows3 } from 'lucide-react';
+import { PageHeader, Card } from '@/admin/components/kit';
 import { md } from '@/admin/components/models/dict';
-import { FieldEditor } from '@/admin/components/models/FieldEditor';
 import { ModelDrawer } from '@/admin/components/models/ModelDrawer';
-import { EDITORS, DESCRIPTION_KEY, FIELD_ICON, entriesOf, modelIcon, modelPublic, modelStatus, usedOptions, withRules, type FieldX, type ModelX } from '@/admin/components/models/model';
+import { EDITORS, DESCRIPTION_KEY, FIELD_ICON, entriesOf, isSystem, modelIcon, usedOptions, withRules, type ModelX } from '@/admin/components/models/model';
 import { EmptyState } from '@/components/ui/misc';
-import { emptyL10n, useDict, useL } from '@/i18n';
+import { useDict, useL } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
-import { useCan, useSettings } from '@/store/hooks';
-import type { ContentFieldType } from '@/lib/types';
+import { useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 
-const COLS = 'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_96px_minmax(0,1fr)_96px_20px]';
-
-interface FieldEditState {
-  open: boolean;
-  session: number;
-  modelId: string;
-  field: FieldX | null;
-  /** key before editing (null = new field) */
-  originalKey: string | null;
-}
+const COLS = 'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_96px_minmax(0,1fr)_20px]';
 
 export default function ContentModels() {
   const t = useDict(md, 'admin');
   const ta = useDict(adm, 'admin');
   const l = useL('admin');
-  const can = useCan();
-  const canEdit = can('content', 'edit');
-  const canPublish = can('content', 'publish');
-  const models = useDb((s) => s.contentModels) as ModelX[];
+  const stored = useDb((s) => s.contentModels) as ModelX[];
+  // (fields added here before this was an overview were never used anywhere)
+  const models = useMemo(() => stored.map((m) => ({ ...m, fields: m.fields.filter(isSystem) })), [stored]);
   const projects = useDb((s) => s.projects);
   const home = useDb((s) => s.home);
   const settings = useSettings();
-  const upsert = useDb((s) => s.upsert);
   const [params, setParams] = useSearchParams();
 
   const openId = params.get('model');
   // Keep the last model mounted while the drawer animates out.
   const [shownId, setShownId] = useState(openId);
   if (openId && openId !== shownId) setShownId(openId);
-  const stored = models.find((m) => m.id === (openId ?? shownId));
+  const shown = models.find((m) => m.id === (openId ?? shownId));
   // Effective rules for display (theme defaults; choice options from the entries when none are stored).
   const current = useMemo<ModelX | undefined>(
     () =>
-      stored && {
-        ...stored,
-        fields: stored.fields.map((f) => {
-          const r = withRules(stored, f);
-          return r.type === 'choice' && !r.options?.length ? { ...r, options: usedOptions(stored, r.key, { projects }) } : r;
+      shown && {
+        ...shown,
+        fields: shown.fields.map((f) => {
+          const r = withRules(shown, f);
+          return r.type === 'choice' && !r.options?.length ? { ...r, options: usedOptions(shown, r.key, { projects }) } : r;
         }),
       },
-    [stored, projects],
+    [shown, projects],
   );
 
   const entries = useMemo(() => new Map(models.map((m) => [m.id, entriesOf(m, { projects, home, settings })])), [models, projects, home, settings]);
   const projectCount = entries.get(models.find((m) => m.source === 'projects')?.id ?? '')?.count ?? projects.length;
 
-  const [fe, setFe] = useState<FieldEditState>({ open: false, session: 0, modelId: '', field: null, originalKey: null });
-  const feModel = models.find((m) => m.id === fe.modelId);
-
   const openModel = (id: string) => setParams({ model: id }, { replace: false });
   const closeModel = () => setParams({}, { replace: false });
-
-  const openField = (model: ModelX, key?: string) => {
-    const f = key ? model.fields.find((x) => x.key === key) : undefined;
-    const field: FieldX = f ? f : { key: '', label: emptyL10n(), type: 'text' as ContentFieldType, required: false, translatable: true, custom: true };
-    setFe((s) => ({ open: true, session: s.session + 1, modelId: model.id, field, originalKey: f ? f.key : null }));
-  };
-  const closeField = () => setFe((s) => ({ ...s, open: false }));
-
-  const saveField = (f: FieldX) => {
-    if (!feModel || !canEdit) return;
-    const isNew = fe.originalKey === null;
-    const fields = isNew ? [...feModel.fields, { ...f, custom: true }] : feModel.fields.map((x) => (x.key === fe.originalKey ? f : x));
-    upsert('contentModels', { ...feModel, fields });
-    toast.success(isNew ? t('fieldAdded') : t('fieldSaved'), { description: `${l(feModel.name)} · ${f.key}` });
-    closeField();
-  };
-
-  const deleteField = async (key: string) => {
-    if (!feModel) return;
-    const f = feModel.fields.find((x) => x.key === key);
-    if (!f) return;
-    const ok = await confirmDialog({ title: t('deleteFieldTitle', { name: l(f.label) || key }), text: t('deleteFieldText'), confirmLabel: ta('remove'), danger: true });
-    if (!ok) return;
-    upsert('contentModels', { ...feModel, fields: feModel.fields.filter((x) => x.key !== key) });
-    toast.success(t('fieldDeleted'));
-    closeField();
-  };
-
-  const patchModel = (m: ModelX, p: Partial<ModelX>) => {
-    if (!canPublish) return;
-    upsert('contentModels', { ...m, ...p });
-    toast.success(t('modelSaved'), { description: l(m.name) });
-  };
 
   return (
     <div>
       <PageHeader breadcrumbs={[ta('nav_content'), ta('nav_models')]} title={ta('nav_models')} description={t('description')} />
-
-      {!canEdit && (
-        <Notice icon={Eye} className="mb-5">
-          {t('readOnly')}
-        </Notice>
-      )}
 
       {/* Definition vs entries vs functional modules (PDF p.36) */}
       <Card padded={false} className="mb-5 overflow-hidden">
@@ -138,7 +81,6 @@ export default function ContentModels() {
               <span>{t('colFields')}</span>
               <span>{t('colEntries')}</span>
               <span>{t('colEditor')}</span>
-              <span>{t('colStatus')}</span>
               <span />
             </div>
             <ul className="divide-y divide-line/70">
@@ -147,7 +89,6 @@ export default function ContentModels() {
                 const editor = EDITORS[m.source];
                 const count = entries.get(m.id)?.count ?? m.entries;
                 const types = Array.from(new Set(m.fields.map((f) => f.type)));
-                const active = modelStatus(m) === 'active';
                 const descKey = DESCRIPTION_KEY[m.source] ?? 'md_custom';
                 return (
                   <li
@@ -179,15 +120,10 @@ export default function ContentModels() {
                         })}
                       </span>
                     </div>
-                    <div className="col-span-2 flex items-center gap-3 pl-[52px] text-[13px] md:col-span-1 md:block md:pl-0">
+                    <div className="col-span-2 pl-[52px] text-[13px] md:col-span-1 md:pl-0">
                       <span className="font-semibold tabular-nums text-ink">
                         {count}
                         <span className="ml-1 font-normal text-muted md:hidden">{t('colEntries').toLowerCase()}</span>
-                      </span>
-                      <span className="md:hidden">
-                        <StateChip icon={active ? CircleCheck : CircleDashed} tone={active ? 'ok' : 'warn'}>
-                          {active ? t('active') : t('draft')}
-                        </StateChip>
                       </span>
                     </div>
                     <div className="col-span-2 pl-[52px] md:col-span-1 md:pl-0" onClick={(e) => e.stopPropagation()}>
@@ -208,16 +144,6 @@ export default function ContentModels() {
                         <span className="text-[13px] text-muted">—</span>
                       )}
                     </div>
-                    <div className="hidden flex-col items-start gap-1 md:flex">
-                      <StateChip icon={active ? CircleCheck : CircleDashed} tone={active ? 'ok' : 'warn'}>
-                        {active ? t('active') : t('draft')}
-                      </StateChip>
-                      {!modelPublic(m) && (
-                        <StateChip icon={Lock} tone="muted">
-                          {t('private')}
-                        </StateChip>
-                      )}
-                    </div>
                     <ChevronRight className="hidden h-4 w-4 text-muted md:block" />
                   </li>
                 );
@@ -231,26 +157,7 @@ export default function ContentModels() {
         model={current}
         open={!!openId && !!current}
         entries={current ? entries.get(current.id) ?? { count: current.entries, items: [] } : { count: 0, items: [] }}
-        canEdit={canEdit}
-        canPublish={canPublish}
         onClose={closeModel}
-        onEditField={(key) => current && openField(current, key)}
-        onAddField={() => current && openField(current)}
-        onPatch={(p) => current && patchModel(current, p)}
-      />
-
-      <FieldEditor
-        key={fe.session}
-        open={fe.open}
-        field={fe.field}
-        isNew={fe.originalKey === null}
-        others={feModel ? feModel.fields.filter((x) => x.key !== fe.originalKey) : []}
-        modelName={feModel ? l(feModel.name) : ''}
-        suggestions={feModel && fe.field ? usedOptions(feModel, fe.field.key, { projects }) : []}
-        readOnly={!canEdit}
-        onClose={closeField}
-        onSave={saveField}
-        onDelete={deleteField}
       />
     </div>
   );

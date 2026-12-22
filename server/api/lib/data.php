@@ -82,6 +82,51 @@ function mv_public_staff(array $staff): array
     return $out;
 }
 
+/**
+ * When a page or an article is public (src/lib/publishing.ts, the same rule): 'draft', 'hidden' = opens only by its own
+ * address, 'scheduled' = its publish date has not come yet, 'published'.
+ */
+function mv_content_state(array $r, ?int $now = null): string
+{
+    if (empty($r['published'])) return 'draft';
+    if (!empty($r['hidden'])) return 'hidden';
+    return (mv_parse_ms($r['publishedAt'] ?? null) ?? 0) > ($now ?? mv_ms()) ? 'scheduled' : 'published';
+}
+
+/** Opens by its own address right now. */
+function mv_content_open(array $r): bool
+{
+    return in_array(mv_content_state($r), ['published', 'hidden'], true);
+}
+
+/** When the next scheduled page or article comes out (ms); 0 = nothing is scheduled. */
+function mv_next_publish(): int
+{
+    $next = 0;
+    foreach (['pages', 'posts'] as $col) {
+        foreach (mv_docs($col) as $r) {
+            if (mv_content_state($r) !== 'scheduled') continue;
+            $t = (int) mv_parse_ms($r['publishedAt']);
+            if ($next === 0 || $t < $next) $next = $t;
+        }
+    }
+    return $next;
+}
+
+/** Photo texts written in the media library (src/lib/mediaAlt.ts writtenAlt): a file's own name describes nothing. */
+function mv_public_alts(array $media): array
+{
+    $words = fn(string $s) => trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', preg_replace('/\.[a-z0-9]{2,5}$/', '', mb_strtolower($s)) ?? '') ?? '');
+    $out = [];
+    foreach ($media as $m) {
+        $alt = trim((string) ($m['alt'] ?? ''));
+        $file = $words((string) ($m['name'] ?? ''));
+        if ($alt === '' || in_array($words($alt), [$file, preg_replace('/ \d$/', '', $file)], true)) continue;
+        $out[] = ['id' => (string) ($m['id'] ?? ''), 'name' => (string) ($m['name'] ?? ''), 'url' => (string) ($m['url'] ?? ''), 'alt' => $alt];
+    }
+    return $out;
+}
+
 function mv_public_build(): array
 {
     $offers = mv_docs('offers');
@@ -96,23 +141,29 @@ function mv_public_build(): array
         'discounts' => mv_public_discounts(mv_docs('discounts'), $offers),
         'offers' => array_values(array_map('mv_public_offer', array_filter($offers, fn($o) => ($o['status'] ?? 'draft') !== 'draft'))),
         'placements' => mv_docs('placements'),
-        'pages' => array_values(array_filter(mv_docs('pages'), fn($p) => !empty($p['published']))),
-        'posts' => array_values(array_filter(mv_docs('posts'), fn($p) => !empty($p['published']))),
+        'pages' => array_values(array_filter(mv_docs('pages'), 'mv_content_open')),
+        'posts' => array_values(array_filter(mv_docs('posts'), 'mv_content_open')),
         'projects' => mv_docs('projects'),
         'home' => mv_single('home', []),
         'menus' => mv_docs('menus'),
+        'media' => mv_public_alts(mv_docs('media')),
         'services' => mv_docs('services'),
         'staff' => mv_public_staff(mv_docs('staff')),
         'bookings' => mv_public_bookings(mv_docs('bookings')),
     ];
 }
 
-/** GET public — cached per data revision; browsers revalidate with the ETag (304 when nothing changed). */
+/**
+ * GET public — cached per data revision; browsers revalidate with the ETag (304 when nothing changed). The copy and its
+ * tag also carry the time the next scheduled page or article comes out: from then on both are out of date.
+ */
 function mv_route_public(): never
 {
     $rev = mv_rev();
-    $etag = '"p' . $rev . '-' . MV_API_VERSION . '"';
-    if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+    $now = mv_ms();
+    $tag = '"p' . $rev . '-' . MV_API_VERSION . '-';
+    $etag = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+    if (preg_match('/^' . preg_quote($tag, '/') . '(\d{1,15})"$/', $etag, $m) && ((int) $m[1] === 0 || $now < (int) $m[1])) {
         http_response_code(304);
         mv_headers_common();
         header("ETag: $etag");
@@ -121,14 +172,22 @@ function mv_route_public(): never
     }
     $dir = mv_data_dir() . '/cache';
     if (!is_dir($dir)) @mkdir($dir, 0750, true);
-    $file = "$dir/public-$rev.json";
-    $json = is_file($file) ? (string) file_get_contents($file) : '';
+    $json = '';
+    $next = 0;
+    foreach (glob("$dir/public-$rev-*.json") ?: [] as $file) {
+        $next = (int) substr(basename($file, '.json'), strlen("public-$rev-"));
+        if ($next === 0 || $now < $next) $json = (string) file_get_contents($file);
+        if ($json !== '') break;
+    }
     if ($json === '') {
+        $next = mv_next_publish();
+        $file = "$dir/public-$rev-$next.json";
         $json = mv_json(['ok' => true, 'rev' => $rev, 'ready' => mv_single('settings') !== null] + mv_public_build());
         @file_put_contents("$file.tmp", $json);
         @rename("$file.tmp", $file);
         foreach (glob("$dir/public-*.json") ?: [] as $old) if ($old !== $file) @unlink($old);
     }
+    $etag = $tag . $next . '"';
     http_response_code(200);
     mv_headers_common();
     header('Content-Type: application/json; charset=utf-8');

@@ -4,10 +4,10 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, ArrowUpRight, BookOpen, MessageCircle, Phone, Sparkles } from 'lucide-react';
 import type { Post } from '@/lib/types';
 import { CoverGround } from '@/components/brand/Logo';
-import { Accent, EmptyState, Img, Reveal, plain } from '@/components/ui/misc';
+import { Accent, EmptyState, Reveal, plain } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { PageHero } from '@/site/components/SectionHeading';
-import { AuthorAvatar, PostCard, PostMeta } from '@/site/components/content/PostCard';
+import { AuthorAvatar, PostCard, PostCover, PostMeta } from '@/site/components/content/PostCard';
 import { C } from '@/site/components/content/dict';
 import { postHref, tagKey, telHref, usePublishedPosts } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -85,7 +85,7 @@ function FeaturedPost({ post }: { post: Post }) {
       className="group grid overflow-hidden rounded-[32px] bg-white ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_40px_80px_-50px_rgba(17,17,17,0.55)] lg:grid-cols-[1.22fr_1fr]"
     >
       <div className="relative aspect-[16/11] overflow-hidden bg-sand lg:aspect-auto lg:min-h-[500px]">
-        <Img src={post.cover} eager alt={title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
+        <PostCover post={post} eager alt={title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
         <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-on-brand shadow-lg sm:left-6 sm:top-6">
           <Sparkles className="h-3.5 w-3.5" />

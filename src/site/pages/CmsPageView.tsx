@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, ChevronRight, Clock, FileSearch, FileText, Mail, Phone, RefreshCw, Send } from 'lucide-react';
@@ -8,7 +7,8 @@ import { ButtonLink } from '@/components/ui/Button';
 import { PageHero } from '@/site/components/SectionHeading';
 import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
 import { C } from '@/site/components/content/dict';
-import { telHref } from '@/site/components/content/posts';
+import { PreviewBar } from '@/site/components/content/PreviewBar';
+import { telHref, useLive, useOpenRecord } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
@@ -78,15 +78,15 @@ export default function CmsPageView() {
   const lang = useLang();
   const settings = useSettings();
   const all = useDb((s) => s.pages);
-  const published = useMemo(() => all.filter((p) => p.published), [all]);
-  const page = published.find((p) => p.slug === slug);
+  const live = useLive(all);
+  const { record: page, preview } = useOpenRecord(all, slug);
   usePageTitle(page ? l(page.title) : t('nf_eyebrow'));
 
   const nav = (
     <nav aria-label={t('pages')} className="rounded-3xl bg-white p-3 ring-1 ring-line">
       <div className="px-3 pb-2 pt-3 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('pages')}</div>
       <ul>
-        {published.map((p) => {
+        {live.map((p) => {
           const current = p.id === page?.id;
           return (
             <li key={p.id}>
@@ -129,7 +129,7 @@ export default function CmsPageView() {
           </>
         }
       >
-        {published.length > 0 && <div className="mx-auto max-w-md">{nav}</div>}
+        {live.length > 0 && <div className="mx-auto max-w-md">{nav}</div>}
       </NotFoundBlock>
     );
   }
@@ -138,6 +138,7 @@ export default function CmsPageView() {
 
   return (
     <>
+      {preview && <PreviewBar editTo={`/admin/stranice/${page.id}`} />}
       <PageHero eyebrow={t('eyebrow')} title={title} crumbs={[{ label: title }]}>
         <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-muted ring-1 ring-line">
           <RefreshCw className="h-3.5 w-3.5 text-brand-600" />
@@ -160,7 +161,7 @@ export default function CmsPageView() {
           </article>
 
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-            {published.length > 1 && nav}
+            {live.some((p) => p.id !== page.id) && nav}
 
             <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-7">
               <div className="bg-grain pointer-events-none absolute inset-0" />

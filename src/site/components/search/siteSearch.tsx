@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { defineDict, lt, useDict } from '@/i18n';
 import { fold } from '@/lib/search';
+import { isLive } from '@/lib/publishing';
 import type { CmsPage, L10n, Lang, Post } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -49,7 +50,7 @@ export interface SiteHit {
 
 const strip = (s: string) => s.replace(/[*#>[\]()_`-]/g, ' ');
 
-/** Built-in pages, published CMS pages and advice posts that match every word of the query. */
+/** Built-in pages, live CMS pages and advice posts that match every word of the query. */
 export function searchSite(query: string, lang: Lang, pages: CmsPage[], posts: Post[]): SiteHit[] {
   const terms = fold(query.trim()).split(/\s+/).filter((t) => t.length > 1);
   if (!terms.length) return [];
@@ -73,11 +74,11 @@ export function searchSite(query: string, lang: Lang, pages: CmsPage[], posts: P
       `${p.title.me} ${p.title.sq} ${p.title.en} ${p.sub.sq} ${p.sub.en} ${p.keys}`,
     );
   }
-  for (const pg of pages.filter((x) => x.published)) {
+  for (const pg of pages.filter((x) => isLive(x))) {
     const title = lt(pg.title, lang);
     consider({ key: pg.id, to: `/faqe/${pg.slug}`, icon: FileText, title, sub: '', kind: 'info' }, title, `${pg.title.sq} ${pg.title.en} ${strip(lt(pg.body, lang))}`);
   }
-  for (const po of posts.filter((x) => x.published)) {
+  for (const po of posts.filter((x) => isLive(x))) {
     const title = lt(po.title, lang);
     consider({ key: po.id, to: `/keshilla/${po.slug}`, icon: BookOpen, title, sub: lt(po.excerpt, lang), kind: 'post' }, title, `${po.title.sq} ${po.title.en} ${lt(po.excerpt, lang)} ${lt(po.tag, lang)} ${strip(lt(po.body, lang))}`);
   }

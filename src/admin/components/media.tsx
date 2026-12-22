@@ -47,13 +47,18 @@ export function useUploader() {
   const t = useDict(adm, 'admin');
   const [busy, setBusy] = useState(false);
   const upload = async (files: FileList | File[]) => {
-    const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    const list = Array.from(files);
     if (!list.length) return [];
     setBusy(true);
     const out: MediaItem[] = [];
+    const refused: string[] = []; // not a photo, or one this browser cannot open (HEIC)
     try {
       for (const f of list) {
-        const c = await compressImage(f);
+        const c = f.type.startsWith('image/') ? await compressImage(f).catch(() => null) : null;
+        if (!c) {
+          refused.push(f.name);
+          continue;
+        }
         if (BACKEND) {
           // server-backed build: the picture is stored as a file on the server (which checks and re-encodes it); the
           // library keeps its address instead of the picture itself
@@ -77,7 +82,8 @@ export function useUploader() {
         addMedia(item);
         out.push(item);
       }
-      toast.success(t('uploaded'));
+      if (out.length) toast.success(t('uploaded'));
+      if (refused.length) toast.error(t('uploadRefused', { list: refused.join(', ') }), { description: t('uploadRefusedText') });
     } catch {
       toast.error(t('uploadFailed'));
     } finally {

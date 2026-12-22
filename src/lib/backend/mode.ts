@@ -4,7 +4,7 @@ import type { Db } from '@/lib/types';
 
 /** Lists and values every visitor's browser gets (server: mv_public_build). The rest is staff-only. */
 export const PUBLIC_KEYS = [
-  'settings', 'categories', 'products', 'collections', 'discounts', 'offers', 'placements', 'pages', 'posts', 'projects', 'home', 'menus',
+  'settings', 'categories', 'products', 'collections', 'discounts', 'offers', 'placements', 'pages', 'posts', 'projects', 'home', 'menus', 'media',
   'services', 'staff', 'bookings', 'seededAt',
 ] as const satisfies readonly (keyof Db)[];
 export type PublicKey = (typeof PUBLIC_KEYS)[number];

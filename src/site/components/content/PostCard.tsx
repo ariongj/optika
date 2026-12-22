@@ -2,8 +2,9 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, Clock } from 'lucide-react';
 import type { Post } from '@/lib/types';
 import { Img, plain } from '@/components/ui/misc';
-import { LogoMark } from '@/components/brand/Logo';
+import { CoverGround, LogoMark } from '@/components/brand/Logo';
 import { useDict, useL, useLang } from '@/i18n';
+import { usePhotoAlt } from '@/store/hooks';
 import { date } from '@/lib/format';
 import { cn, initials } from '@/lib/utils';
 import { C } from './dict';
@@ -39,6 +40,19 @@ function TagChip({ children, className }: { children: string; className?: string
   return <span className={cn('rounded-full bg-white/92 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-ink shadow-sm backdrop-blur', className)}>{children}</span>;
 }
 
+/** An article's photo, filling the frame around it; without one, the monogram on black. No `alt` = decorative. */
+export function PostCover({ post, alt = '', className, small, eager }: { post: Post; alt?: string; className?: string; small?: boolean; eager?: boolean }) {
+  const altOf = usePhotoAlt();
+  if (!post.cover)
+    return (
+      <span aria-hidden className={cn('relative grid place-items-center overflow-hidden bg-ink', className)}>
+        <CoverGround />
+        <LogoMark tone="light" accent className="relative h-[34%]!" />
+      </span>
+    );
+  return <Img src={post.cover} small={small} eager={eager} alt={alt && altOf(post.cover, alt)} className={className} />;
+}
+
 /** Blog card. `horizontal` puts the cover beside the text from `sm` up. */
 export function PostCard({ post, layout = 'vertical', className, priority }: { post: Post; layout?: 'vertical' | 'horizontal'; className?: string; priority?: boolean }) {
   const l = useL();
@@ -47,7 +61,7 @@ export function PostCard({ post, layout = 'vertical', className, priority }: { p
 
   const cover = (
     <div className={cn('relative overflow-hidden rounded-3xl bg-sand', layout === 'horizontal' ? 'aspect-[4/3] sm:aspect-[5/4]' : 'aspect-[4/3]')}>
-      <Img src={post.cover} small eager={priority} alt={title} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
+      <PostCover post={post} small eager={priority} alt={title} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <TagChip className="absolute left-4 top-4">{l(post.tag)}</TagChip>
     </div>

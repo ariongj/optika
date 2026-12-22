@@ -51,7 +51,7 @@ export const KIND_META: Record<IntegrationKind, KindMeta> = {
     desc: T('Kreiranje pošiljki i nalepnica, broj za praćenje u narudžbi i obaveštenje kupcu.', 'Krijim dërgesash dhe etiketash, numri i gjurmimit në porosi dhe njoftim për klientin.', 'Shipments and labels, tracking number on the order and a customer notification.'),
     providers: [
       { id: 'postakosoves', name: 'Posta e Kosovës', note: T('Nacionalna pošta', 'Posta kombëtare', 'National post') },
-      { id: 'partner', name: 'Kurirski partner (Kosovo)', note: T('Dostava 1–3 dana širom Kosova', 'Dërgesë 1–3 ditë në gjithë Kosovën', '1–3 day delivery across Kosovo') },
+      { id: 'partner', name: 'Partner', note: T('Dostava 1–3 dana širom Kosova', 'Dërgesë 1–3 ditë në gjithë Kosovën', '1–3 day delivery across Kosovo') },
       { id: 'dhl', name: 'DHL Express', note: T('Međunarodne pošiljke', 'Dërgesa ndërkombëtare', 'International shipments') },
     ],
     scopes: [

@@ -6,7 +6,7 @@ import { PageHeader, Card, FilterPills, SearchInput, confirmDialog } from '@/adm
 import { ed } from '@/admin/components/editorial/i18n';
 import { cx } from '@/admin/components/editorial/dict';
 import { LangDots } from '@/admin/components/editorial/fields';
-import { contentState, type ContentState, type PageX } from '@/admin/components/editorial/meta';
+import { contentState, copySlug, isOpen, type ContentState, type PageX } from '@/admin/components/editorial/meta';
 import { ActionMenu, StatusPill } from '@/admin/components/editorial/ui';
 import { addPageToFooter, menuRefs, removeTarget } from '@/admin/components/menus/links';
 import { ButtonLink } from '@/components/ui/Button';
@@ -22,11 +22,10 @@ import { href } from '@/lib/paths';
 
 const T = defineDict({
   me: {
-    description: 'Informativne stranice — dostava, uslovi, reklamacije, privatnost. Svaka ima status, datum objave, šablon i SEO, na tri jezika.',
+    description: 'Informativne stranice — dostava, uslovi, reklamacije, privatnost. Svaka ima status, datum objave i SEO, na tri jezika.',
     newPage: 'Nova stranica',
     colPage: 'Stranica',
     colStatus: 'Status',
-    colTemplate: 'Šablon',
     colMenus: 'Meniji',
     colUpdated: 'Ažurirano',
     hidden: 'Skrivene',
@@ -59,19 +58,16 @@ const T = defineDict({
     w_projects: 'Lookbook',
     w_products: 'Proizvodi (fotografije)',
     w_blog: 'Blog',
-    w_models: 'Modeli',
-    w_services: 'Usluge (termini)',
     faqWhere: 'sekcija na početnoj',
     menusManage: 'Meniji',
     noMenus: '—',
     noFooterPerm: 'Promena menija se odmah objavljuje — potrebna je dozvola za objavu.',
   },
   sq: {
-    description: 'Faqet informative — dërgesa, kushtet, reklamacionet, privatësia. Secila ka status, datë publikimi, shabllon dhe SEO, në tre gjuhë.',
+    description: 'Faqet informative — dërgesa, kushtet, reklamacionet, privatësia. Secila ka status, datë publikimi dhe SEO, në tri gjuhë.',
     newPage: 'Faqe e re',
     colPage: 'Faqja',
     colStatus: 'Statusi',
-    colTemplate: 'Shablloni',
     colMenus: 'Menutë',
     colUpdated: 'Përditësuar',
     hidden: 'Të fshehura',
@@ -104,19 +100,16 @@ const T = defineDict({
     w_projects: 'Lookbook',
     w_products: 'Produktet (fotot)',
     w_blog: 'Blogu',
-    w_models: 'Modelet',
-    w_services: 'Shërbimet (terminet)',
     faqWhere: 'seksion në ballinë',
     menusManage: 'Menutë',
     noMenus: '—',
     noFooterPerm: 'Ndryshimi i menusë publikohet menjëherë — kërkohet leje publikimi.',
   },
   en: {
-    description: 'Information pages — delivery, terms, returns, privacy. Each has a status, publish date, template and SEO, in three languages.',
+    description: 'Information pages — delivery, terms, returns, privacy. Each has a status, publish date and SEO, in three languages.',
     newPage: 'New page',
     colPage: 'Page',
     colStatus: 'Status',
-    colTemplate: 'Template',
     colMenus: 'Menus',
     colUpdated: 'Updated',
     hidden: 'Hidden',
@@ -149,8 +142,6 @@ const T = defineDict({
     w_projects: 'Lookbook',
     w_products: 'Products (photos)',
     w_blog: 'Blog',
-    w_models: 'Models',
-    w_services: 'Services (appointments)',
     faqWhere: 'homepage section',
     menusManage: 'Menus',
     noMenus: '—',
@@ -159,7 +150,7 @@ const T = defineDict({
 });
 
 type Filter = 'all' | ContentState;
-const COLS = 'md:grid-cols-[minmax(0,1fr)_118px_150px_150px_96px_40px]';
+const COLS = 'md:grid-cols-[minmax(0,1fr)_118px_150px_96px_40px]';
 
 export default function Pages() {
   const t = useDict(T, 'admin');
@@ -212,8 +203,8 @@ export default function Pages() {
     const copy: PageX = {
       ...structuredClone(p),
       id: uid('pg'),
-      slug: `${p.slug}-kopija`.slice(0, 80),
-      title: { me: `${p.title.me} ${T.me.copySuffix}`, sq: p.title.sq ? `${p.title.sq} ${T.sq.copySuffix}` : '', en: p.title.en ? `${p.title.en} ${T.en.copySuffix}` : '' },
+      slug: copySlug(p.slug, pages),
+      title: { me: p.title.me ? `${p.title.me} ${T.me.copySuffix}` : '', sq: p.title.sq ? `${p.title.sq} ${T.sq.copySuffix}` : '', en: p.title.en ? `${p.title.en} ${T.en.copySuffix}` : '' },
       published: false,
       hidden: false,
       showInFooter: false,
@@ -263,7 +254,6 @@ export default function Pages() {
             <div className={cn('hidden items-center gap-4 border-b border-line bg-canvas/60 px-5 py-2 text-[12.5px] font-semibold text-muted md:grid', COLS)}>
               <span>{t('colPage')}</span>
               <span>{t('colStatus')}</span>
-              <span>{t('colTemplate')}</span>
               <span>{t('colMenus')}</span>
               <span>{t('colUpdated')}</span>
               <span className="sr-only">{ta('actions')}</span>
@@ -303,13 +293,9 @@ export default function Pages() {
                     <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-12 md:col-span-1 md:pl-0">
                       <StatusPill state={state} title={p.publishedAt ? date(p.publishedAt, lang, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : undefined} />
                       <span className="text-[12.5px] text-muted md:hidden">
-                        {tc(`tpl_${p.template ?? 'policy'}`)} · {timeAgo(p.updatedAt, lang)}
+                        {timeAgo(p.updatedAt, lang)}
                       </span>
                     </div>
-                    <span className="hidden items-center gap-1.5 truncate text-[13px] text-ink-soft md:flex">
-                      <LayoutTemplate className="h-3.5 w-3.5 shrink-0 text-muted" />
-                      <span className="truncate">{tc(`tpl_${p.template ?? 'policy'}`)}</span>
-                    </span>
                     <span className="hidden min-w-0 flex-wrap gap-1 md:flex">
                       {menuNames.length ? (
                         menuNames.map((n) => (
@@ -371,7 +357,9 @@ function RowActions({
     <ActionMenu
       label={ta('actions')}
       items={[
-        { label: te('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/faqe/${p.slug}`), '_blank', 'noopener') },
+        isOpen(p)
+          ? { label: te('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/faqe/${p.slug}`), '_blank', 'noopener') }
+          : { label: te('previewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/faqe/${p.slug}?preview=1`), '_blank', 'noopener') },
         { label: ta('edit'), icon: Pencil, onSelect: () => navigate(`/admin/stranice/${p.id}`) },
         ...(canFooter
           ? [
@@ -395,11 +383,11 @@ function ThemePages() {
     { name: t('tp_home'), path: '/', where: t('w_editor'), to: '/admin/prodavnica/editor' },
     { name: t('tp_about'), path: '/rreth-nesh', where: t('w_settings'), to: '/admin/konfiguracija' },
     { name: t('tp_contact'), path: '/kontakt', where: t('w_settings'), to: '/admin/konfiguracija' },
-    { name: t('tp_services'), path: '/sherbimet', where: t('w_models'), to: '/admin/modeli?model=cm-usluge' },
+    { name: t('tp_services'), path: '/sherbimet', where: t('w_editor'), to: '/admin/prodavnica/editor' },
     { name: t('tp_projects'), path: '/lookbook', where: t('w_projects'), to: '/admin/projekti' },
     { name: t('tp_tryon'), path: '/provo-virtualisht', where: t('w_products'), to: '/admin/proizvodi' },
     { name: t('tp_blog'), path: '/keshilla', where: t('w_blog'), to: '/admin/savjeti' },
-    { name: `${t('tp_faq')} · ${t('faqWhere')}`, path: '/', where: t('w_models'), to: '/admin/modeli?model=cm-faq' },
+    { name: `${t('tp_faq')} · ${t('faqWhere')}`, path: '/', where: t('w_editor'), to: '/admin/prodavnica/editor' },
   ];
   return (
     <Card title={t('themePages')} description={t('themePagesText')} padded={false} className="mt-6 overflow-hidden">
