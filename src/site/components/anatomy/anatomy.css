@@ -244,14 +244,16 @@
   height: 8px;
   border-radius: 50%;
   border: 1.5px solid var(--color-brand-400);
-  background: rgb(10 10 10 / 0.6);
+  background: #0a0a0a;
+  z-index: 1;
 }
+/* flat colours only: blurred shadows and gradients made the first name to appear cost a quarter of a second of graphics time */
 .anat-tag .wire {
   position: absolute;
   top: -0.5px;
   left: 0;
   height: 1px;
-  background: linear-gradient(to right, transparent 5px, rgb(212 175 55 / 0.9) 5px);
+  background: rgb(212 175 55 / 0.9);
   transform: rotate(var(--turn)) scaleX(0);
   transform-origin: 0 50%;
   transition: transform 0.25s ease-out;
@@ -262,7 +264,8 @@
 }
 .anat-tag .name {
   position: absolute;
-  padding: 0 2px 4px;
+  padding: 1px 3px 4px;
+  background: rgb(10 10 10 / 0.6);
   border-bottom: 1px solid rgb(212 175 55 / 0.9);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -272,7 +275,6 @@
   white-space: nowrap;
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 0 8px #0a0a0a, 0 0 3px #0a0a0a;
   transform: translateY(-100%);
   opacity: 0;
   transition: opacity 0.15s ease-out;

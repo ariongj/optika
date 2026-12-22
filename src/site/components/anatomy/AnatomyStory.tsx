@@ -2,7 +2,7 @@
 // its layers, and the pair closes again. The page scrolls as always; the scene only follows it. Visitors without WebGL, on a
 // very slow or metered connection, or who asked for less motion read the same story in pictures (AnatomyStills.tsx), and
 // scripts/prerender-meta.mjs writes a short one for a browser without JavaScript.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FocusEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { useDict, useL } from '@/i18n';
@@ -66,9 +66,11 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
   const screen = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
+  const fade = useRef<HTMLDivElement>(null);
+  const skipper = useRef<HTMLButtonElement>(null);
   const stage = useRef<AnatomyHandle>(null);
   const labels = useRef<LabelsHandle>(null);
-  const [now, setNow] = useState<Station | null>('whole');
+  const now = useRef<Station | null>(null);
   const [shown, setShown] = useState(false); // the scene is live (not a still)
   const onPoints = useCallback((points: AnatomyPoints, p: number) => labels.current?.update(points, p), []);
 
@@ -80,8 +82,15 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     return { top, lead: LEAD * h, run: Math.max(1, long - (LEAD + TAIL) * h) };
   }, []);
 
-  useEffect(() => {
+  // who speaks and how full the line is are set on the elements themselves: scrolling causes no React render
+  useLayoutEffect(() => {
     let raf = 0;
+    const say = (next: Station | null) => {
+      now.current = next;
+      for (const el of screen.current!.querySelectorAll<HTMLElement>('[data-at]')) el.toggleAttribute('data-on', el.dataset.at === next);
+      fade.current?.toggleAttribute('data-on', SIDE.has(next));
+      skipper.current?.toggleAttribute('data-off', next === 'close');
+    };
     const segments = [...(line.current?.children ?? [])] as HTMLElement[];
     const filled: number[] = [];
     const update = () => {
@@ -90,7 +99,8 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
       const { top, lead, run } = span();
       const p = clamp01((-top - lead) / run);
       stage.current?.setProgress(p);
-      setNow(speaking(p)); // React drops it while it is the same station
+      const next = speaking(p);
+      if (next !== now.current) say(next);
       STATIONS.forEach(({ id }, i) => {
         const { from, to } = stationRange(id);
         const f = Math.round(clamp01((p - from) / (to - from)) * 200) / 200;
@@ -114,7 +124,8 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     });
     io.observe(track.current!);
     window.addEventListener('resize', schedule);
-    schedule();
+    say(null);
+    update();
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
@@ -126,7 +137,7 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
   /** All sentences are always in the page, but only one is seen: a link reached with the keyboard brings its station along. */
   const onFocus = (e: FocusEvent) => {
     const id = (e.target as HTMLElement).closest<HTMLElement>('[data-at]')?.dataset.at as Station | undefined;
-    if (!id || id === now) return;
+    if (!id || id === now.current) return;
     const { top, lead, run } = span();
     window.scrollBy({ top: top + lead + bestProgress(id) * run, behavior: 'instant' });
   };
@@ -138,72 +149,62 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     el.focus({ preventScroll: true });
   };
 
-  // the sentences change only with the language and the CMS
-  const says = useMemo(() => {
-    const on = (id: Station) => ({ 'data-at': id, 'data-on': now === id ? '' : undefined });
-    const title = 'display text-white';
-    const gold = 'text-brand-400!';
-    return (
-      <>
-        <div className="anat-say" {...on('whole')}>
-          {l(data.eyebrow) && <div className="eyebrow eyebrow-dark mb-4">{l(data.eyebrow)}</div>}
-          <h2 id={titleId} className={title}>
-            <Accent text={l(data.title)} accentClassName={gold} />
-          </h2>
-          {l(data.text) && <p className="anat-p">{l(data.text)}</p>}
-        </div>
-        <button type="button" className="anat-skip" data-off={now === 'close' ? '' : undefined} aria-label={t('skipLabel')} onClick={skip}>
-          {t('skip')}
-          <ArrowDown aria-hidden className="h-3.5 w-3.5" />
-        </button>
-        <div className="anat-say" {...on('burst')}>
-          <h3 className={title}>
-            <Accent text={t('burst_title')} accentClassName={gold} />
-          </h3>
-          <p className="anat-p">{t('burst_text')}</p>
-        </div>
-        <ol>
-          {EXPLAINED.map(({ id, href }, i) => (
-            <li key={id} className="anat-say" {...on(id)}>
-              <div className="anat-kick">
-                <b>{String(i + 1).padStart(2, '0')}</b>
-                <i aria-hidden />
-                {t(`${id}_name`)}
-              </div>
-              <h3 className={title}>{t(`${id}_title`)}</h3>
-              <p className="anat-p">
-                <Codes text={t(`${id}_text`)} />
-              </p>
-              {href && (
-                <Link to={href} className="anat-more">
-                  {t(`${id}_link` as AnatomyKey)}
-                  <ArrowRight aria-hidden />
-                </Link>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="anat-say" {...on('close')}>
-          <h3 className={title}>
-            <Accent text={t('close_title')} accentClassName={gold} />
-          </h3>
-          <p className="anat-p">{t('close_text')}</p>
-          <NextSteps data={data} />
-        </div>
-      </>
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- skip only reads refs
-  }, [t, l, data, now, titleId]);
+  const title = 'display text-white';
+  const gold = 'text-brand-400!';
 
   return (
     <>
       <div ref={track} className="anat-track">
         <div ref={screen} className="anat-stage" onFocus={onFocus}>
           <AnatomyStage ref={stage} onPoints={onPoints} onLive={setShown} className="absolute inset-0" />
-          <div aria-hidden className="anat-fade" data-on={SIDE.has(now) ? '' : undefined} />
+          <div ref={fade} aria-hidden className="anat-fade" />
           <Labels ref={labels} live={shown} />
           <RenderChip tone="dark" className="anat-chip backdrop-blur-none!" />
-          {says}
+          <div className="anat-say" data-at="whole">
+            {l(data.eyebrow) && <div className="eyebrow eyebrow-dark mb-4">{l(data.eyebrow)}</div>}
+            <h2 id={titleId} className={title}>
+              <Accent text={l(data.title)} accentClassName={gold} />
+            </h2>
+            {l(data.text) && <p className="anat-p">{l(data.text)}</p>}
+          </div>
+          <button ref={skipper} type="button" className="anat-skip" aria-label={t('skipLabel')} onClick={skip}>
+            {t('skip')}
+            <ArrowDown aria-hidden className="h-3.5 w-3.5" />
+          </button>
+          <div className="anat-say" data-at="burst">
+            <h3 className={title}>
+              <Accent text={t('burst_title')} accentClassName={gold} />
+            </h3>
+            <p className="anat-p">{t('burst_text')}</p>
+          </div>
+          <ol>
+            {EXPLAINED.map(({ id, href }, i) => (
+              <li key={id} className="anat-say" data-at={id}>
+                <div className="anat-kick">
+                  <b>{String(i + 1).padStart(2, '0')}</b>
+                  <i aria-hidden />
+                  {t(`${id}_name`)}
+                </div>
+                <h3 className={title}>{t(`${id}_title`)}</h3>
+                <p className="anat-p">
+                  <Codes text={t(`${id}_text`)} />
+                </p>
+                {href && (
+                  <Link to={href} className="anat-more">
+                    {t(`${id}_link` as AnatomyKey)}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+          <div className="anat-say" data-at="close">
+            <h3 className={title}>
+              <Accent text={t('close_title')} accentClassName={gold} />
+            </h3>
+            <p className="anat-p">{t('close_text')}</p>
+            <NextSteps data={data} />
+          </div>
           <div aria-hidden className="anat-foot">
             <div ref={line} className="anat-line">
               {STATIONS.map((s) => (

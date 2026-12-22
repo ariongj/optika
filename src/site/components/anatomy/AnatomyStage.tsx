@@ -72,7 +72,7 @@ function Still({ station, src, srcMobile, shown }: { station: Station; src?: str
         alt=""
         draggable={false}
         decoding="async"
-        className={cn('pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 select-none', shown ? 'opacity-100' : 'opacity-0')}
+        className={cn('pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 portrait:object-top [@media(min-aspect-ratio:1/1)_and_(max-aspect-ratio:2/1)]:object-cover select-none', shown ? 'opacity-100' : 'opacity-0')}
       />
     </picture>
   );

@@ -99,6 +99,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
     transparent: true,
     depthWrite: false,
     side,
+    forceSinglePass: true, // light only adds up, so the order of back and front does not matter; two passes would look up the shader anew every time
     blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneFactor,
@@ -310,7 +311,7 @@ export function sprite(map: THREE.Texture, color: string) {
 
 /** Flat gold light: measuring lines and engraved marks. */
 export const line = (map?: THREE.Texture) =>
-  new THREE.MeshBasicMaterial({ color: map ? '#ffffff' : '#e6c560', map: map ?? null, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
+  new THREE.MeshBasicMaterial({ color: map ? '#ffffff' : '#e6c560', map: map ?? null, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.AdditiveBlending, toneMapped: false });
 
 /** The prescription "written" into the lens body: the international short forms with example values, and the optical centre. */
 export function prescriptionTexture() {

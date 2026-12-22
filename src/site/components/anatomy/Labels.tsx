@@ -35,8 +35,8 @@ const TAGS: Tag[] = [
   { on: 'body', text: 'tag_body', from: at('lens', 0.62), to: at('hard', 0.02), wide: [-14, 74], tall: [54, 12] },
   { on: 'hard', text: 'hard_name', from: at('hard', 0.24), to: at('antireflex', 0), wide: [-46, -58], tall: [-46, -40] },
   { on: 'bounce', text: 'tag_bounce', from: at('antireflex', 0.26), to: at('antireflex', 0.5), wide: [44, -52], tall: [8, 74] },
-  { on: 'antireflex', text: 'antireflex_name', from: at('antireflex', 0.66), to: at('water', 0), wide: [-30, -70], tall: [-40, -46] },
-  { on: 'water', text: 'water_name', from: at('water', 0.24), to: at('centre', 0.02), wide: [-50, -58], tall: [-40, -40] },
+  { on: 'antireflex', text: 'tag_antireflex', from: at('antireflex', 0.66), to: at('water', 0), wide: [-30, -70], tall: [-40, -46] },
+  { on: 'water', text: 'tag_water', from: at('water', 0.24), to: at('centre', 0.02), wide: [-50, -58], tall: [-40, -40] },
   { on: 'centreLeft', text: 'tag_centre', from: at('centre', 0.62), to: at('close', 0.02), wide: [44, -168], tall: [12, -84] },
   { on: 'pd', text: 'tag_pd', from: at('centre', 0.6), to: at('close', 0.02), wide: [34, 160], tall: [18, 84] },
 ];
@@ -48,6 +48,8 @@ const SIZES: { a: AnatomyPoint; b: AnatomyPoint; mm: string }[] = [
 ];
 const SIZES_FROM = at('frame', 0.36);
 const SIZES_TO = at('frame', 0.97);
+/** px kept free between a name and the edge of the stage */
+const EDGE = 10;
 
 export function Labels({ ref, live }: { ref?: Ref<LabelsHandle>; live: boolean }) {
   const t = useDict(ANATOMY);
@@ -55,8 +57,10 @@ export function Labels({ ref, live }: { ref?: Ref<LabelsHandle>; live: boolean }
   const tags = useRef<(HTMLDivElement | null)[]>([]);
   const sizes = useRef<(HTMLDivElement | null)[]>([]);
   const stage = useRef({ w: 0, h: 0 });
+  /** where each name begins and ends, seen from its part, and by how much it is pushed back into the picture */
+  const names = useRef<{ from: number; to: number; push: number }[]>([]);
 
-  // the length and angle of the lines depend only on the size of the stage
+  // the length and angle of the lines depend only on the size of the stage (the names' length on the language)
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -82,13 +86,20 @@ export function Labels({ ref, live }: { ref?: Ref<LabelsHandle>; live: boolean }
         const name = node.children[2] as HTMLElement;
         name.style.left = `${x.toFixed(1)}px`;
         name.style.top = `${y.toFixed(1)}px`;
+        name.style.translate = '';
+        const long = name.offsetWidth;
+        names.current[i] = { from: x < 0 ? x - long : x, to: x < 0 ? x : x + long, push: 0 };
       });
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    document.fonts?.addEventListener('loadingdone', fit);
+    return () => {
+      ro.disconnect();
+      document.fonts?.removeEventListener('loadingdone', fit);
+    };
+  }, [t]);
 
   useImperativeHandle(
     ref,
@@ -101,7 +112,16 @@ export function Labels({ ref, live }: { ref?: Ref<LabelsHandle>; live: boolean }
           const pt = points[tag.on];
           const on = !!pt?.visible && p >= tag.from && p < tag.to;
           if (on !== node.hasAttribute('data-on')) node.toggleAttribute('data-on', on);
-          if (on) node.style.transform = `translate3d(${(pt.x * w).toFixed(1)}px, ${(pt.y * h).toFixed(1)}px, 0)`;
+          if (!on) return;
+          const x = pt.x * w;
+          node.style.transform = `translate3d(${x.toFixed(1)}px, ${(pt.y * h).toFixed(1)}px, 0)`;
+          // a long name near the edge stays whole
+          const n = names.current[i];
+          if (!n) return;
+          const push = Math.round(Math.max(EDGE - x - n.from, Math.min(0, w - EDGE - x - n.to)));
+          if (push === n.push) return;
+          n.push = push;
+          (node.children[2] as HTMLElement).style.translate = push ? `${push}px` : '';
         });
         SIZES.forEach((s, i) => {
           const node = sizes.current[i];

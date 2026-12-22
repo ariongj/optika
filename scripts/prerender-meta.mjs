@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { anatomyNoscript } from './anatomy-noscript.mjs';
 
 const DIST = process.env.OUT_DIR || 'dist';
 // Server-backed build (VITE_BACKEND=1): prices and stock are edited in the CMS after this build, so the static pages
@@ -27,10 +28,11 @@ const tmp = path.join('node_modules', '.optika-seed');
 await build({
   logLevel: 'warn',
   publicDir: false,
-  build: { ssr: true, rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts'] }, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false },
+  build: { ssr: true, rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/site/components/anatomy/texts.ts'] }, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
 const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
+const anatomyTexts = await import(pathToFileURL(path.resolve(tmp, 'texts.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
 
@@ -258,6 +260,10 @@ function ogImage(img) {
   return og && fs.existsSync(path.join(DIST, og)) ? abs(og) : abs(rel);
 }
 
+// the home page's exploded pair of glasses, for a browser without JavaScript
+const anatomy = db.home.find((h) => h.enabled && h.type === 'anatomy');
+const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: BASE }) : '';
+
 /* ---- write shells ---- */
 function render(route, m, shellFor = route) {
   const url = abs(route ? `${route}/` : '');
@@ -296,7 +302,7 @@ function render(route, m, shellFor = route) {
     .replace(/\s*<meta name="robots"[^>]*>/, '')
     .replace('body{margin:0;background:#fafafa}', SHELL_CSS)
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>${shellFor === '' ? homeNoscript : ''}`);
 }
 
 /*

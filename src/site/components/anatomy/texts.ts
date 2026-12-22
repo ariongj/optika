@@ -40,7 +40,7 @@ export const ANATOMY = dict({
     centre_name: 'Optički centar',
     centre_title: 'Ispred zenice, ne pored nje.',
     centre_text: 'PD je razmak između zenica u milimetrima. Merimo ga besplatno na okviru koji izaberete, a sočiva centriramo u Mitrovici.',
-    centre_link: 'PD kamerom — orijentaciona vrednost',
+    centre_link: 'PD kamerom — orijentaciono',
 
     close_title: 'Sada znate *šta plaćate*.',
     close_text: 'Okvir, sočiva, slojeve i rad koji ih spaja. Izaberite svoj par — ostalo je naš posao.',
@@ -54,6 +54,8 @@ export const ANATOMY = dict({
     tag_padArm: 'Nosač koji se savija',
     tag_body: 'Primer recepta',
     tag_bounce: 'Odsjaj',
+    tag_antireflex: 'Antirefleks',
+    tag_water: 'Hidrofobni sloj',
     tag_centre: 'Optički centar',
     tag_pd: 'PD',
 
@@ -110,6 +112,8 @@ export const ANATOMY = dict({
     tag_padArm: 'Krahu që përkulet',
     tag_body: 'Shembull recete',
     tag_bounce: 'Reflektimi',
+    tag_antireflex: 'Antirefleksi',
+    tag_water: 'Shtresa hidrofobike',
     tag_centre: 'Qendra optike',
     tag_pd: 'PD',
 
@@ -163,9 +167,11 @@ export const ANATOMY = dict({
     tag_hinge: 'Hinge',
     tag_screw: 'Screw',
     tag_pad: 'Nose pad',
-    tag_padArm: 'The arm that bends',
+    tag_padArm: 'Bendable arm',
     tag_body: 'Sample prescription',
     tag_bounce: 'Reflection',
+    tag_antireflex: 'Anti-reflective',
+    tag_water: 'Water-repellent',
     tag_centre: 'Optical centre',
     tag_pd: 'PD',
 
