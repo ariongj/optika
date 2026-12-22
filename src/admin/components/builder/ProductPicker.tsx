@@ -8,6 +8,7 @@ import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
 import { useCategories } from '@/store/hooks';
 import { isOnSale } from '@/lib/pricing';
+import { inShop } from '@/lib/inventory';
 import { money } from '@/lib/format';
 import { fold } from '@/lib/search';
 import { cn, thumb } from '@/lib/utils';
@@ -26,7 +27,7 @@ const MODES: { id: Mode; icon: typeof Sparkles }[] = [
 
 /** Mirrors the storefront's FeaturedSection selection logic. */
 function autoPick(products: Product[], mode: Mode) {
-  const active = products.filter((p) => p.status === 'active');
+  const active = products.filter(inShop);
   if (mode === 'sale') return active.filter(isOnSale).sort((a, b) => b.sold - a.sold);
   if (mode === 'new') return [...active].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return [...active].sort((a, b) => b.sold - a.sold);
@@ -98,7 +99,7 @@ function ManualPicker({ ids, onChange }: { ids: string[]; onChange: (ids: string
   const results = useMemo(() => {
     const needle = fold(q.trim());
     return products.filter(
-      (p) => p.status === 'active' && (cat === 'all' || p.categoryId === cat) && (!needle || fold(`${p.name[lang]} ${p.name.me} ${p.sku}`).includes(needle)),
+      (p) => inShop(p) && (cat === 'all' || p.categoryId === cat) && (!needle || fold(`${p.name[lang]} ${p.name.me} ${p.sku}`).includes(needle)),
     );
   }, [products, q, cat, lang]);
 

@@ -604,6 +604,13 @@ function mvp_cmp_text(array $values, $op, $raw): bool
     return false;
 }
 
+/** sellableStock() in src/lib/inventory.ts: the stock without the blocked units (999 = made to order, as it is). */
+function mvp_sellable_stock(array $p)
+{
+    $stock = $p['stock'] ?? null;
+    return is_numeric($stock) && $stock < 999 ? max(0, $stock - (is_numeric($p['unavailable'] ?? null) ? $p['unavailable'] : 0)) : $stock;
+}
+
 /** matchesRule() */
 function mvp_matches_rule(array $p, array $r): bool
 {
@@ -616,11 +623,12 @@ function mvp_matches_rule(array $p, array $r): bool
         case 'category':
             return mvp_cmp_text([$p['categoryId'] ?? null], $op, $val);
         case 'price':
+            if (mvp_truthy($p['quoteOnly'] ?? null) && !(mvp_numk($p, 'price') > 0)) return mvp_cmp_number(null, $op, $val); // "price on request"
             return mvp_cmp_number($sale ? $p['salePrice'] : ($p['price'] ?? null), $op, $val);
         case 'compareAt':
             return mvp_cmp_number($sale ? $p['price'] : null, $op, $val);
         case 'stock':
-            return mvp_cmp_number($p['stock'] ?? null, $op, $val);
+            return mvp_cmp_number(mvp_sellable_stock($p), $op, $val);
         case 'status':
             return mvp_cmp_text([$p['status'] ?? null], $op, $val);
         case 'tag':

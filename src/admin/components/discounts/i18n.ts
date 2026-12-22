@@ -181,7 +181,7 @@ export const dd = defineDict({
     segmentPh: 'Izaberite segment',
     segmentMembers: '{n} kupaca trenutno odgovara',
     segmentRequired: 'Izaberite segment',
-    guestNote: 'Kupci bez naloga prepoznaju se po e-mailu/telefonu na naplati; segment se proverava pri svakom obračunu.',
+    guestNote: 'Popust za segment važi u nacrtima narudžbi koje pravi tim, kada je kupac u segmentu (prepoznaje se po e-mailu ili telefonu). U onlajn prodavnici se ne primenjuje: kod odgovara da je za određene kupce i da ga unosi tim.',
 
     sec_combine: 'Kombinacije',
     combineIntro: 'Ovaj popust se može kombinovati sa:',
@@ -526,7 +526,7 @@ export const dd = defineDict({
     segmentPh: 'Zgjidhni segmentin',
     segmentMembers: '{n} klientë përputhen aktualisht',
     segmentRequired: 'Zgjidhni segmentin',
-    guestNote: 'Klientët pa llogari identifikohen me e-mail/telefon në checkout; segmenti kontrollohet në çdo rillogaritje.',
+    guestNote: 'Zbritja për një segment vlen te porositë draft që krijon ekipi, kur klienti është në segment (njihet me e-mail ose telefon). Në dyqanin online nuk zbatohet: kodi përgjigjet se vlen për klientë të caktuar dhe se e vendos ekipi.',
 
     sec_combine: 'Kombinimet',
     combineIntro: 'Kjo zbritje mund të kombinohet me:',
@@ -871,7 +871,7 @@ export const dd = defineDict({
     segmentPh: 'Choose a segment',
     segmentMembers: '{n} customers match right now',
     segmentRequired: 'Choose a segment',
-    guestNote: 'Guests are identified by e-mail/phone at checkout; the segment is re-checked on every recalculation.',
+    guestNote: 'A discount for a segment applies in draft orders made by the team, when the customer is in the segment (recognised by e-mail or phone). The online shop does not apply it: the code answers that it is for certain customers and is applied by the team.',
 
     sec_combine: 'Combinations',
     combineIntro: 'This discount can be combined with:',

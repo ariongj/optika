@@ -13,6 +13,7 @@ import { useCan, useCurrentStaff, useSettings } from '@/store/hooks';
 import { basePrice } from '@/lib/pricing';
 import { date, dateTime, money, unitLabel } from '@/lib/format';
 import type { L10n, Quote } from '@/lib/types';
+import { useDecimal } from '@/admin/components/DecimalInput';
 import { cn, round2, uid } from '@/lib/utils';
 import { cx } from './i18n';
 import { CInput, CSelect, Chip } from './fields';
@@ -597,8 +598,8 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
                           <X className="h-4 w-4" />
                         </button>
                         <div className="order-3 col-span-2 grid grid-cols-3 gap-2 md:order-none md:col-span-3 md:col-start-2 md:row-start-1 md:grid-cols-[92px_120px_110px] md:gap-3">
-                          <NumField label={t('col_qty')} value={line.qty} onChange={(v) => setLine(i, { qty: v })} locked={locked} step="1" suffix={p ? unitLabel(p.unit, lang) : undefined} />
-                          <NumField label={t('col_price')} value={line.price} onChange={(v) => setLine(i, { price: v })} locked={locked} step="0.01" suffix="€" />
+                          <NumField label={t('col_qty')} value={line.qty} onChange={(v) => setLine(i, { qty: v })} locked={locked} suffix={p ? unitLabel(p.unit, lang) : undefined} />
+                          <NumField label={t('col_price')} value={line.price} onChange={(v) => setLine(i, { price: v })} locked={locked} suffix="€" />
                           <div className="flex flex-col items-end justify-center">
                             <span className="text-[11px] text-muted md:hidden">{t('col_total')}</span>
                             <span className="text-[13.5px] font-semibold tabular-nums text-ink">{money(round2(line.qty * line.price), lang)}</span>
@@ -747,7 +748,8 @@ function ActionBtn({ primary, disabled, title, icon, onClick, children }: { prim
   );
 }
 
-function NumField({ label, value, onChange, locked, step, suffix }: { label: string; value: number; onChange: (v: number) => void; locked: boolean; step: string; suffix?: string }) {
+function NumField({ label, value, onChange, locked, suffix }: { label: string; value: number; onChange: (v: number) => void; locked: boolean; suffix?: string }) {
+  const field = useDecimal(value, (v) => onChange(v ?? 0));
   return (
     <label className="flex min-w-0 flex-col items-end">
       <span className="text-[11px] text-muted md:hidden">{label}</span>
@@ -758,12 +760,7 @@ function NumField({ label, value, onChange, locked, step, suffix }: { label: str
       ) : (
         <span className="relative w-full">
           <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step={step}
-            value={Number.isFinite(value) ? value : 0}
-            onChange={(e) => onChange(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
+            {...field}
             aria-label={label}
             className={cn('h-8 w-full rounded-md border border-line bg-white pl-2 text-right text-[13.5px] tabular-nums text-ink outline-none transition-colors focus:border-ink/40 focus:ring-4 focus:ring-ink/5', suffix ? 'pr-8' : 'pr-2')}
           />

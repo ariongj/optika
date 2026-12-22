@@ -3,11 +3,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { useDb } from './db';
 import { useUi } from './ui';
 import { activeShippingRule, freeShippingFrom, priceCart } from '@/lib/pricing';
-import { maxOrderQty } from '@/lib/inventory';
+import { comboOff, inShop, maxOrderQty, orderableItems } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
 import { collectionProducts } from '@/lib/collections';
 import { can, type Action, type Module } from '@/lib/permissions';
 import type { DeliveryMethod, PlacementPosition, Product } from '@/lib/types';
+import { bySlug } from '@/lib/utils';
 
 export const useSettings = () => useDb((s) => s.settings);
 
@@ -16,10 +17,10 @@ export function useCategories() {
   return useMemo(() => [...cats].sort((a, b) => a.order - b.order), [cats]);
 }
 
-/** Active (published) products only — what the storefront shows. */
+/** Active products of the online channel only — what the storefront shows. */
 export function useActiveProducts() {
   const products = useDb((s) => s.products);
-  return useMemo(() => products.filter((p) => p.status === 'active'), [products]);
+  return useMemo(() => products.filter(inShop), [products]);
 }
 
 export function useProduct(idOrSlug: string | undefined): Product | undefined {
@@ -39,16 +40,16 @@ export function useCart(opts: { delivery?: DeliveryMethod; city?: string } = {})
   const { products, settings, discounts, collections } = useDb(
     useShallow((s) => ({ products: s.products, settings: s.settings, discounts: s.discounts, collections: s.collections })),
   );
-  // only products on sale: a line for a product archived since it was added is not priced or ordered (tidyCart drops it)
-  const live = useMemo(() => products.filter((p) => p.status === 'active'), [products]);
+  // only what is on sale: a line taken off sale since it was added is not priced or ordered (tidyCart drops it)
+  const live = useMemo(() => orderableItems(cart, products), [cart, products]);
   return useMemo(
-    () => priceCart(cart, live, settings, { lang, codes, discounts, collections, delivery: opts.delivery, city: opts.city }),
-    [cart, live, settings, lang, codes, discounts, collections, opts.delivery, opts.city],
+    () => priceCart(live, products, settings, { lang, codes, discounts, collections, delivery: opts.delivery, city: opts.city }),
+    [live, products, settings, lang, codes, discounts, collections, opts.delivery, opts.city],
   );
 }
 
 /**
- * Keeps the saved bag honest: lines for a product deleted or taken off sale since it was added are dropped (they could
+ * Keeps the saved bag honest: lines for a product (or combination) deleted or taken off sale since it was added are dropped (they could
  * not be seen, cleared or ordered, but still counted in the header), and quantities are trimmed to what can be ordered.
  */
 export function useTidyCart() {
@@ -57,7 +58,8 @@ export function useTidyCart() {
   const tidyCart = useUi((s) => s.tidyCart);
   useEffect(() => {
     if (!products.length || !cart.length) return; // never judge the bag before the catalogue is there
-    tidyCart(new Map(products.filter((p) => p.status === 'active').map((p) => [p.id, maxOrderQty(p)])));
+    const live = new Map(products.filter(inShop).map((p) => [p.id, p]));
+    tidyCart(new Map([...live].map(([id, p]) => [id, maxOrderQty(p)])), (c) => comboOff(live.get(c.productId)!, c.options));
   }, [products, cart, tidyCart]);
 }
 
@@ -76,12 +78,12 @@ export function usePlacements(position: PlacementPosition) {
   return useMemo(() => activePlacements(placements, position, offers), [placements, offers, position]);
 }
 
-/** Products of a collection (by id or slug), storefront-visible only, sorted per collection. */
+/** Products of a collection (by id, slug or former slug), storefront-visible only, sorted per collection. */
 export function useCollection(idOrSlug: string | undefined) {
   const collections = useDb((s) => s.collections);
   const products = useDb((s) => s.products);
   return useMemo(() => {
-    const collection = collections.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
+    const collection = collections.find((c) => c.id === idOrSlug) ?? bySlug(collections, idOrSlug);
     return { collection, products: collection ? collectionProducts(collection, products, { publicOnly: true }) : [] };
   }, [collections, products, idOrSlug]);
 }

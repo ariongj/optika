@@ -3,7 +3,7 @@ import { animate } from '@/lib/motion';
 import type { Product } from '@/lib/types';
 import { defaultOptions, packsForArea, qtyUnits, regularUnitPrice, unitPrice, WASTE } from '@/lib/pricing';
 import { round2 } from '@/lib/utils';
-import { maxOrderQty } from '@/lib/inventory';
+import { comboOff, maxOrderQty } from '@/lib/inventory';
 
 /** Default amount the pack calculator starts with (unit m2 only — not used by the optical catalogue). */
 const DEFAULT_AREA = 20;
@@ -12,6 +12,8 @@ export interface Configurator {
   product: Product;
   options: Record<string, string>;
   setOption: (optionId: string, valueId: string) => void;
+  /** the chosen combination is switched off in the CMS: it cannot be ordered */
+  notSold: boolean;
   /** pieces / pairs / metres / packs (m2 products) — exactly what goes into the cart */
   qty: number;
   setQty: (n: number) => void;
@@ -73,6 +75,7 @@ export function useConfigurator(product: Product): Configurator {
     product,
     options,
     setOption: (id, v) => setOptions((o) => ({ ...o, [id]: v })),
+    notSold: comboOff(product, options),
     qty,
     setQty: (n) => setQtyState(clampQty(n)),
     maxQty,

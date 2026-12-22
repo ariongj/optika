@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
-import { Link2, RefreshCw, Star } from 'lucide-react';
+import { Link2, RefreshCw } from 'lucide-react';
 import { Modal } from '@/components/ui/Overlay';
 import { Button } from '@/components/ui/Button';
-import { FieldError, Hint, Label, Switch } from '@/components/ui/Field';
+import { FieldError, Hint, Label } from '@/components/ui/Field';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { defineDict, emptyL10n, useDict } from '@/i18n';
@@ -29,9 +29,9 @@ const T = defineDict({
     slug: 'Adresa (URL)',
     slugAuto: 'Generiše se automatski iz albanskog naziva.',
     slugManual: 'Adresa je ručno podešena.',
+    slugKept: 'Ostaje ista i kada promenite naziv.',
+    slugMoved: 'Stara adresa /produktet/{old} i dalje radi i vodi na novu.',
     slugRegen: 'Generiši iz naziva',
-    featured: 'Istaknuta kategorija',
-    featuredText: 'Označava kategoriju kao jednu od glavnih ponuda.',
     errName: 'Unesite naziv na albanskom (SQ).',
     errSlug: 'Unesite adresu kategorije.',
     errSlugTaken: 'Ova adresa je već zauzeta.',
@@ -54,9 +54,9 @@ const T = defineDict({
     slug: 'Adresa (URL)',
     slugAuto: 'Krijohet automatikisht nga emri në shqip.',
     slugManual: 'Adresa është vendosur manualisht.',
+    slugKept: 'Mbetet e njëjtë edhe kur ndryshoni emrin.',
+    slugMoved: 'Adresa e vjetër /produktet/{old} vazhdon të funksionojë dhe çon te e reja.',
     slugRegen: 'Krijo nga emri',
-    featured: 'Kategori e veçuar',
-    featuredText: 'E shënon kategorinë si një nga ofertat kryesore.',
     errName: 'Shkruani emrin në shqip (SQ).',
     errSlug: 'Shkruani adresën e kategorisë.',
     errSlugTaken: 'Kjo adresë është tashmë e zënë.',
@@ -79,9 +79,9 @@ const T = defineDict({
     slug: 'Address (URL)',
     slugAuto: 'Generated automatically from the Albanian name.',
     slugManual: 'The address was set manually.',
+    slugKept: 'Stays the same when you change the name.',
+    slugMoved: 'The old address /produktet/{old} keeps working and leads to the new one.',
     slugRegen: 'Generate from name',
-    featured: 'Featured category',
-    featuredText: 'Marks the category as one of your main offers.',
     errName: 'Enter the Albanian (SQ) name.',
     errSlug: 'Enter the category address.',
     errSlugTaken: 'This address is already taken.',
@@ -114,8 +114,9 @@ export function CategoryEditor({ open, category, onClose }: { open: boolean; cat
 
   const isNew = !category;
   const [draft, setDraft] = useState<Category>(() => (category ? structuredClone(category) : blank(categories.reduce((m, c) => Math.max(m, c.order), 0) + 1)));
-  // Albanian is the source language: the URL handle follows the SQ name.
-  const [slugAuto, setSlugAuto] = useState(() => !category || category.slug === slugify(category.name.sq));
+  // Albanian is the source language: the URL handle of a new category follows the SQ name. An existing one keeps its
+  // address when it is renamed; changing it on purpose leaves the old one working (keepOldSlug in the store).
+  const [slugAuto, setSlugAuto] = useState(isNew);
   const [touched, setTouched] = useState(false);
 
   const set = (patch: Partial<Category>) => setDraft((d) => ({ ...d, ...patch }));
@@ -162,18 +163,6 @@ export function CategoryEditor({ open, category, onClose }: { open: boolean; cat
       >
         <div className="space-y-4">
           <ImageField label={t('image')} value={draft.image} onChange={(image) => set({ image })} aspect="aspect-[16/10] md:aspect-[4/5]" hint={t('imageHint')} />
-          <div className={cn('rounded-xl border p-3.5 transition-colors', draft.featured ? 'border-brand-200 bg-brand-50/60' : 'border-line bg-canvas/40')}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                  <Star className={cn('h-3.5 w-3.5', draft.featured ? 'fill-brand-600 text-brand-600' : 'text-muted')} />
-                  {t('featured')}
-                </div>
-                <p className="mt-1 text-xs leading-snug text-muted">{t('featuredText')}</p>
-              </div>
-              <Switch size="sm" checked={draft.featured} onChange={(featured) => set({ featured })} />
-            </div>
-          </div>
         </div>
 
         <div className="min-w-0 space-y-5">
@@ -221,7 +210,7 @@ export function CategoryEditor({ open, category, onClose }: { open: boolean; cat
                 </button>
               )}
             </div>
-            {touched && errors.slug ? <FieldError>{errors.slug}</FieldError> : <Hint>{slugAuto ? t('slugAuto') : t('slugManual')}</Hint>}
+            {touched && errors.slug ? <FieldError>{errors.slug}</FieldError> : <Hint>{category && finalSlug !== category.slug ? t('slugMoved', { old: category.slug }) : category ? t('slugKept') : slugAuto ? t('slugAuto') : t('slugManual')}</Hint>}
           </div>
         </div>
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />

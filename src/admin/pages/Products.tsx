@@ -22,6 +22,7 @@ import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { membershipIndex } from '@/lib/collections';
 import { basePrice } from '@/lib/pricing';
+import { inShop, incomingByProduct } from '@/lib/inventory';
 import { money, num, perUnit, timeAgo } from '@/lib/format';
 import { fold } from '@/lib/search';
 import type { ProductStatus } from '@/lib/types';
@@ -75,6 +76,8 @@ export default function Products() {
   const can = useCan();
   const products = useDb((s) => s.products) as ProductX[];
   const collections = useDb((s) => s.collections);
+  const purchaseOrders = useDb((s) => s.purchaseOrders);
+  const incoming = useMemo(() => incomingByProduct(purchaseOrders), [purchaseOrders]);
   const upsertProduct = useDb((s) => s.upsertProduct);
   const duplicateProduct = useDb((s) => s.duplicateProduct);
   const categories = useCategories();
@@ -270,7 +273,7 @@ export default function Products() {
   const menuFor = (p: ProductX): MenuItem[] => {
     const items: MenuItem[] = [{ label: canEdit ? t('edit') : ta('open'), icon: Pencil, onSelect: () => navigate(`/admin/proizvodi/${p.id}`) }];
     if (canEdit) items.push({ label: t('duplicate'), icon: Copy, onSelect: () => duplicate(p) });
-    if (p.status === 'active') items.push({ label: t('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/produkt/${p.slug}`), '_blank', 'noopener') });
+    if (inShop(p)) items.push({ label: t('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/produkt/${p.slug}`), '_blank', 'noopener') });
     if (p.status !== 'active') items.push({ label: t('publish'), icon: Eye, onSelect: () => one(p, 'active'), disabled: !canPublish, hint: t('noPermPublish'), divider: true });
     if (p.status === 'active') items.push({ label: t('toDraft'), icon: CircleDashed, onSelect: () => one(p, 'draft'), disabled: !canEdit, hint: t('noPerm'), divider: true });
     if (p.status === 'archived') items.push({ label: t('restore'), icon: ArchiveRestore, onSelect: () => one(p, 'draft'), disabled: !canArchive, hint: t('noPerm') });
@@ -545,7 +548,7 @@ export default function Products() {
                         </Td>
                         <Td>
                           <InventoryCell product={p} />
-                          {(p.incoming ?? 0) > 0 && <div className="mt-0.5 text-[11.5px] text-muted tabular-nums">{t('incomingN', { n: num(p.incoming ?? 0, lang) })}</div>}
+                          {incoming.has(p.id) && <div className="mt-0.5 text-[11.5px] text-muted tabular-nums">{t('incomingN', { n: num(incoming.get(p.id)!, lang) })}</div>}
                         </Td>
                         {show('category') && <Td className="whitespace-nowrap text-[13px] text-ink-soft max-lg:hidden">{catLabel(p)}</Td>}
                         {show('vendor') && <Td className="whitespace-nowrap text-[13px] text-ink-soft max-lg:hidden">{p.vendor || '—'}</Td>}

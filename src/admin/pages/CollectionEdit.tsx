@@ -23,6 +23,7 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { collectionProducts, inCollection } from '@/lib/collections';
+import { inShop } from '@/lib/inventory';
 import { date, money } from '@/lib/format';
 import { href } from '@/lib/paths';
 import type { Collection, CollectionSort, Product } from '@/lib/types';
@@ -102,8 +103,9 @@ function Editor({ source }: { source?: Collection }) {
 
   const [original, setOriginal] = useState<Collection>(() => structuredClone(source ?? blank()));
   const [form, setForm] = useState<Collection>(original);
-  // Albanian is the source language: the URL handle follows the SQ title.
-  const autoFor = (c: Collection) => !c.slug || c.slug === slugify(c.title.sq);
+  // Albanian is the source language: the URL handle of a new collection follows the SQ title. A saved one keeps its
+  // address when it is renamed; changing it on purpose leaves the old one working (keepOldSlug in the store).
+  const autoFor = (c: Collection) => !c.slug;
   const [slugAuto, setSlugAuto] = useState(() => autoFor(original));
   const [tried, setTried] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -114,7 +116,7 @@ function Editor({ source }: { source?: Collection }) {
 
   /* ------------------------------ derived ------------------------------ */
   const publicList = useMemo(() => collectionProducts(form, products, { publicOnly: true }), [form, products]);
-  const hiddenList = useMemo(() => products.filter((p) => p.status !== 'active' && inCollection(form, p)), [form, products]);
+  const hiddenList = useMemo(() => products.filter((p) => !inShop(p) && inCollection(form, p)), [form, products]);
   const tags = useMemo(() => distinct(products.flatMap((p) => p.tags ?? [])), [products]);
   const vendors = useMemo(() => distinct(products.map((p) => p.vendor)), [products]);
   const usage = useMemo(() => (source ? collectionUsage(source, { discounts, offers, menus }) : { discounts: [], offers: [], menus: [] }), [source, discounts, offers, menus]);
@@ -432,7 +434,7 @@ function Editor({ source }: { source?: Collection }) {
                         t('slugAuto')
                       ) : (
                         <span className="inline-flex flex-wrap items-center gap-x-2">
-                          {t('slugManual')}
+                          {!original.slug ? t('slugManual') : slugify(form.slug) !== original.slug ? t('slugMoved', { old: original.slug }) : t('slugKept')}
                           <button
                             type="button"
                             onClick={() => {

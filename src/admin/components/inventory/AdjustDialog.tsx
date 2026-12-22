@@ -103,7 +103,7 @@ export function AdjustDialog({ row, locationName, onClose }: { row: InvRow | und
       toast.success(t('adj_saved'), { description: `${p.sku} · ${t('col_onHand')} ${num(lv.onHand, lang)} → ${num(lv.onHand + mv.delta, lang)} (${t(`r_${reason}`)})` });
     } else {
       if (!blockedValid) return;
-      upsertProduct({ ...p, unavailable: blockedVal });
+      upsertProduct({ ...p, unavailable: blockedVal }, note.trim() || undefined);
       logAudit({ action: 'adjust', object: 'inventory', objectId: p.id, detail: `${p.sku} ${t('col_unavailable')} ${lv.unavailable} → ${blockedVal}${note.trim() ? ` — ${note.trim()}` : ''}` });
       toast.success(t('adj_blockedSaved'), { description: `${p.sku} · ${t('col_unavailable')} ${lv.unavailable} → ${blockedVal}` });
     }

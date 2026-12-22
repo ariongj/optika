@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ComponentType, type InputHTMLAttribute
 import { Label, Hint, Switch } from '@/components/ui/Field';
 import { useDict } from '@/i18n';
 import type { Settings } from '@/lib/types';
+import { parseNumber } from '@/admin/components/products/csv';
 import { cn } from '@/lib/utils';
 import { T } from './i18n';
 
@@ -290,11 +291,7 @@ export function TextAreaField({
 }
 
 /* Numbers keep their own text while typing ("12," / empty) and commit only valid values. */
-const parseNum = (s: string): number | null => {
-  const v = s.trim().replace(',', '.');
-  if (!v || !/^\d*\.?\d*$/.test(v) || v === '.') return null;
-  return Number(v);
-};
+const parseNum = (s: string) => parseNumber(s, true);
 const fmtNum = (n: number) => (Number.isFinite(n) ? String(n) : '');
 
 export function NumberField({

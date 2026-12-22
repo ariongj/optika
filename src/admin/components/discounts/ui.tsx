@@ -3,6 +3,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { ChevronDown, CircleDashed, Clock3, Info, Pause, TimerOff } from 'lucide-react';
 import { useDict } from '@/i18n';
 import type { DiscountState } from '@/lib/types';
+import { useDecimal } from '@/admin/components/DecimalInput';
 import { cn } from '@/lib/utils';
 import { dd } from './i18n';
 
@@ -83,33 +84,14 @@ export const TextField = forwardRef<HTMLInputElement, TextProps>(function TextFi
   );
 });
 
-/** Number input that keeps an empty string while typing; emits numbers (NaN → 0). */
+/** Number input that keeps the typed text ("12,50", "1.249,50", empty) while typing; emits numbers (empty → 0, or undefined). */
 export function NumberField({
   value,
   onChange,
-  min,
-  max,
-  step,
   allowEmpty,
   ...rest
 }: Omit<TextProps, 'value' | 'onChange' | 'type'> & { value: number | undefined; onChange: (v: number | undefined) => void; allowEmpty?: boolean }) {
-  return (
-    <TextField
-      {...rest}
-      type="number"
-      inputMode="decimal"
-      min={min}
-      max={max}
-      step={step ?? 'any'}
-      value={value === undefined || Number.isNaN(value) ? '' : value}
-      onChange={(e) => {
-        const raw = e.target.value;
-        if (raw === '') return onChange(allowEmpty ? undefined : 0);
-        const n = Number(raw);
-        if (!Number.isNaN(n)) onChange(n);
-      }}
-    />
-  );
+  return <TextField {...rest} {...useDecimal(value, (v) => onChange(v ?? (allowEmpty ? undefined : 0)))} />;
 }
 
 export function SelectField({ label, hint, error, wrapClassName, className, id, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { label?: ReactNode; hint?: ReactNode; error?: ReactNode; wrapClassName?: string }) {

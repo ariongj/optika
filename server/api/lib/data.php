@@ -91,7 +91,7 @@ function mv_public_build(): array
         'seededAt' => mv_single('seededAt'),
         'settings' => is_array($settings) ? mv_public_settings($settings) : null,
         'categories' => mv_docs('categories'),
-        'products' => array_values(array_map('mv_public_product', array_filter(mv_docs('products'), fn($p) => ($p['status'] ?? '') === 'active'))),
+        'products' => array_values(array_map('mv_public_product', array_filter(mv_docs('products'), 'mv_in_shop'))),
         'collections' => array_values(array_filter(mv_docs('collections'), fn($c) => !empty($c['published']))),
         'discounts' => mv_public_discounts(mv_docs('discounts'), $offers),
         'offers' => array_values(array_map('mv_public_offer', array_filter($offers, fn($o) => ($o['status'] ?? 'draft') !== 'draft'))),

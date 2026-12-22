@@ -87,7 +87,7 @@ function mv_seo_docs(string $col): array
         $v = json_decode((string) $raw, true);
         if (!is_array($v) || !is_string($v['slug'] ?? null) || $v['slug'] === '') continue;
         $live = match ($col) {
-            'products' => ($v['status'] ?? '') === 'active',
+            'products' => mv_in_shop($v),
             'offers' => ($v['status'] ?? 'draft') !== 'draft',
             'collections', 'pages', 'posts' => !empty($v['published']),
             default => true,
@@ -169,7 +169,7 @@ function mv_seo_meta(string $kind, string $slug): ?array
                 'image' => array_map('mv_seo_abs', $images)] + ($catName !== '' ? ['category' => $catName] : []);
             if (!$onRequest && $shown > 0) {
                 $product['offers'] = ['@type' => 'Offer', 'price' => $amount, 'priceCurrency' => 'EUR',
-                    'availability' => (float) ($p['stock'] ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+                    'availability' => (float) mvp_sellable_stock($p) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'url' => mv_seo_abs("$route/"), 'seller' => ['@type' => 'Organization', 'name' => $brand]];
             }
             $trail = $cat ? [[$catName, 'produktet/' . $cat['slug']]] : [];
@@ -259,6 +259,15 @@ function mv_seo_send(int $status, string $type, string $body): never
     exit;
 }
 
+/** The present address of the entry that had this one before it was renamed (its `redirects`), or null. */
+function mv_seo_moved(string $kind, string $slug): ?string
+{
+    foreach (mv_seo_docs(MV_SEO_COLS[$kind]) as $d) {
+        if (is_array($d['redirects'] ?? null) && in_array($slug, $d['redirects'], true) && preg_match('/^[A-Za-z0-9_-]{1,120}$/', $d['slug'])) return $d['slug'];
+    }
+    return null;
+}
+
 /** GET /<kind>/<slug>/ (rewritten here by the web root's .htaccess). */
 function mv_route_seo_page(): never
 {
@@ -276,6 +285,14 @@ function mv_route_seo_page(): never
         exit;
     }
     $m = mv_seo_meta($parts[0], $parts[1]);
+    // an address changed in the CMS leads to the present one
+    $new = $m === null ? mv_seo_moved($parts[0], $parts[1]) : null;
+    if ($new !== null) {
+        $q = parse_url($uri, PHP_URL_QUERY);
+        header('Cache-Control: no-cache'); // the former address may be given to something else later
+        header('Location: ' . dirname($path) . "/$new/" . (is_string($q) && $q !== '' ? "?$q" : ''), true, 301);
+        exit;
+    }
     if ($m === null) $notFound();
     mv_seo_send(200, 'text/html; charset=utf-8', mv_seo_render($p, $m));
 }

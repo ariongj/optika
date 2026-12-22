@@ -1,4 +1,4 @@
-import { maxOrderQty } from '@/lib/inventory';
+import { comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
@@ -13,7 +13,7 @@ import { useActiveProducts, useCategories } from '@/store/hooks';
 import { useUi } from '@/store/ui';
 import { defaultOptions, isOnSale, priceOnRequest, regularUnitPrice, unitPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { bySlug, cn } from '@/lib/utils';
 import { TRY } from './dict';
 import { colorOption, lookFor, resolveTryOnFrame } from './frames';
 import { clamp, coverRect, createCameraSession, mapToStage, poseFromLandmarks, safeDims, stopMediaStream, type ManualFit, type Point, type Rect } from './pose';
@@ -164,7 +164,7 @@ export function TryOnStudio() {
   /* ---------------------------------------------------------------- selection */
   const [params, setParams] = useSearchParams();
   const wanted = params.get('produkt');
-  const findWanted = (key: string | null) => (key ? frames.find((p) => p.slug === key || p.id === key) : undefined);
+  const findWanted = (key: string | null) => (key ? (frames.find((p) => p.id === key) ?? bySlug(frames, key)) : undefined);
   const [productId, setProductId] = useState<string | undefined>(() => (findWanted(wanted) ?? frames[0])?.id);
   const product = frames.find((p) => p.id === productId) ?? frames[0];
   const colorOpt = colorOption(product);
@@ -197,7 +197,13 @@ export function TryOnStudio() {
     () => (product && frame ? { shape: frame.shape, build: frame.build, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
     [product, frame, activeColor?.id],
   );
-  const options = useMemo(() => (product ? { ...defaultOptions(product), ...(colorOpt && activeColor ? { [colorOpt.id]: activeColor.id } : {}) } : {}), [product, colorOpt, activeColor]);
+  const options = useMemo(() => {
+    if (!product) return {};
+    const own = colorOpt && activeColor ? { [colorOpt.id]: activeColor.id } : {};
+    const all = { ...defaultOptions(product), ...own };
+    // this colour is not sold with the usual lenses: take the first combination of the colour that is
+    return comboOff(product, all) ? { ...all, ...product.variants?.find((v) => v.enabled && colorOpt && v.values[colorOpt.id] === activeColor?.id)?.values } : all;
+  }, [product, colorOpt, activeColor]);
 
   /* ---------------------------------------------------------------- state */
   const [mode, setModeState] = useState<Mode>('viewer');
@@ -1051,8 +1057,8 @@ export function TryOnStudio() {
   };
 
   /* ---------------------------------------------------------------- cart */
-  // same rule as the product page: stock 0 is still sold (made to order); only price-on-request frames cannot go in the bag
-  const inStock = !!product && !priceOnRequest(product);
+  // same rule as the product page: stock 0 is still sold (made to order); only price-on-request frames and colours that are not sold cannot go in the bag
+  const inStock = !!product && !priceOnRequest(product) && !comboOff(product, options);
   const price = product ? unitPrice(product, options) : 0;
   const regular = product ? regularUnitPrice(product, options) : 0;
   const add = () => {

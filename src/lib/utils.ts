@@ -41,6 +41,19 @@ export function slugify(input: string) {
     .slice(0, 80);
 }
 
+type Addressed = { slug: string; redirects?: string[] };
+/** The entry an address belongs to: the one that has it now, else the one that had it before it was renamed. */
+export function bySlug<T extends Addressed>(list: T[], slug: string | null | undefined): T | undefined {
+  return slug ? (list.find((x) => x.slug === slug) ?? list.find((x) => x.redirects?.includes(slug))) : undefined;
+}
+
+/** A changed address keeps the former one as a redirect (a new entry starts without any). */
+export function keepOldSlug<T extends Addressed>(next: T, prev: Addressed | undefined): T {
+  if (prev?.slug === next.slug) return next;
+  const old = prev ? [...new Set([...(prev.redirects ?? []), prev.slug])].filter((s) => s && s !== next.slug) : [];
+  return { ...next, redirects: old.length ? old : undefined };
+}
+
 export function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }

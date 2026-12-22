@@ -13,6 +13,7 @@ import {
   Infinity as InfinityIcon,
   Minus,
   PackageCheck,
+  PencilLine,
   Plus,
   Send,
   ShoppingCart,
@@ -23,6 +24,7 @@ import {
 import { useDict, useLang } from '@/i18n';
 import type { MovementReason, PurchaseOrderStatus } from '@/lib/types';
 import { num } from '@/lib/format';
+import { parseNumber } from '@/admin/components/products/csv';
 import { cn } from '@/lib/utils';
 import { inv } from './dict';
 import type { StockState } from './helpers';
@@ -100,6 +102,8 @@ export const REASON_ICON: Record<MovementReason, Icon> = {
   count: ClipboardCheck,
   damaged: TriangleAlert,
   return: Undo2,
+  product: PencilLine,
+  blocked: Ban,
 };
 
 export function ReasonLabel({ reason, className }: { reason: MovementReason; className?: string }) {
@@ -278,7 +282,7 @@ export function IntField({
   );
 }
 
-/** Euro amount with a "€" prefix; accepts "12,90" and "12.90", shows the admin locale's separator. */
+/** Euro amount with a "€" prefix; accepts "12,90", "12.90" and "1.249,50", shows the admin locale's separator. */
 export function MoneyField({ value, onChange, invalid, className, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & { value: number; onChange: (v: number) => void; invalid?: boolean }) {
   const lang = useLang('admin');
   const sep = lang === 'en' ? '.' : ',';
@@ -300,8 +304,7 @@ export function MoneyField({ value, onChange, invalid, className, ...rest }: Omi
         onChange={(e) => {
           const raw = e.target.value.replace(/[^\d.,]/g, '');
           setText(raw);
-          const n = Number(raw.replace(',', '.'));
-          const v = raw.trim() === '' || Number.isNaN(n) ? 0 : Math.round(n * 100) / 100;
+          const v = Math.round((parseNumber(raw, true) ?? 0) * 100) / 100;
           setPrev(v);
           onChange(v);
         }}

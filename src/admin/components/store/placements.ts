@@ -8,6 +8,7 @@ import { lt } from '@/i18n';
 import { site } from '@/i18n/site';
 import { SE } from './i18n';
 import { useDb } from '@/store/db';
+import { bySlug } from '@/lib/utils';
 import { confirmDialog } from '@/admin/components/kit';
 
 export const KINDS: PlacementKind[] = ['slide', 'banner', 'announcement'];
@@ -121,15 +122,15 @@ export function resolveHref(href: string, ctx: LinkCtx, lang: Lang): { type: Lin
     if (o) return { type: 'offer', label: lt(o.name, lang) };
   }
   if ((slug = slugAfter(h, '/koleksioni/'))) {
-    const c = ctx.collections.find((x) => x.slug === slug);
+    const c = bySlug(ctx.collections, slug);
     if (c) return { type: 'collection', label: lt(c.title, lang) };
   }
   if ((slug = slugAfter(h, '/produktet/'))) {
-    const c = ctx.categories.find((x) => x.slug === slug);
+    const c = bySlug(ctx.categories, slug);
     if (c) return { type: 'category', label: lt(c.name, lang) };
   }
   if ((slug = slugAfter(h, '/produkt/'))) {
-    const p = ctx.products.find((x) => x.slug === slug);
+    const p = bySlug(ctx.products, slug);
     if (p) return { type: 'product', label: lt(p.name, lang) };
   }
   if ((slug = slugAfter(h, '/faqe/'))) {

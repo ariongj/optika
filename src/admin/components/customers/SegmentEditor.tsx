@@ -12,6 +12,7 @@ import { useCan } from '@/store/hooks';
 import { matchesSegment } from '@/lib/crm';
 import { money } from '@/lib/format';
 import type { L10n, Segment, SegmentField, SegmentRule } from '@/lib/types';
+import { parseNumber } from '@/admin/components/products/csv';
 import { cn, download, uid } from '@/lib/utils';
 import { pluralForm } from '@/admin/components/crm/shared';
 import { cx } from './i18n';
@@ -262,6 +263,11 @@ function RuleRow({ rule, onChange, onRemove, count, cities, tags, disabled, canR
                 list={numeric ? undefined : listId}
                 placeholder={t('valuePh')}
                 onChange={(e) => onChange({ ...rule, value: e.target.value })}
+                onBlur={() => {
+                  // "1.249,50" is kept as 1249,5: a rule reads one decimal separator only
+                  const n = numeric ? parseNumber(rule.value, true) : null;
+                  if (n != null) onChange({ ...rule, value: String(n).replace('.', ',') });
+                }}
                 aria-invalid={invalid || undefined}
                 className={cn(ctl, unit && 'pr-16', invalid ? 'border-amber-500/70' : 'border-line')}
               />

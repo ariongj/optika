@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { ArrowRight, Compass, Percent, RotateCcw, SearchX } from 'lucide-react';
 import { ProductCard } from '@/site/components/ProductCard';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -11,7 +11,7 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useActiveProducts, useCategories } from '@/store/hooks';
 import { money } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { bySlug, cn } from '@/lib/utils';
 import { T, countLabel } from '@/site/components/shop/dict';
 import {
   EMPTY_FILTERS,
@@ -51,6 +51,10 @@ function readDensity(): 3 | 4 {
 
 export default function Shop() {
   const { category } = useParams();
+  const { search, hash } = useLocation();
+  // the address a category had before it was changed in the CMS leads to the present one
+  const found = bySlug(useCategories(), category);
+  if (found && found.slug !== category) return <Navigate to={`/produktet/${found.slug}${search}${hash}`} replace />;
   // Remount per category so local filters (price, shapes, colours…) start fresh.
   return <ShopView key={category ?? '*'} slug={category} />;
 }

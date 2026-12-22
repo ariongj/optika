@@ -468,7 +468,7 @@ function DiscountSummary({ d, data, offerId }: { d: Discount; data: OfferData; o
 function AudienceCard({ draft, set, data, discount }: { draft: OfferX; set: (p: Partial<OfferX>) => void; data: OfferData; discount?: Discount }) {
   const t = useOT();
   const l = useL('admin');
-  const markets = draft.markets ?? ['mk-me'];
+  const markets = draft.markets ?? [];
   const seg = discount?.audience.type === 'segment' ? data.segments.find((s) => s.id === discount.audience.segmentId) : undefined;
   const combos = discount ? (['products', 'order', 'shipping'] as const).filter((k) => discount.combines[k]) : [];
   const toggle = (id: string) => set({ markets: markets.includes(id) ? markets.filter((x) => x !== id) : [...markets, id] });

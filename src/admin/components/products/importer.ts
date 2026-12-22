@@ -131,7 +131,7 @@ export function validateRows(rows: string[][], mapping: MappedField[], products:
     const num = (f: ImportField) => {
       const raw = values[f];
       if (raw == null || raw === '') return null;
-      const n = parseNumber(raw);
+      const n = parseNumber(raw, true);
       if (n == null) errors.push({ code: 'badNumber', field: f, value: raw });
       else if (n < 0) errors.push({ code: 'negative', field: f, value: raw });
       return n;
@@ -183,7 +183,7 @@ const splitList = (raw?: string) =>
 /** Build the product to store for a validated row (create or update). */
 export function buildProduct(row: ImportRow, opts: ImportOptions, categories: Category[], all: Pick<Product, 'id' | 'slug'>[]): ProductX {
   const v = row.values;
-  const n = (f: ImportField) => (v[f] != null && v[f] !== '' ? parseNumber(v[f]) : null);
+  const n = (f: ImportField) => (v[f] != null && v[f] !== '' ? parseNumber(v[f], true) : null);
   const now = new Date().toISOString();
   const statusCol = v.status ? STATUS[fold(v.status.trim())] : undefined;
   const images = v.image ? v.image.split(/[|\s]+/).map((s) => s.trim()).filter(Boolean) : null;

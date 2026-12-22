@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { useDb } from '@/store/db';
-import type { ProductX } from '@/admin/components/products/model';
 import { toast } from 'sonner';
 import { ArrowRight, PackageSearch } from 'lucide-react';
 import type { Product } from '@/lib/types';
@@ -15,6 +14,7 @@ import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
 import { optionsLabel, priceOnRequest } from '@/lib/pricing';
+import { inShop } from '@/lib/inventory';
 import { money, num, unitLabel } from '@/lib/format';
 import { PD, packWord } from '@/site/components/product/dict';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
@@ -31,14 +31,14 @@ export default function ProductPage() {
   const { slug } = useParams();
   const product = useProduct(slug);
   const t = useDict(PD);
-  const visible = product && product.status === 'active' ? product : undefined;
+  const visible = product && inShop(product) ? product : undefined;
   // a product whose address was changed in the CMS ("keep the old link working") answers on its old slug too
   // (copies made before duplicates stopped inheriting the list may carry it too: the oldest product wins)
   const moved = useDb((s) =>
     product || !slug
       ? undefined
-      : (s.products as ProductX[])
-          .filter((p) => p.status === 'active' && p.redirects?.includes(slug))
+      : s.products
+          .filter((p) => inShop(p) && p.redirects?.includes(slug))
           .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))[0],
   );
   const { search, hash } = useLocation();

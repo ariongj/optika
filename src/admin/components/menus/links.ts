@@ -4,6 +4,8 @@
 import type { Category, CmsPage, Collection, L10n, Menu, MenuItem, MenuItemType, Offer, Product } from '@/lib/types';
 import { offerState } from '@/lib/offers';
 import { isOnSale } from '@/lib/pricing';
+import { inShop } from '@/lib/inventory';
+import { bySlug } from '@/lib/utils';
 import { contentState, type PageX } from '@/admin/components/editorial/meta';
 
 export interface LinkSources {
@@ -49,7 +51,7 @@ const SALE_FILTER = /^\/produktet(?:\/[^?#]*)?\?(?:[^#]*&)?akcija=1(?:[&#]|$)/;
  * the till, so their products carry no sale price); null while nothing is on offer — the link is then not shown.
  */
 export function saleHref(src: Pick<LinkSources, 'products' | 'offers'>, now = Date.now()): string | null {
-  if (src.products.some((p) => p.status === 'active' && isOnSale(p))) return SALE_PATH;
+  if (src.products.some((p) => inShop(p) && isOnSale(p))) return SALE_PATH;
   const live = src.offers.find((o) => offerState(o, now) === 'active');
   return live ? `/oferta/${live.slug}` : null;
 }
@@ -77,16 +79,16 @@ export function resolveLink(item: Pick<MenuItem, 'type' | 'target'>, src: LinkSo
     case 'product': {
       const p = src.products.find((x) => x.id === key || x.slug === key);
       if (!p) return none('missing');
-      const live = p.status === 'active';
-      return { to: `/produkt/${p.slug}`, external: false, live, issue: live ? undefined : p.status === 'archived' ? 'archived' : 'draft', entity: { title: p.name, image: p.images[0], subtitle: p.short } };
+      const live = inShop(p);
+      return { to: `/produkt/${p.slug}`, external: false, live, issue: live ? undefined : p.status === 'archived' ? 'archived' : p.status === 'draft' ? 'draft' : 'hidden', entity: { title: p.name, image: p.images[0], subtitle: p.short } };
     }
     case 'collection': {
-      const c = src.collections.find((x) => x.id === key || x.slug === key);
+      const c = src.collections.find((x) => x.id === key) ?? bySlug(src.collections, key);
       if (!c) return none('missing');
       return { to: `/koleksioni/${c.slug}`, external: false, live: c.published, issue: c.published ? undefined : 'draft', entity: { title: c.title, image: c.image, subtitle: c.description } };
     }
     case 'category': {
-      const c = src.categories.find((x) => x.id === key || x.slug === key);
+      const c = src.categories.find((x) => x.id === key) ?? bySlug(src.categories, key);
       if (!c) return none('missing');
       return { to: `/produktet/${c.slug}`, external: false, live: true, entity: { title: c.name, image: c.image, subtitle: c.tagline } };
     }
@@ -105,7 +107,7 @@ export function resolveLink(item: Pick<MenuItem, 'type' | 'target'>, src: LinkSo
         return to ? { to, external: false, live: true } : { to: key, external: false, live: false, issue: 'empty' };
       }
       // a filtered sale listing keeps its filters; with nothing marked down it would be an empty page
-      if (SALE_FILTER.test(key.trim()) && !src.products.some((p) => p.status === 'active' && isOnSale(p))) return { to: key, external: false, live: false, issue: 'empty' };
+      if (SALE_FILTER.test(key.trim()) && !src.products.some((p) => inShop(p) && isOnSale(p))) return { to: key, external: false, live: false, issue: 'empty' };
       return { to: key, external: EXTERNAL.test(key), live: true };
     }
   }

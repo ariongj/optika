@@ -25,10 +25,31 @@ function mv_round2(float $n): float
 /** Most a shopper may order (maxOrderQty in src/lib/inventory.ts). */
 function mv_max_qty(array $p): int
 {
-    $stock = (int) ($p['stock'] ?? 0);
+    $stock = (int) mvp_sellable_stock($p);
     if (!($stock > 0 && $stock < MV_UNTRACKED)) return MV_UNTRACKED;
     $area = ($p['unit'] ?? '') === 'm2' && !empty($p['packSize']);
     return max(1, $area ? ((int) floor($stock / (float) $p['packSize']) ?: 1) : $stock);
+}
+
+/** Shown and sold in the web shop: active and published to the online channel (inShop in src/lib/inventory.ts). */
+function mv_in_shop(array $p): bool
+{
+    return ($p['status'] ?? '') === 'active' && in_array('online', (array) ($p['channels'] ?? ['online']), true);
+}
+
+/** The chosen option combination is switched off in the product editor (comboOff in src/lib/inventory.ts). */
+function mv_combo_off(array $p, array $options): bool
+{
+    foreach ((array) ($p['variants'] ?? []) as $v) {
+        if (!empty($v['enabled'])) continue;
+        $same = true;
+        foreach ((array) ($p['options'] ?? []) as $o) {
+            $id = (string) ($o['id'] ?? '');
+            if (!empty($o['values']) && (((array) ($v['values'] ?? []))[$id] ?? null) !== ($options[$id] ?? null)) $same = false;
+        }
+        if ($same) return true;
+    }
+    return false;
 }
 
 function mv_settings(): array
@@ -93,7 +114,7 @@ function mv_clean_items($items, array $byId): array
         if (!is_array($it)) mv_fail(422, 'items_invalid');
         $pid = mv_str($it['productId'] ?? '', 80);
         $p = $byId[$pid] ?? null;
-        if (!$p || ($p['status'] ?? '') !== 'active') mv_fail(409, 'product_unavailable', ['productId' => $pid]);
+        if (!$p || !mv_in_shop($p)) mv_fail(409, 'product_unavailable', ['productId' => $pid]);
         if (!empty($p['quoteOnly']) || ($p['template'] ?? '') === 'quote') mv_fail(409, 'product_unavailable', ['productId' => $pid]);
         $qty = $it['qty'] ?? 0;
         if (!is_int($qty) || $qty < 1 || $qty > MV_UNTRACKED) mv_fail(422, 'qty_invalid', ['productId' => $pid]);
@@ -102,6 +123,7 @@ function mv_clean_items($items, array $byId): array
             if (!is_string($k) || !is_string($v) || strlen($k) > 80 || strlen($v) > 200) mv_fail(422, 'options_invalid', ['productId' => $pid]);
             $opts[$k] = $v;
         }
+        if (mv_combo_off($p, $opts)) mv_fail(409, 'product_unavailable', ['productId' => $pid]);
         $out[] = ['key' => mv_str($it['key'] ?? $pid, 120) ?: $pid, 'productId' => $pid, 'qty' => $qty, 'options' => (object) $opts, 'installation' => !empty($it['installation'])];
     }
     return $out;
@@ -263,14 +285,15 @@ function mv_build_web_order(array $settings, array $totals, array $items, array 
         $stock = (int) ($p['stock'] ?? 0);
         $tracked = $stock < MV_UNTRACKED;
         if ($tracked) {
-            $t = min($qty, max(0, $stock));
+            // blocked units stay: what is beyond the sellable stock is made to order
+            $t = min($qty, (int) mvp_sellable_stock($p));
             $taken[$pid] = $t;
             if ($t) mv_append('movements', [
                 'id' => mv_uid('mv'), 'productId' => $pid, 'delta' => -$t, 'reason' => 'sale', 'at' => $at, 'by' => 'web', 'ref' => $order['number'],
             ], 'web', 500);
         }
         $p['sold'] = (int) ($p['sold'] ?? 0) + $qty;
-        if ($tracked) $p['stock'] = max(0, $stock - $qty);
+        if ($tracked) $p['stock'] = $stock - $t;
         mv_put('products', $pid, $p, 'web');
         $stockOut[] = ['id' => $pid, 'stock' => $p['stock'], 'sold' => $p['sold']];
     }

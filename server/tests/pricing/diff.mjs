@@ -129,10 +129,12 @@ function synthProducts(base, count) {
     if (chance(0.25)) p.options = [...(p.options ?? []), extraOption()];
     set(p, 'installation', structuredClone(pick(INSTALLS)));
     set(p, 'quoteOnly', chance(0.06) ? true : undefined);
+    if (p.quoteOnly && chance(0.5)) p.price = 0; // "price on request"
     set(p, 'tags', chance(0.1) ? undefined : sample([...allTags, ...TAG_EXTRA], int(0, 3)));
     set(p, 'vendor', pick([undefined, '', ...vendors.slice(0, 6), 'Đorđe Optik', 'ÇELIK', 'ﬁne frames']));
     p.badges = sample(['new', 'sale', 'bestseller', 'premium'], int(0, 2));
     set(p, 'stock', pick([undefined, 0, 3, 999, 12]));
+    set(p, 'unavailable', pick([undefined, undefined, 0, 1, 5]));
     p.status = pick(['active', 'active', 'active', 'draft', 'archived']);
     if (chance(0.3)) p.name = pick([{ me: 'Naočare Đ', sq: '', en: '' }, { me: '', sq: ' ', en: 'Frame Ç' }, { me: p.name.me, sq: 'Syze ëmbël', en: p.name.en }, { me: '', sq: '', en: '' }]);
     out.push(p);

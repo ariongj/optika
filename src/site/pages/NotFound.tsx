@@ -8,6 +8,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CategoryTiles } from '@/site/components/utility/CategoryTiles';
 import { defineDict, useDict } from '@/i18n';
 import { useCategories } from '@/store/hooks';
+import { bySlug } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -60,7 +61,7 @@ export default function NotFound() {
   usePageTitle(t('pageTitle'));
 
   // The "0" is a lens: a round, slightly blurred photo of the optical category that snaps into focus on hover
-  const lens = cats.find((c) => c.slug === 'syze-optike') ?? cats[0];
+  const lens = bySlug(cats, 'syze-optike') ?? cats[0];
 
   return (
     <>
