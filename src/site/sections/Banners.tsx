@@ -4,9 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { PlacementPosition } from '@/lib/types';
 import { objectPos, type PlacementX } from '@/lib/focal';
-import { Accent, Reveal } from '@/components/ui/misc';
+import { Accent } from '@/components/ui/misc';
 import { OfferCard } from '@/site/components/offers/parts';
-import { SectionHeading } from '@/site/components/SectionHeading';
 import { CtaLink } from '@/site/components/utility/Booking';
 import { defineDict, useDict, useL } from '@/i18n';
 import { useDb } from '@/store/db';
@@ -14,6 +13,7 @@ import { usePlacements } from '@/store/hooks';
 import { offerState } from '@/lib/offers';
 import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
+import { HomeHeading, SEC } from './parts';
 import { Shade } from './Shade';
 
 const T = defineDict({
@@ -90,16 +90,12 @@ export function HomeOffers() {
   const list = offers.filter((o) => o.placements.includes('home-block') && offerState(o, now) === 'active');
   if (!list.length) return null;
   return (
-    <section data-home-offers className="pb-24 sm:pb-28">
+    <section data-home-offers className={SEC}>
       <div className="container-x">
-        <Reveal>
-          <SectionHeading eyebrow={t('eyebrow')} title={t('title')} />
-        </Reveal>
-        <div className={cn('mt-10 grid gap-5', list.length > 1 && 'md:grid-cols-2', list.length > 2 && 'lg:grid-cols-3')}>
+        <HomeHeading eyebrow={t('eyebrow')} title={t('title')} />
+        <div className={cn('mt-6 grid gap-4 lg:mt-10 lg:gap-5', list.length > 1 && 'md:grid-cols-2', list.length > 2 && 'lg:grid-cols-3')}>
           {list.map((o) => (
-            <Reveal key={o.id} className="h-full">
-              <OfferCard offer={o} wide={list.length === 1} />
-            </Reveal>
+            <OfferCard key={o.id} offer={o} wide={list.length === 1} />
           ))}
         </div>
       </div>

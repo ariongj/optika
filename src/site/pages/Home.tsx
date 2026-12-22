@@ -5,6 +5,7 @@ import { useDb } from '@/store/db';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { HeroSection } from '@/site/sections/Hero';
 import { Banners, HomeOffers } from '@/site/sections/Banners';
+import { SEC } from '@/site/sections/parts';
 import { scrollMotion } from '@/lib/utils';
 import {
   BlogSection, CategoriesSection, CtaSection, FaqSection, FeaturedSection, InstagramSection, ProcessSection,
@@ -89,7 +90,7 @@ export default function Home() {
           <div data-section={s.id} className="scroll-mt-24">
             {renderSection(s, enabled[i - 1])}
           </div>
-          {i === bannersAt && <Banners position="home-banner" className="pb-24 sm:pb-28" />}
+          {i === bannersAt && <Banners position="home-banner" className={SEC} />}
           {i === offersAt && <HomeOffers />}
         </Fragment>
       ))}

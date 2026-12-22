@@ -13,6 +13,7 @@ import { common } from '@/i18n/common';
 import { usePlacements, useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 import { Shade } from './Shade';
+import './home.css';
 
 /** What a slide from "Slideshow & banners" has on top of the home page builder's own ones. */
 interface Slide extends HeroSlide {
@@ -89,7 +90,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       ref={ref}
       data-layout={layout}
       className={cn(
-        'relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
+        'hero-exit relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
         // (inset: under a solid header, see SiteLayout)
         layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-36px)]',
       )}
@@ -109,12 +110,13 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(i + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Images */}
+      {/* Images. They fall behind a little, and the frame closes in around them, as the visitor scrolls on (home.css). */}
+      <div className="hero-pics absolute inset-0 -z-20">
       {slides.map((sl, k) => {
         const portrait = sl.imageMobile || (moved(sl.focal) || moved(sl.focalMobile) ? null : portraitOf(sl.image));
         const at = { '--at': objectPos(sl.focal), '--at-m': objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
         return (
-          <div key={sl.id} className={cn('absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-out', k === i ? 'opacity-100' : 'opacity-0')} aria-hidden={k !== i}>
+          <div key={sl.id} className={cn('absolute inset-0 transition-opacity duration-[1400ms] ease-out', k === i ? 'opacity-100' : 'opacity-0')} aria-hidden={k !== i}>
             {seen.has(k) && sl.image && (
               <picture>
                 {portrait && <source media="(max-width: 767px)" srcSet={portrait} />}
@@ -132,6 +134,8 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
           </div>
         );
       })}
+      </div>
+      <div aria-hidden className="hero-frame" />
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
       <div className={cn('container-x flex h-full flex-col justify-end pt-28 sm:pt-32', count < 2 || !controls ? 'pb-24 sm:pb-28' : cn('pb-36 sm:pb-48', !s.center && layout !== 'layered' && 'lg:pb-36'), s.center && 'items-center text-center')}>
@@ -142,7 +146,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             initial="hidden"
             animate="show"
             exit="exit"
-            className={cn('max-w-3xl', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
+            className={cn('max-w-3xl lg:max-w-[min(56vw,1000px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
           >
             {l(s.eyebrow) && (
               <motion.div
@@ -155,7 +159,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
-              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[92px]')}
+              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
             >
               <Accent text={l(s.title)} accentClassName="text-brand-400!" />
             </motion.h1>
