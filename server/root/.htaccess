@@ -36,6 +36,11 @@ ErrorDocument 404 /404.html
   # CMS has the right title, preview and status for search engines at once, and the sitemap lists what is published.
   RewriteRule ^sitemap\.xml$ api/index.php?r=seo/sitemap [L]
   RewriteRule ^(produkt|produktet|koleksioni|oferta|faqe|keshilla)/([^/.]+)/?$ api/index.php?r=seo/page&p=$1/$2 [L]
+
+  # The CMS is one built page; its inner addresses (/admin/kupci, a reload or a bookmark) are the same page, not a 404.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^admin/[^.]+$ admin/index.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>

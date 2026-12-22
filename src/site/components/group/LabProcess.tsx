@@ -99,7 +99,7 @@ export function LabProcess({ id }: { id?: string }) {
                     <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
                       <Icon className="h-3.5 w-3.5 text-brand-600" /> {t(s.key)}
                     </div>
-                    <h3 className={cn('display mt-2.5 text-[28px] leading-[1.08] transition-colors duration-500 sm:text-[34px]', on ? 'text-ink' : 'text-ink lg:text-ink/40')}>{t(s.title)}</h3>
+                    <h3 className={cn('display mt-2.5 text-[28px] leading-[1.08] transition-colors duration-500 sm:text-[34px]', on ? 'text-ink' : 'text-ink lg:text-ink/55')}>{t(s.title)}</h3>
                     <p className="mt-3 max-w-lg text-[16px] leading-relaxed text-muted">{t(s.text)}</p>
                     <div className="mt-6 aspect-[16/10] overflow-hidden rounded-2xl bg-sand lg:hidden">
                       <Img src={s.image} small alt="" className="h-full w-full object-cover" />

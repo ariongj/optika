@@ -191,7 +191,7 @@ export function AllHeader({ products, categories, sale, onSale, params }: { prod
             maxPct > 0 && (
             <div className="hidden h-36 w-36 rotate-[-8deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-[0_24px_50px_-20px_var(--color-brand-700)] lg:grid">
               <div>
-                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-100">{t('upTo')}</div>
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em]">{t('upTo')}</div>
                 <div className="display text-[44px] leading-none">−{maxPct}%</div>
               </div>
             </div>
@@ -327,7 +327,7 @@ export function CategoryChips({
               >
                 <Percent className="h-4 w-4" />
                 {ts('sale')}
-                <span className={cn('text-[12px] font-semibold tabular-nums', sale ? 'text-white/70' : 'text-brand-600/70')}>{saleN}</span>
+                <span className={cn('text-[12px] font-semibold tabular-nums', sale ? 'text-white/70' : 'text-brand-700')}>{saleN}</span>
               </button>
             </>
           )}

@@ -70,6 +70,8 @@ if (is_dir($path)) {
     $path .= 'index.html';
 }
 $real = realpath($path);
+// the web root's rule for the inner addresses of the CMS
+if ($real === false && preg_match('#^/admin/[^.]+$#', $uri)) $real = realpath("$root/admin/index.html");
 if ($real === false || !is_file($real) || !str_starts_with(str_replace('\\', '/', $real), $root . '/')) {
     $status = 404;
     $real = "$root/404.html";
