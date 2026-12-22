@@ -25,6 +25,11 @@ let csrf = '';
 export function setCsrf(token: string) {
   csrf = token;
 }
+let renew: () => Promise<boolean> = async () => false;
+/** What to do when the server no longer knows the token (./session: ask for the current one of the same person). */
+export function onStaleToken(fn: () => Promise<boolean>) {
+  renew = fn;
+}
 
 export interface ApiOptions {
   method?: 'GET' | 'POST';
@@ -35,6 +40,8 @@ export interface ApiOptions {
   signal?: AbortSignal;
   /** HTTP cache mode: API answers are never stored, except the public snapshot (revalidated with its ETag) */
   cache?: RequestCache;
+  /** Second try with a renewed token (set by api() itself) */
+  again?: boolean;
 }
 
 /** Call the shop server. Resolves with the JSON answer; rejects with an ApiError. */
@@ -65,6 +72,8 @@ export async function api<T = Record<string, unknown>>(route: string, opts: ApiO
     const code = typeof data?.error === 'string' ? data.error : `http_${res.status}`;
     // the session ended (expired, revoked, signed out in another tab): the CMS shows the sign-in page
     if (res.status === 401 && code === 'signed_out') window.dispatchEvent(new CustomEvent('mv:signed-out'));
+    // signed in again in another tab: the same call once more, with that session's token
+    if (res.status === 403 && code === 'csrf' && !opts.again && (await renew())) return api<T>(route, { ...opts, again: true });
     throw new ApiError(res.status, code, data);
   }
   return data as T;

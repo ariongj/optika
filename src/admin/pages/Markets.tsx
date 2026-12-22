@@ -13,6 +13,7 @@ import { Checkbox, Input, Select } from '@/components/ui/Field';
 import { DecimalInput } from '@/admin/components/DecimalInput';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { money } from '@/lib/format';
@@ -315,6 +316,7 @@ export default function Markets() {
   const current = draft && draft.id === selected?.id ? draft : selected;
   const dirty = !!draft && !!selected && draft.id === selected.id && !same(draft, selected);
   useUnsavedGuard(dirty);
+  useFollowStored(selected, draft ?? selected, (d) => draft && setDraft(d ?? null));
 
   const patch = (p: Partial<MarketX>) => current && setDraft({ ...current, ...p });
 

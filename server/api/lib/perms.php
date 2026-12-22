@@ -24,6 +24,7 @@ function mv_can(string $role, string $module, string $action = 'view'): bool
 /**
  * Every collection the CMS stores, with the id field, the CMS module that owns it, and (for some) fields another
  * module may change as a side effect of its own work — e.g. an order lowers a product's stock, a used code counts up.
+ * 'view' names further modules whose screens read the collection (see mv_reads).
  */
 function mv_collections(): array
 {
@@ -39,14 +40,14 @@ function mv_collections(): array
         'projects' => ['id' => 'id', 'module' => 'content'],
         'media' => ['id' => 'id', 'module' => 'content', 'also' => ['products', 'onlineStore', 'offers', 'collections']],
         'collections' => ['id' => 'id', 'module' => 'collections'],
-        'discounts' => ['id' => 'id', 'module' => 'discounts', 'side' => [[['uses'], ['orders', 'drafts']]]],
-        'offers' => ['id' => 'id', 'module' => 'offers', 'side' => [[['metrics'], ['orders', 'drafts']]]],
+        'discounts' => ['id' => 'id', 'module' => 'discounts', 'side' => [[['uses'], ['orders', 'drafts']]], 'view' => ['offers', 'analytics']],
+        'offers' => ['id' => 'id', 'module' => 'offers', 'side' => [[['metrics'], ['orders', 'drafts']]], 'view' => ['discounts', 'analytics']],
         'placements' => ['id' => 'id', 'module' => 'offers', 'also' => ['onlineStore']],
         'staff' => ['id' => 'id', 'module' => 'staff'],
         'services' => ['id' => 'id', 'module' => 'appointments'],
         'bookings' => ['id' => 'id', 'module' => 'appointments'],
-        'segments' => ['id' => 'id', 'module' => 'segments'],
-        'purchaseOrders' => ['id' => 'id', 'module' => 'purchasing'],
+        'segments' => ['id' => 'id', 'module' => 'segments', 'view' => ['customers', 'discounts', 'offers', 'drafts']],
+        'purchaseOrders' => ['id' => 'id', 'module' => 'purchasing', 'view' => ['inventory']],
         'drafts' => ['id' => 'id', 'module' => 'drafts'],
         'returns' => ['id' => 'id', 'module' => 'returns'],
         'quotes' => ['id' => 'id', 'module' => 'quotes'],
@@ -54,7 +55,7 @@ function mv_collections(): array
         'contentModels' => ['id' => 'id', 'module' => 'content'],
         // append-only logs: any signed-in staff member adds entries; nobody edits or deletes them
         'audit' => ['id' => 'id', 'module' => '', 'append' => 300],
-        'movements' => ['id' => 'id', 'module' => '', 'append' => 500],
+        'movements' => ['id' => 'id', 'module' => '', 'append' => 500, 'view' => ['inventory', 'purchasing']],
         // CRM profiles (tags, notes, consent) and customers added by staff
         'crm_profiles' => ['id' => '', 'module' => 'customers', 'map' => true],
         'crm_manual' => ['id' => 'key', 'module' => 'customers'],
@@ -75,6 +76,31 @@ function mv_singles(): array
         'crm_dismissed' => 'customers',
     ];
 }
+
+/**
+ * What this role may read of $col: 'all'; 'copy' = a reduced copy (orders for the customer screen and the reports, or
+ * what every visitor gets of a public collection); '' = nothing. Whoever may change a field reads the whole document.
+ */
+function mv_reads(string $role, string $col): string
+{
+    $c = mv_collections()[$col] ?? null;
+    if ($role === 'owner' || $col === 'audit') return 'all'; // the log is filtered entry by entry (MV_AUDIT_MODULES)
+    if (!$c) return '';
+    foreach (array_merge([$c['module']], $c['also'] ?? [], $c['view'] ?? [], ...array_column($c['side'] ?? [], 1)) as $m) {
+        if ($m !== '' && mv_can($role, $m)) return 'all';
+    }
+    if ($col === 'orders') return mv_can($role, 'customers') || mv_can($role, 'analytics') ? 'copy' : '';
+    return isset(mv_public_index()[$col]) ? 'copy' : '';
+}
+
+/** The module an entry of the activity log belongs to: only its readers get the entry (anything else: settings). */
+const MV_AUDIT_MODULES = [
+    'product' => 'products', 'order' => 'orders', 'discount' => 'discounts', 'offer' => 'offers', 'placement' => 'offers',
+    'collection' => 'collections', 'home' => 'onlineStore', 'draft' => 'drafts', 'return' => 'returns',
+    'purchaseOrder' => 'purchasing', 'inventory' => 'inventory', 'inquiry' => 'contacts', 'quote' => 'quotes',
+    'booking' => 'appointments', 'staff' => 'staff', 'page' => 'content', 'post' => 'content', 'menu' => 'onlineStore',
+    'segment' => 'segments', 'customer' => 'customers',
+];
 
 /** Settings are shared by several CMS screens: each top-level key belongs to the module whose screen edits it. */
 const MV_SETTINGS_KEYS = [
@@ -108,6 +134,32 @@ function mv_single_problem(string $role, string $key, $old, $new): string
 /** Statuses that make something live on the site: changing into one of them needs 'publish'. */
 const MV_LIVE_STATUSES = ['active', 'published', 'scheduled', 'live'];
 
+/** Money given back on an order, in any of the places it is written. */
+function mv_refund_of(?array $order): string
+{
+    $p = $order['payment'] ?? [];
+    return mv_json([(float) ($p['refunded'] ?? 0), ($p['status'] ?? '') === 'refunded', $order['refunds'] ?? []]);
+}
+
+/** Refunding, cancelling and archiving have their own right on screen (can(…, 'refund')): the same ones here. */
+function mv_step_problem(string $role, string $col, ?array $old, array $new): string
+{
+    $was = (string) ($old['status'] ?? '');
+    $is = (string) ($new['status'] ?? '');
+    $need = [];
+    if (in_array($col, ['orders', 'bookings'], true) && $is === 'cancelled' && $was !== $is) {
+        $need[] = [$col === 'orders' ? 'orders' : 'appointments', 'cancel'];
+    } elseif ($col === 'orders' && mv_refund_of($old) !== mv_refund_of($new)) {
+        // cancelling a paid order gives its money back by itself: that is part of the right to cancel
+        $need[] = ['orders', 'refund'];
+    }
+    if ($col === 'orders' && ($old['archivedAt'] ?? null) !== ($new['archivedAt'] ?? null)) $need[] = ['orders', 'archive'];
+    if ($col === 'returns' && $is === 'refunded' && $was !== $is) $need[] = ['returns', 'refund'];
+    if ($col === 'products' && ($is === 'archived') !== ($was === 'archived')) $need[] = ['products', 'archive'];
+    foreach ($need as [$module, $action]) if (!mv_can($role, $module, $action)) return 'forbidden';
+    return '';
+}
+
 /**
  * Does this write change what visitors see, in a list whose entries have no status? A lookbook story or a menu is on the
  * site as soon as it is saved; a collection's details may be edited by its team, but not switched on or off.
@@ -132,8 +184,10 @@ function mv_write_problem(string $role, string $col, ?array $old, ?array $new): 
     $c = mv_collections()[$col] ?? null;
     if (!$c) return 'unknown_collection';
     if (isset($c['append'])) return $old === null && $new !== null ? '' : 'append_only';
-    $modules = array_merge([$c['module']], $c['also'] ?? []);
+    if ($new !== null && ($step = mv_step_problem($role, $col, $old, $new)) !== '') return $step;
     $action = $new === null ? 'delete' : 'edit';
+    // deleting is the owning module's right alone (who may delete a draft order may not delete an order)
+    $modules = $new === null ? [$c['module']] : array_merge([$c['module']], $c['also'] ?? []);
     foreach ($modules as $m) {
         if (!mv_can($role, $m, $action)) continue;
         // making something live (draft → active / published) needs 'publish' in the owning module

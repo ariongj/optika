@@ -149,7 +149,7 @@ export default function ContentEditor() {
   }, [sections, issues]);
   const enabledCount = sections.filter((s) => s.enabled).length;
   const activeBar = bar.filter((b) => b.state === 'active').length;
-  const staffName = useCallback((id: string) => staff.find((m) => m.id === id)?.name ?? (id === 'web' ? 'Web' : 'Admin'), [staff]);
+  const staffName = useCallback((id: string) => staff.find((m) => m.id === id)?.name ?? (id === 'web' ? 'Web' : /^(admin$|st[-_])/.test(id) ? 'Admin' : id), [staff]);
 
   const fixed = isFixedId(selectedId) ? selectedId : null;
   const current = selectedId && !fixed ? sections.find((s) => s.id === selectedId) : undefined;

@@ -8,6 +8,7 @@ import { Lock } from 'lucide-react';
 import { PageHeader, SaveBar } from '@/admin/components/kit';
 import { defineDict, useDict, useL } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { mergeEdits, useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
 import { can, ROLE_META } from '@/lib/permissions';
@@ -76,14 +77,11 @@ export default function SettingsPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
 
-  // Saved settings changed elsewhere (another tab, import, reset) and nothing is being edited → follow them.
+  // Saved settings changed elsewhere (another tab, import, reset): follow them, keeping what is being edited.
+  useFollowStored(base, draft, setDraft);
   const dirty = !same(draft, base);
   // the sections share this one draft: moving between them keeps it, only leaving Settings asks
   useUnsavedGuard(dirty, inSettings);
-  useEffect(() => {
-    if (!dirty) setDraft(base);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base]);
 
   const set: SetX = useCallback((key, value) => setDraft((d) => ({ ...d, [key]: value })), []);
   const setExt: SetExt = useCallback((key, value) => setDraft((d) => ({ ...d, ext: { ...d.ext, [key]: value } })), []);
@@ -101,10 +99,10 @@ export default function SettingsPage() {
     }
     setSaving(true);
     await new Promise((r) => setTimeout(r, 300));
-    updateSettings(draft as unknown as Partial<Settings>);
+    updateSettings(mergeEdits(base, draft, withExt(useDb.getState().settings)) as unknown as Partial<Settings>);
     setSaving(false);
     toast.success(ta('saved'));
-  }, [draft, readOnly, t, ta, tp, updateSettings]);
+  }, [base, draft, readOnly, t, ta, tp, updateSettings]);
 
   const discard = useCallback(() => {
     setDraft(base);

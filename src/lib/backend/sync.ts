@@ -8,11 +8,13 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
 import type { Db } from '@/lib/types';
+import { defineDict } from '@/i18n';
 import { DATA_KEYS, useDb } from '@/store/db';
 import { useCustomerStore, type CustomerProfile, type ManualCustomer } from '@/admin/components/customers/store';
 import { useUi } from '@/store/ui';
 import { api, ApiError, isTransient } from './api';
 import { useBackend } from './mode';
+import { renewSession, useSession } from './session';
 
 /* ------------------------------------------------------------------ */
 /* What is synced                                                      */
@@ -79,6 +81,44 @@ export interface SyncStatus {
 }
 export const useSyncStatus = create<SyncStatus>(() => ({ state: 'idle', pending: 0, savedAt: null }));
 const status = (patch: Partial<SyncStatus>) => useSyncStatus.setState({ pending: queue.size + inflight.size, ...patch });
+
+const T = defineDict({
+  me: {
+    clash: 'Neko drugi je u isto vreme promenio isto mesto — sačuvana je vaša verzija.',
+    failed: 'Izmene još nisu sačuvane na serveru. Pokušaćemo ponovo — ne zatvarajte ovu stranicu.',
+    refused: 'Jedna izmena nije sačuvana.',
+    forbidden: 'Vaša uloga ne sme ovo da menja. Vraćena je sačuvana verzija.',
+    publish_needed: 'Objavljivanje može samo uloga koja sme da objavljuje. Vraćena je sačuvana verzija.',
+    last_owner: 'Prodavnica mora da ima bar jednog vlasnika.',
+    too_large: 'Preveliko za čuvanje. Slike otpremite u Fajlove, ne lepite ih u tekst.',
+    unknown_collection: 'Ova vrsta podataka ne može da se sačuva.',
+    invalid: 'Nije sačuvano: podaci nisu ispravni.',
+  },
+  sq: {
+    clash: 'Dikush tjetër e ndryshoi të njëjtin vend në të njëjtën kohë — u ruajt versioni juaj.',
+    failed: 'Ndryshimet nuk janë ruajtur ende në server. Do të provojmë përsëri — mos e mbyllni këtë faqe.',
+    refused: 'Një ndryshim nuk u ruajt.',
+    forbidden: 'Roli juaj nuk mund ta ndryshojë këtë. U kthye versioni i ruajtur.',
+    publish_needed: 'Publikimin mund ta bëjë vetëm një rol që ka të drejtë të publikojë. U kthye versioni i ruajtur.',
+    last_owner: 'Dyqani duhet të ketë të paktën një pronar.',
+    too_large: 'Shumë e madhe për t’u ruajtur. Fotot ngarkojini te Skedarët, mos i ngjisni në tekst.',
+    unknown_collection: 'Ky lloj të dhënash nuk mund të ruhet.',
+    invalid: 'Nuk u ruajt: të dhënat nuk janë të sakta.',
+  },
+  en: {
+    clash: 'Someone else changed the same place at the same time — your version was kept.',
+    failed: 'Your changes are not saved on the server yet. We will try again — keep this page open.',
+    refused: 'A change was not saved.',
+    forbidden: 'Your role may not change this. The saved version is back.',
+    publish_needed: 'Publishing needs a role that may publish. The saved version is back.',
+    last_owner: 'The shop must keep at least one owner.',
+    too_large: 'Too large to save. Upload pictures to Files instead of pasting them into the text.',
+    unknown_collection: 'This kind of data cannot be saved.',
+    invalid: 'Not saved: the data is not valid.',
+  },
+});
+/** This file's messages, in the CMS language. */
+const say = (k: keyof typeof T.en) => T[useUi.getState().adminLang][k];
 
 /* ------------------------------------------------------------------ */
 /* Store ⇄ documents                                                   */
@@ -335,18 +375,13 @@ function schedule(delay = 450) {
   timer = window.setTimeout(() => void flush(), Math.max(delay, retryAt - Date.now()));
 }
 
-const REASON: Record<string, string> = {
-  forbidden: 'Your role may not change this.',
-  publish_needed: 'Publishing needs a role that may publish.',
-  last_owner: 'The shop must keep an owner.',
-  too_large: 'Too large to save (pictures should be uploaded, not pasted).',
-  unknown_collection: 'This kind of data cannot be saved.',
-  invalid: 'Not saved: the data was not valid.',
-};
+/** The server's reasons for refusing a change (each has its text above). */
+const REASONS = ['forbidden', 'publish_needed', 'last_owner', 'too_large', 'unknown_collection', 'invalid'] as const;
 
 /** Send what is waiting (in batches) and apply the answers. */
 export async function flush(): Promise<void> {
-  if (sending || !queue.size) return;
+  // while the sign-in form covers the page the edits wait here (they go out when the same person is back)
+  if (sending || !queue.size || useSession.getState().ended) return;
   sending = true;
   window.clearTimeout(timer);
   const batch = [...queue.values()].slice(0, 150);
@@ -379,16 +414,17 @@ export async function flush(): Promise<void> {
         else setBase(op.col, op.id, r.rev ?? bases.get(k)?.rev ?? 0, op.pos ?? bases.get(k)?.pos ?? 0, op.data);
         final.push(op);
       } else if (r.status === 'merged') {
-        if (newer) setBase(op.col, op.id, r.rev ?? 0, op.pos ?? bases.get(k)?.pos ?? 0, r.data ?? null);
-        else fromServer.push({ col: op.col, id: op.id, rev: r.rev ?? 0, pos: op.pos, data: r.data ?? null });
-        final.push({ ...op, data: r.data ?? null });
-        if (r.clash?.length) toast.message('Someone else changed the same item at the same time — your version was kept.', { id: 'mv-clash' });
+        const data = r.data === undefined ? op.data : r.data; // left out: stored as it was sent
+        if (newer) setBase(op.col, op.id, r.rev ?? 0, op.pos ?? bases.get(k)?.pos ?? 0, data);
+        else fromServer.push({ col: op.col, id: op.id, rev: r.rev ?? 0, pos: op.pos, data });
+        final.push({ ...op, data });
+        if (r.clash?.length) toast.message(say('clash'), { id: 'mv-clash' });
       } else {
         // refused: back to the server's version (a newer local edit of it is dropped too)
         queue.delete(k);
         fromServer.push({ col: op.col, id: op.id, rev: r.rev ?? 0, data: r.data ?? null });
         final.push({ col: op.col, id: op.id, data: r.data ?? null });
-        refused.push(REASON[r.reason ?? ''] ?? 'A change was not saved.');
+        refused.push(say(REASONS.find((x) => x === r.reason) ?? 'refused'));
       }
     });
     applyDocs(fromServer);
@@ -403,14 +439,13 @@ export async function flush(): Promise<void> {
       if (!queue.has(k)) queue.set(k, op);
     }
     if (err instanceof ApiError && err.status === 401) status({ state: 'error' });
-    else if (isTransient(err)) {
+    else {
+      const first = !backoff;
       backoff = Math.min(60_000, backoff ? backoff * 2 : 2000);
       retryAt = Date.now() + backoff;
       again = backoff;
-      status({ state: 'offline' });
-    } else {
-      status({ state: 'error' });
-      toast.error('Changes could not be saved.', { id: 'mv-sync-error' });
+      status({ state: isTransient(err) ? 'offline' : 'error' });
+      if (!isTransient(err) && first) toast.error(say('failed'), { id: 'mv-sync-error' });
     }
   } finally {
     sending = false;
@@ -431,10 +466,17 @@ let pullBusy = false;
 /** Fetch documents changed on the server since the last look. */
 export async function pull(): Promise<void> {
   if (pullBusy || !started) return;
+  // the session ended here: has the same person signed in again in another tab?
+  if (useSession.getState().ended) return void renewSession();
   pullBusy = true;
   try {
     for (let page = 0; page < 20; page++) {
-      const r = await api<{ rev: number; more: boolean; docs: ChangeDoc[] }>(`admin/changes?since=${cursor}`);
+      const r = await api<{ user?: string; rev: number; more: boolean; docs: ChangeDoc[] }>(`admin/changes?since=${cursor}`);
+      // another account signed in in this browser: its data does not belong on this person's page
+      if (r.user && r.user !== useSession.getState().user?.id) {
+        window.dispatchEvent(new CustomEvent('mv:signed-out'));
+        break;
+      }
       const docs = r.docs
         .filter(([col, id, rev]) => {
           const k = key(col, id);
@@ -482,6 +524,10 @@ export async function startStaffData(): Promise<void> {
   started = true;
   useDb.subscribe(onDbChange);
   useCustomerStore.subscribe(onCrmChange);
+  // signed in again over the open page: send what was waiting, then see what others changed
+  useSession.subscribe((s, prev) => {
+    if (prev.ended && !s.ended && s.status === 'in') void flush().then(pull);
+  });
   polling = window.setInterval(() => {
     if (document.visibilityState === 'visible') void pull();
   }, 15_000);

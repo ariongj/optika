@@ -18,6 +18,9 @@ export const AU = defineDict({
     forgot: 'Zaboravili ste lozinku? Vlasnik prodavnice može da vam pošalje novi link iz Konfiguracija → Pristup.',
     backToSite: 'Nazad na sajt',
     checking: 'Provera prijave…',
+    endedTitle: 'Prijavite se ponovo',
+    endedText: 'Vaša prijava više ne važi. Stranica na kojoj ste radili ostala je otvorena sa svim što ste upisali: posle prijave nastavljate gde ste stali.',
+    endedOther: 'Ako se prijavi neko drugi, stranica se učitava iznova i nesačuvane izmene se gube.',
 
     setupTitle: 'Napravite nalog vlasnika',
     setupText: 'Ovo je prvi korak. Kod za podešavanje je u fajlu SETUP-CODE.txt u privatnom folderu sa podacima na hostingu (pored public_html, ne u njemu).',
@@ -100,6 +103,9 @@ export const AU = defineDict({
     forgot: 'Keni harruar fjalëkalimin? Pronari i dyqanit mund t’ju dërgojë një lidhje të re nga Konfigurimet → Qasja.',
     backToSite: 'Kthehu te faqja',
     checking: 'Po kontrollohet hyrja…',
+    endedTitle: 'Hyni përsëri',
+    endedText: 'Hyrja juaj nuk vlen më. Faqja ku po punonit mbeti e hapur me gjithçka që keni shkruar: pas hyrjes vazhdoni aty ku e latë.',
+    endedOther: 'Nëse hyn dikush tjetër, faqja ngarkohet nga e para dhe ndryshimet e paruajtura humbin.',
 
     setupTitle: 'Krijoni llogarinë e pronarit',
     setupText: 'Ky është hapi i parë. Kodi i konfigurimit gjendet në skedarin SETUP-CODE.txt në dosjen private të të dhënave në hosting (pranë public_html, jo brenda saj).',
@@ -182,6 +188,9 @@ export const AU = defineDict({
     forgot: 'Forgot your password? The shop owner can send you a new link from Settings → Access.',
     backToSite: 'Back to the site',
     checking: 'Checking sign-in…',
+    endedTitle: 'Sign in again',
+    endedText: 'Your sign-in is no longer valid. The page you were working on is still open with everything you typed: after signing in you carry on where you left off.',
+    endedOther: 'If someone else signs in, the page loads afresh and unsaved changes are lost.',
 
     setupTitle: 'Create the owner account',
     setupText: 'This is the first step. The set-up code is in the file SETUP-CODE.txt in the private data folder on the hosting (next to public_html, not inside it).',
