@@ -1,30 +1,8 @@
-import { forwardRef, useEffect, useState, type ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { useDict } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { bk } from './dict';
-
-/** Current time, refreshed every minute — slots expire while the page is open. */
-export function useNow(stepMs = 60_000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), stepMs);
-    return () => window.clearInterval(id);
-  }, [stepMs]);
-  return now;
-}
-
-/** Smooth-scroll a step into view unless it's already comfortably on screen. */
-export function reveal(el: HTMLElement | null) {
-  if (!el) return;
-  requestAnimationFrame(() => {
-    const r = el.getBoundingClientRect();
-    if (r.top < 70 || r.top > window.innerHeight * 0.55) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
-  });
-}
 
 /** Numbered step card of the booking flow. */
 export const StepCard = forwardRef<
@@ -73,5 +51,5 @@ export function Meta({ icon, children, className }: { icon: ReactNode; children:
   );
 }
 
-/** Capitalise the first letter ("e hënë 13 tetor" → "E hënë 13 tetor"). */
-export const cap = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
+// (moved to look/time.ts, where the whole site finds them)
+export { cap, reveal, useNow } from '@/site/look/time';

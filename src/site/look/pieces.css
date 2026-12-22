@@ -1,0 +1,351 @@
+/* The shared pieces of the pages: words, bands, openings, round window, focus. In the components layer, so that a page can
+   still set a single thing with a utility class. */
+@layer components {
+  /* ---- Title: fitted by its longest word (--n letters), never cut, never hyphenated ---- */
+  .lk-title {
+    --max: 84px;
+    font-family: var(--font-sans);
+    font-size: min(var(--max), calc((100vw - 32px) / (var(--n, 8) * 0.64)));
+    font-weight: var(--heading-weight, 800);
+    line-height: 0.98;
+    letter-spacing: var(--heading-tracking, -0.04em);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+  .lk-title[data-size='h2'] {
+    --max: var(--lk-h2);
+    line-height: 1.02;
+  }
+  .lk-title[data-size='h3'] {
+    --max: var(--lk-h3);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .lk-title em {
+    font-style: normal;
+  }
+  @media (min-width: 1024px) {
+    .lk-title {
+      --max: clamp(84px, 9.6vw, 200px);
+    }
+  }
+
+  /* ---- Lead: one line under the opening words ---- */
+  .lk-lead {
+    max-width: 38ch;
+    font-size: clamp(18px, 4.9vw, 20px);
+    font-weight: 500;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (min-width: 1024px) {
+    .lk-lead {
+      font-size: 22px;
+    }
+  }
+
+  /* ---- Grounds. The gold of dark grounds and of light ones is chosen by .bg-ink/.on-dark in app.css ---- */
+  .lk-ground {
+    color: var(--lk-text);
+    background: var(--lk-white);
+    font-size: var(--lk-body);
+  }
+  .lk-ground[data-ground='soft'] {
+    background: var(--lk-soft);
+  }
+  .lk-ground[data-ground='grey'] {
+    background: var(--lk-paper);
+  }
+  .lk-ground[data-ground='dark'] {
+    background: var(--lk-black);
+    color: var(--lk-on-dark);
+  }
+  .lk-ground .lk-title {
+    color: var(--lk-ink);
+  }
+  .lk-ground[data-ground='dark'] .lk-title {
+    color: var(--lk-white);
+  }
+  /* the CMS's *accent*: gold on dark, plain on light */
+  .lk-ground[data-ground='dark'] .lk-title em {
+    color: var(--lk-gold);
+  }
+  .lk-band {
+    position: relative;
+    padding-block: var(--lk-section);
+  }
+
+  /* ---- Openings ---- */
+  .lk-opening {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+  }
+  /* what stands in them keeps clear of the header, which lies over them */
+  .lk-opening > .lk-opening-in {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding-top: calc(var(--head) + 24px);
+  }
+  .lk-opening-words {
+    display: grid;
+    gap: 20px;
+    padding-block: 0 28px;
+  }
+  .lk-crumbs {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: auto 0;
+    padding-bottom: 8px;
+    font-size: 14px;
+    color: var(--lk-quiet);
+  }
+  [data-ground='dark'] > .lk-opening-in > .lk-crumbs,
+  .lk-crumbs[data-ground='dark'] {
+    color: var(--lk-quiet-dark);
+  }
+  .lk-crumbs ol {
+    display: flex;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .lk-crumbs li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .lk-crumbs li:last-child {
+    flex: 0 1 auto;
+  }
+  .lk-crumbs li:not(:last-child) {
+    flex: none;
+  }
+  .lk-crumbs li + li::before {
+    content: '/';
+    margin-inline: 10px;
+    opacity: 0.6;
+  }
+  .lk-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: 4px;
+  }
+  .lk-crumbs a:hover {
+    text-decoration: underline;
+  }
+  .lk-crumbs [aria-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Cover: one photo to the edges */
+  .lk-cover {
+    min-height: max(calc(100svh - var(--line)), 520px);
+    background: var(--lk-black);
+    color: var(--lk-white);
+  }
+  .lk-cover .lk-opening-words {
+    margin-top: auto;
+  }
+  .lk-cover .lk-crumbs {
+    margin-top: 0;
+    /* the black bar lies over the foot of the first screen */
+    margin-bottom: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
+  }
+  .lk-cover-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .lk-cover-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--at-m, 50% 35%);
+  }
+  .lk-cover-photo::after {
+    content: '';
+    position: absolute;
+    inset: 30% 0 0;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.62) 52%, rgb(13 13 13 / 0.86));
+  }
+  @media (min-width: 1024px) {
+    .lk-cover {
+      min-height: max(88svh, 620px);
+    }
+    .lk-cover .lk-crumbs {
+      margin-bottom: 8px;
+    }
+    .lk-cover-photo img {
+      object-position: var(--at, 50% 35%);
+    }
+    .lk-cover-photo::after {
+      inset: 0;
+      background: linear-gradient(80deg, rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.5) 38%, rgb(13 13 13 / 0) 68%);
+    }
+  }
+
+  /* Words: only words; the content starts right below */
+  .lk-words > .lk-opening-in {
+    padding-top: calc(var(--head) + clamp(20px, 5svh, 48px));
+  }
+  .lk-words > .lk-opening-in > .lk-crumbs {
+    margin-top: 0;
+  }
+
+  /* Stage: a figure on black, words above or below it */
+  .lk-stage {
+    min-height: max(92svh, 560px);
+  }
+  .lk-stage-figure {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 220px;
+  }
+  .lk-stage .lk-crumbs {
+    margin-top: 0;
+  }
+
+  /* Scene: a picture over the whole screen with a control on it */
+  .lk-scene {
+    min-height: max(86svh, 540px);
+    background: var(--lk-black);
+    color: var(--lk-white);
+  }
+  .lk-scene-picture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .lk-scene .lk-opening-words {
+    pointer-events: none;
+  }
+  .lk-scene .lk-crumbs {
+    margin-top: auto;
+  }
+  .lk-scene-control {
+    margin-top: auto;
+  }
+  .lk-scene-control + .lk-crumbs {
+    margin-top: 0;
+  }
+
+  /* Beside: a figure that stays while the content next to it scrolls */
+  .lk-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lk-beside-figure {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - 96px);
+    width: 100%;
+    overflow: clip;
+  }
+  .lk-beside-content {
+    padding: 28px var(--lk-gutter) var(--lk-section);
+  }
+  @media (min-width: 1024px) {
+    .lk-beside {
+      grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+      align-items: start;
+    }
+    .lk-beside-figure {
+      position: sticky;
+      top: 0;
+      aspect-ratio: auto;
+      height: 100svh;
+      max-height: none;
+    }
+    .lk-beside[data-under='false'] .lk-beside-figure {
+      top: var(--head);
+      height: calc(100svh - var(--head));
+    }
+    .lk-beside-content {
+      padding: calc(var(--head) + 40px) var(--lk-gutter) var(--lk-section) 48px;
+    }
+    .lk-beside[data-under='false'] .lk-beside-content {
+      padding-top: 40px;
+    }
+  }
+
+  /* ---- A round window ---- */
+  .lk-lens {
+    position: relative;
+    width: var(--size, 220px);
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lk-lens > * {
+    position: absolute;
+  }
+  .lk-lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.6),
+      inset 10px 14px 32px -18px rgb(255 255 255 / 0.6);
+  }
+
+  /* ---- Focus: the same thing twice, blurred and sharp; only the opacity of the sharp one changes ---- */
+  .lk-focus {
+    position: relative;
+  }
+  .lk-focus-blur {
+    filter: blur(var(--blur, 18px));
+  }
+  .lk-focus > .lk-focus-blur {
+    position: absolute;
+    inset: 0;
+  }
+  .lk-focus-sharp {
+    opacity: 0;
+    transition: opacity var(--lk-clear) var(--lk-ease);
+  }
+  .lk-focus[data-clear] > .lk-focus-sharp {
+    opacity: 1;
+  }
+  .lk-focus > .lk-focus-blur {
+    transition: opacity var(--lk-clear) var(--lk-ease);
+  }
+  .lk-focus[data-clear] > .lk-focus-blur {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lk-focus > * {
+      transition: none !important;
+    }
+  }
+
+  /* ---- The second action: an underlined word with an arrow ---- */
+  .lk-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .lk-more > svg {
+    width: 20px;
+    height: 20px;
+    transition: transform var(--lk-fast) var(--lk-ease);
+  }
+  .lk-more:hover > svg {
+    transform: translateX(4px);
+  }
+}

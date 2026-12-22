@@ -187,7 +187,7 @@ function Root() {
       </Suspense>
       {/* Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
           Shop: bottom right, and at the top while the bag is open, whose buttons are at the bottom right. */}
-      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : undefined} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : { bottom: 'var(--toast-bottom)' }} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : { bottom: 'var(--toast-bottom)' }} richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </>
   );
 }

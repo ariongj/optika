@@ -5,32 +5,19 @@ import { WhatsAppIcon } from '@/components/brand/Social';
 import { useDict, useL, useLang } from '@/i18n';
 import { useSettings } from '@/store/hooks';
 import { date, waDigits } from '@/lib/format';
-import type { Lang, Service } from '@/lib/types';
+import type { Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { addDays, dayKey, fromMin, sameClock, startOfDay, wallDate } from '@/admin/components/appointments/dates';
+import { addDays, dayKey, fromMin, sameClock, startOfDay } from '@/admin/components/appointments/dates';
 import type { DaySlot } from '@/admin/components/appointments/rules';
 import { telHref } from '@/site/components/content/posts';
 import { SERVICE_IMAGE, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
 import { bk } from './dict';
-import { Meta, cap } from './parts';
+import { longDay, midDay, shortDay } from '@/site/look/time';
+import { Meta } from './parts';
 import { useServicePrice } from './price';
 
-type T = ReturnType<typeof useDict<typeof bk.me>>;
-
-/** "Sot" / "Nesër" / "Hën 13 tet" */
-export function shortDay(d: Date | string, now: number, lang: Lang, t: T) {
-  const k = dayKey(d);
-  if (k === dayKey(now)) return t('today');
-  if (k === dayKey(addDays(startOfDay(now), 1))) return t('tomorrow');
-  return date(wallDate(d), lang, { weekday: 'short', day: 'numeric', month: 'short' });
-}
-
-/** "E hënë 13 tetor" */
-/** "e hënë 13 tetor" — inside a sentence */
-export const midDay = (d: Date | string, lang: Lang) => date(wallDate(d), lang, { weekday: 'long', day: 'numeric', month: 'long' });
-
-/** "E hënë 13 tetor" — standalone */
-export const longDay = (d: Date | string, lang: Lang) => cap(midDay(d, lang));
+// (moved to look/time.ts, where the whole site finds them)
+export { longDay, midDay, shortDay };
 
 const focusRing = 'has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25';
 

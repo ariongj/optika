@@ -1,0 +1,65 @@
+/* The look of the shop (tools/e2e/walk/look/plan.md, section 3). Loaded by SiteLayout only. The sheet also reaches the CMS,
+   which shares the program: every rule here hangs on a class that only the shop has (.look, .lk-…), so the CMS stays as it is. */
+@layer theme, base, components, utilities;
+@import './tokens.css';
+@import './frame.css';
+@import './pieces.css';
+
+:root {
+  /* Online Store → Theme → colour: the golds of the look follow the colour of the shop, for dark and for light grounds */
+  --lk-gold: var(--color-brand-400, #d4af37);
+  --lk-gold-deep: var(--color-brand-600, #a67c00);
+  --lk-gold-text: var(--color-brand-700, #8a6700);
+  /* the height of the header, and of the announcement line above it (0 where the CMS announces nothing) */
+  --head: 60px;
+  --line: 32px;
+  /* where messages come up: above the black bar */
+  --toast-bottom: calc(var(--lk-dock) + 24px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  :root {
+    --head: 76px;
+    --toast-bottom: 24px;
+  }
+}
+
+/* From edge to edge with the same margin everywhere; on very wide screens the content stays within 1680 px. */
+.lk-wrap {
+  width: 100%;
+  padding-inline: max(var(--lk-gutter), calc((100% - 1680px) / 2));
+}
+
+/* Large or small screens only: the black bar and the round window have their widths, the header its own. */
+@media (min-width: 1024px) {
+  .lk-small {
+    display: none !important;
+  }
+}
+@media (max-width: 1023.98px) {
+  .lk-large {
+    display: none !important;
+  }
+}
+
+.lk-ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* ---- Rules of the look that reach the pages which still have their former build ---- */
+/* one weight in a headline: its accent is told apart by the colour on dark grounds, on light ones not at all */
+.look .display em {
+  font-weight: inherit !important;
+}
+/* the small label above a headline is a quiet line in the text's own face */
+.look .eyebrow {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.look .eyebrow::before {
+  display: none;
+}
