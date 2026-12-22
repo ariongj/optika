@@ -11,6 +11,7 @@ import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { useDock } from '@/site/look/dock';
+import { SmartProduct } from '@/site/look/machine/SmartProduct';
 import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
@@ -25,6 +26,7 @@ import { DetailTabs } from '@/site/components/product/DetailTabs';
 import { openBooking } from '@/site/components/utility/Booking';
 import { ProductRail } from '@/site/components/product/ProductRail';
 import { useCartFull } from '@/site/components/product/useCartFull';
+import { SMART_CATEGORY } from '@/site/components/smart/data';
 import { common } from '@/i18n/common';
 
 export default function ProductPage() {
@@ -47,8 +49,9 @@ export default function ProductPage() {
 
   if (moved) return <Navigate to={`/produkt/${moved.slug}${search}${hash}`} replace />;
   if (!visible) return <NotFoundProduct />;
-  // key → options/quantity reset when navigating to another product
-  return <ProductView key={visible.id} product={visible} />;
+  // smart glasses without an online price have a page of their own; key → options/quantity reset with another product
+  const View = visible.categoryId === SMART_CATEGORY && priceOnRequest(visible) ? SmartProduct : ProductView;
+  return <View key={visible.id} product={visible} />;
 }
 
 function NotFoundProduct() {
@@ -115,7 +118,7 @@ function ProductView({ product }: { product: Product }) {
   };
 
   const opts = optionsLabel(product, cfg.options, lang);
-  // Smart glasses (no online price): an availability request tagged for the CMS inbox instead of a price quote.
+  // No online price: an availability request tagged for the CMS inbox instead of a price quote.
   const onReq = priceOnRequest(product);
   // the gold button of the black bar on phones: the next step for this product
   useDock(

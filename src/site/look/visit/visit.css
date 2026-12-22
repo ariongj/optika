@@ -1,0 +1,4 @@
+/* The pages "coming to us": /sherbimet, /rezervo and the booking window, /kontakt, /klinika, /rreth-nesh.
+   Import it in the page file that needs it (import '@/site/look/visit/visit.css'), so it travels with that page and not with every
+   one. Class names start with lk-visit-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
+   for colours, sizes and times are in ../tokens.css. */

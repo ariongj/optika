@@ -1,0 +1,4 @@
+/* The pages "deciding": /produkt/… (frames, sunglasses, lenses), /lentet, /te-preferuarat.
+   Import it in the page file that needs it (import '@/site/look/choose/choose.css'), so it travels with that page and not with every
+   one. Class names start with lk-choose-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
+   for colours, sizes and times are in ../tokens.css. */

@@ -394,7 +394,7 @@ export default function SearchPage() {
 
         {(noResults || !hasQuery) && (
           <section className="mt-16 sm:mt-20">
-            <div className="mb-7 flex items-end justify-between gap-4">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <h2 className="display text-[30px] leading-[1.05] text-ink sm:text-[40px]">
                 <Accent text={t('browse')} />
               </h2>

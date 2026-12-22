@@ -1,0 +1,4 @@
+/* The pages "finding a frame": /produktet, its categories, /koleksioni/….
+   Import it in the page file that needs it (import '@/site/look/wall/wall.css'), so it travels with that page and not with every
+   one. Class names start with lk-wall-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
+   for colours, sizes and times are in ../tokens.css. */

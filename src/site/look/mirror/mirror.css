@@ -1,0 +1,4 @@
+/* The pages "your face, and things to read": /gjej-kornizen, /provo-virtualisht, /matja-pd, /lookbook, /keshilla and its articles, /faqe/…, not found, error.
+   Import it in the page file that needs it (import '@/site/look/mirror/mirror.css'), so it travels with that page and not with every
+   one. Class names start with lk-mirror-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
+   for colours, sizes and times are in ../tokens.css. */

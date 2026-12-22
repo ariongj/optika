@@ -1,0 +1,4 @@
+/* The pages "how it is made, and glasses that think": /optical-lab, /syze-inteligjente, /produkt/… of smart glasses.
+   Import it in the page file that needs it (import '@/site/look/machine/machine.css'), so it travels with that page and not with every
+   one. Class names start with lk-machine-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
+   for colours, sizes and times are in ../tokens.css. */
