@@ -41,7 +41,8 @@ function validate(x: unknown, current: Db): Db | null {
     // Older exports may miss newer settings keys — keep current values for those.
     settings: { ...current.settings, ...(x.settings as Partial<Settings>) },
     seededAt: typeof x.seededAt === 'string' ? x.seededAt : new Date().toISOString(),
-    version: current.version,
+    // the file's own version: importDb() brings older data up to date
+    version: typeof x.version === 'number' ? x.version : 15,
   };
 }
 

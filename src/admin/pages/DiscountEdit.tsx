@@ -23,7 +23,8 @@ import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { discountClass, discountState, isDuplicateCode, normalizeCode } from '@/lib/discounts';
-import { segmentMembers, segmentSubjects } from '@/lib/crm';
+import { membersOf } from '@/admin/components/customers/model';
+import { useCustomerList } from '@/admin/components/customers/useCustomers';
 import type { Discount, DiscountClass, DiscountKind } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -157,10 +158,10 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
   const errors: Errors = showErrors ? allErrors : allErrors.code && normalizeCode(d.code) ? { code: allErrors.code } : {};
   const state = discountState(d);
   const perf = useMemo(() => perfByDiscount(orders).get(d.id), [orders, d.id]);
-  const subjects = useMemo(() => segmentSubjects(orders), [orders]);
+  const { customers, now } = useCustomerList();
   const segCount = (id?: string) => {
     const s = segments.find((x2) => x2.id === id);
-    return s ? segmentMembers(s, subjects).length : 0;
+    return s ? membersOf(s, customers, now).length : 0;
   };
   const tz = x.tz;
   const KindIcon = KIND_ICON[d.kind];

@@ -1,7 +1,9 @@
 // Saved demo data from before 2026-12-22 (versions 15–17) → version 18. Texts change only where they still read as delivered,
 // so whatever the shop has written itself stays.
+import { buildPlacements } from '@/data/cms';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { DEFAULT_BRAND } from '@/lib/color';
+import { defaultLocation } from '@/lib/locations';
 import type { Discount, HomeSection, L10n, Offer, Placement, Product, Service, Settings } from '@/lib/types';
 import type { StoreTheme } from '@/admin/components/store/theme';
 import type { DbStore } from './db';
@@ -10,7 +12,7 @@ type Pairs = [old: string, now: string][];
 /** Replaces fixed pieces of text anywhere in `x` (as stored, so quotes and line breaks are the escaped ones). */
 const retext = <T>(x: T, pairs: Pairs): T => (x ? (JSON.parse(pairs.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(x))) as T) : x);
 
-/** "Up to −20%" on a flat 20%. */
+/** "Up to −20%" on a flat 20%, and the code without its minimum. */
 const SALE: Pairs = [
   [' Kraj sezone: do −20%.', ''],
   [' Fund sezoni: deri −20%.', ''],
@@ -18,6 +20,9 @@ const SALE: Pairs = [
   ['Naočare za sunce do *−20%*', 'Naočare za sunce *−20%*'],
   ['Syze dielli deri *−20%*', 'Syze dielli *−20%*'],
   ['Sunglasses up to *−20%*', 'Sunglasses *−20%*'],
+  ['Sa kodom MIFTARI10 ostvarujete dodatnih 10%.', 'Uz kod MIFTARI10 dodatnih 10% za porudžbine od 100 €.'],
+  ['Me kodin MIFTARI10 përfitoni edhe 10% shtesë.', 'Me kodin MIFTARI10 përfitoni edhe 10% shtesë për porosi nga 100 €.'],
+  ['Use code MIFTARI10 for an extra 10% off.', 'Use code MIFTARI10 for an extra 10% off orders from €100.'],
 ];
 const PAGES: Pairs = [
   [' (ProCredit Bank Kosovo)', ''],
@@ -54,7 +59,8 @@ export function upgradeDb(old: DbStore): DbStore {
   const seed = createSeed();
   const faq = seed.home.find(isOf('faq'))?.data.items.at(-1);
   const seedSlides = seed.home.find(isOf('hero'))?.data.slides ?? [];
-  const hero = (old.home ?? []).find(isOf('hero'))?.data;
+  const heroSection = retext((old.home ?? []).find(isOf('hero')), SALE);
+  const hero = heroSection?.data;
 
   const home = <T extends HomeSection[] | null | undefined>(list: T): T =>
     retext(list, SALE)?.map((s) =>
@@ -72,12 +78,36 @@ export function upgradeDb(old: DbStore): DbStore {
     return p;
   };
 
+  const placements = (): Placement[] => {
+    const list = retext(old.placements ?? seed.placements, SALE).map(placement);
+    const ids = (x: { id: string }[]) => x.map((v) => v.id);
+    if (!hero || !heroSection || same(ids(hero.slides), ids(seedSlides))) return list;
+    // slides added, removed or put in another order there: the home page keeps showing the same ones
+    const made = buildPlacements([heroSection]);
+    const slides = hero.slides.map((x, i) => ({ ...(list.find((p) => p.id === `pl-${x.id}`) ?? made.find((p) => p.id === `pl-${x.id}`)!), order: i + 1 }));
+    const rest = list.filter((p) => !ids(slides).includes(p.id));
+    const after = ids(rest.filter((p) => p.position === 'home-hero').sort((a, b) => a.order - b.order));
+    return [
+      ...slides,
+      ...rest.map((p): Placement => {
+        if (p.position !== 'home-hero') return p;
+        const removed = seedSlides.some((x) => p.id === `pl-${x.id}`);
+        return { ...p, order: slides.length + 1 + after.indexOf(p.id), ...(removed ? { status: 'draft' } : {}) };
+      }),
+    ];
+  };
+
   const s: Settings & { theme?: StoreTheme } = old.settings;
+  // the shop's address is that of the default location now: one typed in Settings → General moves there
+  const at = { address: s.address ?? seed.settings.address, city: s.city ?? seed.settings.city };
+  const delivered = (x: { address: string; city: string }) => x.address === seed.settings.address && x.city === seed.settings.city;
+  const store = defaultLocation(s);
+  const moved = !!store && delivered(store) && !delivered(at) ? store.id : '';
   const settings: typeof s = {
     ...s,
     announcements: (s.announcements ?? []).filter((a) => a?.sq !== 'Fund sezoni: deri −20% në syze dielli'),
     brandColor: s.brandColor === '#776440' ? DEFAULT_BRAND : s.brandColor,
-    locations: s.locations?.map((x) => (x.id === 'loc-klinika' && x.address === 'Klinika e syve' ? { ...x, address: '' } : x)),
+    locations: s.locations?.map((x) => (x.id === moved ? { ...x, ...at } : x.id === 'loc-klinika' && x.address === 'Klinika e syve' ? { ...x, address: '' } : x)),
     // parts missing from a saved theme are filled in when it is read (readTheme)
     ...(hero?.autoplay === false ? { theme: { ...s.theme, slideshow: { ...s.theme?.slideshow, autoplay: false } } as StoreTheme } : {}),
   };
@@ -87,8 +117,8 @@ export function upgradeDb(old: DbStore): DbStore {
     version: DB_VERSION,
     settings,
     home: home(old.home),
-    homeDraft: home(old.homeDraft),
-    placements: (old.placements ?? seed.placements).map(placement),
+    homeDraft: home(old.homeDraft) ?? null,
+    placements: placements(),
     offers: (old.offers ?? []).map((o) => (OFFER_PLACES[o.id]?.[0] === o.placements?.join() ? { ...o, placements: OFFER_PLACES[o.id][1] } : o)),
     services: retext(old.services, SERVICES)?.map((x: Service) => (x.id === 'sv-marrja' && x.price === 0 ? { ...x, price: undefined } : x)),
     pages: (old.pages ?? []).map((p) => {

@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useDb } from './db';
 import { useUi } from './ui';
 import { activeShippingRule, freeShippingFrom, priceCart } from '@/lib/pricing';
-import { comboOff, inShop, maxOrderQty, orderableItems } from '@/lib/inventory';
+import { canOrder, comboOff, inShop, maxOrderQty, orderableItems } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
 import { writtenAlts } from '@/lib/mediaAlt';
 import { useNowAt } from '@/lib/useNowAt';
@@ -65,8 +65,9 @@ export function useCart(opts: { delivery?: DeliveryMethod; city?: string } = {})
 }
 
 /**
- * Keeps the saved bag honest: lines for a product (or combination) deleted or taken off sale since it was added are dropped (they could
- * not be seen, cleared or ordered, but still counted in the header), and quantities are trimmed to what can be ordered.
+ * Keeps the saved bag honest: lines for a product (or combination) deleted, taken off sale or switched to "price on request"
+ * since it was added are dropped (they could not be seen, cleared or ordered, but still counted in the header), and
+ * quantities are trimmed to what can be ordered.
  */
 export function useTidyCart() {
   const products = useDb((s) => s.products);
@@ -74,7 +75,7 @@ export function useTidyCart() {
   const tidyCart = useUi((s) => s.tidyCart);
   useEffect(() => {
     if (!products.length || !cart.length) return; // never judge the bag before the catalogue is there
-    const live = new Map(products.filter(inShop).map((p) => [p.id, p]));
+    const live = new Map(products.filter(canOrder).map((p) => [p.id, p]));
     tidyCart(new Map([...live].map(([id, p]) => [id, maxOrderQty(p)])), (c) => comboOff(live.get(c.productId)!, c.options));
   }, [products, cart, tidyCart]);
 }

@@ -8,11 +8,11 @@ import type {
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { priceCart } from '@/lib/pricing';
 import { pickupSnapshot } from '@/lib/locations';
-import { refundForLines, refundedOf, unsentLines } from '@/lib/orders';
+import { parcelsOf, refundForLines, refundedOf, unsentLines } from '@/lib/orders';
 import { checkBooking, holdsSlot, type BookingConflict } from '@/lib/bookings';
 import { toStoreInput } from '@/admin/components/appointments/dates';
 import { isTracked, orderableItems, sellableStock, UNTRACKED_STOCK } from '@/lib/inventory';
-import { customerSegmentIds } from '@/lib/crm';
+import type { DiscountCustomer } from '@/lib/discounts';
 
 /** A counted product never reaches the "made to order" sentinel (999) by adding stock, or it would stop being counted. */
 const capStock = (n: number) => Math.min(UNTRACKED_STOCK - 1, n);
@@ -160,8 +160,8 @@ interface Actions {
   receivePurchaseOrder: (id: string, lines: { productId: string; received: number; rejected?: number }[]) => number;
 
   /* ---- drafts & returns ---- */
-  /** Draft → real order through the same path as placeOrder */
-  convertDraft: (id: string) => Order | null;
+  /** Draft → real order through the same path as placeOrder; `customer` = the segments and used codes its totals were shown with */
+  convertDraft: (id: string, customer: DiscountCustomer) => Order | null;
   createReturn: (input: ReturnInput) => ReturnRequest | null;
   /** received → restock (once, if restock); refunded → refundOrder with the net paid amount */
   setReturnStatus: (id: string, status: ReturnStatus, note?: string) => void;
@@ -257,7 +257,7 @@ function webOrderCode() {
   return 'W' + Array.from(r, (b) => abc[b % abc.length]).join('');
 }
 
-function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftOrder['customLines']; draftId?: string; by?: string; status?: OrderStatus; segmentIds?: string[] } = {}): BuiltOrder {
+function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftOrder['customLines']; draftId?: string; by?: string; status?: OrderStatus; discountCustomer?: DiscountCustomer } = {}): BuiltOrder {
   const totals = priceCart(input.items, s.products, s.settings, {
     lang: input.lang,
     codes: input.codes,
@@ -267,7 +267,7 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
     delivery: input.delivery,
     city: input.customer.city,
     // only staff orders know the customer's segments; the web shop never does
-    customer: { segmentIds: extra.segmentIds },
+    customer: extra.discountCustomer,
   });
   const prefix = s.settings.orderPrefix || 'SC-';
   // sequential numbers only (web orders carry a letter code — see webOrderCode)
@@ -532,7 +532,9 @@ export const useDb = create<DbStore>()(
           const status: OrderStatus = o.status === 'shipped' || o.status === 'installation' ? o.status : 'shipped';
           const open = unsentLines(o);
           const lines = info.lines ?? (open.length ? open : o.items.map((_, i) => i));
-          const shipments = [...(o.fulfillment?.shipments ?? []), { at: now, ...(info.carrier ? { carrier: info.carrier } : {}), ...(info.tracking ? { tracking: info.tracking } : {}), lines }];
+          // (an order sent before parcels were recorded keeps that first one, its contents unknown)
+          const before = o.status === 'shipped' ? parcelsOf(o) : (o.fulfillment?.shipments ?? []);
+          const shipments = [...before, { at: now, ...(info.carrier ? { carrier: info.carrier } : {}), ...(info.tracking ? { tracking: info.tracking } : {}), lines }];
           const next: Order = {
             ...o,
             status,
@@ -542,7 +544,7 @@ export const useDb = create<DbStore>()(
               shippedAt: o.fulfillment?.shippedAt ?? now,
               ...(info.carrier ? { carrier: info.carrier } : {}),
               ...(info.tracking ? { tracking: info.tracking } : {}),
-              partial: new Set(shipments.flatMap((x) => x.lines)).size < o.items.length,
+              partial: shipments.every((x) => x.lines.length) && new Set(shipments.flatMap((x) => x.lines)).size < o.items.length,
               shipments,
             },
             timeline: [...o.timeline, { at: now, status, note: info.tracking ? `${info.carrier ?? ''} ${info.tracking}`.trim() : undefined, by: 'admin' }],
@@ -716,7 +718,7 @@ export const useDb = create<DbStore>()(
       },
 
       /* ---------------- drafts & returns ---------------- */
-      convertDraft: (id) => {
+      convertDraft: (id, discountCustomer) => {
         const s = get();
         const d = s.drafts.find((x) => x.id === id);
         if (!d || d.status === 'converted') return null;
@@ -735,7 +737,7 @@ export const useDb = create<DbStore>()(
         const { order, patch } = buildOrder(
           s,
           { customer, items: d.items, delivery: d.delivery, pickupId: d.pickupId, payment: d.payment ?? 'bank', codes: d.discountCodes, lang: d.lang ?? 'sq' },
-          { customLines: d.customLines, draftId: d.id, by, status: 'confirmed', segmentIds: customerSegmentIds(d.customer, s.orders, s.segments) },
+          { customLines: d.customLines, draftId: d.id, by, status: 'confirmed', discountCustomer },
         );
         const withTags: Order = { ...order, tags: d.tags, timeline: [...order.timeline, { at: order.createdAt, status: 'confirmed', note: d.number, by: 'admin' }] };
         set({

@@ -9,7 +9,7 @@ import { useCustomerStore, type CustomerData } from './store';
  * Every customer (web orders + staff-created / imported records) with the profile layer applied.
  * Seeds the profile store the first time (and again after the demo data is reset).
  */
-export function useCustomers() {
+export function useCustomerList() {
   const orders = useDb((s) => s.orders);
   const inquiries = useDb((s) => s.inquiries);
   const bookings = useDb((s) => s.bookings);
@@ -29,9 +29,16 @@ export function useCustomers() {
 
   const data: CustomerData = pending ?? stored;
   const customers = useMemo(() => buildCustomers({ orders, inquiries, bookings, quotes, data }), [orders, inquiries, bookings, quotes, data]);
-  const duplicates = useMemo(() => findDuplicates(customers, data.dismissed), [customers, data.dismissed]);
   const now = useNow();
-  return { customers, duplicates, data, now };
+  return { customers, data, now };
+}
+
+/** The same with the probable duplicates, for the customer screens. */
+export function useCustomers() {
+  const list = useCustomerList();
+  const { customers, data } = list;
+  const duplicates = useMemo(() => findDuplicates(customers, data.dismissed), [customers, data.dismissed]);
+  return { ...list, duplicates };
 }
 
 /** Members per segment id (dynamic — recomputed whenever customers change). */

@@ -92,7 +92,8 @@ export function FulfilDialog({ order, open, onClose }: { order: Order; open: boo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, order]);
 
-  const partial = lines.size < offered.length;
+  // (what an older partial shipment held is unknown: the next one completes the order)
+  const partial = unsent.length > 0 && lines.size < offered.length;
   const names = (idx: number[]) => idx.map((i) => localizeLine(order.items[i], products.find((p) => p.id === order.items[i].productId), order.lang, lang).name).join(', ');
 
   const submit = () => {

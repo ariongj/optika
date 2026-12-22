@@ -1,4 +1,4 @@
-import { comboOff, maxOrderQty } from '@/lib/inventory';
+import { canOrder, comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { memo, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { Link } from '@/lib/router-links';
@@ -14,7 +14,8 @@ import { scrollToId } from '@/site/components/company/data';
 import { labDays } from '@/site/components/product/optical';
 import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
-import { defaultOptions, isOnSale, optionsLabel, regularUnitPrice, unitPrice } from '@/lib/pricing';
+import { common } from '@/i18n/common';
+import { defaultOptions, isOnSale, optionsLabel, priceOnRequest, regularUnitPrice, unitPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ChoiceGroup } from './ChoiceGroup';
@@ -226,6 +227,7 @@ export const LensChooser = memo(function LensChooser({
 
 function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; strength: Strength }) {
   const t = useDict(LG);
+  const tc = useDict(common);
   const l = useL();
   const lang = useLang();
   const exam = useExamPrice();
@@ -263,8 +265,8 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
         <div className="min-w-0">
           <h3 className="display text-[26px] leading-[1.08] text-white sm:text-[30px]">{l(p.name)}</h3>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[22px] font-bold tabular-nums text-white">{fmt(price)}</span>
-            <span className="text-[13px] font-medium text-paper/60">/ {t('perPair')}</span>
+            <span className="text-[22px] font-bold tabular-nums text-white">{priceOnRequest(p) ? tc('priceOnRequest') : fmt(price)}</span>
+            {!priceOnRequest(p) && <span className="text-[13px] font-medium text-paper/60">/ {t('perPair')}</span>}
             {isOnSale(p) && <span className="text-[13px] text-paper/50 line-through tabular-nums">{fmt(regular)}</span>}
           </div>
         </div>
@@ -307,7 +309,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
           <Button onClick={() => openBooking('exam')} icon={<CalendarCheck className="h-4 w-4" />}>
             {t('bookExam')}
           </Button>
-        ) : (
+        ) : canOrder(p) && (
           <Button onClick={add} icon={<ShoppingBag className="h-4 w-4" />}>
             {t('addToCart')}
           </Button>

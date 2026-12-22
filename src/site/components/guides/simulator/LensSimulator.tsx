@@ -25,7 +25,7 @@ import { SIM } from './dict';
 import type { LabelId, LabelMap, LensKind, ProgressiveLevel, Simulator, SimState } from './engine';
 import { bandOf, crossSection, lensStats, MATERIALS, materialOf, rightEye, solveLens, strongestPower, type LensFit } from './lensMath';
 import type { SceneId } from './plates';
-import { comboOff, maxOrderQty } from '@/lib/inventory';
+import { canOrder, comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 
 const KINDS: { id: string; kind: LensKind }[] = [
@@ -348,7 +348,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
   const showZones = mode === 'view' && withLens && kind === 'progressive' && zones;
   const ariaStage = mode === 'lens' ? t('aria3d', { power: rxLabel, index: selected.m.label, mm: num(stats.max) }) : t('ariaView', { power: rxLabel, scene: t(scene) });
 
-  const orderBar = offer && (
+  const orderBar = offer && canOrder(offer.product) && (
     <div className="flex min-w-0 flex-col gap-x-5 gap-y-4 rounded-[28px] bg-white/[0.045] p-5 ring-1 ring-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-6 lg:py-4">
       <div className="min-w-0 sm:min-w-[240px] sm:flex-1">
         <div className="text-[15px] font-bold leading-snug text-white">

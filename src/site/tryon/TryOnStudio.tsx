@@ -1,4 +1,4 @@
-import { comboOff, maxOrderQty } from '@/lib/inventory';
+import { canOrder, comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
@@ -11,7 +11,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
 import { useActiveProducts, useCategories } from '@/store/hooks';
 import { useUi } from '@/store/ui';
-import { defaultOptions, isOnSale, priceOnRequest, regularUnitPrice, unitPrice } from '@/lib/pricing';
+import { defaultOptions, isOnSale, regularUnitPrice, unitPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { bySlug, cn } from '@/lib/utils';
 import { TRY } from './dict';
@@ -1058,7 +1058,7 @@ export function TryOnStudio() {
 
   /* ---------------------------------------------------------------- cart */
   // same rule as the product page: stock 0 is still sold (made to order); only price-on-request frames and colours that are not sold cannot go in the bag
-  const inStock = !!product && !priceOnRequest(product) && !comboOff(product, options);
+  const inStock = !!product && canOrder(product) && !comboOff(product, options);
   const price = product ? unitPrice(product, options) : 0;
   const regular = product ? regularUnitPrice(product, options) : 0;
   const add = () => {

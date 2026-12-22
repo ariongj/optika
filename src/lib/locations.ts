@@ -5,7 +5,7 @@ import type { Order, Settings, StoreLocation } from './types';
 /** "Mbretëresha Teutë 182, Mitrovicë" */
 export const addressLine = (x: { address: string; city: string }) => [x.address, x.city].filter(Boolean).join(', ');
 
-const defaultLocation = (s: Settings): StoreLocation | undefined => s.locations?.find((x) => x.isDefault) ?? s.locations?.[0];
+export const defaultLocation = (s: Settings): StoreLocation | undefined => s.locations?.find((x) => x.isDefault) ?? s.locations?.[0];
 
 /** Locations with pickup on, the default one first. */
 export const pickupLocations = (s: Settings): StoreLocation[] =>
