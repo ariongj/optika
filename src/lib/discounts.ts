@@ -605,15 +605,15 @@ export function discountValueLabel(d: Discount): { type: 'percent' | 'fixed' | '
 }
 
 /** Rules this customer's earlier orders used (same e-mail or phone, cancelled orders aside) — as mv_route_order in server/api/lib/visitor.php decides it. */
-export function usedDiscountIds(orders: Order[], who: { email: string; phone: string }): string[] {
-  const phone8 = (p: string) => {
+export function usedDiscountIds(orders: Order[], who: { email?: string; phone?: string }): string[] {
+  const phone8 = (p = '') => {
     const d = p.replace(/\D/g, '');
     return d.length >= 6 ? d.slice(-8) : '';
   };
-  const email = who.email.trim().toLowerCase();
+  const email = (who.email ?? '').trim().toLowerCase();
   const phone = phone8(who.phone);
   return orders
-    .filter((o) => o.status !== 'cancelled' && (o.customer.email.toLowerCase() === email || (!!phone && phone8(o.customer.phone) === phone)))
+    .filter((o) => o.status !== 'cancelled' && ((!!email && o.customer.email?.trim().toLowerCase() === email) || (!!phone && phone8(o.customer.phone) === phone)))
     .flatMap((o) => (o.discounts ?? []).map((a) => a.id));
 }
 

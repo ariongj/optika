@@ -19,7 +19,7 @@ export function useInventoryRows(): InvRow[] {
   const purchaseOrders = useDb((s) => s.purchaseOrders);
   const locations = useDb((s) => s.settings.locations);
   return useMemo(() => {
-    const committed = committedByProduct(orders);
+    const committed = committedByProduct(orders, products);
     const incoming = incomingByProduct(purchaseOrders);
     return products.map((p) => {
       const lv = { ...stockLevels(p, committed), incoming: incoming.get(p.id) ?? 0 };

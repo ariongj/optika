@@ -27,14 +27,16 @@ export function fulfillmentOf(o: Pick<Order, 'status' | 'fulfillment'>): Fulfill
 
 /**
  * Order lines (indexes) that have not left the shop: all of them before the first parcel and while a pickup order waits,
- * the rest of a partial shipment. A shipment without recorded lines (older orders) counts as everything sent.
+ * the rest of a partial shipment. A parcel without recorded lines (older orders): nobody knows what is left, so everything counts as sent.
  */
 export function unsentLines(o: Pick<Order, 'status' | 'items' | 'fulfillment'>): number[] {
   const all = o.items.map((_, i) => i);
   if (o.status === 'completed') return [];
   if (o.status !== 'shipped') return all;
-  const sent = new Set((o.fulfillment?.shipments ?? []).flatMap((x) => x.lines));
-  return sent.size ? all.filter((i) => !sent.has(i)) : [];
+  const parcels = o.fulfillment?.shipments ?? [];
+  if (!parcels.length || parcels.some((x) => !x.lines.length)) return [];
+  const sent = new Set(parcels.flatMap((x) => x.lines));
+  return all.filter((i) => !sent.has(i));
 }
 
 /** Every parcel of an order; orders sent before parcels were recorded have one without its lines. */

@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SearchInput, Table, Td, Th, confirmDialog } from '@/admin/components/kit';
 import { draftCustomerName, draftTotals } from '@/admin/components/orders/drafts';
+import { useDraftCustomer } from '@/admin/components/orders/useDraftCustomer';
 import { actorName, pluralKey } from '@/admin/components/orders/helpers';
 import { DraftBadge } from '@/admin/components/orders/status';
 import { Check, Stat, Tabs, Tip } from '@/admin/components/orders/ui';
@@ -144,14 +145,14 @@ export default function DraftOrders() {
   const settings = useDb((s) => s.settings);
   const discounts = useDb((s) => s.discounts);
   const collections = useDb((s) => s.collections);
-  const segments = useDb((s) => s.segments);
+  const customerOf = useDraftCustomer();
   const remove = useDb((s) => s.remove);
 
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const totals = useMemo(() => new Map(drafts.map((d) => [d.id, draftTotals(d, { products, settings, discounts, collections, orders, segments })])), [drafts, products, settings, discounts, collections, orders, segments]);
+  const totals = useMemo(() => new Map(drafts.map((d) => [d.id, draftTotals(d, { products, settings, discounts, collections, customer: customerOf(d) })])), [drafts, products, settings, discounts, collections, customerOf]);
 
   const searched = useMemo(() => {
     const q = fold(query.trim());

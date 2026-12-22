@@ -2,7 +2,10 @@
 //  - a clean start: the catalogue, pages, menus and settings built into this version of the site, WITHOUT the sample
 //    orders, customers' requests, appointments, stock history and usage counters the demo ships with;
 //  - or a backup file: one exported from the server (Settings → Data), or a backup made in the demo CMS.
-import { createSeed } from '@/data/seed';
+import { createSeed, DB_VERSION } from '@/data/seed';
+import { upgradeDb } from '@/store/upgrade';
+import type { DbStore } from '@/store/db';
+import { asset } from '@/lib/paths';
 import type { Db } from '@/lib/types';
 import { hostedPrivacy } from './privacyHosted';
 import { readRules } from '@/admin/components/appointments/rules';
@@ -74,7 +77,8 @@ function notDemo(data: ShopImport): ShopImport {
 export function readBackup(text: string): ShopImport | BackupProblem {
   let j: unknown;
   try {
-    j = JSON.parse(text);
+    // the demo runs under /optika/ and its saved data has the site's own pictures under that address
+    j = JSON.parse(text.replaceAll('"/optika/images/', `"${asset('images/')}`));
   } catch {
     return 'not_json';
   }
@@ -85,6 +89,9 @@ export function readBackup(text: string): ShopImport | BackupProblem {
   }
   // demo backup: { state: {...} } as the browser stores it, or the bare state
   const state = (o.state && typeof o.state === 'object' ? o.state : o) as Partial<Db>;
-  if (Array.isArray(state.products) && state.settings && typeof state.settings === 'object') return notDemo(splitDb(state));
-  return 'not_backup';
+  if (!Array.isArray(state.products) || !state.settings || typeof state.settings !== 'object') return 'not_backup';
+  if ((typeof state.version === 'number' ? state.version : 0) >= DB_VERSION) return notDemo(splitDb(state));
+  // made by an older version of the demo: brought up to date like the demo's own data (lists the file has not got stay out)
+  const now = upgradeDb(state as DbStore);
+  return notDemo(splitDb(Object.fromEntries(Object.entries(now).filter(([k]) => k in state || k === 'version'))));
 }

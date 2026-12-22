@@ -1,6 +1,6 @@
 // Inventory levels — CMS proposal p.15: Available = On hand − Committed − Unavailable.
 // Storefront orders reserve stock at checkout (product.stock already excludes them), so:
-//   committed = units in open orders (new / confirmed / processing)
+//   committed = units that open orders (new / confirmed / processing) took from the stock
 //   onHand    = stock + committed   (still physically in the warehouse until shipped)
 //   available = stock − unavailable
 import type { CartItem, Order, Product, PurchaseOrder } from './types';
@@ -26,6 +26,9 @@ export function maxOrderQty(p: Pick<Product, 'stock' | 'unavailable' | 'unit' | 
 /** Shown and sold in the web shop: active and published to the online channel (no channel list = online). Mirrors mv_in_shop() in visitor.php. */
 export const inShop = (p: Pick<Product, 'status' | 'channels'>) => p.status === 'active' && (p.channels ?? ['online']).includes('online');
 
+/** Can be ordered in the web shop: sold there and with a price of its own ("price on request" goes through the team). Mirrors mv_clean_items() in visitor.php. */
+export const canOrder = (p: Pick<Product, 'status' | 'channels' | 'quoteOnly' | 'template'>) => inShop(p) && !p.quoteOnly && p.template !== 'quote';
+
 /** The chosen option combination is switched off in the product editor ("not sold"). Mirrors mv_combo_off() in visitor.php. */
 export const comboOff = (p: Pick<Product, 'options' | 'variants'>, options: Record<string, string>) =>
   !!p.variants?.some((v) => !v.enabled && p.options.every((o) => !o.values.length || v.values[o.id] === options[o.id]));
@@ -34,7 +37,7 @@ export const comboOff = (p: Pick<Product, 'options' | 'variants'>, options: Reco
 export function orderableItems(items: CartItem[], products: Product[]) {
   return items.filter((i) => {
     const p = products.find((x) => x.id === i.productId);
-    return !!p && inShop(p) && !comboOff(p, i.options);
+    return !!p && canOrder(p) && !comboOff(p, i.options);
   });
 }
 
@@ -47,12 +50,25 @@ export interface StockLevels {
   tracked: boolean;
 }
 
-/** productId → units in open orders */
-export function committedByProduct(orders: Order[]): Map<string, number> {
+/**
+ * Units of a product an order holds: what it took from the stock (blocked and made-to-order pieces are not part of it).
+ * Older orders without that record, and products that are not counted: the ordered quantity.
+ */
+export function unitsHeld(o: Pick<Order, 'items' | 'stockTaken'>, p: Pick<Product, 'id' | 'stock'>): number {
+  if (o.stockTaken && isTracked(p)) return o.stockTaken[p.id] ?? 0;
+  return o.items.reduce((n, l) => n + (l.productId === p.id ? l.qty : 0), 0);
+}
+
+/** productId → units held by open orders */
+export function committedByProduct(orders: Order[], products: Product[]): Map<string, number> {
+  const byId = new Map(products.map((p) => [p.id, p]));
   const map = new Map<string, number>();
   for (const o of orders) {
     if (!isOpenOrder(o)) continue;
-    for (const l of o.items) if (l.productId) map.set(l.productId, (map.get(l.productId) ?? 0) + l.qty);
+    for (const id of new Set(o.items.map((l) => l.productId))) {
+      const p = byId.get(id);
+      if (p) map.set(id, (map.get(id) ?? 0) + unitsHeld(o, p));
+    }
   }
   return map;
 }

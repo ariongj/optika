@@ -11,6 +11,7 @@ import { useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { isOpenOrder } from '@/lib/orders';
+import { unitsHeld } from '@/lib/inventory';
 import type { InventoryMovement } from '@/lib/types';
 import { date, dateTime, num } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -85,7 +86,8 @@ export function MovementsDrawer({
     setLimit(PAGE);
   }
 
-  const pid = row?.p.id;
+  const product = row?.p;
+  const pid = product?.id;
   const all = useMemo(() => {
     const list = pid ? movements.filter((m) => m.productId === pid) : movements;
     return [...list].sort((a, b) => b.at.localeCompare(a.at));
@@ -94,12 +96,12 @@ export function MovementsDrawer({
 
   const committedOrders = useMemo(
     () =>
-      pid
+      product
         ? orders
-            .filter((o) => isOpenOrder(o) && o.items.some((i) => i.productId === pid))
-            .map((o) => ({ o, qty: o.items.filter((i) => i.productId === pid).reduce((s, i) => s + i.qty, 0) }))
+            .filter((o) => isOpenOrder(o) && o.items.some((i) => i.productId === product.id))
+            .map((o) => ({ o, held: unitsHeld(o, product), qty: o.items.filter((i) => i.productId === product.id).reduce((s, i) => s + i.qty, 0) }))
         : [],
-    [orders, pid],
+    [orders, product],
   );
   const incomingPos = useMemo(
     () =>
@@ -215,7 +217,7 @@ export function MovementsDrawer({
                   <p className="text-[13px] text-muted">{t('noOpenOrders')}</p>
                 ) : (
                   <ul className="divide-y divide-line/60 rounded-lg ring-1 ring-line/80">
-                    {committedOrders.map(({ o, qty }) => (
+                    {committedOrders.map(({ o, held, qty }) => (
                       <li key={o.id} className="flex items-center justify-between gap-3 bg-white px-3 py-2 text-[13px] first:rounded-t-lg last:rounded-b-lg">
                         <div className="min-w-0">
                           {can('orders') ? (
@@ -231,7 +233,7 @@ export function MovementsDrawer({
                         </div>
                         <div className="flex shrink-0 items-center gap-2.5">
                           <OrderStatusBadge status={o.status} />
-                          <span className="w-12 text-right font-bold tabular-nums">{num(qty, lang)}</span>
+                          <span className="min-w-12 whitespace-nowrap text-right font-bold tabular-nums">{held < qty ? t('heldOf', { n: num(held, lang), of: num(qty, lang) }) : num(held, lang)}</span>
                         </div>
                       </li>
                     ))}

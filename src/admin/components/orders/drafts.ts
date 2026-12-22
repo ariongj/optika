@@ -1,9 +1,10 @@
 // Draft orders (PDF p.17 "Drafti ka klient, artikuj katalogu ose artikull custom, zbritje, dërgesë, taksa, tags dhe shënime").
 // Totals use the SAME path as convertDraft → buildOrder (priceCart + custom lines), so the editor shows exactly what the order will be.
 import { priceCart, type Totals } from '@/lib/pricing';
-import { customerKeyOf, customerSegmentIds } from '@/lib/crm';
+import { customerKeyOf } from '@/lib/crm';
+import type { DiscountCustomer } from '@/lib/discounts';
 import { round2 } from '@/lib/utils';
-import type { CartItem, Collection, Customer, Discount, DraftOrder, Lang, Order, Product, Segment, Settings } from '@/lib/types';
+import type { CartItem, Collection, Customer, Discount, DraftOrder, Lang, Order, Product, Settings } from '@/lib/types';
 
 export interface DraftTotals extends Totals {
   customTotal: number;
@@ -14,7 +15,8 @@ export interface DraftTotals extends Totals {
   grandSubtotal: number;
 }
 
-export function draftTotals(d: DraftOrder, ctx: { products: Product[]; settings: Settings; discounts: Discount[]; collections: Collection[]; orders: Order[]; segments: Segment[] }): DraftTotals {
+/** `customer`: from useDraftCustomer(); convertDraft gets the same. */
+export function draftTotals(d: DraftOrder, ctx: { products: Product[]; settings: Settings; discounts: Discount[]; collections: Collection[]; customer: DiscountCustomer }): DraftTotals {
   const totals = priceCart(d.items, ctx.products, ctx.settings, {
     lang: d.lang ?? 'sq',
     codes: d.discountCodes,
@@ -22,7 +24,7 @@ export function draftTotals(d: DraftOrder, ctx: { products: Product[]; settings:
     collections: ctx.collections,
     delivery: d.delivery,
     city: d.customer.city,
-    customer: { segmentIds: customerSegmentIds(d.customer, ctx.orders, ctx.segments) },
+    customer: ctx.customer,
   });
   const customTotal = round2(validCustomLines(d).reduce((s, c) => s + c.price * c.qty, 0));
   const grandTotal = round2(totals.total + customTotal);

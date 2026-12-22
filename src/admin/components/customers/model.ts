@@ -224,6 +224,16 @@ export function buildCustomers(input: { orders: Order[]; inquiries: Inquiry[]; b
   return rows;
 }
 
+/** The customer a typed contact belongs to: by any of the customer's e-mails, else by any phone (last 8 digits). */
+export function customerByContact(customers: CustomerRecord[], x: { email?: string; phone?: string }): CustomerRecord | undefined {
+  const email = low(x.email);
+  const phone = phone8(x.phone);
+  return (
+    (email ? customers.find((c) => c.key === email || c.mergedKeys.includes(email) || c.emails.includes(email)) : undefined) ??
+    (phone ? customers.find((c) => c.phones.some((p) => phone8(p) === phone)) : undefined)
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Segments                                                            */
 /* ------------------------------------------------------------------ */

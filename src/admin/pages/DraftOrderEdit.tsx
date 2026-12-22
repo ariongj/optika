@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Thumb, confirmDialog } from '@/admin/components/kit';
 import { ProductSearch } from '@/admin/components/orders/ProductSearch';
 import { blankDraft, draftCustomerName, draftProblems, draftTotals, isUnnamedLine, knownCustomers, nextDraftNumber, normalizeItems, validCustomLines, type KnownCustomer } from '@/admin/components/orders/drafts';
+import { useDraftCustomer } from '@/admin/components/orders/useDraftCustomer';
 import { actorName, discountName, rejectText } from '@/admin/components/orders/helpers';
 import { DraftBadge } from '@/admin/components/orders/status';
 import { ActionMenu, Check, CodeChip, NumberInput, SelectInput, Stepper, SumRow, TextArea, TextInput } from '@/admin/components/orders/ui';
@@ -366,7 +367,7 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
   const settings = useDb((s) => s.settings);
   const discounts = useDb((s) => s.discounts);
   const collections = useDb((s) => s.collections);
-  const segments = useDb((s) => s.segments);
+  const customerOf = useDraftCustomer();
   const upsert = useDb((s) => s.upsert);
   const remove = useDb((s) => s.remove);
   const logAudit = useDb((s) => s.logAudit);
@@ -388,7 +389,8 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
 
   const converted = draft.status === 'converted';
   const readOnly = converted || !can('drafts', 'edit');
-  const totals = useMemo(() => draftTotals(draft, { products, settings, discounts, collections, orders, segments }), [draft, products, settings, discounts, collections, orders, segments]);
+  const customer = useMemo(() => customerOf(draft), [customerOf, draft]);
+  const totals = useMemo(() => draftTotals(draft, { products, settings, discounts, collections, customer }), [draft, products, settings, discounts, collections, customer]);
   const order = draft.convertedOrderId ? orders.find((o) => o.id === draft.convertedOrderId) : undefined;
   const sentAt = useMemo(() => (stored ? audit.find((a) => a.object === 'draft' && a.objectId === stored.id && a.action === 'send')?.at : undefined), [audit, stored]);
   const problems = showErrors;
@@ -464,7 +466,7 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
     });
     if (!ok) return;
     const saved = persist(draft);
-    const created = convertDraft(saved.id);
+    const created = convertDraft(saved.id, customer);
     if (!created) return;
     toast.success(t('converted', { n: created.number }));
     allowNav();
@@ -759,6 +761,9 @@ function PaymentCard({ draft, patch, totals, readOnly, t }: { draft: DraftOrder;
               const nc = normalizeCode(c);
               const ok = totals.applied.find((a) => a.code === nc);
               const rej = totals.rejected.find((r) => r.code === nc);
+              const rule = discounts.find((d) => d.id === rej?.id);
+              // the engine gives one reason for both: the code is used up, or this customer has used a once-per-customer code
+              const usedBefore = rej?.reason === 'usageLimit' && !!rule?.oncePerCustomer && !(rule.usageLimit && rule.uses >= rule.usageLimit);
               return (
                 <li key={c} className={cn('flex items-start gap-2.5 rounded-lg border px-3 py-2 text-[13px]', ok ? 'border-line bg-white' : 'border-[#F4C7BF] bg-[#FDF1EF]')}>
                   <CodeChip className="mt-px">{nc}</CodeChip>
@@ -768,7 +773,7 @@ function PaymentCard({ draft, patch, totals, readOnly, t }: { draft: DraftOrder;
                         <span className="font-semibold">{t('applied')}</span> · {nameOf(ok.id)} · <span className="tabular-nums">−{money(ok.amount, lang)}</span>
                       </span>
                     ) : (
-                      <span className="text-[#8A1B0A]">{rej ? rejectText(rej, to, lang, nameOf) : to('rej_notfound')}</span>
+                      <span className="text-[#8A1B0A]">{usedBefore ? to('rej_usedBefore') : rej ? rejectText(rej, to, lang, nameOf) : to('rej_notfound')}</span>
                     )}
                   </span>
                   {!readOnly && (

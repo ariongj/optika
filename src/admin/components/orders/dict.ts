@@ -55,6 +55,7 @@ export const od = defineDict({
     rej_notCombinablePlain: 'Ne kombinuje se sa primenjenim popustom',
     rej_notEligible: 'Nijedna stavka ne ispunjava uslove',
     rej_usageLimit: 'Limit korišćenja je dostignut',
+    rej_usedBefore: 'Ovaj kupac je već iskoristio ovaj kod',
     rej_audience: 'Kupac nije u ciljnom segmentu',
     // misc
     by_web: 'Web prodavnica',
@@ -114,6 +115,7 @@ export const od = defineDict({
     rej_notCombinablePlain: 'Nuk kombinohet me zbritjen e aplikuar',
     rej_notEligible: 'Asnjë artikull nuk i plotëson kushtet',
     rej_usageLimit: 'Kufiri i përdorimeve është arritur',
+    rej_usedBefore: 'Ky klient e ka përdorur tashmë këtë kod',
     rej_audience: 'Klienti nuk është në segmentin e synuar',
     by_web: 'Dyqani online',
     by_admin: 'Ekipi',
@@ -172,6 +174,7 @@ export const od = defineDict({
     rej_notCombinablePlain: 'Does not combine with the applied discount',
     rej_notEligible: 'No item meets the conditions',
     rej_usageLimit: 'Usage limit reached',
+    rej_usedBefore: 'This customer has already used this code',
     rej_audience: 'Customer is not in the target segment',
     by_web: 'Online shop',
     by_admin: 'Team',
