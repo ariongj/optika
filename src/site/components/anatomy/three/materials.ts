@@ -45,10 +45,12 @@ export interface GlassLook {
   rim: number;
   /** how tightly the rim light hugs the edge */
   rimPower: number;
+  /** share of the closing band of light it catches (0 = none) */
+  sweep?: number;
 }
 export type GlassMaterial = THREE.MeshStandardMaterial &
   Lit & {
-    u: { sheenA: { value: THREE.Color }; sheenB: { value: THREE.Color }; tint: { value: THREE.Color }; levels: { value: THREE.Vector4 }; rimPower: { value: number }; boost: { value: number } };
+    u: { sheenA: { value: THREE.Color }; sheenB: { value: THREE.Color }; tint: { value: THREE.Color }; levels: { value: THREE.Vector4 }; rimPower: { value: number }; boost: { value: number }; sweep: { value: number } };
   };
 
 /** The band of light that runs over all glass at the end: its position in scene units (shared by every glass material). */
@@ -76,6 +78,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
     levels: uniform(new THREE.Vector4(look.base, look.fresnel, look.rim, look.spec)),
     rimPower: uniform(look.rimPower),
     boost: uniform(1),
+    sweep: uniform(look.sweep ?? 0),
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
@@ -86,6 +89,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
       uLevels: m.u.levels,
       uRimPower: m.u.rimPower,
       uBoost: m.u.boost,
+      uSweep: m.u.sweep,
       uSweepAt: sweepBand.at,
       uSweepOn: sweepBand.on,
     });
@@ -97,7 +101,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
         '#include <common>',
         `#include <common>
 uniform float uLit; uniform vec3 uSheenA; uniform vec3 uSheenB; uniform vec3 uTint; uniform vec4 uLevels;
-uniform float uRimPower; uniform float uBoost; uniform float uSweepAt; uniform float uSweepOn;
+uniform float uRimPower; uniform float uBoost; uniform float uSweepAt; uniform float uSweepOn; uniform float uSweep;
 varying float vRim; varying float vBand;`,
       )
       .replace(
@@ -107,9 +111,9 @@ float graze = pow(1.0 - ndv, 3.0);
 vec3 sheen = mix(uSheenA, uSheenB, smoothstep(0.1, 0.75, 1.0 - ndv));
 outgoingLight *= sheen * uLevels.w;
 outgoingLight += uTint * (uLevels.x + uLevels.y * graze + uLevels.z * pow(clamp(vRim, 0.0, 1.0), uRimPower));
-float d = (vBand - uSweepAt) / 0.085;
+float d = (vBand - uSweepAt) / 0.07;
 float d2 = (vBand - uSweepAt + 0.16) / 0.028;
-outgoingLight += uSweepOn * (exp(-d * d) * vec3(0.62, 0.6, 0.55) + exp(-d2 * d2) * vec3(0.3, 0.28, 0.24));
+outgoingLight += uSweep * uSweepOn * (exp(-d * d) * vec3(0.62, 0.6, 0.55) + exp(-d2 * d2) * vec3(0.3, 0.28, 0.24));
 outgoingLight *= uLit * uBoost;
 #include <opaque_fragment>`,
       );
@@ -143,7 +147,7 @@ export function beam(color: string): BeamMaterial {
         float v = abs(vUv.y - 0.5) * 2.0;
         float core = exp(-v * v * 160.0);
         float halo = exp(-v * v * 9.0) * 0.16;
-        float along = smoothstep(0.0, 0.22, vUv.x + tail) * (1.0 - smoothstep(head - 0.05, head, vUv.x));
+        float along = smoothstep(0.0, 0.5, vUv.x + tail) * (1.0 - smoothstep(head - 0.05, head, vUv.x)) * mix(1.0, 1.0 - smoothstep(0.3, 1.0, vUv.x), step(0.001, tail));
         float lead = exp(-pow((vUv.x - head + 0.03) / 0.03, 2.0)) * step(head, 0.995) * 1.4;
         gl_FragColor = vec4((color * halo + mix(color, vec3(1.0), 0.72) * core * (1.0 + lead)) * along * power, 1.0);
         #include <colorspace_fragment>

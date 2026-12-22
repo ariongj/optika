@@ -26,7 +26,7 @@ export const STATIONS: { id: Station; length: number }[] = [
   { id: 'pads', length: 0.85 },
   { id: 'lens', length: 1.05 },
   { id: 'hard', length: 0.7 },
-  { id: 'antireflex', length: 1.05 },
+  { id: 'antireflex', length: 1.25 },
   { id: 'water', length: 0.85 },
   { id: 'centre', length: 0.95 },
   { id: 'close', length: 0.9 },
@@ -70,21 +70,28 @@ export function stationAt(progress: number): { id: Station; index: number; local
  */
 export const BEST_LOCAL: Record<Station, number> = {
   whole: 0,
-  burst: 0.86,
+  burst: 0.92,
   frame: 0.58,
-  hinge: 0.5,
+  hinge: 0.63,
   pads: 0.5,
   lens: 0.72,
-  hard: 0.55,
-  antireflex: 0.88,
+  hard: 0.45,
+  antireflex: 0.9,
   water: 0.5,
   centre: 0.66,
   close: 1,
 };
 export const bestProgress = (id: Station) => at(id, BEST_LOCAL[id]);
 
-/** Stills rendered from the model (scripts/anatomy-stills.mjs): 1600 × 1000, and 780 × 1200 for portrait screens. */
-export const stillFor = (id: Station, portrait = false) => `/images/anatomy/${id}${portrait ? '-m' : ''}.webp`;
+/** The page colour the scene is made for: put it on the section behind the stage (the stills have it as their background). */
+export const STAGE_COLOR = '#0a0a0a';
+
+/** A second picture for the anti-reflective station: the same ray without the layer, part of it bounces back. */
+export const BOUNCE_PROGRESS = at('antireflex', 0.36);
+
+/** Stills rendered from the model (scripts/anatomy-stills.mjs): 1600 × 1000 with the pair right of the middle, as on the
+ *  live stage; portrait 780 × 975 with the pair in the middle, for text below the picture. */
+export const stillFor = (id: Station | 'bounce', portrait = false) => `/images/anatomy/${id}${portrait ? '-m' : ''}.webp`;
 
 /** Places on the model a label can be tied to (AnatomyStage `onPoints`). */
 export type AnatomyPoint =
@@ -121,7 +128,8 @@ export type AnatomyPoints = Record<AnatomyPoint, AnatomyPointState>;
 /** [overall progress, value]: eased from key to key, held before the first and after the last. */
 export type Keys = [p: number, value: number][];
 
-/** The groups of parts that travel together. L / R as seen by someone looking at the wearer. */
+/** The groups of parts that travel together. L / R as seen by someone looking at the wearer. The hinge station shows the left
+ *  one (its temple then stretches away from the text), the lens stations the right lens. */
 export type Cluster = 'front' | 'lensR' | 'lensL' | 'hingeR' | 'hingeL' | 'templeR' | 'templeL' | 'padR' | 'padL';
 
 /** How far each group is blown away from its place: 1 = out, 0 = home. The parts of a group add their own short delays. */
@@ -129,23 +137,23 @@ export const APART: Record<Cluster, Keys> = {
   front: [[at('burst', 0.04), 0], [at('burst', 0.78), 1], [at('frame', 0), 1], [at('frame', 0.42), 0]],
   lensR: [[at('burst', 0), 0], [at('burst', 0.74), 1], [at('pads', 0.8), 1], [at('lens', 0.32), 0]],
   lensL: [[at('burst', 0), 0], [at('burst', 0.74), 1], [at('water', 0.8), 1], [at('centre', 0.4), 0]],
-  hingeR: [[at('burst', 0.08), 0], [at('burst', 0.86), 1], [at('frame', 0.7), 1], [at('hinge', 0.3), 0], [at('pads', 0), 0], [at('pads', 0.4), 1], [at('close', 0.06), 1], [at('close', 0.46), 0]],
-  hingeL: [[at('burst', 0.08), 0], [at('burst', 0.86), 1], [at('close', 0.06), 1], [at('close', 0.46), 0]],
-  templeR: [[at('burst', 0.06), 0], [at('burst', 0.82), 1], [at('frame', 0.7), 1], [at('hinge', 0.3), 0], [at('pads', 0), 0], [at('pads', 0.4), 1], [at('close', 0.02), 1], [at('close', 0.42), 0]],
-  templeL: [[at('burst', 0.06), 0], [at('burst', 0.82), 1], [at('close', 0.02), 1], [at('close', 0.42), 0]],
+  hingeL: [[at('burst', 0.08), 0], [at('burst', 0.86), 1], [at('frame', 0.7), 1], [at('hinge', 0.3), 0], [at('pads', 0), 0], [at('pads', 0.4), 1], [at('close', 0.06), 1], [at('close', 0.46), 0]],
+  hingeR: [[at('burst', 0.08), 0], [at('burst', 0.86), 1], [at('close', 0.06), 1], [at('close', 0.46), 0]],
+  templeL: [[at('burst', 0.06), 0], [at('burst', 0.82), 1], [at('frame', 0.7), 1], [at('hinge', 0.3), 0], [at('pads', 0), 0], [at('pads', 0.4), 1], [at('close', 0.02), 1], [at('close', 0.42), 0]],
+  templeR: [[at('burst', 0.06), 0], [at('burst', 0.82), 1], [at('close', 0.02), 1], [at('close', 0.42), 0]],
   padR: [[at('burst', 0.02), 0], [at('burst', 0.8), 1], [at('hinge', 0.7), 1], [at('pads', 0.25), 0]],
   padL: [[at('burst', 0.02), 0], [at('burst', 0.8), 1], [at('hinge', 0.7), 1], [at('pads', 0.25), 0]],
 };
 
 /** How brightly each group is lit: 1 = full, near 0 = it recedes into the dark while another part speaks. */
 export const LIT: Record<Cluster, Keys> = {
-  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.62], [at('pads', 0.2), 0.7], [at('lens', 0), 0.7], [at('lens', 0.3), 0], [at('water', 0.85), 0], [at('centre', 0.35), 0.5], [at('close', 0), 0.5], [at('close', 0.35), 1]],
-  lensR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.3], [at('hinge', 0.2), 0.1], [at('pads', 0.3), 0.28], [at('lens', 0.15), 1]],
-  lensL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.3], [at('hinge', 0.2), 0.1], [at('pads', 0.3), 0.28], [at('lens', 0), 0.28], [at('lens', 0.25), 0], [at('water', 0.8), 0], [at('centre', 0.35), 1]],
-  hingeR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('frame', 0.85), 0.34], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0.18], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.12], [at('close', 0), 0.12], [at('close', 0.3), 1]],
-  hingeL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.2), 0.1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.12], [at('close', 0), 0.12], [at('close', 0.3), 1]],
-  templeR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('frame', 0.85), 0.34], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0.16], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.12], [at('close', 0), 0.12], [at('close', 0.3), 1]],
-  templeL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.2), 0.12], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.12], [at('close', 0), 0.12], [at('close', 0.3), 1]],
+  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.62], [at('pads', 0.2), 0.5], [at('lens', 0), 0.5], [at('lens', 0.3), 0], [at('water', 0.85), 0], [at('centre', 0.35), 0.5], [at('close', 0), 0.5], [at('close', 0.35), 1]],
+  lensR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('pads', 0.8), 0], [at('lens', 0.15), 1]],
+  lensL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('water', 0.8), 0], [at('centre', 0.35), 1]],
+  hingeL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('frame', 0.85), 0.34], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
+  hingeR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
+  templeL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('frame', 0.85), 0.34], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
+  templeR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
   padR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.2), 0.12], [at('hinge', 0.8), 0.12], [at('pads', 0.2), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
   padL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0.34], [at('hinge', 0.2), 0.12], [at('hinge', 0.8), 0.12], [at('pads', 0.2), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
 };
@@ -171,9 +179,9 @@ export const TRACKS = {
   onAnti: [[at('hard', 0.95), 0], [at('antireflex', 0.18), 1], [at('water', 0), 1], [at('water', 0.2), 0]],
   onWater: [[at('antireflex', 0.95), 0], [at('water', 0.2), 1], [at('water', 0.85), 1], [at('centre', 0.1), 0]],
   /** the light ray grows towards the lens and through it (1 = all the way) */
-  ray: [[at('hard', 0.25), 0], [at('hard', 0.95), 1], [at('water', 0.02), 1], [at('water', 0.3), 0]],
+  ray: [[at('hard', 0.92), 0], [at('antireflex', 0.3), 1], [at('water', 0.02), 1], [at('water', 0.3), 0]],
   /** the anti-reflective layer waits out of the light (1), then drops into its place (0): the bounce fades, more light passes */
-  antiLift: [[at('hard', 0.1), 0], [at('hard', 0.5), 1], [at('antireflex', 0.34), 1], [at('antireflex', 0.66), 0]],
+  antiLift: [[at('hard', 0.6), 0], [at('antireflex', 0.04), 1], [at('antireflex', 0.42), 1], [at('antireflex', 0.7), 0]],
   /** drops: they bead up, then roll off */
   drops: [[at('antireflex', 0.96), 0], [at('water', 0.3), 1]],
   roll: [[at('water', 0.42), 0], [at('water', 0.92), 1]],
@@ -192,12 +200,13 @@ export type TrackName = keyof typeof TRACKS;
 export const BANG: Keys = [[at('burst', 0), 0], [at('burst', 1), 1]];
 
 /** Short gleams on polished edges: [moment, width in progress, size]. */
-export const GLINTS: { at: number; width: number; size: number; on: AnatomyPoint | 'corner' }[] = [
+export const GLINTS: { at: number; width: number; size: number; on: AnatomyPoint | 'corner' | 'nearScrew' }[] = [
   { at: at('burst', 0.34), width: 0.016, size: 1, on: 'screw' },
   { at: at('burst', 0.52), width: 0.018, size: 0.8, on: 'temple' },
   { at: at('burst', 0.7), width: 0.016, size: 0.7, on: 'hinge' },
+  { at: at('burst', 0.95), width: 0.018, size: 0.5, on: 'nearScrew' },
   { at: at('frame', 0.6), width: 0.018, size: 0.9, on: 'corner' },
   { at: at('hinge', 0.78), width: 0.014, size: 0.9, on: 'screw' },
   { at: at('close', 0.45), width: 0.014, size: 1.1, on: 'hinge' },
-  { at: at('close', 0.84), width: 0.018, size: 1.2, on: 'corner' },
+  { at: at('close', 0.8), width: 0.012, size: 1.1, on: 'corner' },
 ];

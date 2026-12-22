@@ -249,7 +249,11 @@ export function waterDrop(): THREE.BufferGeometry {
   g.scale(1, 1, 0.78);
   const pos = g.attributes.position;
   const rim = new Float32Array(pos.count);
-  for (let i = 0; i < pos.count; i += 1) rim[i] = Math.min(1, Math.hypot(pos.getX(i), pos.getY(i)));
+  // light falls in at the top and gathers at the lower edge, as in a real drop
+  for (let i = 0; i < pos.count; i += 1) {
+    const r = Math.min(1, Math.hypot(pos.getX(i), pos.getY(i)));
+    rim[i] = r * (0.62 - 0.38 * (pos.getY(i) / Math.max(0.001, r)) * r);
+  }
   g.setAttribute('rim', new THREE.BufferAttribute(rim, 1));
   g.computeVertexNormals();
   return g;

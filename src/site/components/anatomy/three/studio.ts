@@ -35,10 +35,11 @@ export function createStudio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTa
   box(15, 5, [1, 10, 1.5], white, 5.2, 0.35); // overhead
   box(3.4, 13, [-9, 2.5, 6.5], white, 3.4, 0.05, 0.06); // tall, front left: the long gradient on the lenses
   box(1.1, 13, [9.5, 1.5, 4.5], white, 5.5, 0.6, 0.05); // thin strip, front right
-  box(1.6, 12, [10, 2, -7], white, 6.5, 0.5); // rim, back right
+  box(1.6, 12, [10, 2, -7], white, 4.4, 0.5); // rim, back right
   box(1.4, 10, [-10, 1.5, -7], [0.86, 0.92, 1], 3.6, 0.5); // rim, back left, a little cool
   box(18, 1.4, [0, 2.2, -11], white, 2.2, 0.8); // horizon behind
   box(9, 2.2, [1, -7, 5], [1, 0.82, 0.5], 0.9, 0.3); // warm light from the floor
+  box(16, 9, [2, 3.5, 11], white, 0.36, 0.12, 0.4); // a large dim one behind the camera: flat gold and black get a gradient
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(s, 0.012);
   pmrem.dispose();
