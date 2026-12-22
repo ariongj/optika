@@ -41,9 +41,10 @@ export function useSaveShortcut(fn: () => void) {
  * Call `allowNext()` right before a programmatic navigation that should not be blocked.
  * `within`: addresses that are still this editor (e.g. the sections of Settings, which share one draft) — moving
  * between them is not leaving.
- * `recordParam`: for editors that name their record in the address (?id=…) — another record, or none, is leaving too.
+ * `param`: for an editor that names its record in the query (?id=…) and shares the address with the list — another
+ * value there is leaving too.
  */
-export function useUnsavedGuard(dirty: boolean, within?: (pathname: string) => boolean, recordParam?: string) {
+export function useUnsavedGuard(dirty: boolean, within?: (pathname: string) => boolean, param?: string) {
   const t = useDict(ed, 'admin');
   const dirtyRef = useRef(dirty);
   const withinRef = useRef(within);
@@ -59,12 +60,13 @@ export function useUnsavedGuard(dirty: boolean, within?: (pathname: string) => b
   }, [key]);
 
   const shouldBlock = useCallback(
-    ({ currentLocation: from, nextLocation: to }: { currentLocation: { pathname: string; search: string }; nextLocation: { pathname: string; search: string } }) =>
+    ({ currentLocation, nextLocation }: { currentLocation: { pathname: string; search: string }; nextLocation: { pathname: string; search: string } }) =>
       !bypass.current &&
       dirtyRef.current &&
-      (from.pathname !== to.pathname || (!!recordParam && new URLSearchParams(from.search).get(recordParam) !== new URLSearchParams(to.search).get(recordParam))) &&
-      !withinRef.current?.(to.pathname),
-    [recordParam],
+      (currentLocation.pathname !== nextLocation.pathname ||
+        (!!param && new URLSearchParams(currentLocation.search).get(param) !== new URLSearchParams(nextLocation.search).get(param))) &&
+      !withinRef.current?.(nextLocation.pathname),
+    [param],
   );
   const blocker = useBlocker(shouldBlock);
 
