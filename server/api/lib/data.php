@@ -50,11 +50,13 @@ function mv_public_discount(array $d): array
 /**
  * The collections visitors get: the published ones, and of an unpublished one that a discount works with only what decides
  * which products are in it. The page prices the bag with the same rules as the server; without that collection it would show
- * another total and every order would be refused. All rules count, also a code that is looked up later (POST coupon).
+ * another total and every order would be refused. All rules count, also a code that is looked up later (POST coupon). The
+ * collection of a running offer comes along too: its page lists those products.
  */
-function mv_public_collections(array $collections, array $discounts, bool $staff = false): array
+function mv_public_collections(array $collections, array $discounts, array $offers, bool $staff = false): array
 {
     $used = [];
+    foreach ($offers as $o) if (mv_offer_state($o) === 'active' && is_string($o['collectionId'] ?? null)) $used[$o['collectionId']] = true;
     foreach ($discounts as $d) {
         if (($d['status'] ?? '') === 'draft') continue;
         $b = $d['bxgy'] ?? [];
@@ -257,9 +259,10 @@ function mv_public_build(bool $staff = false): array
         'settings' => is_array($settings) ? mv_public_settings($settings) : null,
         'categories' => mv_docs('categories'),
         'products' => array_values(array_map('mv_public_product', array_filter(mv_docs('products'), 'mv_in_shop'))),
-        'collections' => mv_public_collections(mv_docs('collections'), $discounts, $staff),
+        'collections' => mv_public_collections(mv_docs('collections'), $discounts, $offers, $staff),
         'discounts' => mv_public_discounts($discounts, $offers),
-        'offers' => mv_public_offers($offers),
+        // (the slides screen shows by its offer whether a slide is on the site: staff get the coming, paused and draft ones too)
+        'offers' => $staff ? array_map('mv_public_offer', $offers) : mv_public_offers($offers),
         'placements' => mv_public_placements(mv_docs('placements'), $offers),
         'pages' => array_values(array_filter(mv_docs('pages'), 'mv_content_open')),
         'posts' => array_values(array_filter(mv_docs('posts'), 'mv_content_open')),
@@ -295,12 +298,14 @@ function mv_public_index(): array
 /**
  * GET public — cached per data revision; browsers revalidate with the ETag (304 when nothing changed). The copy and its
  * tag also carry the time the next scheduled page, article, banner or offer comes out: from then on both are out of date.
+ * They carry the age of this file too: after an update of the code nobody is served the copy the old code made.
  */
 function mv_route_public(): never
 {
     $rev = mv_rev();
     $now = mv_ms();
-    $tag = '"p' . $rev . '-' . MV_API_VERSION . '-';
+    $made = $rev . '-' . (int) @filemtime(__FILE__);
+    $tag = '"p' . $made . '-' . MV_API_VERSION . '-';
     $etag = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
     if (preg_match('/^' . preg_quote($tag, '/') . '(\d{1,15})"$/', $etag, $m) && ((int) $m[1] === 0 || $now < (int) $m[1])) {
         http_response_code(304);
@@ -313,14 +318,14 @@ function mv_route_public(): never
     if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $json = '';
     $next = 0;
-    foreach (glob("$dir/public-$rev-*.json") ?: [] as $file) {
-        $next = (int) substr(basename($file, '.json'), strlen("public-$rev-"));
+    foreach (glob("$dir/public-$made-*.json") ?: [] as $file) {
+        $next = (int) substr(basename($file, '.json'), strlen("public-$made-"));
         if ($next === 0 || $now < $next) $json = (string) file_get_contents($file);
         if ($json !== '') break;
     }
     if ($json === '') {
         $next = mv_next_publish();
-        $file = "$dir/public-$rev-$next.json";
+        $file = "$dir/public-$made-$next.json";
         $json = mv_json(['ok' => true, 'rev' => $rev, 'ready' => mv_single('settings') !== null] + mv_public_build());
         @file_put_contents("$file.tmp", $json);
         @rename("$file.tmp", $file);
@@ -346,14 +351,14 @@ function mv_route_public(): never
 /* Staff snapshot & change feed                                        */
 /* ------------------------------------------------------------------ */
 
+/** Single values every role gets: the shared settings, the live homepage and the data version (drafts and customer links are not among them). */
+const MV_SHARED_SINGLES = ['settings', 'home', 'seededAt', 'version'];
+
 /** What a role may read of a document: the whole of it, a reduced copy, or null (see mv_reads). */
 function mv_staff_doc(array $user, string $col, string $id, $data)
 {
     $role = (string) $user['role'];
-    if ($col === MV_SINGLE) {
-        // the shared settings, the live homepage and the data version go to everyone; drafts and customer links do not
-        return in_array($id, ['settings', 'home', 'seededAt', 'version'], true) || mv_can($role, mv_singles()[$id] ?? '') ? $data : null;
-    }
+    if ($col === MV_SINGLE) return mv_reads_whole($role, $col, $id) ? $data : null;
     if (!is_array($data)) return $data;
     if ($col === 'audit') return mv_can($role, MV_AUDIT_MODULES[$data['object'] ?? ''] ?? 'settings') ? $data : null;
     $reads = mv_reads($role, $col);
@@ -581,17 +586,29 @@ function mv_raw_doc(string $col, string $id): ?array
     return ['data' => (int) $r['deleted'] ? null : mv_jd((string) $r['data']), 'rev' => (int) $r['rev']];
 }
 
-/** POST admin/sync — {ops: [{col, id, base, prev?, data|null, pos?}]}; singles use col "$" and the key as id. */
+/** Does this role get the whole of such a document, not a reduced copy or nothing (mv_staff_doc)? */
+function mv_reads_whole(string $role, string $col, string $id): bool
+{
+    if ($col === MV_SINGLE) return in_array($id, MV_SHARED_SINGLES, true) || mv_can($role, mv_singles()[$id] ?? '');
+    return mv_reads($role, $col) === 'all';
+}
+
+/**
+ * POST admin/sync — {ops: [{col, id, base, prev?, data|null, pos?}], role?}; singles use col "$" and the key as id. role:
+ * the one the page was loaded for. What that role had only in part cannot be written back over the whole.
+ */
 function mv_route_sync(array $user): never
 {
-    $ops = mv_body()['ops'] ?? null;
+    $body = mv_body();
+    $ops = $body['ops'] ?? null;
     if (!is_array($ops) || count($ops) > 500) mv_fail(422, 'ops_invalid');
     $role = (string) $user['role'];
+    $had = is_string($body['role'] ?? null) ? $body['role'] : $role;
     $by = (string) ($user['staff_id'] ?: $user['id']);
     // the log names the signed-in person: their team entry, else the account's own name (src/store/db.ts actorId)
     $who = (string) ($user['staff_id'] ?: $user['name']);
     $cols = mv_collections();
-    $results = mv_tx(function () use ($ops, $role, $by, $who, $cols, $user) {
+    $results = mv_tx(function () use ($ops, $role, $had, $by, $who, $cols, $user) {
         $res = [];
         foreach ($ops as $op) {
             $col = is_string($op['col'] ?? null) ? $op['col'] : '';
@@ -625,8 +642,8 @@ function mv_route_sync(array $user): never
                 $res[] = ['col' => $col, 'id' => $id, 'status' => 'ok', 'rev' => mv_rev()];
                 continue;
             }
-            // a page that only had the reduced copy of an order (its role was another one when it was loaded): the whole order goes back instead
-            if ($col === 'orders' && (!empty($data['reduced']) || !empty($op['prev']['reduced']))) {
+            // a page that only had a reduced copy (its role was another one when it was loaded): the whole of it goes back instead
+            if ($cur !== null && (($had !== $role && !mv_reads_whole($had, $col, $id)) || ($col === 'orders' && (!empty($data['reduced']) || !empty($op['prev']['reduced']))))) {
                 $res[] = ['col' => $col, 'id' => $id, 'status' => 'rejected', 'reason' => 'reduced', 'rev' => $cur['rev'] ?? 0, 'data' => mv_staff_doc($user, $col, $id, $curData)];
                 continue;
             }

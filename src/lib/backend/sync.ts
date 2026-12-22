@@ -92,7 +92,7 @@ const T = defineDict({
     forbidden: 'Vaša uloga ne sme ovo da menja. Vraćena je sačuvana verzija.',
     publish_needed: 'Objavljivanje može samo uloga koja sme da objavljuje. Vraćena je sačuvana verzija.',
     last_owner: 'Prodavnica mora da ima bar jednog vlasnika.',
-    reduced: 'Ova narudžba je bila učitana sa vašom ranijom ulogom. Sada je prikazana cela — unesite izmenu ponovo.',
+    reduced: 'Ovo je bilo učitano sa vašom ranijom ulogom. Sada je prikazano u celosti — unesite izmenu ponovo.',
     too_large: 'Preveliko za čuvanje. Slike otpremite u Fajlove, ne lepite ih u tekst.',
     unknown_collection: 'Ova vrsta podataka ne može da se sačuva.',
     invalid: 'Nije sačuvano: podaci nisu ispravni.',
@@ -104,7 +104,7 @@ const T = defineDict({
     forbidden: 'Roli juaj nuk mund ta ndryshojë këtë. U kthye versioni i ruajtur.',
     publish_needed: 'Publikimin mund ta bëjë vetëm një rol që ka të drejtë të publikojë. U kthye versioni i ruajtur.',
     last_owner: 'Dyqani duhet të ketë të paktën një pronar.',
-    reduced: 'Kjo porosi ishte hapur me rolin tuaj të mëparshëm. Tani shfaqet e plotë — bëjeni ndryshimin përsëri.',
+    reduced: 'Kjo ishte hapur me rolin tuaj të mëparshëm. Tani shfaqet e plotë — bëjeni ndryshimin përsëri.',
     too_large: 'Shumë e madhe për t’u ruajtur. Fotot ngarkojini te Skedarët, mos i ngjisni në tekst.',
     unknown_collection: 'Ky lloj të dhënash nuk mund të ruhet.',
     invalid: 'Nuk u ruajt: të dhënat nuk janë të sakta.',
@@ -116,7 +116,7 @@ const T = defineDict({
     forbidden: 'Your role may not change this. The saved version is back.',
     publish_needed: 'Publishing needs a role that may publish. The saved version is back.',
     last_owner: 'The shop must keep at least one owner.',
-    reduced: 'This order was loaded with your earlier role. It is shown in full now — please make the change again.',
+    reduced: 'This was loaded with your earlier role. It is shown in full now — please make the change again.',
     too_large: 'Too large to save. Upload pictures to Files instead of pasting them into the text.',
     unknown_collection: 'This kind of data cannot be saved.',
     invalid: 'Not saved: the data is not valid.',
@@ -422,7 +422,7 @@ export async function flush(): Promise<void> {
   });
   let again = 0;
   try {
-    const res = await api<{ results: Result[] }>('admin/sync', { body: { ops } });
+    const res = await api<{ results: Result[] }>('admin/sync', { body: { ops, role: loadedFor } });
     backoff = 0;
     retryAt = 0;
     const fromServer: { col: string; id: string; rev: number; pos?: number; data: unknown }[] = [];

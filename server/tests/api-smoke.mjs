@@ -284,6 +284,10 @@ ok(r.results[0].status === 'rejected', 'orders role cannot change settings', r.r
   r = await owner.post('admin/sync', { ops: [{ col: 'orders', id: oid, base: rev, prev: copy, data: { ...copy, tags: ['x'] } }] });
   const whole = (await owner.get('admin/snapshot')).lists.orders.find((x) => x[0] === oid)[3];
   ok(copy.reduced && r.results[0].reason === 'reduced' && JSON.stringify(r.results[0].data) === JSON.stringify(whole) && !whole.reduced, 'reduced order copy refused, the whole order comes back', r.results[0].reason);
+  // nor any other copy the page got under its earlier role (here the team list without addresses)
+  const [sid, srev, , person] = mine.lists.staff[0];
+  r = await owner.post('admin/sync', { role: 'marketing', ops: [{ col: 'staff', id: sid, base: srev, prev: person, data: { ...person, color: '#000000' } }] });
+  ok(person.email === '' && r.results[0].reason === 'reduced' && r.results[0].data.email !== '', 'a copy loaded under another role is refused too', r.results[0].reason ?? r.results[0].status);
 }
 r = await orders.post('admin/import', { mode: 'replace', confirm: 'REPLACE', lists: {}, singles: {} });
 ok(r.status === 403, 'only the owner imports', r);
