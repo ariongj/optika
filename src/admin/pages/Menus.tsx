@@ -19,6 +19,7 @@ import { Button, buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { emptyL10n, useDict, useL } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import type { Menu, MenuItem } from '@/lib/types';
@@ -69,6 +70,8 @@ export default function Menus() {
   );
   const dirty = dirtyIds.length > 0 && !readOnly;
   useUnsavedGuard(dirty);
+  const stored = useMemo(() => Object.fromEntries(menus.map((m) => [m.id, m.items])), [menus]);
+  useFollowStored(stored, { ...stored, ...edits }, (all) => setEdits((e) => Object.fromEntries(Object.keys(e).map((id) => [id, all[id] ?? e[id]]))));
 
   const select = (m: Menu) => setParams(m.handle === 'main' ? {} : { menu: m.handle }, { replace: true });
   const setItems = (menuId: string, items: MenuItem[]) => setEdits((e) => ({ ...e, [menuId]: items }));

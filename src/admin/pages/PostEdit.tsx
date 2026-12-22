@@ -180,7 +180,7 @@ function PostEditor({ id }: { id: string }) {
       return;
     }
     upsertPost(clean);
-    setDraft(clean);
+    setDraft((useDb.getState().posts.find((p) => p.id === clean.id) ?? clean) as PostX);
     toast.success(isNew ? t('created') : t('saved'));
     if (isNew) {
       allowNav();

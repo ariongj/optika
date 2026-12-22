@@ -2,6 +2,7 @@
 // Three states: sign in (with the 2-step code when the account asks for it), the first owner set-up while the shop has
 // no account yet, and owner recovery while it is switched on in the hosting file manager.
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import { KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
@@ -17,6 +18,8 @@ export default function StaffLogin() {
   const setup = useSession((s) => s.setup);
   const recovery = useSession((s) => s.recovery);
   const [recovering, setRecovering] = useState(false);
+  // the CMS address that asked for the sign-in (App.tsx, RequireAuth): back to it afterwards
+  const from = (useLocation().state as { from?: string } | null)?.from;
 
   // reached from inside the app (not a page load): ask the server once who is here and what state the shop is in
   useEffect(() => {
@@ -24,8 +27,8 @@ export default function StaffLogin() {
   }, []);
   // already signed in (another tab, or the cookie outlived this browser's hint)
   useEffect(() => {
-    if (status === 'in') enterCms();
-  }, [status]);
+    if (status === 'in') enterCms(from);
+  }, [status, from]);
 
   if (status === 'unknown' || status === 'checking' || status === 'in') {
     return (
@@ -36,13 +39,14 @@ export default function StaffLogin() {
       </AuthShell>
     );
   }
-  return <AuthShell>{setup ? <SetupForm /> : recovering && recovery ? <RecoverForm onBack={() => setRecovering(false)} /> : <SignInForm recovery={recovery} onRecover={() => setRecovering(true)} />}</AuthShell>;
+  return <AuthShell>{setup ? <SetupForm /> : recovering && recovery ? <RecoverForm onBack={() => setRecovering(false)} /> : <SignInForm recovery={recovery} onRecover={() => setRecovering(true)} onDone={() => enterCms(from)} />}</AuthShell>;
 }
 
-function SignInForm({ recovery, onRecover }: { recovery: boolean; onRecover: () => void }) {
+/** `again`: over an open CMS page after the session ended (auth/BackendGate) — the e-mail of the person who was signed in. */
+export function SignInForm({ recovery, onRecover, onDone, again }: { recovery?: boolean; onRecover?: () => void; onDone?: () => void; again?: string }) {
   const ta = useDict(AU, 'admin');
   const message = useAuthError();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(again ?? '');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [needCode, setNeedCode] = useState(false);
@@ -56,7 +60,7 @@ function SignInForm({ recovery, onRecover }: { recovery: boolean; onRecover: () 
     setError('');
     try {
       await signIn(email.trim(), password, needCode ? code.replace(/\s/g, '') : '');
-      enterCms(); // stays "busy" until the CMS page replaces this one
+      onDone?.(); // stays "busy" until the CMS page replaces this one
     } catch (err) {
       if (err instanceof ApiError && err.code === 'code_required') {
         // the password was right: the account has 2-step sign-in on
@@ -72,8 +76,8 @@ function SignInForm({ recovery, onRecover }: { recovery: boolean; onRecover: () 
 
   return (
     <form onSubmit={submit} noValidate>
-      <h1 className="text-3xl font-extrabold tracking-tight">{ta('signInTitle')}</h1>
-      <p className="mt-2 text-muted">{needCode ? ta('codeHint') : ta('signInText')}</p>
+      <h1 className="text-3xl font-extrabold tracking-tight">{ta(again === undefined ? 'signInTitle' : 'endedTitle')}</h1>
+      <p className="mt-2 text-muted">{needCode ? ta('codeHint') : ta(again === undefined ? 'signInText' : 'endedText')}</p>
       <div className="mt-8 space-y-4">
         {needCode ? (
           <Input
@@ -91,8 +95,8 @@ function SignInForm({ recovery, onRecover }: { recovery: boolean; onRecover: () 
           />
         ) : (
           <>
-            <Input label={ta('email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} leading={<Mail className="h-4 w-4" />} autoComplete="username" autoFocus required />
-            <Input label={ta('password')} type="password" value={password} onChange={(e) => setPassword(e.target.value)} leading={<Lock className="h-4 w-4" />} error={error} autoComplete="current-password" required />
+            <Input label={ta('email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} leading={<Mail className="h-4 w-4" />} autoComplete="username" autoFocus={!again} required />
+            <Input label={ta('password')} type="password" value={password} onChange={(e) => setPassword(e.target.value)} leading={<Lock className="h-4 w-4" />} error={error} autoComplete="current-password" autoFocus={!!again} required />
           </>
         )}
       </div>
@@ -113,7 +117,7 @@ function SignInForm({ recovery, onRecover }: { recovery: boolean; onRecover: () 
         </button>
       ) : (
         <>
-          <p className="mt-4 rounded-xl bg-sand/70 p-3 text-[13px] leading-snug text-ink-soft">{ta('forgot')}</p>
+          <p className="mt-4 rounded-xl bg-sand/70 p-3 text-[13px] leading-snug text-ink-soft">{ta(again === undefined ? 'forgot' : 'endedOther')}</p>
           {recovery && (
             <button type="button" className="mt-3 text-[13px] font-semibold text-ink underline underline-offset-2" onClick={onRecover}>
               {ta('recoverLink')}

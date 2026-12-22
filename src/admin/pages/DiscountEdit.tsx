@@ -19,6 +19,7 @@ import { HistoryCard, PerformanceCard, SummaryCard } from '@/admin/components/di
 import { Tester } from '@/admin/components/discounts/Tester';
 import { useDict } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { discountClass, discountState, isDuplicateCode, normalizeCode } from '@/lib/discounts';
@@ -200,7 +201,7 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
       requestAnimationFrame(() => document.querySelector('[data-error="true"], [aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
       return;
     }
-    const out = clean(d);
+    const out = mergeStored('discounts', clean(saved), clean(d));
     upsert('discounts', out);
     setSaved(out);
     setD(out);

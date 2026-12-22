@@ -22,6 +22,7 @@ import {
 } from '@/admin/components/products/model';
 import { ProductCard } from '@/site/components/ProductCard';
 import { useDict, useL, useLang } from '@/i18n';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { inCollection } from '@/lib/collections';
@@ -247,7 +248,7 @@ function Editor({ source }: { source?: ProductX }) {
     const pid = next0.id || uid('p');
     const seo = { title: next0.seo?.title?.trim() || undefined, description: next0.seo?.description?.trim() || undefined };
     const slug = uniqueSlug(slugify(next0.slug) || slugify(next0.name.sq) || slugify(next0.name.me) || pid, pid, allProducts);
-    const oldSlug = source?.slug;
+    const oldSlug = original.p.slug;
     const redirects = [...(source?.redirects ?? [])];
     if (oldSlug && oldSlug !== slug && f.redirect && !redirects.includes(oldSlug)) redirects.push(oldSlug);
     // an order or a stock count made while this editor was open must not be undone by saving other changes:
@@ -267,7 +268,8 @@ function Editor({ source }: { source?: ProductX }) {
       createdAt: next0.createdAt || now,
       sold: isNew ? 0 : (source?.sold ?? next0.sold),
     };
-    upsertProduct(next);
+    // only what was changed here: what others changed in the meantime stays
+    upsertProduct(mergeStored('products', compose(original), next));
 
     // manual collections toggled in "Organizimi"
     if (canCollections) {
@@ -276,7 +278,7 @@ function Editor({ source }: { source?: ProductX }) {
         if (c.kind !== 'manual') continue;
         const want = f.manualCols.includes(c.id);
         const has = c.productIds.includes(pid);
-        if (want !== has) st.upsert('collections', { ...c, productIds: want ? [...c.productIds, pid] : c.productIds.filter((x) => x !== pid) });
+        if (want !== has && want !== original.manualCols.includes(c.id)) st.upsert('collections', { ...c, productIds: want ? [...c.productIds, pid] : c.productIds.filter((x) => x !== pid) });
       }
     }
 

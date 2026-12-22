@@ -8,6 +8,7 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { defineDict, emptyL10n, useDict } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import type { Category } from '@/lib/types';
 import { cn, slugify, uid } from '@/lib/utils';
@@ -113,6 +114,7 @@ export function CategoryEditor({ open, category, onClose }: { open: boolean; cat
   const slugId = useId();
 
   const isNew = !category;
+  const [opened] = useState(category);
   const [draft, setDraft] = useState<Category>(() => (category ? structuredClone(category) : blank(categories.reduce((m, c) => Math.max(m, c.order), 0) + 1)));
   // Albanian is the source language: the URL handle of a new category follows the SQ name. An existing one keeps its
   // address when it is renamed; changing it on purpose leaves the old one working (keepOldSlug in the store).
@@ -131,7 +133,7 @@ export function CategoryEditor({ open, category, onClose }: { open: boolean; cat
   const save = () => {
     setTouched(true);
     if (errors.name || errors.slug) return;
-    upsertCategory({ ...draft, slug: finalSlug });
+    upsertCategory(mergeStored('categories', opened, { ...draft, slug: finalSlug }));
     toast.success(isNew ? t('created') : t('saved'));
     onClose();
   };
