@@ -13,6 +13,7 @@ import { timeAgo } from '@/lib/format';
 import { ACTIONS, MODULES, ROLES, ROLE_META, can, modulesFor, type Action } from '@/lib/permissions';
 import type { Booking, RoleId, Staff } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
 import { useUi } from '@/store/ui';
@@ -255,6 +256,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
   const bookings = useDb((s) => s.bookings);
   const upsert = useDb((s) => s.upsert);
   const isNew = !member;
+  const [opened] = useState(member);
   const [draft, setDraft] = useState<Staff>(() => member ?? { id: uid('st'), name: '', email: '', role: 'orders', color: COLORS[staff.length % COLORS.length], active: true });
   const [tried, setTried] = useState(false);
 
@@ -272,7 +274,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
     if (!valid) return;
     const upcoming = member?.active && !draft.active ? upcomingOf(bookings, draft.id) : 0;
     if (upcoming && !(await confirmDialog({ title: t('offTitle', { name: draft.name.trim() }), text: t('offText', { n: upcoming }), confirmLabel: t('offConfirm'), danger: true }))) return;
-    upsert('staff', { ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: draft.phone?.trim() || undefined });
+    upsert('staff', mergeStored('staff', opened, { ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: draft.phone?.trim() || undefined }));
     toast.success(isNew ? t(BACKEND ? 'memberAddedB' : 'memberAdded', { email: draft.email.trim().toLowerCase() }) : t('memberSaved'));
     onClose();
   };

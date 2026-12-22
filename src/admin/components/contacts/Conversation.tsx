@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AlertCircle, CalendarCheck2, CheckCheck, FileText, History, Lock, Mail, RotateCw, Send, StickyNote, UserRoundCheck, CirclePlus, ArrowRightLeft } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { AlertCircle, CalendarCheck2, CheckCheck, FileText, History, Lock, Mail, Send, StickyNote, UserRoundCheck, CirclePlus, ArrowRightLeft } from 'lucide-react';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/misc';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
@@ -12,6 +12,7 @@ import { cn, uid } from '@/lib/utils';
 import { cx } from './i18n';
 import { CTextarea } from './fields';
 import { StaffAvatar, StatusSymbol } from './atoms';
+import { mailHref } from '@/admin/components/crm/shared';
 import { STATUSES, sourceKey, sourceOf, type InquiryX, type Reply } from './model';
 
 const T = defineDict({
@@ -22,16 +23,17 @@ const T = defineDict({
     repliesEmpty: 'Još nema odgovora klijentu.',
     to: 'Za: {email}',
     replyPh: 'Napišite odgovor klijentu…',
-    send: 'Pošalji e-mail',
-    sent: 'Poslato',
+    openMail: 'Otvori u e-mailu',
+    mailSubject: 'Miftari Vision — vaš upit',
+    mark: 'Označi kao poslato',
+    sent: 'Označeno kao poslato',
     failed: 'Nije poslato',
     err_invalidEmail: 'neispravna e-mail adresa',
     err_noEmail: 'klijent nema e-mail',
-    retry: 'Pošalji ponovo',
-    sentToast: 'Odgovor je poslat na {email}',
-    failedToast: 'Slanje nije uspelo — {error}',
+    markedToast: 'Odgovor je sačuvan i označen kao poslat. Program sam ne šalje ništa.',
     noEmailHint: 'Klijent nije ostavio e-mail — javite se telefonom ili preko WhatsApp-a.',
-    repliesHint: 'Odgovori idu klijentu; status slanja i greške se čuvaju.',
+    badEmailHint: 'E-mail adresa klijenta nije ispravna: {email}',
+    repliesHint: 'Program ne šalje e-mailove. „Otvori u e-mailu“ otvara vaš program za poštu sa ovim tekstom; kada ga pošaljete, označite to ovde.',
     notePh: 'Npr. želi progresivna sočiva, pozvati posle 17h, doneti stari recept…',
     noteHint: 'Vidljivo samo osoblju — nikad se ne šalje klijentu.',
     saveNote: 'Sačuvaj belešku',
@@ -40,7 +42,7 @@ const T = defineDict({
     h_createdManual: 'Ručno upisano ({source})',
     h_assign: 'Dodeljeno: {who}',
     h_status: 'Status: {from} → {to}',
-    h_send: 'Poslat odgovor e-mailom',
+    h_send: 'Odgovor označen kao poslat',
     h_update: 'Ažurirano',
     h_booking: 'Termin {when}',
     h_quote: 'B2B ponuda {number}',
@@ -53,16 +55,17 @@ const T = defineDict({
     repliesEmpty: 'Ende nuk ka përgjigje për klientin.',
     to: 'Për: {email}',
     replyPh: 'Shkruani përgjigjen për klientin…',
-    send: 'Dërgo e-mail',
-    sent: 'Dërguar',
+    openMail: 'Hap në e-mail',
+    mailSubject: 'Miftari Vision — kërkesa juaj',
+    mark: 'Shëno si të dërguar',
+    sent: 'Shënuar si e dërguar',
     failed: 'Nuk u dërgua',
     err_invalidEmail: 'adresë e-mail e pavlefshme',
     err_noEmail: 'klienti nuk ka e-mail',
-    retry: 'Dërgo sërish',
-    sentToast: 'Përgjigjja u dërgua te {email}',
-    failedToast: 'Dërgimi dështoi — {error}',
+    markedToast: 'Përgjigjja u ruajt dhe u shënua si e dërguar. Programi vetë nuk dërgon asgjë.',
     noEmailHint: 'Klienti nuk ka lënë e-mail — kontaktojeni me telefon ose WhatsApp.',
-    repliesHint: 'Përgjigjet i shkojnë klientit; statusi i dërgimit dhe gabimet ruhen.',
+    badEmailHint: 'Adresa e e-mailit e klientit nuk është e saktë: {email}',
+    repliesHint: 'Programi nuk dërgon e-maila. „Hap në e-mail“ hap programin tuaj të e-mailit me këtë tekst; pasi ta dërgoni, shënojeni këtu.',
     notePh: 'P.sh. dëshiron lente progresive, thirrje pas orës 17, të sjellë recetën e vjetër…',
     noteHint: 'E dukshme vetëm për stafin — nuk i dërgohet kurrë klientit.',
     saveNote: 'Ruaj shënimin',
@@ -71,7 +74,7 @@ const T = defineDict({
     h_createdManual: 'Regjistruar manualisht ({source})',
     h_assign: 'U caktua: {who}',
     h_status: 'Statusi: {from} → {to}',
-    h_send: 'U dërgua përgjigje me e-mail',
+    h_send: 'Përgjigjja u shënua si e dërguar',
     h_update: 'U përditësua',
     h_booking: 'Termin {when}',
     h_quote: 'Ofertë B2B {number}',
@@ -84,16 +87,17 @@ const T = defineDict({
     repliesEmpty: 'No replies to the customer yet.',
     to: 'To: {email}',
     replyPh: 'Write a reply to the customer…',
-    send: 'Send e-mail',
-    sent: 'Sent',
+    openMail: 'Open in e-mail',
+    mailSubject: 'Miftari Vision — your request',
+    mark: 'Mark as sent',
+    sent: 'Marked as sent',
     failed: 'Not sent',
     err_invalidEmail: 'invalid e-mail address',
     err_noEmail: 'the customer has no e-mail',
-    retry: 'Send again',
-    sentToast: 'Reply sent to {email}',
-    failedToast: 'Sending failed — {error}',
+    markedToast: 'The reply is saved and marked as sent. The program itself sends nothing.',
     noEmailHint: 'The customer left no e-mail — reach out by phone or WhatsApp.',
-    repliesHint: 'Replies go to the customer; delivery status and errors are kept.',
+    badEmailHint: 'The customer’s e-mail address is not valid: {email}',
+    repliesHint: 'The program sends no e-mails. “Open in e-mail” opens your own mail program with this text; once you have sent it, mark it here.',
     notePh: 'E.g. wants progressive lenses, call after 5 pm, bring the old prescription…',
     noteHint: 'Visible to staff only — never sent to the customer.',
     saveNote: 'Save note',
@@ -102,7 +106,7 @@ const T = defineDict({
     h_createdManual: 'Logged manually ({source})',
     h_assign: 'Assigned: {who}',
     h_status: 'Status: {from} → {to}',
-    h_send: 'Reply sent by e-mail',
+    h_send: 'Reply marked as sent',
     h_update: 'Updated',
     h_booking: 'Appointment {when}',
     h_quote: 'B2B quote {number}',
@@ -148,20 +152,23 @@ function Replies({ inquiry: q, canEdit }: { inquiry: InquiryX; canEdit: boolean 
   const [text, setText] = useState('');
   const replies = q.replies ?? [];
   const email = q.email?.trim() ?? '';
+  const emailOk = EMAIL_RE.test(email);
+  const body = text.trim();
 
-  const deliver = (body: string, retryOf?: string) => {
-    const error: Reply['error'] = !email ? 'noEmail' : !EMAIL_RE.test(email) ? 'invalidEmail' : undefined;
-    const reply: Reply = { id: uid('rp'), at: new Date().toISOString(), by: me?.id ?? 'admin', channel: 'email', to: email, text: body, status: error ? 'failed' : 'sent', ...(error ? { error } : {}) };
+  // nothing here sends e-mails: staff send the reply from their own mail program and record it here
+  const markSent = (sent: string, retryOf?: string) => {
+    const reply: Reply = { id: uid('rp'), at: new Date().toISOString(), by: me?.id ?? 'admin', channel: 'email', to: email, text: sent, status: 'sent' };
     const db = useDb.getState();
     const list = retryOf ? replies.filter((r) => r.id !== retryOf) : replies;
-    const patch: Partial<InquiryX> = { replies: [...list, reply], seen: true, ...(!error && q.status === 'new' ? { status: 'contacted' as const } : {}) };
+    const patch: Partial<InquiryX> = { replies: [...list, reply], seen: true, ...(q.status === 'new' ? { status: 'contacted' as const } : {}) };
     db.updateInquiry(q.id, patch);
-    if (!error) {
-      db.logAudit({ action: 'send', object: 'inquiry', objectId: q.id, detail: email });
-      if (q.status === 'new') db.logAudit({ action: 'status', object: 'inquiry', objectId: q.id, detail: 'new → contacted' });
-      toast.success(t('sentToast', { email }));
-    } else toast.error(t('failedToast', { error: t(`err_${error}`) }));
-    return !error;
+    db.logAudit({ action: 'send', object: 'inquiry', objectId: q.id, detail: email });
+    if (q.status === 'new') db.logAudit({ action: 'status', object: 'inquiry', objectId: q.id, detail: 'new → contacted' });
+    toast.success(t('markedToast'));
+  };
+  const markText = () => {
+    markSent(body);
+    setText('');
   };
 
   return (
@@ -171,7 +178,7 @@ function Replies({ inquiry: q, canEdit }: { inquiry: InquiryX; canEdit: boolean 
       ) : (
         <ul className="space-y-2.5">
           {replies.map((r) => {
-            const who = staff.find((m) => m.id === r.by)?.name ?? 'CMS';
+            const who = staff.find((m) => m.id === r.by)?.name ?? (/^(admin$|st[-_])/.test(r.by) ? 'CMS' : r.by);
             return (
               <li key={r.id} className="rounded-xl border border-line bg-white p-3.5">
                 <div className="flex items-center justify-between gap-3 text-[12px] text-muted">
@@ -193,9 +200,9 @@ function Replies({ inquiry: q, canEdit }: { inquiry: InquiryX; canEdit: boolean 
                       <AlertCircle className="h-3.5 w-3.5" /> {t('failed')} — {t(`err_${r.error ?? 'invalidEmail'}`)}
                     </span>
                   )}
-                  {r.status === 'failed' && canEdit && (
-                    <button type="button" onClick={() => deliver(r.text, r.id)} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-soft hover:text-ink">
-                      <RotateCw className="h-3 w-3" /> {t('retry')}
+                  {r.status === 'failed' && canEdit && emailOk && (
+                    <button type="button" onClick={() => markSent(r.text, r.id)} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-soft hover:text-ink">
+                      <CheckCheck className="h-3 w-3" /> {t('mark')}
                     </button>
                   )}
                 </div>
@@ -209,31 +216,32 @@ function Replies({ inquiry: q, canEdit }: { inquiry: InquiryX; canEdit: boolean 
         <div className="rounded-xl border border-line bg-white p-3">
           <div className="mb-2 flex items-center gap-1.5 text-[12px] text-muted">
             <Mail className="h-3.5 w-3.5" />
-            {email ? t('to', { email }) : t('noEmailHint')}
+            {emailOk ? t('to', { email }) : email ? t('badEmailHint', { email }) : t('noEmailHint')}
           </div>
           <CTextarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
             placeholder={t('replyPh')}
-            disabled={!email}
+            disabled={!emailOk}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && text.trim() && deliver(text.trim())) setText('');
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && body) markText();
             }}
           />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-[11.5px] text-muted">{t('repliesHint')}</span>
-            <Button
-              size="xs"
-              shape="rounded"
-              variant="primary"
-              icon={<Send className="h-3.5 w-3.5" />}
-              disabled={!email || !text.trim()}
-              onClick={() => {
-                if (deliver(text.trim())) setText('');
-              }}
-            >
-              {t('send')}
+          <p className="mt-2 text-[11.5px] leading-snug text-muted">{t('repliesHint')}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+            {emailOk && body ? (
+              <a href={`${mailHref(email, t('mailSubject'))}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`} className={buttonClass({ variant: 'primary', size: 'xs', shape: 'rounded' })}>
+                <Mail className="h-3.5 w-3.5" />
+                {t('openMail')}
+              </a>
+            ) : (
+              <Button size="xs" shape="rounded" variant="primary" icon={<Mail className="h-3.5 w-3.5" />} disabled>
+                {t('openMail')}
+              </Button>
+            )}
+            <Button size="xs" shape="rounded" variant="outline" icon={<CheckCheck className="h-3.5 w-3.5" />} disabled={!emailOk || !body} onClick={markText}>
+              {t('mark')}
             </Button>
           </div>
         </div>

@@ -59,6 +59,6 @@ export function useAuthError() {
 }
 
 /** After signing in, the CMS starts from a fresh page load: the shop's data is fetched before anything is drawn. */
-export function enterCms() {
-  window.location.assign(href('/admin'));
+export function enterCms(to = '/admin') {
+  window.location.assign(href(to));
 }

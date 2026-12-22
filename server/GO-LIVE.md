@@ -56,7 +56,7 @@ Settings → Staff.
 - Response headers of `/` include `Strict-Transport-Security: max-age=31536000`, `Content-Security-Policy`,
   `X-Frame-Options` and `X-Content-Type-Options`
 - Place one test order, one appointment and one contact request, see them in the CMS, then cancel or delete them
-- Upload a picture under CMS → Media and open it
+- Upload a picture under CMS → Files ("Skedarët") and open it
 - Download a backup under Settings → Data
 - Switch on 2-step sign-in for the owner under "Llogaria ime"
 
@@ -74,7 +74,10 @@ files: test the domain, and if old CBC suites are offered ask Hostinger support 
 
 **Backups.** Settings → Data → "Shkarko" gives one file with the catalogue, orders, requests and appointments. It contains
 customers' personal data, so keep it somewhere safe. Pictures uploaded in the CMS are **not** in it: copy the
-`public_html/uploads` folder as well. Uploading a new version must never delete `uploads` or `miftari-vision-data`.
+`public_html/uploads` folder as well. **A restore does not bring back staff accounts or newsletter consents:** the file lists
+them for reference, but people keep the sign-ins of the server it is restored on, and on a new server they are invited again.
+To keep the consents with their history, copy the whole `miftari-vision-data` folder too. Uploading a new version must never
+delete `uploads` or `miftari-vision-data`.
 
 **Owner locked out.** Create an empty file named `RECOVER` in `miftari-vision-data`, open the sign-in page and choose
 "Rikthimi i qasjes së pronarit". The code is in `RECOVERY-CODE.txt` in the same folder and lasts one hour. Both files are
