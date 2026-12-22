@@ -27,7 +27,7 @@ const TAGS: Tag[] = [
   { on: 'freeHinge', text: 'tag_hinge', ...burst(3), wide: [-44, 34], tall: [-22, -34] },
   { on: 'freeScrew', text: 'tag_screw', ...burst(4), wide: [-40, -26] },
   { on: 'pad', text: 'tag_pad', ...burst(5), wide: [30, -50], tall: [30, 13] },
-  { on: 'tip', text: 'tag_tip', ...burst(6), wide: [-40, 54], tall: [8, 66] },
+  { on: 'tip', text: 'tag_tip', ...burst(6), wide: [-40, 34], tall: [8, 66] },
 
   { on: 'screw', text: 'tag_screw', from: at('hinge', 0.2), to: at('hinge', 0.74), wide: [62, 24], tall: [44, -26] },
   { on: 'hinge', text: 'tag_hinge', from: at('hinge', 0.5), to: at('pads', 0), wide: [-64, 150], tall: [34, 112] },

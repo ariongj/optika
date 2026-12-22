@@ -2,7 +2,7 @@
 // its layers, and the pair closes again. The page scrolls as always; the scene only follows it. Visitors without WebGL, on a
 // very slow or metered connection, or who asked for less motion read the same story in pictures (AnatomyStills.tsx), and
 // scripts/prerender-meta.mjs writes a short one for a browser without JavaScript.
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { useDict, useL } from '@/i18n';
@@ -25,7 +25,7 @@ const TAIL = 0.3;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Screens too small for the pinned version (a strongly zoomed page, a very low window): its texts would be cut off there. */
-const SMALL = '(max-height: 300px), (max-width: 300px), (orientation: portrait) and (max-height: 480px)';
+const SMALL = '(max-height: 336px), (max-width: 300px), (orientation: portrait) and (max-height: 480px)';
 const canPin = () => anatomyCanRun() && !window.matchMedia(SMALL).matches;
 
 /** When each station speaks. The gaps between them belong to the picture (above all the one before the burst's own words). */
@@ -49,9 +49,11 @@ const SIDE = new Set<Station | null>(['hinge', 'pads']);
 export function AnatomySection({ data }: { data: AnatomyData }) {
   // decided once, before the first paint: the two versions have different heights
   const [live, setLive] = useState(canPin);
-  /** the visitor's own text size does not fit the pinned version */
-  const [crowded, setCrowded] = useState(false);
-  const onCrowded = useCallback(() => setCrowded(true), []);
+  /** these texts do not fit the pinned version: the visitor's own text size is large, or the headline written in the CMS is long */
+  const t = useDict(ANATOMY);
+  const texts = useMemo(() => ({ data, t }), [data, t]);
+  const [crowded, setCrowded] = useState<typeof texts | null>(null);
+  const onCrowded = useCallback(() => setCrowded(texts), [texts]);
   useEffect(() => {
     const on = () => setLive(canPin());
     const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));
@@ -61,7 +63,7 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   const id = useId();
   return (
     <section id="anatomia" aria-labelledby={id} className="anat on-dark mb-8 text-white lg:mb-14" style={{ backgroundColor: STAGE_COLOR }}>
-      {live && !crowded ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
+      {live && crowded !== texts ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
     </section>
   );
 }
@@ -96,8 +98,9 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
       const tight = [...(box?.querySelectorAll<HTMLElement>('.anat-say') ?? [])].some((el) => {
         const last = el.lastElementChild as HTMLElement;
         const end = last.offsetTop + last.offsetHeight;
-        // it reaches the chapter line at the foot, or grows far out of its place (which is centred on wide screens)
-        return el.offsetTop + end > box!.clientHeight - 26 || end - (el.firstElementChild as HTMLElement).offsetTop > el.clientHeight + 30;
+        const start = (el.firstElementChild as HTMLElement).offsetTop;
+        // it reaches the chapter line at the foot or the header, or grows far out of its place (which is centred on wide screens)
+        return el.offsetTop + end > box!.clientHeight - 26 || el.offsetTop + start < 3 || end - start > el.clientHeight + 30;
       });
       if (tight) onCrowded();
     };
@@ -107,7 +110,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
     return () => {
       gone = true;
     };
-  }, [onCrowded, t]);
+  }, [onCrowded]); // (new with every text)
 
   // who speaks and how full the line is are set on the elements themselves: scrolling causes no React render
   useLayoutEffect(() => {

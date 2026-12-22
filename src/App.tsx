@@ -20,6 +20,7 @@ import { setFallbackLang } from '@/i18n';
 import type { Lang } from '@/lib/types';
 import { isPageReady, lazyRetry, Pages as StorePages } from '@/site/pages/lazy';
 import { arrive, depart, watchCards } from '@/lib/photoTravel';
+import { movedOn, returnsToPlace, scrollKey } from '@/lib/scrollPlace';
 const {
   home: Home, shop: Shop, product: ProductPage, cart: CartPage, checkout: Checkout, orderSuccess: OrderSuccess, services: Services, projects: Projects,
   about: About, contact: Contact, blog: Blog, post: PostPage, cmsPage: CmsPageView, search: SearchPage, wishlist: Wishlist,
@@ -125,23 +126,6 @@ function Redirect({ to }: { to: string }) {
 }
 
 /**
- * Every full page load starts as history key "default", so keying by it restored the previous page's scroll position onto a
- * different page opened in the same tab. Fresh loads are keyed by their address instead (a reload still comes back to where you
- * were), anchor included: a link to /#rezervo leads to the booking form, wherever the home page was left before. In-app
- * navigations keep their unique keys (back/forward).
- */
-const scrollKey = (location: { key: string; pathname: string; hash: string }) => (location.key === 'default' ? location.pathname + location.hash : location.key);
-
-/** A position kept from before a reload. (Within a visit the router keeps them in memory, where this can't see them.) */
-function hasSavedScroll(key: string) {
-  try {
-    return (JSON.parse(sessionStorage.getItem('react-router-scroll-positions') ?? '{}') as Record<string, number>)[key] > 0;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Back, forward or a reload returns to a position measured with the page drawn, but sections further down (`.below-fold`) only
  * have an estimated height until they are, so the same number would land somewhere else. Rendered before ScrollRestoration, so
  * that this runs first.
@@ -153,7 +137,8 @@ function DrawPageOnReturn() {
   useLayoutEffect(() => {
     const first = firstLoad.current;
     firstLoad.current = false;
-    if (type !== 'POP' || (first && !hasSavedScroll(scrollKey(location)))) return;
+    if (!first) movedOn();
+    if (!returnsToPlace(type, location)) return;
     for (const s of document.querySelectorAll<HTMLElement>('.below-fold')) s.style.contentVisibility = 'visible';
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per entry in the history
   }, [location.key]);

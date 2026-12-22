@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { Link, slashed } from '@/lib/router-links';
+import { isWayBack } from '@/lib/scrollPlace';
 import { scrollToSection } from '@/lib/utils';
 import { Construction, LayoutDashboard, MessageCircle, Phone } from 'lucide-react';
 import { FONT_PAIRS, readTheme } from '@/admin/components/store/theme';
@@ -125,6 +126,7 @@ function MaintenanceNotice() {
 
 export function SiteLayout() {
   const location = useLocation();
+  const type = useNavigationType();
   const navigate = useNavigate();
   const lang = useLang();
   const isHome = location.pathname === '/';
@@ -186,7 +188,7 @@ export function SiteLayout() {
   // page that streams its sections in. The booking anchor opens the booking modal when the page has no inline booking
   // form (e.g. the homepage CTA block is off).
   useEffect(() => {
-    if (!location.hash) return;
+    if (!location.hash || isWayBack(type)) return; // (back and forward lead to where the visitor was, not to the anchor)
     // a hand-typed or mangled link ("#100%") must not crash the page
     let id = location.hash.slice(1);
     try {
@@ -215,6 +217,7 @@ export function SiteLayout() {
     };
     t = window.setTimeout(look, 80);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `type` belongs to the location
   }, [location.pathname, location.search, location.hash, location.key, navigate]);
 
   // maintenance mode (CMS → Online Store → Theme): visitors get the notice page, signed-in staff keep the site

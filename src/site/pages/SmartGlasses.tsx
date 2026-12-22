@@ -1,4 +1,6 @@
 import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigationType } from 'react-router';
+import { returnsToPlace } from '@/lib/scrollPlace';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { scrollToId } from '@/site/components/company/data';
 import { SG } from '@/site/components/smart/dict';
@@ -23,11 +25,13 @@ const SECTIONS = 9;
 /**
  * The hero and its live 3D render first. The other sections (all below the fold) join afterwards one per frame —
  * once the glasses have started fading in, or after 1.8 s at most — so neither building the 3D nor its fade-in waits
- * behind one big render of the whole page. A #section link or the visitor's first scroll / tap / key shows them all
- * at once.
+ * behind one big render of the whole page. A #section link, the visitor's first scroll / tap / key and a return to a
+ * place further down (back, forward, reload) show them all at once.
  */
 function useRestOfPage() {
-  const [count, setCount] = useState(() => (typeof window !== 'undefined' && window.location.hash.length > 1 ? SECTIONS : 0));
+  const location = useLocation();
+  const type = useNavigationType();
+  const [count, setCount] = useState(() => (location.hash.length > 1 || returnsToPlace(type, location) ? SECTIONS : 0));
   const [go, setGo] = useState(false);
   const all = useCallback(() => setCount(SECTIONS), []);
   const heroReady = useCallback(() => window.setTimeout(() => setGo(true), 450), []);
