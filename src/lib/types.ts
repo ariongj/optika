@@ -287,6 +287,10 @@ export interface CmsPage {
   /** Lightweight markdown: ## headings, - lists, **bold**, [links](url), > quotes */
   body: L10n;
   published: boolean;
+  /** Published, but reachable only by its address (src/lib/publishing.ts) */
+  hidden?: boolean;
+  /** Publish date (ISO). Future = scheduled. */
+  publishedAt?: string;
   showInFooter: boolean;
   updatedAt: string;
 }
@@ -303,6 +307,8 @@ export interface Post {
   readMinutes: number;
   publishedAt: string;
   published: boolean;
+  /** Published, but reachable only by its address (src/lib/publishing.ts) */
+  hidden?: boolean;
 }
 
 export interface Project {

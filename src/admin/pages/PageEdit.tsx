@@ -7,11 +7,11 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { MarkdownEditor } from '@/admin/components/editorial/MarkdownEditor';
 import { EditorActions, SlugField, TranslationStatus, mdSummary } from '@/admin/components/editorial/fields';
-import { useDraft, useSaveKeyLabel, useSaveShortcut, useUnsavedGuard } from '@/admin/components/editorial/hooks';
+import { showFirstError, useDraft, useSaveKeyLabel, useSaveShortcut, useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { ed } from '@/admin/components/editorial/i18n';
 import { cx } from '@/admin/components/editorial/dict';
 import { OrganizationCard, PublishCard, SeoCard, MetaRow } from '@/admin/components/editorial/panels';
-import { PAGE_TEMPLATES, contentState, visibilityOf, withVisibility, type PageTemplate, type PageX } from '@/admin/components/editorial/meta';
+import { contentState, isOpen, visibilityOf, withVisibility, type PageX } from '@/admin/components/editorial/meta';
 import { Notice, StatusPill } from '@/admin/components/editorial/ui';
 import { addPageToFooter, menuRefs } from '@/admin/components/menus/links';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -85,7 +85,6 @@ const blankPage = (): PageX => ({
   updatedAt: new Date().toISOString(),
   publishedAt: new Date().toISOString(),
   excerpt: emptyL10n(),
-  template: 'page',
   author: '',
   tags: [],
 });
@@ -120,7 +119,9 @@ function PageEditor({ id }: { id: string }) {
   const canEdit = can('content', 'edit');
   const canPublish = can('content', 'publish');
   const canDelete = can('content', 'delete');
-  const readOnly = !canEdit;
+  // a public page changes only with the permission to publish (the server refuses it too)
+  const lockedLive = canEdit && !canPublish && !!source?.published;
+  const readOnly = !canEdit || lockedLive;
 
   const { draft, setDraft, patch, dirty, reset } = useDraft<PageX>(source, blankPage);
   const [slugAuto, setSlugAuto] = useState(isNew);
@@ -150,6 +151,7 @@ function PageEditor({ id }: { id: string }) {
     if (!clean.title.sq.trim() || !clean.slug || slugTaken) {
       setShowErrors(true);
       toast.error(te('fixErrors'));
+      showFirstError();
       return;
     }
     upsertPage(clean);
@@ -222,7 +224,8 @@ function PageEditor({ id }: { id: string }) {
         }
         actions={
           <EditorActions
-            href={url}
+            href={`/faqe/${source?.slug ?? ''}`}
+            preview={!!source && !isOpen(source)}
             isNew={isNew}
             dirty={dirty}
             onSave={save}
@@ -238,17 +241,17 @@ function PageEditor({ id }: { id: string }) {
 
       {readOnly && (
         <Notice icon={Eye} className="mb-5">
-          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc('readOnlyText')}
+          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc(lockedLive ? 'liveLockedText' : 'readOnlyText')}
         </Notice>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <Card title={te('basics')}>
-            <fieldset disabled={readOnly} className="space-y-5">
+            <fieldset disabled={readOnly} className="min-w-0 space-y-5">
               <div>
                 <L10nInput label={t('title')} value={draft.title} onChange={setTitle} placeholder={t('titlePh')} required />
-                {showErrors && errors.title && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
+                {showErrors && errors.title && <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
               </div>
               <L10nInput label={tc('excerpt')} value={excerpt} onChange={(v) => patch({ excerpt: v })} multiline rows={2} hint={tc('excerptHint')} />
             </fieldset>
@@ -312,10 +315,7 @@ function PageEditor({ id }: { id: string }) {
             </div>
           </PublishCard>
 
-          <OrganizationCard<PageTemplate>
-            template={draft.template ?? 'policy'}
-            templates={PAGE_TEMPLATES.map((id) => ({ id, label: tc(`tpl_${id}`) }))}
-            onTemplate={(template) => patch({ template })}
+          <OrganizationCard
             author={draft.author ?? ''}
             authors={authors}
             onAuthor={(author) => patch({ author })}

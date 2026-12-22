@@ -77,7 +77,7 @@ function mv_seo_esc($v): string
     return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Published documents of a list, each with the date it last changed. */
+/** Documents of a list that visitors can open now (hidden pages and articles too, by their address), each with the date it last changed. */
 function mv_seo_docs(string $col): array
 {
     $q = mv_db()->prepare('SELECT data, updated_at FROM docs WHERE col = ? AND deleted = 0 ORDER BY pos, id');
@@ -89,7 +89,8 @@ function mv_seo_docs(string $col): array
         $live = match ($col) {
             'products' => ($v['status'] ?? '') === 'active',
             'offers' => ($v['status'] ?? 'draft') !== 'draft',
-            'collections', 'pages', 'posts' => !empty($v['published']),
+            'collections' => !empty($v['published']),
+            'pages', 'posts' => mv_content_open($v),
             default => true,
         };
         if ($live) $out[] = $v + ['__at' => (string) $at];
@@ -187,16 +188,16 @@ function mv_seo_meta(string $kind, string $slug): ?array
         case 'faqe':
             $pg = $find('pages');
             if (!$pg) return null;
-            return ['title' => mv_seo_l($pg['seo']['title'] ?? '') ?: mv_seo_l($pg['title'] ?? ''), 'description' => mv_seo_l($pg['seo']['description'] ?? '') ?: ($pg['body'] ?? ''), 'image' => '/images/misc/contact.webp', 'jsonld' => []];
+            return ['title' => mv_seo_l($pg['seo']['title'] ?? '') ?: mv_seo_l($pg['title'] ?? ''), 'description' => mv_seo_l($pg['seo']['description'] ?? '') ?: (mv_seo_l($pg['excerpt'] ?? '') ?: ($pg['body'] ?? '')), 'image' => (string) (($pg['cover'] ?? '') ?: '/images/misc/contact.webp'), 'jsonld' => [], 'noindex' => !empty($pg['hidden'])];
         case 'keshilla':
             $po = $find('posts');
             if (!$po) return null;
             $title = mv_seo_l($po['title'] ?? '');
-            $article = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => mv_seo_plain($title), 'description' => mv_seo_plain($po['excerpt'] ?? ''),
-                'image' => mv_seo_abs((string) ($po['cover'] ?? '')), 'datePublished' => (string) ($po['publishedAt'] ?? ''),
+            $article = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => mv_seo_plain($title), 'description' => mv_seo_plain($po['excerpt'] ?? '')]
+                + (empty($po['cover']) ? [] : ['image' => mv_seo_abs((string) $po['cover'])]) + ['datePublished' => (string) ($po['publishedAt'] ?? ''),
                 'author' => ['@type' => 'Organization', 'name' => (string) (($po['author'] ?? '') ?: $brand)],
                 'publisher' => ['@type' => 'Organization', 'name' => $brand, 'logo' => ['@type' => 'ImageObject', 'url' => mv_seo_abs('icon-512.png')]]];
-            return ['title' => mv_seo_l($po['seo']['title'] ?? '') ?: $title, 'description' => mv_seo_l($po['seo']['description'] ?? '') ?: ($po['excerpt'] ?? ''), 'image' => (string) ($po['cover'] ?? ''), 'type' => 'article', 'jsonld' => [$article, mv_seo_crumbs([['Këshilla', 'keshilla'], [$title, $route]])]];
+            return ['title' => mv_seo_l($po['seo']['title'] ?? '') ?: $title, 'description' => mv_seo_l($po['seo']['description'] ?? '') ?: ($po['excerpt'] ?? ''), 'image' => (string) ($po['cover'] ?? ''), 'type' => 'article', 'noindex' => !empty($po['hidden']), 'jsonld' => [$article, mv_seo_crumbs([['Këshilla', 'keshilla'], [$title, $route]])]];
     }
     return null;
 }
@@ -226,7 +227,7 @@ function mv_seo_render(string $route, array $m): string
         "<title>{$e($title)}</title>",
         "<meta name=\"description\" content=\"{$e($desc)}\" />",
         "<link rel=\"canonical\" href=\"{$e($url)}\" />",
-        '<meta name="robots" content="index, follow" />',
+        '<meta name="robots" content="' . (empty($m['noindex']) ? 'index' : 'noindex') . ', follow" />',
         "<meta property=\"og:site_name\" content=\"{$e($brand)}\" />",
         '<meta property="og:locale" content="sq_AL" />',
         "<meta property=\"og:type\" content=\"{$e($type)}\" />",
@@ -292,6 +293,7 @@ function mv_route_sitemap(): never
     }
     foreach (MV_SEO_COLS as $kind => $col) {
         foreach (mv_seo_docs($col) as $d) {
+            if (($col === 'pages' || $col === 'posts') && !empty($d['hidden'])) continue;
             $at = substr((string) $d['__at'], 0, 10);
             $rows[] = [mv_seo_abs("$kind/{$d['slug']}/"), preg_match('/^\d{4}-\d{2}-\d{2}$/', $at) ? $at : ''];
         }

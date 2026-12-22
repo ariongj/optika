@@ -109,6 +109,20 @@ function mv_single_problem(string $role, string $key, $old, $new): string
 const MV_LIVE_STATUSES = ['active', 'published', 'scheduled', 'live'];
 
 /**
+ * Does this write change what visitors see, in a list whose entries have no status? A lookbook story or a menu is on the
+ * site as soon as it is saved; a collection's details may be edited by its team, but not switched on or off.
+ */
+function mv_touches_live(string $col, ?array $old, ?array $new): bool
+{
+    return match ($col) {
+        'pages', 'posts' => !empty($old['published']) || !empty($new['published']),
+        'collections' => $new !== null && !empty($old['published']) !== !empty($new['published']),
+        'projects', 'menus' => true,
+        default => false,
+    };
+}
+
+/**
  * May this role write $new over $old in $col? Returns '' when allowed, else the reason.
  * $old / $new are null for create / delete.
  */
@@ -127,6 +141,7 @@ function mv_write_problem(string $role, string $col, ?array $old, ?array $new): 
             && ($old['status'] ?? null) !== $new['status'] && !mv_can($role, $m, 'publish')) {
             return 'publish_needed';
         }
+        if (mv_touches_live($col, $old, $new) && !mv_can($role, $m, 'publish')) return 'publish_needed';
         return '';
     }
     // side effects of another module's work: only the listed fields may differ

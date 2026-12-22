@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useLocation } from 'react-router';
 import { confirmDialog } from '@/admin/components/kit';
 import { useDict } from '@/i18n';
+import { scrollMotion } from '@/lib/utils';
 import { ed } from './i18n';
 
 /**
@@ -35,6 +36,10 @@ export function useSaveShortcut(fn: () => void) {
     return () => window.removeEventListener('keydown', h);
   }, []);
 }
+
+/** After a save that was refused: bring the first marked field into view (the error lines carry data-field-error). */
+export const showFirstError = () =>
+  requestAnimationFrame(() => document.querySelector('[data-field-error]')?.scrollIntoView({ behavior: scrollMotion(), block: 'center' }));
 
 /**
  * Ask before leaving an editor with unsaved changes (in-app navigation + tab close).

@@ -5,11 +5,12 @@ import { ArrowRight, Search, ShoppingBag } from 'lucide-react';
 import type { Lang } from '@/lib/types';
 import { lt } from '@/i18n';
 import { site } from '@/i18n/site';
+import { common } from '@/i18n/common';
 import { Accent, plain } from '@/components/ui/misc';
 import { Logo, LogoMark } from '@/components/brand/Logo';
 import { useDb } from '@/store/db';
 import { usePlacements } from '@/store/hooks';
-import { basePrice, isOnSale } from '@/lib/pricing';
+import { basePrice, isOnSale, priceOnRequest } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { thumb } from '@/lib/utils';
 import { DENSITY, FONT_PAIRS, accentLast, storefrontVars, type StoreTheme } from './theme';
@@ -83,7 +84,7 @@ export function StorePreview({ brand, theme, lang, words }: { brand: string; the
               <div style={{ padding: d.gap * 0.75 }}>
                 <div className="line-clamp-1 text-[10.5px] font-semibold text-ink">{plain(lt(p.name, lang))}</div>
                 <div className="mt-0.5 flex items-baseline gap-1">
-                  <span className="text-[11px] font-bold text-brand-700">{money(basePrice(p), lang, { decimals: false })}</span>
+                  <span className="text-[11px] font-bold text-brand-700">{priceOnRequest(p) ? common[lang].priceOnRequest : money(basePrice(p), lang, { decimals: false })}</span>
                   {sale && <span className="text-[9px] text-muted line-through">{money(p.price, lang, { decimals: false })}</span>}
                 </div>
               </div>

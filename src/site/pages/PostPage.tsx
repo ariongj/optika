@@ -3,16 +3,17 @@ import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, CalendarDays, Clock, FileQuestion } from 'lucide-react';
 import type { HomeSection } from '@/lib/types';
-import { Img, Reveal, plain } from '@/components/ui/misc';
+import { Reveal, plain } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { Markdown } from '@/components/ui/Markdown';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
-import { AuthorAvatar, PostCard, PostMeta } from '@/site/components/content/PostCard';
+import { AuthorAvatar, PostCard, PostCover, PostMeta } from '@/site/components/content/PostCard';
+import { PreviewBar } from '@/site/components/content/PreviewBar';
 import { ShareButtons } from '@/site/components/content/ShareButtons';
 import { MeasureCta } from '@/site/components/content/MeasureCta';
 import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
 import { C } from '@/site/components/content/dict';
-import { headingsOf, postHref, tagKey, usePublishedPosts } from '@/site/components/content/posts';
+import { headingsOf, postHref, tagKey, useOpenRecord, usePublishedPosts } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
@@ -154,7 +155,7 @@ export default function PostPage() {
   const lang = useLang();
   const posts = usePublishedPosts();
   const ctaImage = useDb((s) => s.home.find((h): h is CtaData => h.type === 'cta')?.data.image);
-  const post = posts.find((p) => p.slug === slug);
+  const { record: post, preview } = useOpenRecord(useDb((s) => s.posts), slug);
   const articleRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -199,7 +200,7 @@ export default function PostPage() {
               {posts.slice(0, 3).map((p) => (
                 <Link key={p.id} to={postHref(p)} className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-sand/60 sm:flex-col sm:items-start">
                   <div className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-sand sm:w-full">
-                    <Img src={p.cover} small alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <PostCover post={p} small className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="min-w-0 sm:px-1 sm:pb-1">
                     <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{l(p.tag)}</div>
@@ -217,6 +218,7 @@ export default function PostPage() {
   return (
     <>
       <ReadingProgress target={articleRef} />
+      {preview && <PreviewBar editTo={`/admin/savjeti/${post.id}`} />}
       <article ref={articleRef}>
         {/* Cover hero */}
         <header className="pt-10 sm:pt-14">
@@ -249,10 +251,12 @@ export default function PostPage() {
                 <ShareButtons title={title} variant="pill" className="lg:hidden" />
               </div>
             </div>
-            <div className="relative mt-10 aspect-[4/3] animate-fade-in overflow-hidden rounded-[28px] bg-sand sm:mt-12 sm:aspect-[2/1] sm:rounded-[36px] lg:aspect-[21/9]">
-              <Img src={post.cover} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent" />
-            </div>
+            {post.cover && (
+              <div className="relative mt-10 aspect-[4/3] animate-fade-in overflow-hidden rounded-[28px] bg-sand sm:mt-12 sm:aspect-[2/1] sm:rounded-[36px] lg:aspect-[21/9]">
+                <PostCover post={post} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent" />
+              </div>
+            )}
           </div>
         </header>
 

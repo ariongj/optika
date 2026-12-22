@@ -14,6 +14,8 @@ import { InstagramIcon } from '@/components/brand/Social';
 import { SectionHeading } from '@/site/components/SectionHeading';
 import { ProductCard } from '@/site/components/ProductCard';
 import { MeasureForm } from '@/site/components/MeasureForm';
+import { PostCover } from '@/site/components/content/PostCard';
+import { usePublishedPosts } from '@/site/components/content/posts';
 import { BOOK_ID, CtaLink } from '@/site/components/utility/Booking';
 import { pluralOne } from '@/site/components/utility/shared';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
@@ -566,8 +568,7 @@ export function BlogSection({ data }: { data: DataOf<'blog'> }) {
   const l = useL();
   const lang = useLang();
   const h = useDict(H);
-  const all = useDb((s) => s.posts);
-  const posts = useMemo(() => all.filter((p) => p.published).slice(0, 3), [all]);
+  const posts = usePublishedPosts().slice(0, 3);
   if (!posts.length) return null;
   return (
     <section className="bg-sand/50 py-24 sm:py-28">
@@ -588,7 +589,7 @@ export function BlogSection({ data }: { data: DataOf<'blog'> }) {
             <Reveal key={p.id} delay={i * 90}>
               <Link to={`/keshilla/${p.slug}`} className="group block">
                 <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-sand">
-                  <Img src={p.cover} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
+                  <PostCover post={p} small className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
                 </div>
                 <div className="mt-5 flex items-center gap-3 text-[12px] font-semibold text-muted">
                   <span className="rounded-full bg-white px-2.5 py-1 text-ink ring-1 ring-line">{l(p.tag)}</span>

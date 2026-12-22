@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Database, Eye, ImageOff, Images, MapPin, Pencil, Plus, Star, StarOff, Trash2 } from 'lucide-react';
@@ -7,6 +7,7 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { SwitchRow, TextField } from '@/admin/components/editorial/fields';
 import { TagsEditor } from '@/admin/components/editorial/TagsEditor';
+import { showFirstError, useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { ed } from '@/admin/components/editorial/i18n';
 import { cx } from '@/admin/components/editorial/dict';
 import { ActionMenu, Notice } from '@/admin/components/editorial/ui';
@@ -171,7 +172,8 @@ export default function ProjectsAdmin() {
   const [editing, setEditing] = useState<Project | null>(null);
   const [isNew, setIsNew] = useState(false);
 
-  const canEdit = can('content', 'edit');
+  // a story is on the site as soon as it is saved, so every change needs the permission to publish
+  const canEdit = can('content', 'edit') && can('content', 'publish');
   const canDelete = can('content', 'delete');
 
   // Deep links: /admin/projekti?id=<story> (media usage, content models) and ?novi=1
@@ -271,7 +273,7 @@ export default function ProjectsAdmin() {
 
       {!canEdit && (
         <Notice icon={Eye} className="mb-5">
-          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc('readOnlyText')}
+          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc(can('content', 'edit') ? 'storyLockedText' : 'readOnlyText')}
         </Notice>
       )}
 
@@ -480,11 +482,27 @@ function ProjectModal({
     : {};
   const hasErrors = Object.values(errors).some(Boolean);
 
+  const dirty = !!project && canEdit && JSON.stringify(d) !== JSON.stringify(project);
+  useUnsavedGuard(dirty);
+  // Escape, a click outside and the buttons all come here; the question itself also closes on Escape
+  const asking = useRef(false);
+  const requestClose = async () => {
+    if (asking.current) return;
+    if (dirty) {
+      asking.current = true;
+      const leave = await confirmDialog({ title: te('leaveTitle'), text: te('leaveText'), confirmLabel: te('leave'), danger: true });
+      asking.current = false;
+      if (!leave) return;
+    }
+    onClose();
+  };
+
   const submit = () => {
     if (!d || !canEdit) return;
     if (hasErrors) {
       setShowErrors(true);
       toast.error(te('fixErrors'));
+      showFirstError();
       return;
     }
     onSave({ ...d, location: d.location.trim() });
@@ -493,7 +511,7 @@ function ProjectModal({
   return (
     <Modal
       open={!!project}
-      onClose={onClose}
+      onClose={requestClose}
       size="lg"
       title={isNew ? t('newTitle') : t('editTitle')}
       description={t('modalText')}
@@ -507,7 +525,7 @@ function ProjectModal({
                 </Button>
               </span>
             )}
-            <Button variant="outline" shape="rounded" size="sm" onClick={onClose}>
+            <Button variant="outline" shape="rounded" size="sm" onClick={requestClose}>
               {canEdit ? ta('cancel') : ta('close')}
             </Button>
             {canEdit && (
@@ -530,7 +548,7 @@ function ProjectModal({
           <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
             <div>
               <L10nInput label={t('fTitle')} value={d.title} onChange={(title) => patch({ title })} placeholder={t('fTitlePh')} required />
-              {showErrors && errors.title && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
+              {showErrors && errors.title && <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
             </div>
             <L10nInput label={t('fSummary')} value={d.summary} onChange={(summary) => patch({ summary })} multiline rows={3} hint={t('fSummaryHint')} />
             <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-3">
@@ -565,10 +583,10 @@ function ProjectModal({
             <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
           </fieldset>
 
-          <fieldset disabled={!canEdit} className="space-y-5">
+          <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
             <div>
               <ImageField label={<span>{t('fImage')} <span className="text-ink">*</span></span>} value={d.image} onChange={(image) => patch({ image })} aspect="aspect-[4/3]" hint={t('fImageHint')} />
-              {showErrors && errors.image && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.image}</p>}
+              {showErrors && errors.image && <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{errors.image}</p>}
             </div>
             <div className={cn('rounded-lg border border-line/80 bg-canvas/40 p-3.5')}>
               <SwitchRow icon={<Star className={cn('h-4 w-4', d.featured && 'fill-current')} />} label={t('fFeatured')} hint={t('fFeaturedHint')} checked={d.featured} onChange={(featured) => patch({ featured })} />

@@ -9,6 +9,7 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
 import { useDb } from '@/store/db';
+import { usePhotoAlt } from '@/store/hooks';
 import { defaultOptions, discountPct, priceOnRequest } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 import { isLensPackage, labDays, rxReady } from './product/optical';
@@ -39,6 +40,7 @@ export function ProductCard({ product, className, priority }: { product: Product
   const t = useDict(site);
   const tp = useDict(C);
   const l = useL();
+  const altOf = usePhotoAlt();
   const category = useDb((s) => s.categories.find((c) => c.id === product.categoryId));
   const wish = useUi((s) => s.wishlist.includes(product.id));
   const toggleWishlist = useUi((s) => s.toggleWishlist);
@@ -62,7 +64,7 @@ export function ProductCard({ product, className, priority }: { product: Product
     <article className={cn('group relative flex flex-col', className)}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
         <Link to={href} aria-label={l(product.name)} className="absolute inset-0">
-          <Img src={product.images[0]} small eager={priority} alt={l(product.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
+          <Img src={product.images[0]} small eager={priority} alt={altOf(product.images[0], l(product.name))} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
           {product.images[1] && (
             <Img src={product.images[1]} small alt="" className="absolute inset-0 h-full w-full object-cover opacity-0! transition-opacity duration-700 group-hover:opacity-100!" />
           )}

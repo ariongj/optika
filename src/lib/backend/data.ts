@@ -18,7 +18,7 @@ export { dataMode, useBackend, PUBLIC_KEYS };
 
 /** Staff-only lists: empty for visitors (their own orders / requests come from useMine). */
 const PRIVATE_LISTS = [
-  'orders', 'inquiries', 'coupons', 'media', 'segments', 'movements', 'purchaseOrders', 'drafts', 'returns', 'quotes', 'contentModels', 'audit',
+  'orders', 'inquiries', 'coupons', 'segments', 'movements', 'purchaseOrders', 'drafts', 'returns', 'quotes', 'contentModels', 'audit',
   'homeHistory',
 ] as const satisfies readonly (keyof Db)[];
 

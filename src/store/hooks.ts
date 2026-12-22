@@ -5,6 +5,7 @@ import { useUi } from './ui';
 import { activeShippingRule, freeShippingFrom, priceCart } from '@/lib/pricing';
 import { maxOrderQty } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
+import { writtenAlts } from '@/lib/mediaAlt';
 import { collectionProducts } from '@/lib/collections';
 import { can, type Action, type Module } from '@/lib/permissions';
 import type { DeliveryMethod, PlacementPosition, Product } from '@/lib/types';
@@ -84,6 +85,16 @@ export function useCollection(idOrSlug: string | undefined) {
     const collection = collections.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
     return { collection, products: collection ? collectionProducts(collection, products, { publicOnly: true }) : [] };
   }, [collections, products, idOrSlug]);
+}
+
+/**
+ * Alternative text of a photo on the shop: the one written in the media library, else the automatic one. The library
+ * holds one text per photo, in Albanian; in the other languages the automatic text is in the visitor's own.
+ */
+export function usePhotoAlt() {
+  const media = useDb((s) => s.media);
+  const lang = useUi((s) => s.lang);
+  return useCallback((url: string | undefined, auto: string) => (lang === 'sq' && url && writtenAlts(media).get(url)) || auto, [media, lang]);
 }
 
 /** Permission check for the current demo admin role. */

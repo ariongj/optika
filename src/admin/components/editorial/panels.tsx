@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { cx } from './dict';
 import { SearchPreview, TextField } from './fields';
 import { emptySeo, fromLocalInput, toLocalInput, type SeoMeta, type Visibility } from './meta';
-import { ChipsInput, Notice, SelectField } from './ui';
+import { ChipsInput, Notice } from './ui';
 
 /* ------------------------------------------------------------------ */
 /* Publishing: draft / hidden / published + publish date               */
@@ -155,7 +155,7 @@ export function SeoCard({
   return (
     <Card title={t('seo')} description={`${t('seoHint')} ${t('seoFallback')}`} bodyClassName="space-y-5">
       <SearchPreview domain={domain} path={path} title={`${title} | Miftari Vision`} description={description} />
-      <fieldset disabled={readOnly} className="space-y-5">
+      <fieldset disabled={readOnly} className="min-w-0 space-y-5">
         <L10nInput label={t('seoTitle')} value={s.title} onChange={(title) => onChange({ ...s, title })} placeholder={fallbackTitle} hint={<CountHint value={s.title} limit={60} />} />
         <L10nInput label={t('seoDesc')} value={s.description} onChange={(description) => onChange({ ...s, description })} multiline rows={3} placeholder={fallbackDescription} hint={<CountHint value={s.description} limit={160} />} />
         {slugField}
@@ -165,12 +165,9 @@ export function SeoCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Organisation: template, author, tags                                 */
+/* Organisation: author, tags                                          */
 /* ------------------------------------------------------------------ */
-export function OrganizationCard<T extends string>({
-  template,
-  templates,
-  onTemplate,
+export function OrganizationCard({
   author,
   authors,
   onAuthor,
@@ -180,9 +177,6 @@ export function OrganizationCard<T extends string>({
   readOnly,
   children,
 }: {
-  template: T;
-  templates: { id: T; label: string }[];
-  onTemplate: (v: T) => void;
   author: string;
   authors: string[];
   onAuthor: (v: string) => void;
@@ -196,15 +190,8 @@ export function OrganizationCard<T extends string>({
   const listId = useId();
   return (
     <Card title={t('organization')} bodyClassName="space-y-4">
-      <fieldset disabled={readOnly} className="space-y-4">
+      <fieldset disabled={readOnly} className="min-w-0 space-y-4">
         {children}
-        <SelectField label={t('template')} hint={t('templateHint')} value={template} onChange={(e) => onTemplate(e.target.value as T)}>
-          {templates.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </SelectField>
         <div>
           <TextField label={t('author')} value={author} list={listId} onChange={(e) => onAuthor(e.target.value)} />
           <datalist id={listId}>

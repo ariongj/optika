@@ -6,8 +6,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import {
-  ArrowRight, Check, CircleCheck, CircleDashed, Construction, Copy, ExternalLink, GalleryHorizontalEnd, Globe, Info, LayoutTemplate, Link2Off, Loader2,
-  Lock, Paintbrush, RefreshCw, RotateCcw, ShieldCheck, TriangleAlert,
+  ArrowRight, Check, CircleCheck, CircleDashed, Construction, Copy, ExternalLink, GalleryHorizontalEnd, Globe, Info, LayoutTemplate, Link2Off,
+  Lock, Paintbrush, RotateCcw, ShieldCheck, TriangleAlert,
 } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Field';
@@ -24,7 +24,8 @@ import { brandScale, DEFAULT_BRAND, isHex } from '@/lib/color';
 import { dateTime, timeAgo } from '@/lib/format';
 import { BASE, href } from '@/lib/paths';
 import type { Lang, Settings } from '@/lib/types';
-import { cn, sleep, thumb } from '@/lib/utils';
+import { cn, thumb } from '@/lib/utils';
+import { BACKEND } from '@/lib/backend/api';
 import { SD, TH } from '@/admin/components/store/i18n';
 import { FieldLabel, GroupTitle, Notice, Segmented, Tip, ctl } from '@/admin/components/store/parts';
 import { SiteFrame } from '@/admin/components/store/SiteFrame';
@@ -387,14 +388,7 @@ export default function OnlineStore() {
           </Card>
         </fieldset>
 
-        <DomainCard
-          theme={form.theme}
-          onChecked={(at) => {
-            const domain = { ...saved.theme.domain, checkedAt: at };
-            updateSettings(themePatch({ ...saved.theme, domain }));
-            setForm((f) => ({ ...f, theme: { ...f.theme, domain: { ...f.theme.domain, checkedAt: at } } }));
-          }}
-        />
+        <DomainCard theme={form.theme} />
       </div>
 
       <SaveBar dirty={dirty && canEdit} onSave={save} onDiscard={discard} />
@@ -503,16 +497,14 @@ function QuickLink({ to, icon, title, text }: { to: string; icon: ReactNode; tit
 /* ------------------------------------------------------------------ */
 /* Domain (PDF p.37 "preferenca, SEO dhe domeni")                       */
 /* ------------------------------------------------------------------ */
+/** Records of the demo's host (GitHub Pages). The server-backed shop is on Hostinger, where they would be wrong. */
 const DNS = [
   { type: 'A', name: '@', value: '185.199.108.153' },
   { type: 'CNAME', name: 'www', value: 'ariongj.github.io' },
 ];
 
-function DomainCard({ theme, onChecked }: { theme: StoreTheme; onChecked: (at: string) => void }) {
+function DomainCard({ theme }: { theme: StoreTheme }) {
   const t = useDict(TH, 'admin');
-  const lang = useLang('admin');
-  const can = useCan();
-  const [busy, setBusy] = useState(false);
   const current = useMemo(() => new URL(BASE, window.location.origin).href.replace(/^https?:\/\//, '').replace(/\/$/, ''), []);
   const copy = async (v: string) => {
     try {
@@ -522,13 +514,28 @@ function DomainCard({ theme, onChecked }: { theme: StoreTheme; onChecked: (at: s
       toast.error(v);
     }
   };
-  const verify = async () => {
-    setBusy(true);
-    await sleep(1400);
-    setBusy(false);
-    onChecked(new Date().toISOString());
-    toast.error(t('verifyFail'), { description: theme.domain.name });
-  };
+  if (BACKEND) {
+    const secure = window.location.protocol === 'https:';
+    return (
+      <Card title={t('domainTitle')} description={t('domainDesc')}>
+        <div className="divide-y divide-line/70 rounded-xl border border-line text-[13px]">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+            <span className="text-muted">{t('currentAddress')}</span>
+            <span className="min-w-0 truncate font-semibold text-ink">{current}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+            <span className="inline-flex items-center gap-1.5 text-muted">
+              <ShieldCheck className="h-3.5 w-3.5" /> {t('ssl')}
+            </span>
+            <span className="font-semibold text-ink">{t(secure ? 'sslOn' : 'sslOff')}</span>
+          </div>
+        </div>
+        <p className="mt-3 flex items-start gap-1.5 text-[12px] text-muted">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('domainHosting')}
+        </p>
+      </Card>
+    );
+  }
   return (
     <Card title={t('domainTitle')} description={t('domainDesc')}>
       <div className="rounded-xl border border-line">
@@ -589,16 +596,6 @@ function DomainCard({ theme, onChecked }: { theme: StoreTheme; onChecked: (at: s
         </span>
         <span className="text-muted">{t('sslPending')}</span>
       </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="outline" shape="rounded" size="sm" onClick={verify} disabled={busy || !can('onlineStore', 'publish')} icon={busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}>
-          {t('verify')}
-        </Button>
-        {theme.domain.checkedAt && <span className="text-[12px] text-muted">{t('lastChecked', { t: timeAgo(theme.domain.checkedAt, lang) })}</span>}
-      </div>
-      <p className="mt-3 flex items-start gap-1.5 text-[12px] text-muted">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('verifyFail')}
-      </p>
     </Card>
   );
 }

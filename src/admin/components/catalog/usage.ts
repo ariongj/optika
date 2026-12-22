@@ -6,7 +6,23 @@ import { useDb } from '@/store/db';
 import type { ContentModel, HomeSection, HomeSectionType, L10n } from '@/lib/types';
 import type { PageX } from '@/admin/components/editorial/meta';
 
-export type UsageKind = 'product' | 'category' | 'collection' | 'home' | 'homeDraft' | 'placement' | 'offer' | 'project' | 'post' | 'page' | 'model';
+export type UsageKind = 'product' | 'category' | 'collection' | 'home' | 'homeDraft' | 'placement' | 'offer' | 'project' | 'post' | 'page' | 'model' | 'shop';
+
+/**
+ * Library photos the shop's own pages are built with (services, about, lab, lens guide, checkout…): a picture written
+ * into a page is not a record that can be pointed at another file. tools/e2e/walk/fix/content.mjs checks this list
+ * against src/site.
+ */
+const SHOP_PHOTOS = new Set([
+  '/images/hero/optical.webp', '/images/hero/sun.webp', '/images/hero/exam.webp', '/images/hero/family.webp',
+  '/images/cat/optike.webp', '/images/cat/smart.webp',
+  '/images/s/kontrolli.webp', '/images/s/pershtatja.webp', '/images/s/laboratori.webp', '/images/s/riparime.webp', '/images/s/klinika.webp',
+  '/images/s/b2b.webp', '/images/s/lab-polish.webp', '/images/s/lab-laser.webp', '/images/s/lab-blank.webp',
+  '/images/lookbook/riviera.webp', '/images/lookbook/editorial.webp', '/images/lookbook/generations.webp', '/images/lookbook/craft.webp',
+  '/images/lookbook/atelier-optical.webp', '/images/lookbook/sun-portrait.webp',
+  '/images/misc/about.webp', '/images/misc/contact.webp', '/images/misc/promo.webp', '/images/misc/sun-collection.webp', '/images/misc/lens.webp',
+  '/images/smart/hero.webp',
+]);
 
 export interface UsageRef {
   kind: UsageKind;
@@ -17,7 +33,7 @@ export interface UsageRef {
   label?: string;
   /** Homepage section type (kind = 'home' | 'homeDraft') */
   section?: HomeSectionType;
-  /** Where to edit it in the CMS */
+  /** Where to edit it in the CMS ('' for kind = 'shop') */
   to: string;
 }
 
@@ -87,6 +103,7 @@ export function useMediaUsage() {
     for (const p of s.pages as PageX[]) add(p.cover, { kind: 'page', id: p.id, name: p.title, to: `/admin/stranice/${p.id}` });
     for (const m of s.contentModels as ModelWithItems[])
       for (const it of m.items ?? []) walkStrings(it.values, (v) => isImage(v) && add(v, { kind: 'model', id: `${m.id}:${it.id}`, name: m.name, to: `/admin/modeli?model=${m.id}` }));
+    for (const u of SHOP_PHOTOS) add(u, { kind: 'shop', id: 'shop', to: '' });
     return map;
   }, [s]);
 }

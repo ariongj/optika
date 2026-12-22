@@ -7,11 +7,11 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { MarkdownEditor } from '@/admin/components/editorial/MarkdownEditor';
 import { EditorActions, SlugField, TextField, TranslationStatus } from '@/admin/components/editorial/fields';
-import { readMinutesFor, useDraft, useSaveKeyLabel, useSaveShortcut, useUnsavedGuard } from '@/admin/components/editorial/hooks';
+import { readMinutesFor, showFirstError, useDraft, useSaveKeyLabel, useSaveShortcut, useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { ed } from '@/admin/components/editorial/i18n';
 import { cx } from '@/admin/components/editorial/dict';
 import { MetaRow, OrganizationCard, PublishCard, SeoCard } from '@/admin/components/editorial/panels';
-import { POST_TEMPLATES, contentState, visibilityOf, withVisibility, type PostTemplate, type PostX } from '@/admin/components/editorial/meta';
+import { contentState, isOpen, visibilityOf, withVisibility, type PostX } from '@/admin/components/editorial/meta';
 import { Notice, StatusPill } from '@/admin/components/editorial/ui';
 import { ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
@@ -19,6 +19,7 @@ import { defineDict, interpolate, useDict, useL, useLang, emptyL10n, lt } from '
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
+import { tagKey } from '@/site/components/content/posts';
 import type { L10n } from '@/lib/types';
 import { date, timeAgo } from '@/lib/format';
 import { cn, slugify, thumb, uid } from '@/lib/utils';
@@ -112,7 +113,6 @@ const blankPost = (): PostX => ({
   published: false,
   hidden: false,
   tags: [],
-  template: 'article',
 });
 
 export default function PostEdit() {
@@ -142,7 +142,9 @@ function PostEditor({ id }: { id: string }) {
   const canEdit = can('content', 'edit');
   const canPublish = can('content', 'publish');
   const canDelete = can('content', 'delete');
-  const readOnly = !canEdit;
+  // a public article changes only with the permission to publish (the server refuses it too)
+  const lockedLive = canEdit && !canPublish && !!source?.published;
+  const readOnly = !canEdit || lockedLive;
 
   const { draft, setDraft, patch, dirty, reset } = useDraft<PostX>(source, blankPost);
   const [slugAuto, setSlugAuto] = useState(isNew);
@@ -159,8 +161,8 @@ function PostEditor({ id }: { id: string }) {
   /** Categories already used by other articles — one-click reuse keeps them consistent. */
   const knownCats = useMemo(() => {
     const seen = new Map<string, L10n>();
-    posts.forEach((p) => p.tag.me.trim() && !seen.has(p.tag.me.trim().toLowerCase()) && seen.set(p.tag.me.trim().toLowerCase(), p.tag));
-    return [...seen.values()];
+    posts.forEach((p) => tagKey(p) && !seen.has(tagKey(p)) && seen.set(tagKey(p), p.tag));
+    return [...seen];
   }, [posts]);
   const authors = useMemo(() => Array.from(new Set(['Miftari Vision', ...staff.filter((s) => s.active).map((s) => s.name), ...posts.map((p) => p.author)].filter(Boolean))), [staff, posts]);
   const tagSuggestions = useMemo(() => Array.from(new Set(posts.flatMap((p) => p.tags ?? []))), [posts]);
@@ -174,6 +176,7 @@ function PostEditor({ id }: { id: string }) {
     if (!clean.title.sq.trim() || !clean.slug || slugTaken) {
       setShowErrors(true);
       toast.error(te('fixErrors'));
+      showFirstError();
       return;
     }
     upsertPost(clean);
@@ -237,7 +240,8 @@ function PostEditor({ id }: { id: string }) {
         }
         actions={
           <EditorActions
-            href={url}
+            href={`/keshilla/${source?.slug ?? ''}`}
+            preview={!!source && !isOpen(source)}
             isNew={isNew}
             dirty={dirty}
             onSave={save}
@@ -253,17 +257,17 @@ function PostEditor({ id }: { id: string }) {
 
       {readOnly && (
         <Notice icon={Eye} className="mb-5">
-          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc('readOnlyText')}
+          <span className="font-semibold text-ink">{tc('readOnly')}.</span> {tc(lockedLive ? 'liveLockedText' : 'readOnlyText')}
         </Notice>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <Card title={te('basics')}>
-            <fieldset disabled={readOnly} className="space-y-5">
+            <fieldset disabled={readOnly} className="min-w-0 space-y-5">
               <div>
                 <L10nInput label={t('title')} value={draft.title} onChange={setTitle} placeholder={t('titlePh')} required />
-                {showErrors && errors.title && <p className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
+                {showErrors && errors.title && <p data-field-error className="mt-1.5 text-xs font-medium text-red-600">{errors.title}</p>}
               </div>
               <L10nInput label={tc('excerpt')} value={draft.excerpt} onChange={(excerpt) => patch({ excerpt })} multiline rows={3} hint={tc('excerptHint')} />
             </fieldset>
@@ -349,10 +353,7 @@ function PostEditor({ id }: { id: string }) {
             )}
           </PublishCard>
 
-          <OrganizationCard<PostTemplate>
-            template={draft.template ?? 'article'}
-            templates={POST_TEMPLATES.map((id) => ({ id, label: tc(`tpl_${id}`) }))}
-            onTemplate={(template) => patch({ template })}
+          <OrganizationCard
             author={draft.author}
             authors={authors}
             onAuthor={(author) => patch({ author })}
@@ -366,11 +367,11 @@ function PostEditor({ id }: { id: string }) {
               {knownCats.length > 0 && !readOnly && (
                 <div className="mt-2 flex flex-wrap items-center gap-1">
                   <span className="mr-0.5 text-xs text-muted">{t('quickPick')}</span>
-                  {knownCats.map((tag) => {
-                    const on = tag.me === draft.tag.me;
+                  {knownCats.map(([key, tag]) => {
+                    const on = key === tagKey(draft);
                     return (
                       <button
-                        key={tag.me}
+                        key={key}
                         type="button"
                         onClick={() => patch({ tag: { ...tag } })}
                         className={cn('rounded-md px-2 py-0.5 text-[12px] font-semibold transition-colors', on ? 'bg-ink text-white' : 'text-ink-soft ring-1 ring-inset ring-line hover:bg-white hover:text-ink')}

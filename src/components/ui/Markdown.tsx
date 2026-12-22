@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from '@/lib/router-links';
 import { cn } from '@/lib/utils';
 
@@ -38,25 +38,35 @@ function inline(text: string, keyBase: string): ReactNode[] {
   return out;
 }
 
+type Kind = 'h2' | 'h3' | 'ul' | 'ol' | 'quote' | 'p';
+const kindOf = (line: string): Kind =>
+  line.startsWith('### ') ? 'h3' : line.startsWith('## ') ? 'h2' : /^[-*] /.test(line) ? 'ul' : /^\d+[.)] /.test(line) ? 'ol' : line.startsWith('> ') ? 'quote' : 'p';
+
+/** The text in blocks: at blank lines, and where a list, a quote or a heading starts right under a sentence. */
+function blocksOf(source: string) {
+  const out: { kind: Kind; lines: string[] }[] = [];
+  for (const part of source.replace(/\r\n/g, '\n').split(/\n{2,}/)) {
+    let cur: (typeof out)[number] | undefined;
+    for (const line of part.split('\n').filter((l) => l.trim() !== '')) {
+      let kind = kindOf(line);
+      // a wrapped line that happens to begin with a number ("12. shtator …") is still text: a list under a sentence starts at 1
+      if (kind === 'ol' && cur?.kind === 'p' && !/^1[.)] /.test(line)) kind = 'p';
+      const list = cur && cur.kind !== 'p' && cur.kind !== 'h2' && cur.kind !== 'h3';
+      if (cur && list && kind === 'p') cur.lines[cur.lines.length - 1] += ` ${line.trim()}`; // the entry goes on
+      else if (cur && cur.kind === kind && (list || kind === 'p')) cur.lines.push(line);
+      else out.push((cur = { kind, lines: [line] }));
+    }
+  }
+  return out;
+}
+
 export function Markdown({ source, className }: { source: string; className?: string }) {
-  const blocks = source.replace(/\r\n/g, '\n').split(/\n{2,}/);
   return (
     <div className={cn('prose-cms', className)}>
-      {blocks.map((block, bi) => {
-        const lines = block.split('\n').filter((l) => l.trim() !== '');
-        if (!lines.length) return null;
-        const first = lines[0];
-        if (first.startsWith('### ')) return <h3 key={bi}>{inline(first.slice(4), `h${bi}`)}</h3>;
-        if (first.startsWith('## ')) {
-          const rest = lines.slice(1).join('\n');
-          return (
-            <Fragment key={bi}>
-              <h2>{inline(first.slice(3), `h${bi}`)}</h2>
-              {rest && <Markdown source={rest} />}
-            </Fragment>
-          );
-        }
-        if (lines.every((l) => /^[-*] /.test(l)))
+      {blocksOf(source).map(({ kind, lines }, bi) => {
+        if (kind === 'h3') return <h3 key={bi}>{inline(lines[0].slice(4), `h${bi}`)}</h3>;
+        if (kind === 'h2') return <h2 key={bi}>{inline(lines[0].slice(3), `h${bi}`)}</h2>;
+        if (kind === 'ul')
           return (
             <ul key={bi}>
               {lines.map((l, li) => (
@@ -64,7 +74,7 @@ export function Markdown({ source, className }: { source: string; className?: st
               ))}
             </ul>
           );
-        if (lines.every((l) => /^\d+[.)] /.test(l)))
+        if (kind === 'ol')
           return (
             <ol key={bi}>
               {lines.map((l, li) => (
@@ -72,7 +82,7 @@ export function Markdown({ source, className }: { source: string; className?: st
               ))}
             </ol>
           );
-        if (lines.every((l) => l.startsWith('> '))) return <blockquote key={bi}>{inline(lines.map((l) => l.slice(2)).join(' '), `q${bi}`)}</blockquote>;
+        if (kind === 'quote') return <blockquote key={bi}>{inline(lines.map((l) => l.slice(2)).join(' '), `q${bi}`)}</blockquote>;
         return <p key={bi}>{inline(lines.join(' '), `p${bi}`)}</p>;
       })}
     </div>

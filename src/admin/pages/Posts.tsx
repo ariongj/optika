@@ -6,7 +6,7 @@ import { PageHeader, Card, FilterPills, SearchInput, confirmDialog } from '@/adm
 import { LangDots } from '@/admin/components/editorial/fields';
 import { ed } from '@/admin/components/editorial/i18n';
 import { cx } from '@/admin/components/editorial/dict';
-import { contentState, type ContentState, type PostX } from '@/admin/components/editorial/meta';
+import { contentState, copySlug, isOpen, type ContentState, type PostX } from '@/admin/components/editorial/meta';
 import { ActionMenu, SelectField, StateChip, StatusPill } from '@/admin/components/editorial/ui';
 import { ButtonLink } from '@/components/ui/Button';
 import { EmptyState, Img } from '@/components/ui/misc';
@@ -17,8 +17,9 @@ import { useCan } from '@/store/hooks';
 import type { L10n } from '@/lib/types';
 import { date } from '@/lib/format';
 import { fold } from '@/lib/search';
-import { cn, slugify, uid } from '@/lib/utils';
+import { cn, uid } from '@/lib/utils';
 import { href } from '@/lib/paths';
+import { tagKey } from '@/site/components/content/posts';
 
 const T = defineDict({
   me: {
@@ -114,8 +115,9 @@ const T = defineDict({
 });
 
 type Filter = 'all' | ContentState;
-const COLS = 'md:grid-cols-[72px_minmax(0,1fr)_128px_118px_104px_40px] lg:grid-cols-[72px_minmax(0,1fr)_128px_120px_118px_104px_40px]';
-const catKey = (tag: L10n) => slugify(tag.me) || '_';
+/** Columns only where the title still has room beside them; the author's from 1440 px. */
+const COLS = 'xl:grid-cols-[72px_minmax(0,1fr)_128px_118px_104px_40px] min-[1440px]:grid-cols-[72px_minmax(0,1fr)_128px_120px_118px_104px_40px]';
+const catKey = (p: PostX) => tagKey(p) || '_';
 
 export default function Posts() {
   const t = useDict(T, 'admin');
@@ -146,7 +148,7 @@ export default function Posts() {
   const categories = useMemo(() => {
     const map = new Map<string, { tag: L10n; count: number }>();
     for (const p of posts) {
-      const k = catKey(p.tag);
+      const k = catKey(p);
       const cur = map.get(k);
       if (cur) cur.count++;
       else map.set(k, { tag: p.tag, count: 1 });
@@ -160,9 +162,9 @@ export default function Posts() {
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .filter((p) => {
         if (filter !== 'all' && states.get(p.id) !== filter) return false;
-        if (cat !== 'all' && catKey(p.tag) !== cat) return false;
+        if (cat !== 'all' && catKey(p) !== cat) return false;
         if (!needle) return true;
-        return fold(`${p.title.me} ${p.title.sq} ${p.title.en} ${p.slug} ${p.tag.me} ${p.author} ${(p.tags ?? []).join(' ')}`).includes(needle);
+        return fold(`${p.title.me} ${p.title.sq} ${p.title.en} ${p.slug} ${p.tag.me} ${p.tag.sq} ${p.tag.en} ${p.author} ${(p.tags ?? []).join(' ')}`).includes(needle);
       });
   }, [posts, q, filter, cat, states]);
 
@@ -170,8 +172,8 @@ export default function Posts() {
     const copy: PostX = {
       ...structuredClone(p),
       id: uid('post'),
-      slug: `${p.slug}-kopija`.slice(0, 80),
-      title: { me: `${p.title.me} ${T.me.copySuffix}`, sq: p.title.sq ? `${p.title.sq} ${T.sq.copySuffix}` : '', en: p.title.en ? `${p.title.en} ${T.en.copySuffix}` : '' },
+      slug: copySlug(p.slug, posts),
+      title: { me: p.title.me ? `${p.title.me} ${T.me.copySuffix}` : '', sq: p.title.sq ? `${p.title.sq} ${T.sq.copySuffix}` : '', en: p.title.en ? `${p.title.en} ${T.en.copySuffix}` : '' },
       published: false,
       hidden: false,
       publishedAt: new Date().toISOString(),
@@ -206,7 +208,9 @@ export default function Posts() {
     <ActionMenu
       label={ta('actions')}
       items={[
-        { label: te('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/keshilla/${p.slug}`), '_blank', 'noopener') },
+        isOpen(p)
+          ? { label: te('viewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/keshilla/${p.slug}`), '_blank', 'noopener') }
+          : { label: te('previewOnSite'), icon: ExternalLink, onSelect: () => window.open(href(`/keshilla/${p.slug}?preview=1`), '_blank', 'noopener') },
         { label: ta('edit'), icon: Pencil, onSelect: () => navigate(`/admin/savjeti/${p.id}`) },
         { label: t('duplicate'), icon: Copy, onSelect: () => duplicate(p), disabled: !canEdit },
         { label: ta('delete'), icon: Trash2, onSelect: () => remove(p), danger: true, divider: true, disabled: !canDelete, title: canDelete ? undefined : tc('noDeletePerm') },
@@ -218,9 +222,9 @@ export default function Posts() {
     <div>
       <PageHeader breadcrumbs={[ta('nav_content'), ta('nav_blog')]} title={ta('nav_blog')} description={t('description')} actions={newBtn} />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid gap-6">
         <Card padded={false} className="min-w-0 overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-line/70 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 border-b border-line/70 p-3 sm:p-4 min-[1440px]:flex-row min-[1440px]:items-center min-[1440px]:justify-between">
             <FilterPills<Filter> value={filter} onChange={setFilter} options={filters} />
             <div className="flex flex-col gap-2 sm:flex-row">
               <SelectField value={cat} onChange={(e) => setCat(e.target.value)} wrapClassName="sm:w-48" aria-label={t('colCategory')}>
@@ -241,10 +245,10 @@ export default function Posts() {
             <EmptyState icon={<BookOpen className="h-6 w-6" />} title={ta('noResults')} text={t('noMatch')} />
           ) : (
             <>
-              <div className={cn('hidden items-center gap-4 border-b border-line bg-canvas/60 px-5 py-2 text-[12.5px] font-semibold text-muted md:grid', COLS)}>
+              <div className={cn('hidden items-center gap-4 border-b border-line bg-canvas/60 px-5 py-2 text-[12.5px] font-semibold text-muted xl:grid', COLS)}>
                 <span className="col-span-2">{t('colPost')}</span>
                 <span>{t('colCategory')}</span>
-                <span className="hidden lg:block">{t('colAuthor')}</span>
+                <span className="hidden min-[1440px]:block">{t('colAuthor')}</span>
                 <span>{t('colStatus')}</span>
                 <span>{t('colDate')}</span>
                 <span className="sr-only">{ta('actions')}</span>
@@ -256,7 +260,7 @@ export default function Posts() {
                     <li
                       key={p.id}
                       onClick={() => navigate(`/admin/savjeti/${p.id}`)}
-                      className={cn('grid cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-canvas/60 sm:px-5 md:gap-x-4', COLS)}
+                      className={cn('grid cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-canvas/60 sm:px-5 xl:gap-x-4', COLS)}
                     >
                       <span className="relative block aspect-[4/3] overflow-hidden rounded-md bg-canvas ring-1 ring-inset ring-line">
                         {p.cover ? (
@@ -280,27 +284,27 @@ export default function Posts() {
                         <p className="mt-0.5 line-clamp-1 text-[12.5px] text-muted">{l(p.excerpt)}</p>
                       </div>
 
-                      <span className="md:hidden" onClick={(e) => e.stopPropagation()}>
+                      <span className="xl:hidden" onClick={(e) => e.stopPropagation()}>
                         {actions(p)}
                       </span>
 
                       {/* Mobile meta */}
-                      <div className="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-1 pl-[76px] text-[12.5px] text-muted md:hidden">
+                      <div className="col-span-3 flex flex-wrap items-center gap-x-3 gap-y-1 pl-[76px] text-[12.5px] text-muted xl:hidden">
                         <StatusPill state={state} />
                         <span>{l(p.tag) || t('uncategorized')}</span>
                         <span>{date(p.publishedAt, lang)}</span>
                       </div>
 
-                      <span className="hidden min-w-0 items-center gap-1.5 text-[13px] text-ink-soft md:flex">
+                      <span className="hidden min-w-0 items-center gap-1.5 text-[13px] text-ink-soft xl:flex">
                         <Folder className="h-3.5 w-3.5 shrink-0 text-muted" />
                         <span className="truncate">{l(p.tag) || t('uncategorized')}</span>
                       </span>
-                      <span className="hidden truncate text-[13px] text-ink-soft lg:block">{p.author}</span>
-                      <span className="hidden md:block">
+                      <span className="hidden truncate text-[13px] text-ink-soft min-[1440px]:block">{p.author}</span>
+                      <span className="hidden xl:block">
                         <StatusPill state={state} />
                       </span>
-                      <span className="hidden text-[13px] tabular-nums text-ink-soft md:block">{date(p.publishedAt, lang)}</span>
-                      <span className="hidden justify-end md:flex" onClick={(e) => e.stopPropagation()}>
+                      <span className="hidden text-[13px] tabular-nums text-ink-soft xl:block">{date(p.publishedAt, lang)}</span>
+                      <span className="hidden justify-end xl:flex" onClick={(e) => e.stopPropagation()}>
                         {actions(p)}
                       </span>
                     </li>
@@ -311,7 +315,7 @@ export default function Posts() {
           )}
         </Card>
 
-        <aside className="space-y-6">
+        <aside className="grid items-start gap-6 md:grid-cols-2">
           <Card title={t('categories')} description={t('categoriesText')} padded={false}>
             <ul className="p-2">
               <li>

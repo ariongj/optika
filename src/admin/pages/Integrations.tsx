@@ -151,7 +151,7 @@ export default function Integrations() {
                 <Icon className="h-3.5 w-3.5" />
                 {t(`g_${g.kind}` as ITKey)}
               </h2>
-              <div className="grid flex-1 gap-3">
+              <div className="grid flex-1 grid-cols-1 gap-3">
                 {g.items.map((x) => (
                   <IntegrationCard
                     key={x.id}

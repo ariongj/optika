@@ -4,6 +4,7 @@ import { defineDict } from '@/i18n';
 export const ed = defineDict({
   me: {
     viewOnSite: 'Pogledaj na sajtu',
+    previewOnSite: 'Pregled na sajtu',
     saveFirst: 'Sačuvajte da biste otvorili na sajtu',
     slug: 'URL adresa',
     slugAuto: 'Generiše se automatski iz naslova (SQ) dok je ne izmenite.',
@@ -86,6 +87,7 @@ export const ed = defineDict({
   },
   sq: {
     viewOnSite: 'Shiko në faqe',
+    previewOnSite: 'Parapamje në faqe',
     saveFirst: 'Ruajeni që ta hapni në faqe',
     slug: 'Adresa URL',
     slugAuto: 'Gjenerohet automatikisht nga titulli (SQ) derisa ta ndryshoni.',
@@ -168,6 +170,7 @@ export const ed = defineDict({
   },
   en: {
     viewOnSite: 'View on site',
+    previewOnSite: 'Preview on site',
     saveFirst: 'Save first to open it on the site',
     slug: 'URL address',
     slugAuto: 'Generated from the title (SQ) until you edit it.',
