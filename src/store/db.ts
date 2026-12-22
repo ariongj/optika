@@ -38,7 +38,7 @@ const backendStorage: StateStorage = {
   removeItem: (name) => safeStorage.removeItem(name),
 };
 import { useUi } from './ui';
-import { DEFAULT_BRAND } from '@/lib/color';
+import { upgradeDb } from './upgrade';
 
 export interface PlaceOrderInput {
   customer: Customer;
@@ -371,17 +371,6 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
 /* ------------------------------------------------------------------ */
 /* Store                                                               */
 /* ------------------------------------------------------------------ */
-/** The home page's built-in sale copy before version 17 → what the offer really gives; edited texts are left alone. */
-const SALE_COPY: [string, string][] = [
-  [' Kraj sezone: do −20%.', ''],
-  [' Fund sezoni: deri −20%.', ''],
-  [' End of season: up to −20%.', ''],
-  ['Naočare za sunce do *−20%*', 'Naočare za sunce *−20%*'],
-  ['Syze dielli deri *−20%*', 'Syze dielli *−20%*'],
-  ['Sunglasses up to *−20%*', 'Sunglasses *−20%*'],
-];
-const flatSaleCopy = <T>(home: T): T => (home ? (JSON.parse(SALE_COPY.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(home))) as T) : home);
-
 export const useDb = create<DbStore>()(
   persist(
     (set, get) => ({
@@ -856,7 +845,8 @@ export const useDb = create<DbStore>()(
       // Older backups miss the CMS v2 lists — fill them from fresh demo data.
       importDb: (db) => {
         const seed = createSeed();
-        set({ ...seed, ...db, settings: { ...seed.settings, ...db.settings }, version: DB_VERSION });
+        const full = { ...get(), ...seed, ...db, settings: { ...seed.settings, ...db.settings } };
+        set((full.version ?? 0) < DB_VERSION ? upgradeDb(full) : { ...full, version: DB_VERSION });
       },
     }),
     {
@@ -864,25 +854,10 @@ export const useDb = create<DbStore>()(
       version: DB_VERSION,
       storage: createJSONStorage(() => (BACKEND ? backendStorage : safeStorage)),
       partialize: (s) => Object.fromEntries((BACKEND ? PUBLIC_KEYS : DATA_KEYS).map((k) => [k, s[k]])) as unknown as DbStore,
-      // 15 → 16 only changed the brand (gold of the 2026 guidelines), 16 → 17 only the sale's wording ("up to −20%" on a
-      // flat 20%): keep the data, move the old defaults over. Any other schema change → start from fresh demo data.
+      // From version 15 on the data is kept and brought up to date (store/upgrade.ts). Anything older → fresh demo data.
       migrate: (persisted, version) => {
         const old = persisted as DbStore | undefined;
-        if ((version === 15 || version === 16) && old?.settings) {
-          const { settings } = old;
-          return {
-            ...old,
-            version: DB_VERSION,
-            home: flatSaleCopy(old.home),
-            homeDraft: flatSaleCopy(old.homeDraft),
-            settings: {
-              ...settings,
-              announcements: (settings.announcements ?? []).filter((a) => a?.sq !== 'Fund sezoni: deri −20% në syze dielli'),
-              brandColor: settings.brandColor === '#776440' ? DEFAULT_BRAND : settings.brandColor,
-            },
-          } as DbStore;
-        }
-        return createSeed() as unknown as DbStore;
+        return version >= 15 && version < DB_VERSION && old?.settings ? upgradeDb(old) : (createSeed() as unknown as DbStore);
       },
     },
   ),

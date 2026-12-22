@@ -109,10 +109,48 @@ function mv_content_open(array $r): bool
     return in_array(mv_content_state($r), ['published', 'hidden'], true);
 }
 
-/** When the next scheduled page or article comes out (ms); 0 = nothing is scheduled. */
+/**
+ * Slides, banners and announcements visitors may have: not drafts, not those of a draft or paused offer, and only inside
+ * their own dates and the offer's (src/lib/offers.ts placementState, the same rule).
+ */
+function mv_public_placements(array $placements, array $offers): array
+{
+    $now = mv_ms();
+    return array_values(array_filter($placements, fn($p) => ($t = mv_placement_from($p, $offers)) !== null && $t <= $now && !mv_placement_over($p, $offers, $now)));
+}
+
+/** The offer a placement belongs to: null = none, false = one that is not running (draft, paused, deleted). */
+function mv_placement_offer(array $p, array $offers): array|false|null
+{
+    if (empty($p['offerId'])) return null;
+    foreach ($offers as $o) if (($o['id'] ?? '') === $p['offerId']) return in_array($o['status'] ?? 'draft', ['draft', 'paused'], true) ? false : $o;
+    return false;
+}
+
+/** From when a placement is shown (ms, 0 = always); null = never as things stand. */
+function mv_placement_from(array $p, array $offers): ?int
+{
+    $o = mv_placement_offer($p, $offers);
+    if (($p['status'] ?? 'draft') === 'draft' || $o === false) return null;
+    return max(mv_parse_ms($p['startsAt'] ?? null) ?? 0, mv_parse_ms($o['startsAt'] ?? null) ?? 0);
+}
+
+function mv_placement_over(array $p, array $offers, int $now): bool
+{
+    $o = mv_placement_offer($p, $offers) ?: [];
+    foreach ([$p['endsAt'] ?? null, $o['endsAt'] ?? null] as $end) if (($t = mv_parse_ms($end)) !== null && $t <= $now) return true;
+    return false;
+}
+
+/** When the next scheduled page, article, slide or banner comes out (ms); 0 = nothing is scheduled. */
 function mv_next_publish(): int
 {
     $next = 0;
+    $offers = mv_docs('offers');
+    foreach (mv_docs('placements') as $p) {
+        $t = mv_placement_from($p, $offers);
+        if ($t !== null && $t > mv_ms() && !mv_placement_over($p, $offers, $t) && ($next === 0 || $t < $next)) $next = $t;
+    }
     foreach (['pages', 'posts'] as $col) {
         foreach (mv_docs($col) as $r) {
             if (mv_content_state($r) !== 'scheduled') continue;
@@ -150,7 +188,7 @@ function mv_public_build(): array
         'collections' => array_values(array_filter(mv_docs('collections'), fn($c) => !empty($c['published']))),
         'discounts' => mv_public_discounts(mv_docs('discounts'), $offers),
         'offers' => array_values(array_map('mv_public_offer', array_filter($offers, fn($o) => ($o['status'] ?? 'draft') !== 'draft'))),
-        'placements' => mv_docs('placements'),
+        'placements' => mv_public_placements(mv_docs('placements'), $offers),
         'pages' => array_values(array_filter(mv_docs('pages'), 'mv_content_open')),
         'posts' => array_values(array_filter(mv_docs('posts'), 'mv_content_open')),
         'projects' => mv_docs('projects'),
@@ -179,7 +217,7 @@ function mv_public_index(): array
 
 /**
  * GET public — cached per data revision; browsers revalidate with the ETag (304 when nothing changed). The copy and its
- * tag also carry the time the next scheduled page or article comes out: from then on both are out of date.
+ * tag also carry the time the next scheduled page, article or banner comes out: from then on both are out of date.
  */
 function mv_route_public(): never
 {
