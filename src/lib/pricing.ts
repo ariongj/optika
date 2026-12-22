@@ -215,7 +215,8 @@ export interface Totals {
   shipping: number;
   /** true when no city chosen yet and shipping is an estimate ("from") */
   shippingEstimate: boolean;
-  freeShippingReason: 'threshold' | 'installation' | 'pickup' | null;
+  /** 'threshold' = the automatic rule, 'code' = a free-delivery code */
+  freeShippingReason: 'threshold' | 'code' | 'installation' | 'pickup' | null;
   freeShippingRemaining: number;
   total: number;
   vat: number;
@@ -329,7 +330,10 @@ export function priceCart(cart: CartItem[], products: Product[], settings: Setti
   if (lines.length) {
     if (opts.delivery === 'pickup') freeShippingReason = 'pickup';
     else if (hasInstallation) freeShippingReason = 'installation';
-    else if (fee > 0 && shipping === 0 && res.applied.some((a) => a.kind === 'shipping')) freeShippingReason = 'threshold';
+    else if (fee > 0 && shipping === 0) {
+      const free = res.applied.find((a) => a.kind === 'shipping');
+      if (free) freeShippingReason = free.code ? 'code' : 'threshold';
+    }
   }
   const rule = activeShippingRule(discounts, opts.now);
   // an item-count rule has no amount to show progress towards (the engine still applies it)

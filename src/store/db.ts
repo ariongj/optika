@@ -7,6 +7,7 @@ import type {
 } from '@/lib/types';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { priceCart } from '@/lib/pricing';
+import { pickupSnapshot } from '@/lib/locations';
 import { refundForLines } from '@/lib/orders';
 import { checkBooking, type BookingConflict } from '@/lib/bookings';
 import { isTracked, orderableItems, sellableStock, UNTRACKED_STOCK } from '@/lib/inventory';
@@ -40,6 +41,8 @@ export interface PlaceOrderInput {
   customer: Customer;
   items: CartItem[];
   delivery: DeliveryMethod;
+  /** Pickup: the chosen location (settings.locations id); without it the default one */
+  pickupId?: string;
   payment: PaymentMethod;
   /** Legacy single code (= first code) */
   couponCode?: string | null;
@@ -292,6 +295,7 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
   const customTotal = round2(custom.reduce((sum, c) => sum + c.price * c.qty, 0));
   const total = round2(totals.total + customTotal);
   const firstCode = totals.applied.find((a) => a.code);
+  const place = input.delivery === 'pickup' ? pickupSnapshot(s.settings, input.pickupId) : undefined;
   const order: Order = {
     id: uid('o'),
     // Orders placed on the website are numbered in the customer's own browser (there is no server to count them),
@@ -301,7 +305,7 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
     status: extra.status ?? 'new',
     customer: input.customer,
     items,
-    delivery: { method: input.delivery, fee: totals.shipping },
+    delivery: { method: input.delivery, fee: totals.shipping, ...(place ? { location: place } : {}) },
     payment: { method: input.payment, status: input.payment === 'card' ? 'paid' : 'pending' },
     coupon: firstCode ? { code: firstCode.code!, discount: totals.discount } : null,
     subtotal: round2(totals.subtotal + customTotal),
@@ -705,7 +709,7 @@ export const useDb = create<DbStore>()(
         };
         const { order, patch } = buildOrder(
           s,
-          { customer, items: d.items, delivery: d.delivery, payment: d.payment ?? 'bank', codes: d.discountCodes, lang: d.lang ?? 'sq' },
+          { customer, items: d.items, delivery: d.delivery, pickupId: d.pickupId, payment: d.payment ?? 'bank', codes: d.discountCodes, lang: d.lang ?? 'sq' },
           { customLines: d.customLines, draftId: d.id, by, status: 'confirmed', segmentIds: customerSegmentIds(d.customer, s.orders, s.segments) },
         );
         const withTags: Order = { ...order, tags: d.tags, timeline: [...order.timeline, { at: order.createdAt, status: 'confirmed', note: d.number, by: 'admin' }] };

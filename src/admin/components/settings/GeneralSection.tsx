@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AtSign, Clock, ExternalLink, Globe, Hash, Mail, MapPin, Megaphone, MessageCircle, Palette, Phone, Search, TriangleAlert } from 'lucide-react';
+import { Link } from 'react-router';
+import { ArrowUpRight, AtSign, Clock, ExternalLink, Globe, Hash, Mail, MapPin, Megaphone, MessageCircle, Palette, Phone, Search, TriangleAlert } from 'lucide-react';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { Select } from '@/components/ui/Field';
 import { FacebookIcon } from '@/components/brand/Social';
 import { LogoMark } from '@/components/brand/Logo';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { unitLabel } from '@/lib/format';
+import { withStoreAddress } from '@/lib/locations';
 import type { Unit } from '@/lib/types';
 import { useDb } from '@/store/db';
 import { T } from './i18n';
@@ -23,6 +25,7 @@ const G = defineDict({
     contact: 'Kontakt',
     contact_h: 'Prikazuje se u podnožju sajta, na stranici Kontakt i u potvrdama.',
     addressGroup: 'Adresa',
+    address_h: 'Adresa podrazumevane lokacije — prikazuje se na sajtu i na fakturama. Menja se u odeljku Lokacije.',
     country: 'Država',
     countryName: 'Kosovo',
     defaults: 'Standardi i formati',
@@ -65,6 +68,7 @@ const G = defineDict({
     contact: 'Kontakti',
     contact_h: 'Shfaqet në fund të faqes, te faqja Kontakt dhe në konfirmime.',
     addressGroup: 'Adresa',
+    address_h: 'Adresa e lokacionit të parazgjedhur — shfaqet në faqe dhe në fatura. Ndryshohet te Lokacionet.',
     country: 'Shteti',
     countryName: 'Kosova',
     defaults: 'Standardet dhe formatet',
@@ -107,6 +111,7 @@ const G = defineDict({
     contact: 'Contact',
     contact_h: 'Shown in the site footer, on the Contact page and in confirmations.',
     addressGroup: 'Address',
+    address_h: 'The address of the default location — shown on the site and on invoices. Change it under Locations.',
     country: 'Country',
     countryName: 'Kosovo',
     defaults: 'Standards & formats',
@@ -170,6 +175,7 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
   const prefixOk = ORDER_PREFIX_RE.test(s.orderPrefix);
   const mapOk = /^https?:\/\/\S+$/.test(s.mapUrl.trim());
   const seo = s.seo;
+  const store = withStoreAddress(s);
 
   const goFirstExample = () => {
     const el = document.querySelector<HTMLElement>('[data-example="true"]');
@@ -225,10 +231,18 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
           </div>
         </Block>
 
-        <Block title={t('addressGroup')}>
+        <Block
+          title={t('addressGroup')}
+          hint={t('address_h')}
+          aside={
+            <Link to="/admin/konfiguracija/lokacionet" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
+              {ts('sec_locations')} <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        >
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <TextField label={tl('address')} value={s.address} onChange={(v) => set('address', v)} leading={<MapPin className={ico} />} example />
-            <TextField label={tl('city')} value={s.city} onChange={(v) => set('city', v)} />
+            <TextField label={tl('address')} value={store.address} onChange={() => undefined} readOnly leading={<MapPin className={ico} />} inputClassName="bg-[#f6f6f6] text-muted" />
+            <TextField label={tl('city')} value={store.city} onChange={() => undefined} readOnly inputClassName="bg-[#f6f6f6] text-muted" />
             <TextField label={t('country')} value={t('countryName')} onChange={() => undefined} readOnly className="sm:col-span-1" inputClassName="bg-[#f6f6f6] text-muted" />
             <TextField
               label={tl('mapUrl')}

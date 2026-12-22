@@ -15,8 +15,8 @@ import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
 import { optionsLabel, priceOnRequest } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
-import { money, num, unitLabel } from '@/lib/format';
-import { PD, packWord } from '@/site/components/product/dict';
+import { num } from '@/lib/format';
+import { PD } from '@/site/components/product/dict';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { Gallery } from '@/site/components/product/Gallery';
 import { BuyBox } from '@/site/components/product/BuyBox';
@@ -111,15 +111,8 @@ function ProductView({ product }: { product: Product }) {
   const add = () => {
     const added = addToCart({ productId: product.id, qty: cfg.qty, options: cfg.options, installation: cfg.installation }, cfg.maxQty);
     if (cartFull(added, t('viewCart'))) return;
-    const qty =
-      product.unit === 'm2' && product.packSize
-        ? `${cfg.qty} ${packWord(cfg.qty, lang, t('pack_one'), t('pack_many'))} (${num(cfg.units, lang)} ${unitLabel('m2', lang)})`
-        : `${num(cfg.qty, lang)} ${unitLabel(product.unit, lang)}`;
-    toast.success(t('added'), {
-      // part of the stock was already in the cart: say how many went in rather than the chosen amount and its total
-      description: added < cfg.qty ? `${l(product.name)} · ${tc('cartPartial', { n: num(added, lang) })}` : `${l(product.name)} · ${qty} · ${money(cfg.total, lang)}`,
-      action: { label: t('viewCart'), onClick: () => setCartOpen(true) },
-    });
+    // the bag opens and shows what went in; a message only when part of the stock was already in the bag
+    if (added < cfg.qty) toast.info(l(product.name), { description: tc('cartPartial', { n: num(added, lang) }) });
     setCartOpen(true);
   };
 

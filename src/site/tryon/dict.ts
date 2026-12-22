@@ -109,7 +109,6 @@ export const TRY = defineDict({
     viewProduct: 'Pogledaj proizvod',
     bookExam: 'Zakažite pregled vida',
     cartNote: 'U korpu ide okvir u izabranoj boji; dioptrijska sočiva birate na stranici proizvoda ili u optici.',
-    added: 'Dodato u korpu',
     viewCart: 'Pogledaj korpu',
     approx: 'Približan prikaz dimenzija',
 
@@ -240,7 +239,6 @@ export const TRY = defineDict({
     viewProduct: 'Shiko produktin',
     bookExam: 'Rezervo kontrollin',
     cartNote: 'Në shportë shtohet korniza në ngjyrën e zgjedhur; lentet me recetë i zgjidhni te produkti ose në optikë.',
-    added: 'U shtua në shportë',
     viewCart: 'Shiko shportën',
     approx: 'Përafrim dimensional',
 
@@ -371,7 +369,6 @@ export const TRY = defineDict({
     viewProduct: 'View product',
     bookExam: 'Book an eye exam',
     cartNote: 'The frame goes into your bag in the chosen colour; prescription lenses are chosen on the product page or in store.',
-    added: 'Added to bag',
     viewCart: 'View bag',
     approx: 'Dimensional approximation',
 

@@ -212,7 +212,8 @@ export interface Order {
   items: OrderLine[];
   /** productId → units this order actually took from stock (stock never goes below 0); cancelling puts back exactly these */
   stockTaken?: Record<string, number>;
-  delivery: { method: DeliveryMethod; fee: number; date?: string };
+  /** `location`: where a pickup order is collected (kept as it was when ordered; older orders have none) */
+  delivery: { method: DeliveryMethod; fee: number; date?: string; location?: { id: string; name: string; address: string } };
   payment: {
     method: PaymentMethod;
     status: PaymentStatus;
@@ -401,6 +402,7 @@ export interface Settings {
   phone: string;
   phone2?: string;
   whatsapp?: string;
+  /** The store's address is that of the default location: read it with useSettings() / withStoreAddress(), the stored copy may be old */
   address: string;
   city: string;
   mapUrl: string;
@@ -415,6 +417,7 @@ export interface Settings {
   vatRate: number;
   freeShippingThreshold: number;
   shippingZones: ShippingZone[];
+  /** Read from the locations too (see `address`) */
   pickupAddress: string;
   payments: { cod: boolean; bank: boolean; card: boolean };
   languages: { me: boolean; sq: boolean; en: boolean };
@@ -492,7 +495,7 @@ export interface Market {
 }
 
 export interface CheckoutSettings {
-  /** Allow checkout without an account */
+  /** Always true: there are no customer accounts yet, so nothing reads it */
   guest: boolean;
   phoneRequired: boolean;
   companyField: 'optional' | 'hidden' | 'required';
@@ -783,6 +786,8 @@ export interface DraftOrder {
   customLines: { title: string; price: number; qty: number }[];
   discountCodes: string[];
   delivery: DeliveryMethod;
+  /** Pickup: the chosen location (settings.locations id); without it the default one */
+  pickupId?: string;
   payment?: PaymentMethod;
   note: string;
   tags: string[];

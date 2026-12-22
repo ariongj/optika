@@ -1,40 +1,49 @@
 // Offer landing — "Si funksionon": three steps that depend on the linked discount (code / automatic / editorial
 // offer without a discount, PDF p.28) and the offer terms read from the discount rule itself (never copied).
 import type { ComponentType } from 'react';
-import { CalendarDays, Eye, Layers, Receipt, ShoppingBag, Sparkles, UserCheck, Hash, Ticket } from 'lucide-react';
+import { Link } from '@/lib/router-links';
+import { ArrowRight, CalendarDays, Eye, Layers, Receipt, ShoppingBag, Sparkles, UserCheck, Hash, Ticket } from 'lucide-react';
 import { Reveal } from '@/components/ui/misc';
 import { SectionHeading } from '@/site/components/SectionHeading';
-import { useLang } from '@/i18n';
+import { useL, useLang } from '@/i18n';
+import { useDb } from '@/store/db';
 import { money } from '@/lib/format';
 import type { Discount, Offer } from '@/lib/types';
+import { isLensPackage } from '@/site/components/product/optical';
 import { CodeBox } from './parts';
-import { longDate } from './model';
+import { discountedProduct, longDate } from './model';
 import { useOT, type OTKey } from './i18n';
 
 type Icon = ComponentType<{ className?: string }>;
 
 export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offer; discount?: Discount; value: string | null; wholeRange: boolean }) {
   const t = useOT();
+  const l = useL();
   const lang = useLang();
+  const products = useDb((s) => s.products);
   const code = discount?.method === 'code' ? discount.code : undefined;
   const v = value ?? '';
 
-  const steps: { t: string; x: string }[] = !discount
+  // "buy X, get Y": Y must be in the bag as its own product, so a step of its own leads straight to it
+  const extra = discountedProduct(discount, products);
+  const withLenses = extra && isLensPackage(extra);
+  const first = withLenses ? { t: t('b1_t'), x: t('b1_x') } : { t: t('a1_t'), x: wholeRange && code ? t('c1_x') : t('a1_x') };
+  const second = extra
+    ? { t: t(withLenses ? 'b2_t' : 'b2_tOther'), x: t(withLenses ? 'b2_x' : 'b2_xOther'), link: { to: `/produkt/${extra.slug}`, label: l(extra.name) } }
+    : null;
+
+  const steps: { t: string; x: string; link?: { to: string; label: string } }[] = !discount
     ? [
         { t: t('e1_t'), x: t('e1_x') },
         { t: t('e2_t'), x: t('e2_x') },
         { t: t('e3_t'), x: t('e3_x') },
       ]
     : code
-      ? [
-          { t: t('a1_t'), x: wholeRange ? t('c1_x') : t('a1_x') },
-          { t: t('c2_t'), x: t('c2_x') },
-          { t: t('c3_t', { value: v }), x: t('c3_x') },
-        ]
+      ? [first, ...(second ? [second] : []), { t: t('c2_t'), x: t('c2_x') }, ...(second ? [] : [{ t: t('c3_t', { value: v }), x: t('c3_x') }])]
       : [
-          { t: t('a1_t'), x: t('a1_x') },
-          { t: t('a2_t'), x: t('a2_x') },
-          { t: t('a3_t'), x: t('a3_x', { value: v }) },
+          first,
+          second ?? { t: t('a2_t'), x: t('a2_x') },
+          { t: t('a3_t'), x: t(withLenses ? 'b3_x' : 'a3_x', { value: v }) },
         ];
 
   /* ---------------- terms, read from the rule ---------------- */
@@ -78,6 +87,12 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
                 <div className="min-w-0 sm:mt-4">
                   <h3 className="text-[17px] font-bold leading-snug text-ink">{s.t}</h3>
                   <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{s.x}</p>
+                  {s.link && (
+                    <Link to={s.link.to} className="group mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink underline decoration-ink/25 underline-offset-[3px] hover:text-brand-700">
+                      {s.link.label}
+                      <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  )}
                 </div>
               </Reveal>
             ))}

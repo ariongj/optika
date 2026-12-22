@@ -1064,10 +1064,6 @@ export function TryOnStudio() {
   const add = () => {
     if (!product || !inStock) return;
     if (cartFull(addToCart({ productId: product.id, qty: 1, options, installation: false }, maxOrderQty(product)), t('viewCart'))) return;
-    toast.success(t('added'), {
-      description: `${productName}${colorLabel ? ` · ${colorLabel}` : ''} · ${money(price, lang)}`,
-      action: { label: t('viewCart'), onClick: () => setCartOpen(true) },
-    });
     setCartOpen(true);
   };
 

@@ -81,13 +81,13 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'general', slug: '', icon: Building2, label: 'sec_general', keys: ['companyName', 'legalName', 'tagline', 'about', 'pib', 'pdv', 'email', 'phone', 'phone2', 'whatsapp', 'address', 'city', 'mapUrl', 'hours', 'instagram', 'facebook', 'vatRate', 'timezone', 'orderPrefix', 'seo'] },
+  { id: 'general', slug: '', icon: Building2, label: 'sec_general', keys: ['companyName', 'legalName', 'tagline', 'about', 'pib', 'pdv', 'email', 'phone', 'phone2', 'whatsapp', 'mapUrl', 'hours', 'instagram', 'facebook', 'vatRate', 'timezone', 'orderPrefix', 'seo'] },
   { id: 'staff', slug: 'stafi', icon: Users, label: 'sec_staff', keys: [] },
   // sign-in accounts live on the shop server: only the server-backed build has this section
   ...(BACKEND ? [{ id: 'access', slug: 'qasja', icon: KeyRound, label: 'sec_access', keys: [] } satisfies SectionDef] : []),
   { id: 'payments', slug: 'pagesat', icon: CreditCard, label: 'sec_payments', keys: ['payments', 'bankName', 'bankAccount'] },
   { id: 'checkout', slug: 'checkout', icon: ShoppingCart, label: 'sec_checkout', keys: ['checkout'] },
-  { id: 'shipping', slug: 'dergesat', icon: Truck, label: 'sec_shipping', keys: ['shippingZones', 'pickupAddress'] },
+  { id: 'shipping', slug: 'dergesat', icon: Truck, label: 'sec_shipping', keys: ['shippingZones'] },
   { id: 'locations', slug: 'lokacionet', icon: MapPin, label: 'sec_locations', keys: ['locations'] },
   { id: 'languages', slug: 'gjuhet', icon: Languages, label: 'sec_languages', keys: ['languages'] },
   { id: 'notifications', slug: 'njoftimet', icon: Bell, label: 'sec_notifications', keys: ['notifications', 'adminEmail'] },
@@ -125,8 +125,6 @@ export const EXAMPLE_FIELDS: { key: keyof Settings; section: SectionId }[] = [
   { key: 'phone', section: 'general' },
   { key: 'phone2', section: 'general' },
   { key: 'whatsapp', section: 'general' },
-  { key: 'address', section: 'general' },
-  { key: 'city', section: 'general' },
   { key: 'bankAccount', section: 'payments' },
 ];
 

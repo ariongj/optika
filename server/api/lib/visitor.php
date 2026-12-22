@@ -76,6 +76,22 @@ function mv_web_order_number(string $prefix): string
 /* Orders                                                              */
 /* ------------------------------------------------------------------ */
 
+/**
+ * What an order keeps about its pickup place (pickupSnapshot() in src/lib/locations.ts): the chosen location with
+ * pickup on; without a choice the default one, or the first. Null when that location does not offer pickup.
+ */
+function mv_pickup_location(array $settings, string $id): ?array
+{
+    $found = null;
+    foreach ((array) ($settings['locations'] ?? []) as $loc) {
+        if (!is_array($loc) || empty($loc['pickup'])) continue;
+        if ($id !== '' ? ($loc['id'] ?? '') === $id : ($found === null || !empty($loc['isDefault']))) $found = $loc;
+    }
+    if ($found === null) return null;
+    $address = implode(', ', array_filter([(string) ($found['address'] ?? ''), (string) ($found['city'] ?? '')], fn($s) => $s !== ''));
+    return ['id' => (string) ($found['id'] ?? ''), 'name' => (string) ($found['name'] ?? ''), 'address' => $address];
+}
+
 function mv_clean_customer(array $c, array $settings, string $delivery): array
 {
     $co = is_array($settings['checkout'] ?? null) ? $settings['checkout'] : ['phoneRequired' => true, 'companyField' => 'optional'];
@@ -144,10 +160,10 @@ function mv_route_order(): never
     $in = is_array($b['input'] ?? null) ? $b['input'] : mv_fail(422, 'invalid');
     $settings = mv_settings();
     $delivery = ($in['delivery'] ?? '') === 'pickup' ? 'pickup' : 'delivery';
+    $place = null;
     if ($delivery === 'pickup') {
-        $pickup = false;
-        foreach ((array) ($settings['locations'] ?? []) as $loc) if (!empty($loc['pickup'])) $pickup = true;
-        if (!$pickup) mv_fail(422, 'pickup_unavailable');
+        $place = mv_pickup_location($settings, mv_str($in['pickupId'] ?? '', 80));
+        if (!$place) mv_fail(422, 'pickup_unavailable');
     }
     $payment = (string) ($in['payment'] ?? '');
     if (!in_array($payment, ['cod', 'bank'], true) || empty($settings['payments'][$payment])) mv_fail(422, 'payment_unavailable');
@@ -165,7 +181,7 @@ function mv_route_order(): never
     $ref = mv_str($b['ref'] ?? '', 64);
     if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $ref)) $ref = '';
 
-    $result = mv_tx(function () use ($b, $in, $settings, $delivery, $payment, $lang, $customer, $codes, $ref) {
+    $result = mv_tx(function () use ($b, $in, $settings, $delivery, $place, $payment, $lang, $customer, $codes, $ref) {
         if ($ref !== '') {
             foreach (mv_docs('orders') as $o) {
                 if (($o['clientRef'] ?? '') === $ref) return ['order' => $o, 'stock' => [], 'repeat' => true];
@@ -210,11 +226,12 @@ function mv_route_order(): never
                 foreach ((array) ($o['discounts'] ?? []) as $used) if (isset($once[$used['id'] ?? ''])) mv_fail(409, 'discount_used', ['code' => $once[$used['id']]]);
             }
         }
-        return mv_build_web_order($settings, $totals, $items, $byId, $customer, $delivery, $payment, $lang, $now, $byDiscount, $ref);
+        return mv_build_web_order($settings, $totals, $items, $byId, $customer, $delivery, $payment, $lang, $now, $byDiscount, $ref, $place);
     });
 
     $order = $result['order'];
     unset($order['clientRef']);
+    $order['discounts'] = mv_public_applied($order['discounts'] ?? []);
     if (!empty($result['repeat'])) mv_out(['ok' => true, 'order' => $order, 'stock' => [], 'repeat' => true]);
     if (!empty($customer['marketing'])) {
         mv_consent_record([
@@ -227,7 +244,7 @@ function mv_route_order(): never
 }
 
 /** buildOrder() of src/store/db.ts for a web order: the order, stock, sold counts, movements, code uses, offer figures. */
-function mv_build_web_order(array $settings, array $totals, array $items, array $byId, array $customer, string $delivery, string $payment, string $lang, int $now, array $byDiscount, string $ref = ''): array
+function mv_build_web_order(array $settings, array $totals, array $items, array $byId, array $customer, string $delivery, string $payment, string $lang, int $now, array $byDiscount, string $ref = '', ?array $place = null): array
 {
     $prefix = (string) (($settings['orderPrefix'] ?? '') ?: 'SC-');
     $at = mv_iso($now);
@@ -259,7 +276,7 @@ function mv_build_web_order(array $settings, array $totals, array $items, array 
         'status' => 'new',
         'customer' => $customer,
         'items' => $lines,
-        'delivery' => ['method' => $delivery, 'fee' => $totals['shipping']],
+        'delivery' => ['method' => $delivery, 'fee' => $totals['shipping']] + ($place ? ['location' => $place] : []),
         'payment' => ['method' => $payment, 'status' => 'pending'],
         'coupon' => $first ? ['code' => $first['code'], 'discount' => $totals['discount']] : null,
         'subtotal' => mv_round2((float) $totals['subtotal']),
@@ -551,6 +568,7 @@ function mv_route_track(): never
     foreach (['id', 'number', 'createdAt', 'status', 'items', 'delivery', 'payment', 'coupon', 'subtotal', 'installationTotal', 'discount', 'shipping', 'total', 'vat', 'lang', 'discounts', 'shippingBeforeDiscount', 'fulfillment', 'tracking', 'carrier'] as $k) {
         if (array_key_exists($k, $found)) $view[$k] = $found[$k];
     }
+    if (isset($view['discounts'])) $view['discounts'] = mv_public_applied($view['discounts']);
     $c = (array) ($found['customer'] ?? []);
     $view['customer'] = ['firstName' => $c['firstName'] ?? '', 'lastName' => $c['lastName'] ?? '', 'email' => $c['email'] ?? '', 'phone' => $c['phone'] ?? '', 'city' => $c['city'] ?? '', 'address' => $c['address'] ?? ''];
     $view['timeline'] = array_values(array_map(

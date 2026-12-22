@@ -128,7 +128,7 @@ export function notifyOrder(o: Order) {
       ['Kompania', c.company ? `${c.company}${c.pib ? ` (NUI ${c.pib})` : ''}` : ''],
       ['Qyteti', c.city],
       ['Adresa', c.address],
-      ['Marrja', DELIVERY[o.delivery.method] ?? o.delivery.method],
+      ['Marrja', [DELIVERY[o.delivery.method] ?? o.delivery.method, o.delivery.location?.name, o.delivery.location?.address].filter(Boolean).join(' — ')],
       ['Pagesa', PAYMENT[o.payment.method] ?? o.payment.method],
       ['Artikujt', lines],
       ['Nëntotali', eur(o.subtotal)],

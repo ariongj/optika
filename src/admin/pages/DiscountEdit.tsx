@@ -169,12 +169,9 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
   /* ---------------------------- save / discard ---------------------------- */
   const fallbackTitle = (v: Discount) => (v.method === 'code' && normalizeCode(v.code) ? normalizeCode(v.code) : `${x.kind(v.kind)} ${x.value(v)}`);
   const clean = (v: Discount): Discount => {
-    const title = v.title.trim() || fallbackTitle(v);
-    const pub = v.publicTitle;
     const out: Discount = {
       ...v,
-      title,
-      publicTitle: pub.me.trim() || pub.sq.trim() || pub.en.trim() ? pub : { me: title, sq: title, en: title },
+      title: v.title.trim() || fallbackTitle(v),
       code: v.method === 'code' ? normalizeCode(v.code) : undefined,
       tags: (v.tags ?? []).map((s) => s.trim()).filter(Boolean),
     };

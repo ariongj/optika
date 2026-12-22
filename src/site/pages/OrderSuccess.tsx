@@ -11,11 +11,12 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { zoneForCity } from '@/lib/pricing';
-import { dateTime, money, num, unitLabel, waDigits } from '@/lib/format';
+import { pickupPlace } from '@/lib/locations';
+import { dateTime, daysText, money, num, unitLabel, waDigits } from '@/lib/format';
 import type { Order, OrderLine } from '@/lib/types';
 import { cn, isFilled } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { CheckoutSteps, TotalsRows, useCopy, useDiscountRows, useItemsLabel } from '@/site/components/checkout/parts';
+import { CheckoutSteps, TotalsRows, useCopy, useOrderTotals, useItemsLabel } from '@/site/components/checkout/parts';
 import { Confetti, SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { ck, noteWithoutRx, rxChoiceFromNote, type RxChoice } from '@/site/components/checkout/dict';
 import { openBooking } from '@/site/components/utility/Booking';
@@ -31,7 +32,7 @@ const T = defineDict({
     nextTitle: 'Šta *sledi*',
     n1: 'Poziv za potvrdu',
     n1rx: 'Potvrđujemo recept',
-    n1when: 'danas',
+    n1when: 'tokom radnog vremena',
     n1text: 'Optičar vas zove na {phone} da potvrdi narudžbu i detalje.',
     n1textRx: 'Optičar vas zove na {phone} da potvrdi narudžbu, recept i PD pre izrade sočiva.',
     n2lab: 'Laboratorija izrađuje sočiva',
@@ -41,7 +42,6 @@ const T = defineDict({
     n3deliveryText: 'Dostavljamo na {address}. Kurir vas zove pre isporuke, a besplatno podešavanje okvira čeka vas u optici 30 dana.',
     n3pickup: 'Prilagođavanje i preuzimanje',
     n3pickupText: 'Javljamo vam se kada su naočare gotove. U optici ih prilagođavamo vašem licu: {address}.',
-    n3when: '{days} radna dana',
     n3whenRx: 'nakon izrade',
     n3whenPickup: 'kada bude spremno',
     n4care: 'Nega+ je aktivna',
@@ -66,8 +66,8 @@ const T = defineDict({
     reference: 'Poziv na broj',
     purpose: 'Svrha uplate',
     purposeText: 'Uplata po narudžbi {n}',
-    codNote: 'Pripremite {amount} — plaćate kuriru gotovinom ili karticom.',
-    codNotePickup: 'Pripremite {amount} — plaćate u optici gotovinom ili karticom.',
+    codNote: 'Pripremite {amount} — plaćate kuriru pri isporuci.',
+    codNotePickup: 'Pripremite {amount} — plaćate u optici pri preuzimanju.',
     cardNote: 'Plaćanje karticom je odobreno — iznos {amount} je naplaćen.',
     deliveryTo: 'Dostava',
     payment: 'Plaćanje',
@@ -96,7 +96,7 @@ const T = defineDict({
     nextTitle: 'Çfarë *vijon*',
     n1: 'Thirrje konfirmimi',
     n1rx: 'Konfirmojmë recetën',
-    n1when: 'sot',
+    n1when: 'gjatë orarit të punës',
     n1text: 'Optiku ju telefonon në {phone} për të konfirmuar porosinë dhe detajet.',
     n1textRx: 'Optiku ju telefonon në {phone} për të konfirmuar porosinë, recetën dhe PD-në para punimit të lenteve.',
     n2lab: 'Laboratori punon lentet',
@@ -106,7 +106,6 @@ const T = defineDict({
     n3deliveryText: 'Dërgojmë në {address}. Korrieri ju telefonon para dorëzimit, ndërsa rregullimi falas i kornizës ju pret në optikë për 30 ditë.',
     n3pickup: 'Përshtatja dhe marrja',
     n3pickupText: 'Ju njoftojmë kur syzet të jenë gati. Në optikë i përshtatim në fytyrën tuaj: {address}.',
-    n3when: '{days} ditë pune',
     n3whenRx: 'pas punimit',
     n3whenPickup: 'kur të jetë gati',
     n4care: 'Kujdes+ është aktiv',
@@ -131,8 +130,8 @@ const T = defineDict({
     reference: 'Referenca',
     purpose: 'Qëllimi i pagesës',
     purposeText: 'Pagesë për porosinë {n}',
-    codNote: 'Përgatitni {amount} — paguani korrierit me para në dorë ose me kartelë.',
-    codNotePickup: 'Përgatitni {amount} — paguani në optikë me para në dorë ose me kartelë.',
+    codNote: 'Përgatitni {amount} — paguani korrierit në dorëzim.',
+    codNotePickup: 'Përgatitni {amount} — paguani në optikë kur ta merrni porosinë.',
     cardNote: 'Pagesa me kartelë u miratua — shuma {amount} u pagua.',
     deliveryTo: 'Dërgesa',
     payment: 'Pagesa',
@@ -161,7 +160,7 @@ const T = defineDict({
     nextTitle: 'What happens *next*',
     n1: 'Confirmation call',
     n1rx: 'We confirm your prescription',
-    n1when: 'today',
+    n1when: 'during opening hours',
     n1text: 'Our optician calls you on {phone} to confirm the order and the details.',
     n1textRx: 'Our optician calls you on {phone} to confirm the order, your prescription and PD before the lenses are made.',
     n2lab: 'Our lab makes your lenses',
@@ -171,7 +170,6 @@ const T = defineDict({
     n3deliveryText: 'We deliver to {address}. The courier calls before delivery, and a free frame adjustment awaits you at the store for 30 days.',
     n3pickup: 'Fitting & pickup',
     n3pickupText: 'We’ll let you know when your glasses are ready. At the store we fit them to your face: {address}.',
-    n3when: '{days} working days',
     n3whenRx: 'after production',
     n3whenPickup: 'when ready',
     n4care: 'Care+ is active',
@@ -196,8 +194,8 @@ const T = defineDict({
     reference: 'Reference',
     purpose: 'Payment description',
     purposeText: 'Payment for order {n}',
-    codNote: 'Please have {amount} ready — pay the courier in cash or by card.',
-    codNotePickup: 'Please have {amount} ready — pay at the store in cash or by card.',
+    codNote: 'Please have {amount} ready — pay the courier on delivery.',
+    codNotePickup: 'Please have {amount} ready — pay at the store when you collect.',
     cardNote: 'Card payment approved — {amount} has been charged.',
     deliveryTo: 'Delivery',
     payment: 'Payment',
@@ -381,7 +379,7 @@ function Success({ order }: { order: Order }) {
   const settings = useSettings();
   const items = useItemsLabel();
   const copy = useCopy();
-  const discountRows = useDiscountRows(order.discounts);
+  const view = useOrderTotals(order);
   usePageTitle(t('pageTitle'));
 
   const c = order.customer;
@@ -400,8 +398,8 @@ function Success({ order }: { order: Order }) {
       : { icon: PhoneCall, title: t('n1'), when: t('n1when'), text: t('n1text', { phone: c.phone }) },
     ...(rx ? [{ icon: FlaskConical, title: t('n2lab'), when: t('n2labWhen'), text: t('n2labText') }] : []),
     pickup
-      ? { icon: Store, title: t('n3pickup'), when: t('n3whenPickup'), text: t('n3pickupText', { address: settings.pickupAddress }) }
-      : { icon: Truck, title: t('n3delivery'), when: rx ? t('n3whenRx') : t('n3when', { days: zone?.days ?? '1–3' }), text: t('n3deliveryText', { address: fullAddress }) },
+      ? { icon: Store, title: t('n3pickup'), when: t('n3whenPickup'), text: t('n3pickupText', { address: pickupPlace(order, settings) }) }
+      : { icon: Truck, title: t('n3delivery'), when: rx ? t('n3whenRx') : daysText(zone?.days ?? '1–3', lang, true), text: t('n3deliveryText', { address: fullAddress }) },
     ...(hasCare ? [{ icon: ShieldPlus, title: t('n4care'), when: t('n4careWhen'), text: t('n4careText') }] : []),
   ];
 
@@ -466,7 +464,7 @@ function Success({ order }: { order: Order }) {
                 {t('deliveryTo')}
               </div>
               <p className="mt-2 text-[14px] font-semibold text-ink">{tc(`delivery_${order.delivery.method}`)}</p>
-              <p className="mt-1 text-[13.5px] leading-snug text-muted">{pickup ? settings.pickupAddress : fullAddress}</p>
+              <p className="mt-1 text-[13.5px] leading-snug text-muted">{pickup ? pickupPlace(order, settings) : fullAddress}</p>
             </div>
             <div className="bg-white p-5 sm:p-6">
               <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
@@ -578,7 +576,7 @@ function Success({ order }: { order: Order }) {
                       </div>
                       <p className="mt-0.5 text-[12px] text-muted">
                         {it.unit === 'm2' && it.packSize ? tk('packsArea', { packs: it.qty, area: num(u, lang), unit: unitLabel('m2', lang) }) : `${it.qty} ${unitLabel(it.unit, lang)}`}
-                        {it.options && <span className="block truncate">{it.options}</span>}
+                        {it.options && <span className="block">{it.options}</span>}
                       </p>
                       {care > 0 && (
                         <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-brand-700">
@@ -594,18 +592,7 @@ function Success({ order }: { order: Order }) {
             <div className="border-t border-line bg-paper/60 px-6 py-5">
               <TotalsRows
                 big
-                v={{
-                  subtotal: order.subtotal,
-                  installationTotal: order.installationTotal,
-                  discount: order.discount,
-                  couponCode: order.coupon?.code,
-                  discounts: discountRows,
-                  shipping: order.shipping,
-                  shippingFree: order.shipping === 0,
-                  shippingLabel: pickup ? tc('delivery_pickup') : tc('shipping'),
-                  total: order.total,
-                  vat: order.vat,
-                }}
+                v={view}
               />
             </div>
           </div>

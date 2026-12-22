@@ -94,7 +94,7 @@ const L = {
 
 const yes = T('Da', 'Po', 'Yes');
 const no = T('Ne', 'Jo', 'No');
-const years = (n: number) => T(`${n} god.`, `${n} vjet`, `${n} years`);
+const years = (n: number) => T(`${n} god.`, n === 1 ? '1 vit' : `${n} vjet`, n === 1 ? '1 year' : `${n} years`);
 const sw = (id: string, label: L10n, swatch: string, priceDelta = 0) => ({ id, label, swatch, priceDelta });
 const spec = (label: L10n, value: L10n | string): ProductSpec => ({ label, value: typeof value === 'string' ? same(value) : value });
 const inCase = T('Okvir, kutija, krpica od mikrofibera', 'Kornizë, kuti, leckë mikrofibre', 'Frame, case, microfibre cloth');

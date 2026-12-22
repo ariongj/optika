@@ -127,6 +127,22 @@ export function perUnit(unit: Unit, lang: Lang = 'sq') {
   return `/ ${unitLabel(unit, lang)}`;
 }
 
+/** "1 working day", "1–3 working days": the word follows the last number. `days` may be a range or "~4". */
+export function daysText(days: string | number, lang: Lang = 'sq', working = false) {
+  const nums = String(days).match(/\d+/g) ?? [];
+  const last = Number(nums[nums.length - 1] ?? 2);
+  const one = nums.length === 1 && last === 1;
+  if (lang === 'sq') return `${days} ditë${working ? ' pune' : ''}`;
+  if (lang === 'en') return `${days}${working ? ' working' : ''} ${one ? 'day' : 'days'}`;
+  const few = last % 10 >= 2 && last % 10 <= 4 && !(last % 100 >= 12 && last % 100 <= 14);
+  return `${days} ${working ? (one ? 'radni ' : few ? 'radna ' : 'radnih ') : ''}${one ? 'dan' : 'dana'}`;
+}
+
+/** "1 year", "2 years" */
+export function yearsText(n: number, lang: Lang = 'sq') {
+  return lang === 'me' ? `${n} god.` : lang === 'sq' ? `${n} ${n === 1 ? 'vit' : 'vjet'}` : `${n} ${n === 1 ? 'year' : 'years'}`;
+}
+
 /** Digits for a wa.me link. Local "044 …" numbers are taken as Kosovo (+383); a "+" or "00" prefix is dropped.
  *  wa.me only accepts the full international number in digits, so "+383 43 …" or "044 …" as typed in the CMS would not work. */
 /** A plausible e-mail address (one @, a dot in the domain, no spaces). */

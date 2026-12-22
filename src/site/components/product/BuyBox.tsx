@@ -15,7 +15,7 @@ import { useUi } from '@/store/ui';
 import { useFreeShippingFrom, useSettings } from '@/store/hooks';
 import { basePrice, priceOnRequest } from '@/lib/pricing';
 import { isTracked, sellableStock } from '@/lib/inventory';
-import { money, num, perUnit, unitLabel, waDigits } from '@/lib/format';
+import { daysText, money, num, perUnit, unitLabel, waDigits, yearsText } from '@/lib/format';
 import { cn, round2 } from '@/lib/utils';
 import { PD, eur, packWord } from './dict';
 import { OptionPicker } from './OptionPicker';
@@ -159,6 +159,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
 /* ------------------------------------------------------------------ */
 function StockLine({ cfg }: { cfg: Configurator }) {
   const t = useDict(PD);
+  const lang = useLang();
   const p = cfg.product;
   const days = p.leadDays ?? 0;
   const stock = sellableStock(p);
@@ -176,7 +177,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
       {toOrder ? (
         <span className="inline-flex items-center gap-2 text-brand-700">
           <FlaskConical className="h-4 w-4" />
-          {isLensPackage(p) ? t('lensDays', { days: labDays(p) }) : t('madeToOrder', { days })}
+          {isLensPackage(p) ? t('lensDays', { days: daysText(labDays(p), lang, true) }) : t('madeToOrder', { days: daysText(days, lang, true) })}
         </span>
       ) : (
         <>
@@ -190,7 +191,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
           {days > 0 && (
             <span className="inline-flex items-center gap-1.5 font-medium text-muted">
               <Truck className="h-4 w-4" />
-              {t('delivery', { days })}
+              {t('delivery', { days: daysText(days, lang) })}
             </span>
           )}
         </>
@@ -203,6 +204,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
 /** Prescription lens chosen → how the prescription reaches us, plus a shortcut to book an eye exam. */
 function RxNote({ cfg, onBook }: { cfg: Configurator; onBook: () => void }) {
   const t = useDict(PD);
+  const lang = useLang();
   const ts = useDict(site);
   const p = cfg.product;
   const show = needsRx(p, cfg.options);
@@ -225,7 +227,7 @@ function RxNote({ cfg, onBook }: { cfg: Configurator; onBook: () => void }) {
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="text-[14.5px] font-bold text-ink">{t('rxTitle')}</span>
                 <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand-700">
-                  <Clock className="h-3.5 w-3.5" /> {t('rxDays', { days })}
+                  <Clock className="h-3.5 w-3.5" /> {t('rxDays', { days: daysText(days, lang, true) })}
                 </span>
               </div>
               <p className="mt-1 text-[13px] leading-snug text-ink-soft">{t('rxText')}</p>
@@ -557,7 +559,7 @@ function TrustRow({ warrantyYears, onBook }: { warrantyYears?: number; onBook: (
   const freeFrom = useFreeShippingFrom();
   const items: { icon: typeof Eye; title: string; text: string; onClick?: () => void }[] = [
     { icon: Eye, title: t('trust_exam'), text: t('trust_examText'), onClick: onBook },
-    ...(warrantyYears ? [{ icon: ShieldCheck, title: t('trust_warranty', { n: warrantyYears }), text: t('trust_warrantyText') }] : []),
+    ...(warrantyYears ? [{ icon: ShieldCheck, title: t('trust_warranty', { n: warrantyYears, years: yearsText(warrantyYears, lang) }), text: t('trust_warrantyText') }] : []),
     // "free from …" only while a free-shipping rule is live
     { icon: Truck, title: t('trust_delivery'), text: freeFrom != null ? t('trust_deliveryText', { amount: money(freeFrom, lang, { decimals: false }) }) : t('trust_deliveryPlain') },
     { icon: Wrench, title: t('trust_fit'), text: t('trust_fitText') },

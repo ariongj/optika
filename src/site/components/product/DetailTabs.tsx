@@ -7,8 +7,9 @@ import {
 import type { Category, Product } from '@/lib/types';
 import { Img, Tabs } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
-import { useFreeShippingFrom, useSettings } from '@/store/hooks';
-import { money, num, unitLabel } from '@/lib/format';
+import { common } from '@/i18n/common';
+import { useFreeShippingFrom, usePayMethods, useSettings } from '@/store/hooks';
+import { daysText, money, num, unitLabel, yearsText } from '@/lib/format';
 import { priceOnRequest } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 import { PD } from './dict';
@@ -65,11 +66,11 @@ function Description({ product: p }: { product: Product }) {
           { icon: Smartphone, label: t('sg_trust_setup'), value: t('sg_trust_setupText') },
         ]
       : []),
-    p.warrantyYears ? { icon: ShieldCheck, label: t('spec_warranty'), value: t('years', { n: p.warrantyYears }) } : null,
+    p.warrantyYears ? { icon: ShieldCheck, label: t('spec_warranty'), value: yearsText(p.warrantyYears, lang) } : null,
     lens
-      ? { icon: FlaskConical, label: t('spec_lead'), value: t('daysValue', { days: labDays(p) }) }
+      ? { icon: FlaskConical, label: t('spec_lead'), value: daysText(labDays(p), lang, true) }
       : p.leadDays
-        ? { icon: Truck, label: t('spec_delivery'), value: t('daysApprox', { n: p.leadDays }) }
+        ? { icon: Truck, label: t('spec_delivery'), value: `~${daysText(p.leadDays, lang)}` }
         : null,
     p.installation?.available ? { icon: ShieldPlus, label: t('careTitle'), value: `${money(p.installation.price, lang, { decimals: p.installation.price % 1 !== 0 })} ${t('carePer')}` } : null,
     size ? { icon: Ruler, label: t('spec_size'), value: `${size.lens}-${size.bridge}-${size.temple}` } : null,
@@ -149,8 +150,8 @@ function Specs({ product: p, category }: { product: Product; category?: Category
           : t('unit_kom');
   const rows: [string, string][] = [
     ...p.specs.map((s) => [l(s.label), l(s.value)] as [string, string]),
-    ...(!hasWarranty && p.warrantyYears ? [[t('spec_warranty'), t('years', { n: p.warrantyYears })] as [string, string]] : []),
-    ...(!hasLead && p.leadDays ? [[isLensPackage(p) ? t('spec_lead') : t('spec_delivery'), t('daysApprox', { n: p.leadDays })] as [string, string]] : []),
+    ...(!hasWarranty && p.warrantyYears ? [[t('spec_warranty'), yearsText(p.warrantyYears, lang)] as [string, string]] : []),
+    ...(!hasLead && p.leadDays ? [[isLensPackage(p) ? t('spec_lead') : t('spec_delivery'), `~${daysText(p.leadDays, lang)}`] as [string, string]] : []),
     [t('spec_unit'), unitText],
     ...(category ? [[t('spec_category'), l(category.name)] as [string, string]] : []),
     [t('spec_sku'), p.sku],
@@ -241,9 +242,11 @@ function SizeGuide({ size }: { size: { lens: number; bridge: number; temple: num
 /* ------------------------------------------------------------------ */
 function Shipping() {
   const t = useDict(PD);
+  const tc = useDict(common);
   const lang = useLang();
   const settings = useSettings();
   const freeFrom = useFreeShippingFrom();
+  const payMethods = usePayMethods();
   const returns = [
     { icon: Wrench, text: t('ret1') },
     { icon: FlaskConical, text: t('ret2') },
@@ -264,7 +267,7 @@ function Shipping() {
               </div>
               <div className="shrink-0 text-right">
                 <div className="text-[15px] font-bold tabular-nums text-ink">{money(z.fee, lang, { decimals: z.fee % 1 !== 0 })}</div>
-                <div className="mt-0.5 text-[12px] text-muted">{t('daysValue', { days: z.days })}</div>
+                <div className="mt-0.5 text-[12px] text-muted">{daysText(z.days, lang, true)}</div>
               </div>
             </div>
           ))}
@@ -293,7 +296,7 @@ function Shipping() {
             <Banknote className="mt-0.5 h-5 w-5 shrink-0 text-ink-soft" />
             <div>
               <div className="text-[14px] font-bold text-ink">{t('payTitle')}</div>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{t('payText')}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{payMethods.map((m) => tc(`pay_${m}`)).join(' · ')}</p>
             </div>
           </div>
         </div>

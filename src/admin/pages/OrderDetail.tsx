@@ -25,6 +25,7 @@ import { useDb } from '@/store/db';
 import { useCan, useSettings } from '@/store/hooks';
 import { fulfillmentOf, orderLineNet, paymentOf, refundedOf } from '@/lib/orders';
 import { zoneForCity } from '@/lib/pricing';
+import { pickupPlace } from '@/lib/locations';
 import { customerKeyOf } from '@/lib/crm';
 import { date, dateTime, money, perUnit } from '@/lib/format';
 import { href } from '@/lib/paths';
@@ -835,7 +836,7 @@ function DeliveryCard({ order, t }: { order: Order; t: Dict }) {
           {tc(`delivery_${order.delivery.method}`)}
         </p>
         {pickup ? (
-          <p className="text-ink-soft">{t('pickupAt', { addr: settings.pickupAddress })}</p>
+          <p className="text-ink-soft">{t('pickupAt', { addr: pickupPlace(order, settings) })}</p>
         ) : (
           <div className="text-ink-soft">
             <p>{customerName(order)}</p>

@@ -97,8 +97,6 @@ export const tr = defineDict({
     items: 'Proizvodi',
     qty: '{n} × {unit}',
     care: 'Nega+ — 12 meseci zaštite od loma',
-    total: 'Ukupno',
-    vat: 'PDV uključen',
 
     helpTitle: 'Pitanja o *narudžbi*?',
     helpText: 'Navedite broj {n} — odgovaramo istog radnog dana.',
@@ -210,8 +208,6 @@ export const tr = defineDict({
     items: 'Artikujt',
     qty: '{n} × {unit}',
     care: 'Kujdes+ — 12 muaj mbrojtje nga thyerja',
-    total: 'Totali',
-    vat: 'TVSH e përfshirë',
 
     helpTitle: 'Pyetje për *porosinë*?',
     helpText: 'Përmendni numrin {n} — përgjigjemi brenda së njëjtës ditë pune.',
@@ -323,8 +319,6 @@ export const tr = defineDict({
     items: 'Items',
     qty: '{n} × {unit}',
     care: 'Care+ — 12-month breakage cover',
-    total: 'Total',
-    vat: 'VAT included',
 
     helpTitle: 'Questions about *your order*?',
     helpText: 'Mention number {n} — we reply the same working day.',

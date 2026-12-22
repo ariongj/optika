@@ -11,6 +11,7 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { date, money, num, unitLabel } from '@/lib/format';
+import { pickupPlace } from '@/lib/locations';
 import { cn, round2 } from '@/lib/utils';
 import type { Order } from '@/lib/types';
 
@@ -291,8 +292,8 @@ function Sheet({ order }: { order: Order }) {
   if (applied.length)
     for (const a of applied) {
       const rule = rules.find((r) => r.id === a.id);
-      const name = (rule && tl(rule.publicTitle)) || a.title;
-      rows.push({ key: `disc-${a.id}`, desc: a.code ? t('discountLine', { code: a.code }) : t('discountPlain'), sub: name, qty: '', unit: '', price: null, amount: -a.amount, muted: true });
+      const name = rule ? tl(rule.publicTitle) : ''; // never the internal title: the invoice goes to the customer
+      rows.push({ key: `disc-${a.id}`, desc: a.code ? t('discountLine', { code: a.code }) : t('discountPlain'), sub: name || undefined, qty: '', unit: '', price: null, amount: -a.amount, muted: true });
     }
   else if (order.discount > 0)
     rows.push({ key: 'disc', desc: order.coupon?.code ? t('discountLine', { code: order.coupon.code }) : t('discountPlain'), qty: '', unit: '', price: null, amount: -order.discount, muted: true });
@@ -369,7 +370,7 @@ function Sheet({ order }: { order: Order }) {
         <div className="rounded-lg border border-line px-4 py-3">
           <Label>{t('delivery')}</Label>
           <p className="mt-1 font-semibold text-ink">{tc(`delivery_${order.delivery.method}`)}</p>
-          <p className="text-ink-soft">{order.delivery.method === 'pickup' ? s.pickupAddress : `${c.address}, ${c.city}`}</p>
+          <p className="text-ink-soft">{order.delivery.method === 'pickup' ? pickupPlace(order, s) : `${c.address}, ${c.city}`}</p>
           <p className="mt-1.5 font-semibold text-ink">{tc(`pay_${order.payment.method}`)}</p>
           <p className="text-ink-soft">{tc(`paystatus_${order.payment.status}`)}</p>
         </div>
