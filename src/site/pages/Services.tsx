@@ -15,8 +15,8 @@ import { C, ProcessSteps, StatsBand } from '@/site/components/company/Blocks';
 import { pad2, scrollToId, telHref, useHomeData, waHref } from '@/site/components/company/data';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
-import { useCategories, useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
+import { useCategories, useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 
 const T = defineDict({
