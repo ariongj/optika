@@ -59,11 +59,15 @@ export default function OnlineStore() {
   /* ---------------- form (theme + preferences), saved together ---------------- */
   const saved = useMemo(() => formOf(settings), [settings]);
   const [form, setForm] = useState<Form>(saved);
-  useFollowStored(saved, form, setForm);
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
   useUnsavedGuard(dirty);
   const setTheme = (patch: Partial<StoreTheme>) => setForm((f) => ({ ...f, theme: { ...f.theme, ...patch } }));
   const [hex, setHex] = useState(form.brandColor);
+  // a colour saved by somebody else shows in the text field too
+  useFollowStored(saved, form, (f) => {
+    if (f.brandColor !== form.brandColor) setHex(f.brandColor);
+    setForm(f);
+  });
   const hexBad = !isHex(hex.trim().replace(/^#?/, '#'));
   const pickColor = (v: string) => {
     setHex(normHex(v));

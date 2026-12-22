@@ -9,6 +9,7 @@ import { parseNumber } from './csv';
 import { common } from '@/i18n/common';
 import type { L10n, Lang, Product, ProductStatus } from '@/lib/types';
 import { discountPct } from '@/lib/pricing';
+import { sellableStock } from '@/lib/inventory';
 import { num, unitLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { pd } from './dict';
@@ -55,7 +56,7 @@ export function InventoryCell({ product, className }: { product: ProductX; class
         {v > 1 && <span className="text-[12px]">· {t('variantsN', { n: v })}</span>}
       </span>
     );
-  const s = product.stock;
+  const s = sellableStock(product);
   const unit = product.unit === 'm2' ? t('packsUnit') : unitLabel(product.unit, lang);
   const text = v > 0 ? t(v === 1 ? 'inv_in_one' : 'inv_in_many', { n: num(s, lang), v }) : `${num(s, lang)} ${unit}`;
   const out = s <= 0;
@@ -351,7 +352,7 @@ export function TickBox({ checked, indeterminate, onChange, label }: { checked: 
 export function StockPill({ product, className }: { product: Product; className?: string }) {
   const t = useDict(pd, 'admin');
   const lang = useLang('admin');
-  const s = product.stock;
+  const s = sellableStock(product);
   const base = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold ring-1 ring-inset tabular-nums';
   if (s >= 999)
     return (

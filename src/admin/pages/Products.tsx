@@ -22,7 +22,7 @@ import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { membershipIndex } from '@/lib/collections';
 import { basePrice } from '@/lib/pricing';
-import { inShop, incomingByProduct } from '@/lib/inventory';
+import { inShop, incomingByProduct, sellableStock } from '@/lib/inventory';
 import { money, num, perUnit, timeAgo } from '@/lib/format';
 import { fold } from '@/lib/search';
 import type { ProductStatus } from '@/lib/types';
@@ -137,9 +137,10 @@ export default function Products() {
       if (stock !== 'all') {
         const tracked = isTracked(p);
         if (stock === 'untracked' && tracked) return false;
-        if (stock === 'in' && !(tracked && p.stock > 0)) return false;
-        if (stock === 'low' && !(tracked && p.stock > 0 && p.stock <= LOW_STOCK)) return false;
-        if (stock === 'out' && !(tracked && p.stock <= 0)) return false;
+        const free = sellableStock(p);
+        if (stock === 'in' && !(tracked && free > 0)) return false;
+        if (stock === 'low' && !(tracked && free > 0 && free <= LOW_STOCK)) return false;
+        if (stock === 'out' && !(tracked && free <= 0)) return false;
       }
       if (channel !== 'all') {
         const ch = p.channels ?? ['online'];
@@ -157,7 +158,7 @@ export default function Products() {
     const out = base.filter((p) => tab === 'all' || p.status === tab);
     const sign = dir === 'asc' ? 1 : -1;
     const coll = new Intl.Collator(COLLATOR[lang] ?? 'en');
-    const stockOf = (p: ProductX) => (isTracked(p) ? p.stock : Number.MAX_SAFE_INTEGER);
+    const stockOf = (p: ProductX) => (isTracked(p) ? sellableStock(p) : Number.MAX_SAFE_INTEGER);
     const cmp: Record<SortKey, (a: ProductX, b: ProductX) => number> = {
       newest: (a, b) => a.createdAt.localeCompare(b.createdAt),
       updated: (a, b) => (a.updatedAt ?? a.createdAt).localeCompare(b.updatedAt ?? b.createdAt),

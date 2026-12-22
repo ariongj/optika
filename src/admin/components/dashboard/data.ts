@@ -1,6 +1,7 @@
 // Pure overview maths (PDF p.08 + p.38): period windows, net sales, chart buckets, top products and the
 // "Kërkojnë vëmendje" queues. Everything is derived from raw store slices inside `useMemo` (see Dashboard.tsx).
 import type { Booking, Inquiry, Offer, Order, OrderStatus, Product, ReturnRequest, Unit } from '@/lib/types';
+import { isTracked, sellableStock } from '@/lib/inventory';
 import { fulfillmentOf, isOpenReturn, paymentOf } from '@/lib/orders';
 import { offerState } from '@/lib/offers';
 import { breakdownFor, refundEvents, salesFor } from '@/admin/components/analytics/metrics';
@@ -14,7 +15,7 @@ export const periodDays = (p: Period) => (p === 'today' ? 1 : Number(p));
 /** Pipeline order of order statuses. */
 export const STATUS_ORDER: OrderStatus[] = ['new', 'confirmed', 'processing', 'shipped', 'installation', 'completed', 'cancelled'];
 
-/** "Low stock" = tracked product with this many units or fewer — same rule as the products list filter (?zalihe=low). */
+/** "Low stock" = 1 to this many units left to sell — same rule as the products list filter (?zalihe=low). */
 export const LOW_STOCK = 5;
 /** Offers that end within this many days are flagged. */
 export const OFFER_WARN_DAYS = 14;
@@ -216,11 +217,16 @@ export function niceTicks(max: number, count = 4): number[] {
 /* ------------------------------------------------------------------ */
 /* "Kërkojnë vëmendje" queues (PDF p.08 / p.38 operational reports)     */
 /* ------------------------------------------------------------------ */
-/** Tracked, non-archived products at or below LOW_STOCK, lowest first. */
+/** Active products with 1 to LOW_STOCK units left to sell, lowest first: the list behind ?status=active&zalihe=low. */
 export function lowStockProducts(products: Product[]) {
   return products
-    .filter((p) => p.status !== 'archived' && p.stock < 999 && p.stock <= LOW_STOCK)
-    .sort((a, b) => a.stock - b.stock || a.sku.localeCompare(b.sku));
+    .filter((p) => p.status === 'active' && isTracked(p) && sellableStock(p) > 0 && sellableStock(p) <= LOW_STOCK)
+    .sort((a, b) => sellableStock(a) - sellableStock(b) || a.sku.localeCompare(b.sku));
+}
+
+/** Active products with nothing left to sell: the list behind ?status=active&zalihe=out. */
+export function outOfStockProducts(products: Product[]) {
+  return products.filter((p) => p.status === 'active' && isTracked(p) && sellableStock(p) <= 0);
 }
 
 /** Open (not cancelled, not archived) orders whose payment is still outstanding — the "unpaid" tab of the orders list. */

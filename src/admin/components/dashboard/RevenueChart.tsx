@@ -94,17 +94,19 @@ function Bars({ buckets, step, periodLabel, total }: { buckets: Bucket[]; step: 
   // days with more refunds than sales go below the zero line
   const low = Math.min(...buckets.map((b) => b.net), 0);
   const ticks = useMemo(() => {
-    const up = niceTicks(max, 4);
-    const step = up[1] - up[0];
-    const down: number[] = [];
-    for (let v = -step; v >= low; v -= step) down.unshift(v);
-    return [...down, ...up];
+    if (max <= 0 && low >= 0) return niceTicks(0);
+    // one step for both sides, taken from the longer one; whole euros, so that no two labels fall together
+    const step = Math.max(1, niceTicks(Math.max(max, -low), 4)[1]);
+    const out: number[] = [];
+    for (let i = Math.floor(low / step); i <= Math.ceil(max / step); i++) out.push(i * step || 0);
+    return out;
   }, [max, low]);
-  const top = ticks[ticks.length - 1] || 1;
+  const bottom = ticks[0];
+  const top = ticks[ticks.length - 1];
   const plotW = Math.max(width - GUTTER, 10);
   const slot = plotW / n;
   const barW = Math.max(3, Math.min(24, slot * 0.62));
-  const y = (v: number) => TOP + ((top - v) / (top - low)) * PLOT_H;
+  const y = (v: number) => TOP + ((top - v) / (top - bottom)) * PLOT_H;
   const cx = (i: number) => GUTTER + slot * i + slot / 2;
   const peak = buckets.reduce((m, b, i) => (b.net > buckets[m].net ? i : m), 0);
   const nowIdx = buckets.findIndex((b) => b.current);

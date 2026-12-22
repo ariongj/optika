@@ -12,7 +12,7 @@ import { InquiryCard } from '@/admin/components/crm/InquiryCard';
 import { InquiryDrawer } from '@/admin/components/crm/InquiryDrawer';
 import { matches, useNow } from '@/admin/components/crm/shared';
 import { cx } from '@/admin/components/contacts/i18n';
-import { PERIODS, isPeriod, periodRanges, type Period } from '@/admin/components/dashboard/data';
+import { PERIODS, periodRanges, type Period } from '@/admin/components/dashboard/data';
 import { D } from '@/admin/components/dashboard/i18n';
 import { AssigneeLabel, DueLabel, FilterSelect, KindLabel, StatusLabel, TickBox, useNoPermText } from '@/admin/components/contacts/atoms';
 import { ManualInquiryModal } from '@/admin/components/contacts/ManualInquiryModal';
@@ -175,9 +175,22 @@ export default function Inquiries() {
   const [who, setWho] = useState<AssigneeF>('all');
   const [source, setSource] = useState<'all' | SourceId>('all');
   const [kind, setKind] = useState<'all' | ContactKind>('all');
-  // ?assignee=none and ?period=… come from the overview cards
-  const [agenda, setAgenda] = useState<AgendaFilter | null>(() => (params.get('assignee') === 'none' ? 'unassigned' : null));
-  const [period, setPeriod] = useState<Period | 'all'>(() => (isPeriod(params.get('period')) ? (params.get('period') as Period) : 'all'));
+  // these two are kept in the address: the overview cards link to ?assignee=none and ?period=…, and Back or a reload shows what was chosen last
+  const agenda = params.get('assignee') === 'none' ? 'unassigned' : ((['new', 'overdue'] as const).find((a) => a === params.get('agenda')) ?? null);
+  const period: Period | 'all' = PERIODS.find((p) => p === params.get('period')) ?? 'all';
+  const setParam = (patch: Record<string, string | null>) =>
+    setParams(
+      (prev) => {
+        const n = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(patch)) {
+          if (v) n.set(k, v);
+          else n.delete(k);
+        }
+        return n;
+      },
+      { replace: true },
+    );
+  const setAgenda = (a: AgendaFilter | null) => setParam({ assignee: a === 'unassigned' ? 'none' : null, agenda: a === 'unassigned' ? null : a });
   const [sort, setSort] = useState<'date' | 'due'>('date');
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [manual, setManual] = useState(false);
@@ -238,8 +251,7 @@ export default function Inquiries() {
     setWho('all');
     setSource('all');
     setKind('all');
-    setPeriod('all');
-    setAgenda(null);
+    setParam({ assignee: null, agenda: null, period: null });
   };
 
   /* ---------------- drawer ---------------- */
@@ -401,7 +413,7 @@ export default function Inquiries() {
               </option>
             ))}
           </FilterSelect>
-          <FilterSelect label={t('period')} value={period} onChange={(e) => setPeriod(e.target.value as Period | 'all')} active={period !== 'all'}>
+          <FilterSelect label={t('period')} value={period} onChange={(e) => setParam({ period: e.target.value === 'all' ? null : e.target.value })} active={period !== 'all'}>
             <option value="all">{t('allF')}</option>
             {PERIODS.map((p) => (
               <option key={p} value={p}>

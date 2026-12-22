@@ -125,7 +125,7 @@ export default function Dashboard() {
         linkLabel={open}
       />
     ),
-    showStock && <KpiCard key="stock" label={t('kpi_stock')} value={lowCount} caption={t('stock_hint', { n: LOW_STOCK })} to="/admin/proizvodi?zalihe=low" linkLabel={open} />,
+    showStock && <KpiCard key="stock" label={t('kpi_stock')} value={lowCount} caption={t('stock_hint', { n: LOW_STOCK })} to="/admin/proizvodi?status=active&zalihe=low" linkLabel={open} />,
     showContacts && (
       <KpiCard
         key="contacts"

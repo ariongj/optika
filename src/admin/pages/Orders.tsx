@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, CheckCheck, ChevronDown, Download, Eye, Plus, ShoppingBag, X } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -323,6 +323,13 @@ export default function Orders() {
     setSelected(new Set());
   };
   const [query, setQuery] = useState(params.get('q') ?? ''); // typed text; the URL follows it
+  // this page only ever replaces its address; a new entry or Back (side menu, a link) comes from outside: then the field follows
+  const { key: visit } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'REPLACE') setQuery(params.get('q') ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per visit of the address
+  }, [visit]);
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 

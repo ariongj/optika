@@ -1,5 +1,5 @@
 // Compact admin controls for the orders area (PDF p.07: base text 13–14 px, compact tables, tabs, action menus).
-import { forwardRef, useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link } from 'react-router';
 import { Check as CheckIcon, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useDismiss } from '@/admin/layout/popover';
@@ -87,6 +87,16 @@ export function ActionMenu({ label, items, align = 'right', className, buttonCla
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, ref);
+  // the button can stand anywhere in a row that wraps: the wanted side if the menu fits there, else the other one, else inside the screen
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !menu.current) return;
+    const { left, right } = ref.current.getBoundingClientRect();
+    const width = menu.current.offsetWidth;
+    const max = document.documentElement.clientWidth - 8 - width;
+    const sides = align === 'right' ? [right - width, left] : [left, right - width];
+    menu.current.style.left = `${(sides.find((x) => x >= 8 && x <= max) ?? Math.max(8, Math.min(left, max))) - left}px`;
+  }, [open, align]);
   return (
     <div ref={ref} className={cn('relative', className)}>
       <button
@@ -105,12 +115,9 @@ export function ActionMenu({ label, items, align = 'right', className, buttonCla
       </button>
       {open && (
         <div
+          ref={menu}
           role="menu"
-          className={cn(
-            'absolute top-full z-40 mt-1.5 min-w-[236px] overflow-hidden rounded-xl border border-black/10 bg-white p-1 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.35)] animate-fade-in',
-            // on a phone the button sits at the left edge, so a right-aligned menu would leave the screen
-            align === 'right' ? 'left-0 sm:left-auto sm:right-0' : 'left-0',
-          )}
+          className="absolute top-full z-40 mt-1.5 min-w-[236px] overflow-hidden rounded-xl border border-black/10 bg-white p-1 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.35)] animate-fade-in"
         >
           {items.map((it, i) => {
             if (it.type === 'separator') return <div key={i} className="my-1 h-px bg-line/80" />;

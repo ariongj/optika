@@ -90,7 +90,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
           count={ops.lowStock.length}
           items={ops.lowStock.map(productItem)}
           module="products"
-          links={[{ to: '/admin/proizvodi?zalihe=low', label: t('open_list') }]}
+          links={[{ to: '/admin/proizvodi?status=active&zalihe=low', label: t('open_list') }]}
           footer={
             can('inventory', 'view') ? (
               <Link to="/admin/inventar" className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-ink">
@@ -100,7 +100,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
             ) : undefined
           }
         />
-        <OpsCard icon={PackageX} title={t('op_out')} def={t('d_out')} count={ops.outOfStock.length} items={ops.outOfStock.map(productItem)} module="products" links={[{ to: '/admin/proizvodi?zalihe=low', label: t('open_list') }]} />
+        <OpsCard icon={PackageX} title={t('op_out')} def={t('d_out')} count={ops.outOfStock.length} items={ops.outOfStock.map(productItem)} module="products" links={[{ to: '/admin/proizvodi?status=active&zalihe=out', label: t('open_list') }]} />
         <OpsCard
           icon={Truck}
           title={t('op_incoming')}

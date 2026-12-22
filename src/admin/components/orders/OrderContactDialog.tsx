@@ -132,7 +132,12 @@ export function OrderContactDialog({ order, open, onClose }: { order: Order; ope
     const to = customerKeyOf({ customer });
     const crm = useCustomerStore.getState();
     const alone = !useDb.getState().orders.some((o) => o.id !== order.id && customerKeyOf(o) === from) && !crm.manual.some((m) => m.key === from) && !crm.merges[from];
-    if (from !== to && alone && can('customers', 'edit')) crm.merge(to, from);
+    if (from !== to && alone && can('customers', 'edit')) {
+      // details corrected in the profile move along too, with what was changed here (same date: a newer order still counts more)
+      const known = crm.profiles[to]?.contact ? undefined : crm.profiles[from]?.contact;
+      crm.merge(to, from);
+      if (known) crm.setContact(to, { ...known, ...Object.fromEntries(changes.map((k) => [k, customer[k]])) });
+    }
     toast.success(t('saved'));
     onClose();
   };

@@ -17,12 +17,12 @@ import { SeoCard } from '@/admin/components/products/SeoCard';
 import { DisplayCard, InstallCard, OrganizationCard, PublishingCard, ShippingCard, StatusCard, TemplateCard } from '@/admin/components/products/EditorCards';
 import { DeleteDialog } from '@/admin/components/products/DeleteDialog';
 import {
-  MAX_TRACKED, applyPricing, defaultVariants, distinct, isTracked, missingForPublish, pricingOf, skusOf, syncVariants, uniqueSlug, variantSku, variantsOf,
+  MAX_TRACKED, applyPricing, defaultVariants, distinct, isTracked, missingForPublish, pricingOf, reconcileVariants, skusOf, syncVariants, uniqueSlug, variantSku, variantsOf,
   type ProductX, type Variant,
 } from '@/admin/components/products/model';
 import { ProductCard } from '@/site/components/ProductCard';
 import { useDict, useL, useLang } from '@/i18n';
-import { mergeStored } from '@/admin/components/edits';
+import { mergeEdits } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { inCollection } from '@/lib/collections';
@@ -104,10 +104,13 @@ function formFrom(source: ProductX | undefined, collections: Collection[]): Form
   };
 }
 
+/** Pieces in the variants that are sold. */
+const stockOf = (variants: Variant[]) => variants.filter((v) => v.enabled).reduce((s, v) => s + v.stock, 0);
+
 /** Form → the product as it would be stored (pricing, stock = sum of enabled variants, template ↔ quoteOnly). */
 function compose(f: Form): ProductX {
   const tracked = isTracked(f.p);
-  const stock = !tracked ? UNTRACKED_STOCK : f.variants.length ? f.variants.filter((v) => v.enabled).reduce((s, v) => s + v.stock, 0) : f.p.stock;
+  const stock = !tracked ? UNTRACKED_STOCK : f.variants.length ? stockOf(f.variants) : f.p.stock;
   return {
     ...f.p,
     ...applyPricing(f.price, f.compareAt),
@@ -115,6 +118,33 @@ function compose(f: Form): ProductX {
     quoteOnly: f.p.template === 'quote',
     variants: f.variants.length ? f.variants : undefined,
   };
+}
+
+/**
+ * What the form changed since it was `opened`, put onto the product as it is stored now. The form fills in what the product does
+ * not have yet (variants, shipping) and makes the variants add up to the stock, which orders lower without naming a variant.
+ * The stored product is read the same way first: else such numbers would count as changes of somebody else.
+ */
+function ontoStored(opened: Form, edited: ProductX): ProductX {
+  const raw = useDb.getState().products.find((p) => p.id === edited.id) as ProductX | undefined;
+  if (!raw) return edited;
+  const was = compose(opened);
+  const current = formFrom(raw, []);
+  if (isTracked(raw) && isTracked(was) && JSON.stringify([raw.options, raw.variants]) === JSON.stringify([opened.p.options, opened.p.variants])) {
+    // only the stock moved since, by orders: those pieces come off the variants that were not counted here, as far as they go
+    const counted = (v: Variant) => edited.variants?.find((x) => x.key === v.key && (x.stock !== v.stock || x.enabled !== v.enabled));
+    const rest = opened.variants.filter((v) => !counted(v));
+    const moved = new Map(reconcileVariants(rest, stockOf(rest) + raw.stock - was.stock).map((v) => [v.key, v]));
+    current.variants = reconcileVariants(opened.variants.map((v) => moved.get(v.key) ?? v), raw.stock);
+  }
+  const now = { ...compose(current), stock: raw.stock };
+  // variants made up by a form have ids of their own: the same combination is the same variant
+  const ids = new Map(now.variants?.map((v) => [v.key, v.id]));
+  // counted per variant, the stock follows from the merged variants and is not compared itself
+  const perVariant = [was, edited, now].every((p) => isTracked(p) && !!p.variants) && !!now.variants?.some((v) => v.enabled);
+  const line = (p: ProductX): ProductX => ({ ...p, stock: perVariant ? 0 : p.stock, variants: p.variants?.map((v) => ({ ...v, id: ids.get(v.key) ?? v.id })) });
+  const next = mergeEdits(line(was), line(edited), line(now));
+  return perVariant ? { ...next, stock: Math.min(MAX_TRACKED, stockOf(next.variants ?? [])) } : next;
 }
 
 type Errors = Partial<Record<'name' | 'price' | 'category' | 'image' | 'sku' | 'variants', string>>;
@@ -251,14 +281,10 @@ function Editor({ source }: { source?: ProductX }) {
     const oldSlug = original.p.slug;
     const redirects = [...(source?.redirects ?? [])];
     if (oldSlug && oldSlug !== slug && f.redirect && !redirects.includes(oldSlug)) redirects.push(oldSlug);
-    // an order or a stock count made while this editor was open must not be undone by saving other changes:
-    // stock the form did not touch, and the sold counter, come from the product as it is now
-    const stockNow = source && next0.stock === compose(original).stock ? source.stock : next0.stock;
     const next: ProductX = {
       ...next0,
       id: pid,
       slug,
-      stock: stockNow,
       sku: next0.sku.trim(),
       price: round2(next0.price),
       packSize: next0.unit === 'm2' ? next0.packSize || 1 : undefined,
@@ -268,8 +294,8 @@ function Editor({ source }: { source?: ProductX }) {
       createdAt: next0.createdAt || now,
       sold: isNew ? 0 : (source?.sold ?? next0.sold),
     };
-    // only what was changed here: what others changed in the meantime stays
-    upsertProduct(mergeStored('products', compose(original), next));
+    // only what was changed here: an order, a stock count or what others changed in the meantime stays
+    upsertProduct(ontoStored(original, next));
 
     // manual collections toggled in "Organizimi"
     if (canCollections) {
