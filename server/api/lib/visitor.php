@@ -405,10 +405,11 @@ function mv_booking_rules_problem(array $settings, int $startMs, int $durationMi
         if (!is_array($ex) || !is_string($ex['date'] ?? null)) continue;
         $last = is_string($ex['dateTo'] ?? null) && $ex['dateTo'] !== '' ? $ex['dateTo'] : $ex['date'];
         if ($day < $ex['date'] || $day > $last) continue;
+        // several entries on one day: a closed one wins over reduced hours, else the first counts (exceptionOn() of the CMS)
         if (!empty($ex['closed']) || empty($ex['from']) || empty($ex['to'])) return 'closed';
+        if ($from !== null) continue;
         $from = $toMin($ex['from']);
         $to = $toMin($ex['to']);
-        break;
     }
     if ($from === null) {
         $h = $rules['hours'][((int) $at->format('N')) - 1] ?? null; // Monday = 0
@@ -435,7 +436,9 @@ function mv_booking_rules_problem(array $settings, int $startMs, int $durationMi
 
 /**
  * POST booking — {inquiry: InquiryInput, booking: {serviceId, staffId, start, location, note, …}}
- * Saves the request and the pending booking together (or neither, when the slot was just taken).
+ * Saves the request and the booking together (or neither, when the slot was just taken). The booking is pending, or
+ * confirmed at once when the shop has switched manual confirmation off — except for a request that named only a day
+ * (`hold`): the page picked that time, not the visitor.
  */
 function mv_route_booking(): never
 {
@@ -473,9 +476,11 @@ function mv_route_booking(): never
         $locations = array_map(fn($l) => (string) ($l['id'] ?? ''), (array) (mv_settings()['locations'] ?? []));
         $loc = mv_str($bk['location'] ?? '', 80);
         if ($loc !== 'onsite' && !in_array($loc, $locations, true)) $loc = (string) ($svc['location'] ?? ($locations[0] ?? 'onsite'));
+        $auto = !(mv_settings()['booking']['manualConfirm'] ?? true) && empty($bk['hold']);
         $inq = mv_new_inquiry($q + ['scheduledAt' => $booking['start']]);
+        if ($auto) $inq['status'] = 'scheduled';
         $booking = ['id' => mv_uid('bk')] + $booking + [
-            'status' => 'pending', 'inquiryId' => $inq['id'], 'location' => $loc,
+            'status' => $auto ? 'confirmed' : 'pending', 'inquiryId' => $inq['id'], 'location' => $loc,
         ];
         $note = mv_str($bk['note'] ?? '', 600);
         if ($note !== '') $booking['note'] = $note;

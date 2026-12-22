@@ -166,9 +166,11 @@ export interface BookingRequest {
   note?: string;
   address?: string;
   city?: string;
+  /** The visitor named only a day and the page picked the time: stays pending even when bookings are confirmed at once */
+  hold?: boolean;
 }
 
-/** POST booking: the request and its pending appointment are saved together, or neither (slot just taken). */
+/** POST booking: the request and its appointment are saved together, or neither (slot just taken). */
 export async function sendBooking(inquiry: InquiryInput, booking: BookingRequest): Promise<{ inquiry: Inquiry; booking: Booking }> {
   const r = await api<{ inquiry?: Inquiry; booking?: Booking }>('booking', { body: { inquiry, booking, website: '' } });
   if (!r?.booking?.id || !r.inquiry?.id) throw badAnswer();

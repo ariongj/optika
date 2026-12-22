@@ -23,7 +23,7 @@ export interface DetailsValues {
  * sends the visitor back to the time step). `error`: the booking could not be sent for another reason (server-backed
  * build) — shown above the button until the next attempt.
  */
-export function DetailsForm({ askRx, summary, error, onSubmit }: { askRx: boolean; summary?: ReactNode; error?: string; onSubmit: (v: DetailsValues) => Promise<boolean> }) {
+export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: boolean; auto?: boolean; summary?: ReactNode; error?: string; onSubmit: (v: DetailsValues) => Promise<boolean> }) {
   const t = useDict(bk);
   const [v, setV] = useState<DetailsValues>({ name: '', phone: '', email: '', rx: '', note: '' });
   const [consent, setConsent] = useState(false);
@@ -76,7 +76,7 @@ export function DetailsForm({ askRx, summary, error, onSubmit }: { askRx: boolea
           value={v.phone}
           onChange={set('phone')}
           error={errors.phone}
-          hint={t('phoneHint')}
+          hint={t(auto ? 'phoneHintAuto' : 'phoneHint')}
           placeholder="+383 4_ ___ ___"
           autoComplete="tel"
         />
@@ -149,7 +149,7 @@ export function DetailsForm({ askRx, summary, error, onSubmit }: { askRx: boolea
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-start gap-2 text-[12.5px] leading-snug text-muted sm:max-w-[55%]">
           <Info className="mt-px h-3.5 w-3.5 shrink-0" />
-          {t('pendingNote')}
+          {t(auto ? 'pendingNoteAuto' : 'pendingNote')}
         </p>
         <Button type="submit" size="lg" loading={busy} icon={<CalendarCheck className="h-4 w-4" />} className="w-full sm:w-auto">
           {t('submit')}

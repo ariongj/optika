@@ -36,17 +36,21 @@ import { DemoDataSection } from '@/admin/components/settings/DemoDataSection';
 const AccessSection = lazy(() => import('@/admin/components/settings/AccessSection').then((m) => ({ default: m.AccessSection })));
 
 const P = defineDict({
-  me: { invalidEmail: 'E-mail adresa nije ispravna' },
-  sq: { invalidEmail: 'Adresa e e-mailit nuk është e saktë' },
-  en: { invalidEmail: 'The e-mail address is not valid' },
+  me: { invalidEmail: 'E-mail adresa nije ispravna', needName: 'Unesite naziv prodavnice', needEmail: 'Unesite e-mail prodavnice', needPhone: 'Unesite telefon prodavnice' },
+  sq: { invalidEmail: 'Adresa e e-mailit nuk është e saktë', needName: 'Shkruani emrin e dyqanit', needEmail: 'Shkruani e-mailin e dyqanit', needPhone: 'Shkruani telefonin e dyqanit' },
+  en: { invalidEmail: 'The e-mail address is not valid', needName: 'Enter the store name', needEmail: 'Enter the store’s e-mail', needPhone: 'Enter the store’s phone number' },
 });
 
 /** Validation for the fields that would break the storefront or checkout if saved wrong. */
-function validate(d: SettingsX, t: (k: 'invalidPrefix' | 'needLocation' | 'subjectMissing') => string, invalidEmail: string): Errors {
+function validate(d: SettingsX, t: (k: 'invalidPrefix' | 'needLocation' | 'subjectMissing') => string, tp: (k: keyof typeof P.me) => string): Errors {
   const e: Errors = {};
+  // the shop shows them on every page and in the contact links
+  if (!d.companyName?.trim()) e.companyName = tp('needName');
+  if (!d.email?.trim()) e.email = tp('needEmail');
+  else if (!isEmail(d.email)) e.email = tp('invalidEmail');
+  if (!d.phone?.trim()) e.phone = tp('needPhone');
   if (!ORDER_PREFIX_RE.test(d.orderPrefix ?? '')) e.orderPrefix = t('invalidPrefix');
-  if (d.email && !isEmail(d.email)) e.email = invalidEmail;
-  if (d.adminEmail && !isEmail(d.adminEmail)) e.adminEmail = invalidEmail;
+  if (d.adminEmail && !isEmail(d.adminEmail)) e.adminEmail = tp('invalidEmail');
   const locs = d.locations ?? [];
   if (!locs.length || !locs.some((l) => l.isDefault)) e.locations = t('needLocation');
   if ((d.notifications ?? []).some((n) => !n.subject?.sq?.trim())) e.notifications = t('subjectMissing');
@@ -89,7 +93,7 @@ export default function SettingsPage() {
       toast.error(t('ownerOnly'));
       return;
     }
-    const errs = validate(draft, t, tp('invalidEmail'));
+    const errs = validate(draft, t, tp);
     setErrors(errs);
     if (Object.keys(errs).length) {
       toast.error(Object.values(errs)[0]);
@@ -100,7 +104,7 @@ export default function SettingsPage() {
     updateSettings(draft as unknown as Partial<Settings>);
     setSaving(false);
     toast.success(ta('saved'));
-  }, [draft, readOnly, t, ta, updateSettings]);
+  }, [draft, readOnly, t, ta, tp, updateSettings]);
 
   const discard = useCallback(() => {
     setDraft(base);

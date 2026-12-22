@@ -1,7 +1,7 @@
 // Storefront slot booking (/rezervo) — pure helpers on top of the CMS booking rules
 // (admin/components/appointments/rules.ts: opening hours, holidays, notice, buffer, capacity).
-import type { Booking, Service, Settings, StoreLocation } from '@/lib/types';
-import { slotsForDay, type BookingException, type BookingRules, type DaySlot } from '@/admin/components/appointments/rules';
+import type { Service, Settings, StoreLocation } from '@/lib/types';
+import { slotsForDay, type BookingException, type DaySlot, type SlotContext } from '@/admin/components/appointments/rules';
 import { addDays, dayKey, startOfDay } from '@/admin/components/appointments/dates';
 
 /** `?sherbimi=` aliases (also the booking-modal service keys) → seeded service ids. */
@@ -66,12 +66,7 @@ export function locationOf(service: Service | undefined, settings: Settings): St
   return list.find((l) => l.id === service?.location) ?? list.find((l) => l.isDefault) ?? list[0];
 }
 
-export interface Ctx {
-  bookings: Booking[];
-  services: Service[];
-  rules: BookingRules;
-  now: number;
-}
+export type Ctx = SlotContext & { now: number };
 
 export interface DayInfo {
   key: string;

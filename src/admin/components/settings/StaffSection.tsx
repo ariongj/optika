@@ -11,7 +11,7 @@ import { Modal } from '@/components/ui/Overlay';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { timeAgo } from '@/lib/format';
 import { ACTIONS, MODULES, ROLES, ROLE_META, can, modulesFor, type Action } from '@/lib/permissions';
-import type { RoleId, Staff } from '@/lib/types';
+import type { Booking, RoleId, Staff } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
@@ -51,6 +51,9 @@ const ST = defineDict({
     cantSelf: 'Ne možete ukloniti sopstveni nalog',
     lastOwner: 'Mora postojati bar jedan aktivan vlasnik',
     hasBookings: 'Ima zakazane termine ({n}) — prvo ih dodelite drugom članu tima u kalendaru',
+    offTitle: 'Isključiti nalog — {name}?',
+    offText: 'Predstojeći termini: {n}. Ostaju u kalendaru, ali sajt više ne nudi termine kod ove osobe. Dodelite ih u kalendaru nekom drugom.',
+    offConfirm: 'Isključi nalog',
     nameReq: 'Unesite ime',
     emailBad: 'Neispravna e-mail adresa',
     emailTaken: 'Ovaj e-mail već koristi drugi član',
@@ -118,6 +121,9 @@ const ST = defineDict({
     cantSelf: 'Nuk mund ta hiqni llogarinë tuaj',
     lastOwner: 'Duhet të ketë të paktën një Pronar aktiv',
     hasBookings: 'Ka termine të ardhshme ({n}) — në kalendar caktojini fillimisht një anëtari tjetër',
+    offTitle: 'Ta çaktivizoj llogarinë — {name}?',
+    offText: 'Termine të ardhshme: {n}. Ato mbeten në kalendar, por faqja nuk ofron më orare me këtë person. Caktojini te dikush tjetër në kalendar.',
+    offConfirm: 'Çaktivizo',
     nameReq: 'Shkruani emrin',
     emailBad: 'Adresë e-maili e pavlefshme',
     emailTaken: 'Ky email përdoret nga një anëtar tjetër',
@@ -185,6 +191,9 @@ const ST = defineDict({
     cantSelf: 'You can’t remove your own account',
     lastOwner: 'There must be at least one active owner',
     hasBookings: 'Has upcoming appointments ({n}) — reassign them to someone else in the calendar first',
+    offTitle: 'Switch off the account — {name}?',
+    offText: 'Upcoming appointments: {n}. They stay in the calendar, but the website no longer offers times with this person. Reassign them to someone else in the calendar.',
+    offConfirm: 'Switch off',
     nameReq: 'Enter a name',
     emailBad: 'Invalid e-mail address',
     emailTaken: 'Another member already uses this e-mail',
@@ -231,6 +240,10 @@ export type StKey = keyof typeof ST.me;
 export const PRIVILEGED: RoleId[] = ['owner', 'manager'];
 const COLORS = ['#3d5a80', '#6b5b95', '#2f7d6d', '#9c6644', '#b5651d', '#5c6f2b', '#7a4069', '#44546a'];
 
+/** Appointments ahead of this person that still have to take place. */
+const upcomingOf = (bookings: Booking[], id: string) =>
+  bookings.filter((b) => b.staffId === id && (b.status === 'pending' || b.status === 'confirmed') && Date.parse(b.start) > Date.now()).length;
+
 /* ------------------------------------------------------------------ */
 /* Staff member editor                                                 */
 /* ------------------------------------------------------------------ */
@@ -239,6 +252,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
   const ta = useDict(adm, 'admin');
   const l = useL('admin');
   const staff = useDb((s) => s.staff);
+  const bookings = useDb((s) => s.bookings);
   const upsert = useDb((s) => s.upsert);
   const isNew = !member;
   const [draft, setDraft] = useState<Staff>(() => member ?? { id: uid('st'), name: '', email: '', role: 'orders', color: COLORS[staff.length % COLORS.length], active: true });
@@ -253,9 +267,11 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
   };
   const valid = !errors.name && !errors.email;
 
-  const save = () => {
+  const save = async () => {
     setTried(true);
     if (!valid) return;
+    const upcoming = member?.active && !draft.active ? upcomingOf(bookings, draft.id) : 0;
+    if (upcoming && !(await confirmDialog({ title: t('offTitle', { name: draft.name.trim() }), text: t('offText', { n: upcoming }), confirmLabel: t('offConfirm'), danger: true }))) return;
     upsert('staff', { ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: draft.phone?.trim() || undefined });
     toast.success(isNew ? t(BACKEND ? 'memberAddedB' : 'memberAdded', { email: draft.email.trim().toLowerCase() }) : t('memberSaved'));
     onClose();
@@ -273,7 +289,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
           <Button variant="outline" size="sm" shape="rounded" onClick={onClose}>
             {ta('cancel')}
           </Button>
-          <Button size="sm" shape="rounded" onClick={save}>
+          <Button size="sm" shape="rounded" onClick={() => void save()}>
             {isNew ? t('addMember') : ta('save')}
           </Button>
         </>
@@ -450,8 +466,7 @@ export function StaffSection() {
     if (m.id === me?.id) return toast.error(t('cantSelf'));
     if (m.role === 'owner' && m.active && staff.filter((x) => x.role === 'owner' && x.active).length <= 1) return toast.error(t('lastOwner'));
     // their upcoming appointments would lose their column in the calendar (and nobody would see them)
-    const now = Date.now();
-    const upcoming = bookings.filter((b) => b.staffId === m.id && (b.status === 'pending' || b.status === 'confirmed') && Date.parse(b.start) > now).length;
+    const upcoming = upcomingOf(bookings, m.id);
     if (upcoming) return toast.error(t('hasBookings', { n: upcoming }));
     const ok = await confirmDialog({ title: t('removeTitle', { name: m.name }), text: t('removeText'), confirmLabel: ta('delete'), danger: true });
     if (!ok) return;
@@ -520,7 +535,7 @@ export function StaffSection() {
             <thead>
               <tr>
                 {[t('colMember'), t('colRole'), t('colAccess'), t('colLast'), t('colStatus'), ''].map((h, i) => (
-                  <th key={i} className="whitespace-nowrap border-y border-line bg-[#f7f7f7] px-3 py-2.5 text-[12.5px] font-semibold text-muted first:pl-6 last:pr-6">
+                  <th key={i} className="whitespace-nowrap border-y border-line bg-[#f7f7f7] px-3 py-2.5 text-[12.5px] font-semibold text-muted first:pl-6 last:sticky last:right-0 last:pr-6">
                     {h}
                   </th>
                 ))}
@@ -528,7 +543,7 @@ export function StaffSection() {
             </thead>
             <tbody>
               {sorted.map((m) => (
-                <tr key={m.id} className="transition-colors hover:bg-[#fafafa]">
+                <tr key={m.id} className="group transition-colors hover:bg-[#fafafa]">
                   <td className="border-b border-line/60 py-2.5 pl-6 pr-3">{who(m)}</td>
                   <td className="border-b border-line/60 px-3 py-2.5">
                     <div className="font-medium text-ink">{l(ROLE_META[m.role].name)}</div>
@@ -537,7 +552,8 @@ export function StaffSection() {
                   <td className="border-b border-line/60 px-3 py-2.5">{access(m)}</td>
                   <td className="whitespace-nowrap border-b border-line/60 px-3 py-2.5 text-[12.5px] text-muted">{lastSeen.has(m.id) ? timeAgo(lastSeen.get(m.id)!, lang) : t('never')}</td>
                   <td className="border-b border-line/60 px-3 py-2.5">{status(m)}</td>
-                  <td className="border-b border-line/60 py-2.5 pl-3 pr-5">{rowActions(m)}</td>
+                  {/* stays in view when the table is wider than its box */}
+                  <td className="sticky right-0 border-b border-line/60 bg-white py-2.5 pl-3 pr-5 transition-colors group-hover:bg-[#fafafa]">{rowActions(m)}</td>
                 </tr>
               ))}
             </tbody>

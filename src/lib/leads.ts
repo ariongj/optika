@@ -143,7 +143,7 @@ export function notifyOrder(o: Order) {
 }
 
 /** Contact messages, availability and price requests, partner requests and bookings (with their slot). */
-export function notifyInquiry(q: Inquiry, extra: { booking?: Pick<Booking, 'start' | 'durationMin'>; product?: string; topic?: string } = {}) {
+export function notifyInquiry(q: Inquiry, extra: { booking?: Pick<Booking, 'start' | 'durationMin'> & { status?: Booking['status'] }; product?: string; topic?: string } = {}) {
   const kind = extra.booking ? 'Rezervim i ri' : q.type === 'quote' ? 'Kërkesë për ofertë' : q.type === 'measurement' ? 'Kërkesë për termin' : 'Mesazh i ri';
   const about = extra.topic || q.service || extra.product || '';
   send({
@@ -152,7 +152,7 @@ export function notifyInquiry(q: Inquiry, extra: { booking?: Pick<Booking, 'star
     replyTo: q.email || undefined,
     fields: [
       ['Lloji', kind],
-      ['Termini', extra.booking ? `${when(extra.booking.start)} (${extra.booking.durationMin} min) — në pritje të konfirmimit` : ''],
+      ['Termini', extra.booking ? `${when(extra.booking.start)} (${extra.booking.durationMin} min) — ${extra.booking.status === 'confirmed' ? 'i konfirmuar' : 'në pritje të konfirmimit'}` : ''],
       ['Shërbimi / tema', q.service],
       ['Produkti', extra.product],
       ['Emri', q.name],

@@ -154,13 +154,14 @@ export function MeasureForm({
 
   /**
    * A booking with a preferred day also books a PENDING appointment (the first free slot that day) linked
-   * to the inquiry. Closed / full day → no booking; the team schedules it by hand.
+   * to the inquiry — pending whatever the booking rules say: the visitor chose the day, not the time.
+   * Closed / full day → no booking; the team schedules it by hand.
    */
   const bookSlot = (inquiryId: string, day: string, note: string) => {
     const st = useDb.getState();
     const service = pickService(st.services, isServiceKey(form.service) ? form.service : '');
     if (!service) return undefined;
-    const slot = webSlot(day, service, { bookings: st.bookings, services: st.services, rules: readRules(st.settings) });
+    const slot = webSlot(day, service, { bookings: st.bookings, services: st.services, staff: st.staff, rules: readRules(st.settings) });
     if (!slot?.staffId) return undefined;
     const store = st.settings.locations?.find((x) => x.isDefault)?.id;
     const res = st.addBooking({
@@ -186,10 +187,10 @@ export function MeasureForm({
   const planSlot = (day: string) => {
     const st = useDb.getState();
     const service = pickService(st.services, isServiceKey(form.service) ? form.service : '');
-    const slot = service ? webSlot(day, service, { bookings: st.bookings, services: st.services, rules: readRules(st.settings) }) : undefined;
+    const slot = service ? webSlot(day, service, { bookings: st.bookings, services: st.services, staff: st.staff, rules: readRules(st.settings) }) : undefined;
     if (!service || !slot?.staffId) return undefined;
     const store = st.settings.locations?.find((x) => x.isDefault)?.id;
-    return { serviceId: service.id, staffId: slot.staffId, start: slot.start, location: service.location ?? store ?? 'onsite' };
+    return { serviceId: service.id, staffId: slot.staffId, start: slot.start, location: service.location ?? store ?? 'onsite', hold: true };
   };
 
   const submit = async (e: React.FormEvent) => {

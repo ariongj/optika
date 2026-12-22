@@ -45,7 +45,7 @@ export interface CustomerProfile {
   marketing?: Partial<Marketing>;
 }
 
-export type CustomerSource = 'web' | 'import' | 'manual' | 'appointment' | 'contact';
+export type CustomerSource = 'web' | 'import' | 'manual' | 'appointment' | 'contact' | 'newsletter';
 
 /** A customer that exists without a web order (added by staff, imported, from a booking / enquiry). */
 export interface ManualCustomer {

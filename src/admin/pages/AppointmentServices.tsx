@@ -2,7 +2,7 @@ import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
-import { Ban, BellRing, CalendarOff, CalendarRange, Clock3, CreditCard, Globe2, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Ban, BellRing, CalendarOff, CalendarRange, Clock3, Globe2, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Field';
 import { Badge } from '@/components/ui/misc';
@@ -60,22 +60,12 @@ const T = defineDict({
     step: 'Korak termina',
     stepHint: 'Ponuđena vremena: 10:00, 10:30…',
     manual: 'Ručna potvrda',
-    manualHint: 'Zahtevi sa sajta ostaju „Na čekanju“ dok ih tim ne potvrdi telefonom.',
+    manualHint: 'Uključeno: online termini ostaju „Na čekanju“ dok ih tim ne potvrdi telefonom. Isključeno: vreme koje klijent sam izabere potvrđuje se odmah.',
     timezone: 'Vremenska zona',
     tzHint: 'Letnje/zimsko računanje vremena se primenjuje automatski.',
-    pay: 'Plaćanje i podsetnici',
-    payDesc: 'Avans za plaćene usluge, e-mail potvrda i podsetnik.',
-    deposit: 'Avans / depozit',
-    depositHint: 'Za plaćene usluge, sa posebnom referencom transakcije. Kartično plaćanje: {status}.',
-    intConnected: 'povezano',
-    intTest: 'test način',
-    intOff: 'nije povezano',
-    emailConfirm: 'E-mail potvrde termina',
-    emailReminder: 'Podsetnik dan ranije',
-    on: 'Uključeno',
-    off: 'Isključeno',
+    notif: 'Potvrda i podsetnik',
+    notifText: 'Program sam ne šalje e-mail potvrdu ni podsetnik za termin — tim obaveštava klijenta telefonom.',
     manageNotif: 'Uredi obaveštenja',
-    reminderNote: 'Podsetnici se otkazuju kada se termin pomeri ili otkaže.',
     saved: 'Pravila su sačuvana',
     readOnly: 'Samo pregled — vaša uloga ne može menjati podešavanja termina.',
     onsiteShort: 'Kod klijenta',
@@ -120,22 +110,12 @@ const T = defineDict({
     step: 'Hapi i intervaleve',
     stepHint: 'Oraret e ofruara: 10:00, 10:30…',
     manual: 'Konfirmim manual',
-    manualHint: 'Kërkesat nga faqja mbeten „Në pritje“ derisa ekipi t’i konfirmojë me telefon.',
+    manualHint: 'Aktiv: terminet online mbeten „Në pritje“ derisa ekipi t’i konfirmojë me telefon. Joaktiv: ora që e zgjedh vetë klienti konfirmohet menjëherë.',
     timezone: 'Zona kohore',
     tzHint: 'Kalimi i orës verë/dimër zbatohet automatikisht.',
-    pay: 'Pagesa & kujtesat',
-    payDesc: 'Pagesë paraprake për shërbimet me pagesë, email konfirmimi dhe kujtese.',
-    deposit: 'Pagesë paraprake / depozitë',
-    depositHint: 'Për shërbimet me pagesë, me referencë të veçantë transaksioni. Pagesa me kartë: {status}.',
-    intConnected: 'e lidhur',
-    intTest: 'në provë',
-    intOff: 'e palidhur',
-    emailConfirm: 'Email konfirmimi i terminit',
-    emailReminder: 'Kujtesë një ditë më parë',
-    on: 'Aktiv',
-    off: 'Joaktiv',
+    notif: 'Konfirmimi dhe kujtesa',
+    notifText: 'Programi nuk dërgon vetë email konfirmimi apo kujtesë për terminin — ekipi e njofton klientin me telefon.',
     manageNotif: 'Ndrysho njoftimet',
-    reminderNote: 'Kujtesat anulohen kur termini ndryshon ose anulohet.',
     saved: 'Rregullat u ruajtën',
     readOnly: 'Vetëm shikim — roli juaj nuk mund të ndryshojë konfigurimin e termineve.',
     onsiteShort: 'Te klienti',
@@ -180,22 +160,12 @@ const T = defineDict({
     step: 'Slot step',
     stepHint: 'Offered times: 10:00, 10:30…',
     manual: 'Manual confirmation',
-    manualHint: 'Website requests stay “Pending” until the team confirms them by phone.',
+    manualHint: 'On: online appointments stay “Pending” until the team confirms them by phone. Off: a time the customer picks is confirmed at once.',
     timezone: 'Time zone',
     tzHint: 'Summer/winter time is applied automatically.',
-    pay: 'Payment & reminders',
-    payDesc: 'Deposit for paid services, confirmation e-mail and reminder.',
-    deposit: 'Deposit / prepayment',
-    depositHint: 'For paid services, with its own transaction reference. Card payments: {status}.',
-    intConnected: 'connected',
-    intTest: 'test mode',
-    intOff: 'not connected',
-    emailConfirm: 'Booking confirmation e-mail',
-    emailReminder: 'Reminder the day before',
-    on: 'On',
-    off: 'Off',
+    notif: 'Confirmation and reminder',
+    notifText: 'The program does not send a confirmation or reminder e-mail by itself — the team tells the customer by phone.',
     manageNotif: 'Edit notifications',
-    reminderNote: 'Reminders are cancelled when a booking moves or is cancelled.',
     saved: 'Rules saved',
     readOnly: 'View only — your role cannot change the appointment setup.',
     onsiteShort: 'At the client',
@@ -278,9 +248,6 @@ export default function AppointmentServices() {
     setExError('');
   };
 
-  const card = settings.integrations.find((x) => x.kind === 'payment');
-  const cardStatus = card?.status === 'connected' ? t('intConnected') : card?.status === 'test' ? t('intTest') : t('intOff');
-  const notif = (event: string) => settings.notifications.find((n) => n.event === event);
   const today = dayKey(Date.now());
   const exceptions = [...draft.exceptions].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -524,40 +491,11 @@ export default function AppointmentServices() {
             </ul>
           </Card>
 
-          <Card title={<span className="inline-flex items-center gap-2"><BellRing className="h-4 w-4 text-muted" />{t('pay')}</span>} description={t('payDesc')}>
+          {/* rules.deposit has no switch here: deposits need card payments, which the shop does not take yet */}
+          <Card title={<span className="inline-flex items-center gap-2"><BellRing className="h-4 w-4 text-muted" />{t('notif')}</span>}>
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-4">
-                <span className="flex items-start gap-2.5">
-                  <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-                  <span>
-                    <span className="block text-[13.5px] font-semibold text-ink">{t('deposit')}</span>
-                    <span className="block text-[12px] text-muted">{t('depositHint', { status: cardStatus })}</span>
-                  </span>
-                </span>
-                <Switch size="sm" checked={draft.deposit} disabled={!canEdit || card?.status === 'disconnected'} onChange={(v) => setRule('deposit', v)} />
-              </div>
-              {(
-                [
-                  ['booking_confirmed', t('emailConfirm')],
-                  ['booking_reminder', t('emailReminder')],
-                ] as const
-              ).map(([ev, label]) => {
-                const n = notif(ev);
-                return (
-                  <div key={ev} className="flex items-center justify-between gap-3 border-t border-line/60 pt-3 text-[13px]">
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-ink">{label}</span>
-                      {n && <span className="block truncate text-[12px] text-muted">„{l(n.subject)}“</span>}
-                    </span>
-                    <span className={cn('inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold', n?.enabled ? 'text-emerald-700' : 'text-muted')}>
-                      <span className={cn('h-2 w-2 rounded-full', n?.enabled ? 'bg-emerald-600' : 'border border-ink/30')} />
-                      {n?.enabled ? t('on') : t('off')}
-                    </span>
-                  </div>
-                );
-              })}
-              <p className="text-[12px] text-muted">{t('reminderNote')}</p>
-              <Link to="/admin/konfiguracija" className="inline-flex text-[13px] font-semibold text-ink underline-offset-2 hover:underline">
+              <p className="text-[13px] text-ink-soft">{t('notifText')}</p>
+              <Link to="/admin/konfiguracija/njoftimet" className="inline-flex text-[13px] font-semibold text-ink underline-offset-2 hover:underline">
                 {t('manageNotif')} →
               </Link>
             </div>
