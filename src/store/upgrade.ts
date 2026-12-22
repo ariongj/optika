@@ -78,7 +78,8 @@ export function upgradeDb(old: DbStore): DbStore {
     announcements: (s.announcements ?? []).filter((a) => a?.sq !== 'Fund sezoni: deri −20% në syze dielli'),
     brandColor: s.brandColor === '#776440' ? DEFAULT_BRAND : s.brandColor,
     locations: s.locations?.map((x) => (x.id === 'loc-klinika' && x.address === 'Klinika e syve' ? { ...x, address: '' } : x)),
-    ...(hero?.autoplay === false && s.theme ? { theme: { ...s.theme, slideshow: { ...s.theme.slideshow, autoplay: false } } } : {}),
+    // parts missing from a saved theme are filled in when it is read (readTheme)
+    ...(hero?.autoplay === false ? { theme: { ...s.theme, slideshow: { ...s.theme?.slideshow, autoplay: false } } as StoreTheme } : {}),
   };
 
   return {
