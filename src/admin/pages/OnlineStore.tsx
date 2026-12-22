@@ -14,7 +14,6 @@ import { Switch } from '@/components/ui/Field';
 import { Logo, LogoMark } from '@/components/brand/Logo';
 import { Card, PageHeader, SaveBar, confirmDialog } from '@/admin/components/kit';
 import { L10nInput } from '@/admin/components/L10nInput';
-import { ImageField } from '@/admin/components/media';
 import { adm } from '@/admin/i18n';
 import { LANGS, lt, useDict, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
@@ -24,7 +23,7 @@ import { brandScale, DEFAULT_BRAND, isHex } from '@/lib/color';
 import { dateTime, timeAgo } from '@/lib/format';
 import { BASE, href } from '@/lib/paths';
 import type { Lang, Settings } from '@/lib/types';
-import { cn, thumb } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
 import { SD, TH } from '@/admin/components/store/i18n';
 import { FieldLabel, GroupTitle, Notice, Segmented, Tip, ctl } from '@/admin/components/store/parts';
@@ -315,22 +314,6 @@ export default function OnlineStore() {
                       </div>
                       <div className="mt-2 line-clamp-1 text-[17px] font-medium leading-snug text-ink">{clip(form.seo.title || settings.companyName, SEO_MAX.title)}</div>
                       <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted">{clip(form.seo.description, SEO_MAX.description)}</p>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* Social sharing image */}
-              <section>
-                <GroupTitle>{t('shareImage')}</GroupTitle>
-                <div className="grid gap-5 lg:grid-cols-2">
-                  <ImageField value={form.theme.shareImage} onChange={(v) => setTheme({ shareImage: v })} aspect="aspect-[40/21]" hint={t('shareImage_h')} />
-                  <div className="self-start overflow-hidden rounded-xl border border-line bg-white">
-                    <div className="aspect-[40/21] bg-sand">{form.theme.shareImage && <img src={thumb(form.theme.shareImage)} alt="" className="h-full w-full object-cover" />}</div>
-                    <div className="border-t border-line bg-ink/[0.03] px-3.5 py-2.5">
-                      <div className="text-[11px] uppercase tracking-wide text-muted">{form.theme.domain.name}</div>
-                      <div className="mt-0.5 line-clamp-1 text-[13.5px] font-semibold text-ink">{form.seo.title || settings.companyName}</div>
-                      <div className="line-clamp-1 text-[12.5px] text-muted">{form.seo.description}</div>
                     </div>
                   </div>
                 </div>

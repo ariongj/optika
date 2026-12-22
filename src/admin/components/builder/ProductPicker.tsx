@@ -7,6 +7,8 @@ import { useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
 import { useCategories } from '@/store/hooks';
+import { useOnSale } from '@/store/sale';
+import type { SaleMap } from '@/lib/onSale';
 import { isOnSale } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
 import { money } from '@/lib/format';
@@ -26,9 +28,9 @@ const MODES: { id: Mode; icon: typeof Sparkles }[] = [
 ];
 
 /** Mirrors the storefront's FeaturedSection selection logic. */
-function autoPick(products: Product[], mode: Mode) {
+function autoPick(products: Product[], mode: Mode, onSale: SaleMap) {
   const active = products.filter(inShop);
-  if (mode === 'sale') return active.filter(isOnSale).sort((a, b) => b.sold - a.sold);
+  if (mode === 'sale') return active.filter((p) => onSale.has(p.id)).sort((a, b) => b.sold - a.sold);
   if (mode === 'new') return [...active].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return [...active].sort((a, b) => b.sold - a.sold);
 }
@@ -37,7 +39,8 @@ export function FeaturedModePicker({ data, onChange }: { data: FeaturedData; onC
   const t = useDict(B, 'admin');
   const l = useL('admin');
   const products = useDb((s) => s.products);
-  const auto = useMemo(() => (data.mode === 'manual' ? [] : autoPick(products, data.mode).slice(0, 10)), [products, data.mode]);
+  const onSale = useOnSale();
+  const auto = useMemo(() => (data.mode === 'manual' ? [] : autoPick(products, data.mode, onSale).slice(0, 10)), [products, data.mode, onSale]);
 
   return (
     <div className="space-y-4">

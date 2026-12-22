@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Link, slashed } from '@/lib/router-links';
 import { scrollToSection } from '@/lib/utils';
 import { Construction, LayoutDashboard, MessageCircle, Phone } from 'lucide-react';
-import { readTheme } from '@/admin/components/store/theme';
+import { FONT_PAIRS, readTheme } from '@/admin/components/store/theme';
 import { LogoStacked } from '@/components/brand/Logo';
 import { waDigits } from '@/lib/format';
 import { Header } from './Header';
@@ -15,7 +15,7 @@ import { useUi } from '@/store/ui';
 import { useDict, LANGS, lt, useLang } from '@/i18n';
 import type { Lang } from '@/lib/types';
 import { site } from '@/i18n/site';
-import { useSettings, useTidyCart } from '@/store/hooks';
+import { usePlacements, useSettings, useTidyCart } from '@/store/hooks';
 import { useDb } from '@/store/db';
 import { BACKEND } from '@/lib/backend/api';
 import { useBackend } from '@/lib/backend/mode';
@@ -131,14 +131,32 @@ export function SiteLayout() {
   // the smart-glasses launch page is dark from the top: transparent header over its hero, dark glass once scrolled
   // (GitHub Pages serves the prerendered shell with a trailing slash)
   const darkPage = /^\/syze-inteligjente\/?$/.test(location.pathname);
-  const heroFirst = useDb((s) => s.home.find((h) => h.enabled)?.type === 'hero');
+  const opening = useDb((s) => s.home.find((h) => h.enabled));
+  const liveSlides = usePlacements('home-hero').length > 0;
   const cartOpened = useOpenedOnce(useUi((s) => s.cartOpen));
   const searchOpened = useOpenedOnce(useUi((s) => s.searchOpen));
   const bookingOpened = useOpenedOnce(useBooking((s) => s.open));
   useTidyCart();
   const settings = useSettings();
   const authed = useUi((s) => s.adminAuthed);
-  const maintenance = readTheme(settings).maintenance.on;
+  const theme = readTheme(settings);
+  const maintenance = theme.maintenance.on;
+  // the header lies over the home page's slideshow, unless that has margins of its own (or no slide at all)
+  const heroFirst = opening?.type === 'hero' && (liveSlides || opening.data.slides.length > 0) && theme.slideshow.layout !== 'inset';
+  // Online Store → Theme: heading font and spacing (the logo is in SiteLogo, the colour in App.tsx)
+  const { font, density } = theme;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const { fontWeight, letterSpacing } = FONT_PAIRS[font]?.heading ?? FONT_PAIRS.classic.heading;
+    root.style.setProperty('--heading-weight', String(fontWeight));
+    root.style.setProperty('--heading-tracking', String(letterSpacing));
+    if (density !== 'comfortable') root.dataset.density = density;
+    return () => {
+      root.style.removeProperty('--heading-weight');
+      root.style.removeProperty('--heading-tracking');
+      delete root.dataset.density;
+    };
+  }, [font, density]);
   // server-backed build, before the owner's first import: there is no shop to show yet (always false in the demo)
   const notSetUp = useBackend((s) => !s.ready);
 
@@ -229,6 +247,9 @@ export function SiteLayout() {
 const canonicalTag = typeof document === 'undefined' ? null : document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 const opened = canonicalTag && typeof location !== 'undefined' && new URL(canonicalTag.href).pathname === slashed(location.pathname) ? { path: slashed(location.pathname), title: document.title, canonical: canonicalTag.href } : null;
 
+const descriptionTag = typeof document === 'undefined' ? null : document.querySelector<HTMLMetaElement>('meta[name="description"]');
+const openedDescription = descriptionTag?.content ?? '';
+
 /** Page title helper for storefront pages. */
 export function usePageTitle(title: string | undefined) {
   const settings = useSettings();
@@ -239,7 +260,9 @@ export function usePageTitle(title: string | undefined) {
     // (the home page's title is the one set in the CMS, Online Store → SEO: always the current setting)
     if (opened && here === opened.path && lang === 'sq' && title) document.title = opened.title;
     else document.title = !title ? settings.seo.title : title.includes(settings.companyName) ? title : `${title} — ${settings.companyName}`;
+    // the home page's description comes from the same place
+    if (descriptionTag) descriptionTag.content = (!title && settings.seo.description) || openedDescription;
     // after moving within the app, the address that was the canonical one belongs to another page
     if (canonicalTag && opened) canonicalTag.href = here === opened.path ? opened.canonical : window.location.origin + here;
-  }, [title, settings.companyName, settings.seo.title, lang, pathname]);
+  }, [title, settings.companyName, settings.seo.title, settings.seo.description, lang, pathname]);
 }

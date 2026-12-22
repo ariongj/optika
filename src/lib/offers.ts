@@ -33,11 +33,14 @@ export function placementState(p: Pick<Placement, 'status' | 'startsAt' | 'endsA
   return windowState(p.startsAt, p.endsAt, t);
 }
 
-/** Live placements for a storefront position, in display order. */
+/**
+ * Live placements for a storefront position, in display order. The server keeps draft offers to itself: a placement whose
+ * offer is not among `offers` belongs to such a one and is not shown.
+ */
 export function activePlacements(placements: Placement[], position: PlacementPosition, offers: Offer[], now?: Date | string | number): Placement[] {
   const byId = new Map(offers.map((o) => [o.id, o]));
   return placements
-    .filter((p) => p.position === position && placementState(p, now, p.offerId ? byId.get(p.offerId) ?? null : null) === 'active')
+    .filter((p) => p.position === position && (!p.offerId || byId.has(p.offerId)) && placementState(p, now, p.offerId ? byId.get(p.offerId) ?? null : null) === 'active')
     .sort((a, b) => a.order - b.order);
 }
 

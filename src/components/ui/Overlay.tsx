@@ -13,7 +13,7 @@ function useCloseLabel() {
   return common[document.documentElement.hasAttribute('data-admin') ? admin : site].close;
 }
 
-function useLockBody(open: boolean) {
+export function useLockBody(open: boolean) {
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;

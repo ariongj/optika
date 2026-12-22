@@ -9,7 +9,7 @@ import { useDict, useL } from '@/i18n';
 import { usePlacements, useSettings } from '@/store/hooks';
 import type { Menu, MenuItem } from '@/lib/types';
 import { cn, thumb } from '@/lib/utils';
-import { isPromo, liveTree, resolveLink, type LinkSources, type NavNode } from './links';
+import { inWideHeader, isPromo, liveTree, resolveLink, type LinkSources, type NavNode } from './links';
 import { mn } from './dict';
 import { storeVars } from './ui';
 
@@ -17,9 +17,13 @@ const isTile = (n: NavNode) => !!n.entity?.image && n.type !== 'url' && n.type !
 
 export function MenuPreview({ handle, items, src }: { handle: Menu['handle']; items: MenuItem[]; src: LinkSources }) {
   const t = useDict(mn, 'admin');
+  const l = useL('admin');
   const settings = useSettings();
   const [mode, setMode] = useState<'desktop' | 'mobile'>(() => (typeof window !== 'undefined' && window.innerWidth < 640 ? 'mobile' : 'desktop'));
   const nodes = useMemo(() => liveTree(items, src), [items, src]);
+  // as in the shop: some links are only in the phone menu
+  const wide = nodes.filter(inWideHeader);
+  const phoneOnly = handle === 'main' && mode === 'desktop' ? nodes.filter((n) => !inWideHeader(n)) : [];
   const notShown = useMemo(() => {
     let n = 0;
     const visit = (it: MenuItem) => {
@@ -56,17 +60,19 @@ export function MenuPreview({ handle, items, src }: { handle: Menu['handle']; it
           ) : handle === 'footer' ? (
             <FooterPreview nodes={nodes} />
           ) : mode === 'desktop' ? (
-            <DesktopPreview key={nodes.map((n) => n.id).join()} nodes={nodes} />
+            <DesktopPreview key={wide.map((n) => n.id).join()} nodes={wide} />
           ) : (
             <MobilePreview nodes={nodes} />
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-          {handle === 'main' && mode === 'desktop' && nodes.some((n) => n.children.length) && (
+          {handle === 'main' && mode === 'desktop' && wide.some((n) => n.children.length) && (
             <span className="inline-flex items-center gap-1">
               <Info className="h-3.5 w-3.5" /> {t('previewHint')}
             </span>
           )}
+          {phoneOnly.length > 0 && <span>{t('phoneOnly', { names: phoneOnly.map((n) => l(n.label)).join(', ') })}</span>}
+          {handle === 'main' && mode === 'desktop' && <span>{t('moreHint')}</span>}
           {notShown > 0 && <span className="font-medium text-amber-800">{t('hiddenCount', { n: notShown })}</span>}
         </div>
       </div>

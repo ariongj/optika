@@ -1,26 +1,32 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
 import { Link, NavLink } from '@/lib/router-links';
 import {
-  Aperture, ArrowRight, ArrowUpRight, CalendarCheck, Eye, FlaskConical, Glasses, Heart, Layers, Menu, PackageSearch, Phone, Ruler, ScanFace, Search, ShoppingBag,
+  Aperture, ArrowRight, ArrowUpRight, CalendarCheck, ChevronDown, Eye, FlaskConical, Glasses, Heart, Layers, Menu, PackageSearch, Phone, Ruler, ScanFace, Search, ShoppingBag,
   Sparkles, Stethoscope, type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
-import { Logo } from '@/components/brand/Logo';
 import { LangSwitcher } from '@/components/LangSwitcher';
 import { ButtonLink } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { Drawer } from '@/components/ui/Overlay';
-import { useDict, useL } from '@/i18n';
+import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { useActiveProducts, useCategories, usePlacements, useSettings } from '@/store/hooks';
-import { isPromo, type NavNode } from '@/admin/components/menus/links';
+import { inWideHeader, isPromo, type NavNode } from '@/admin/components/menus/links';
 import { useNavMenu, useSaleHref } from '@/admin/components/menus/useNav';
 import type { L10n } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { SiteLogo } from './SiteLogo';
+
+/** The menu for links that do not fit in the header. */
+const M = defineDict({ me: { more: 'Još' }, sq: { more: 'Më shumë' }, en: { more: 'More' } });
+/** Its id, next to the ids of the links. */
+const MORE = '#more';
 
 /* ------------------------------------------------------------------ */
 /* Main menu (CMS → Menus "main"), with the built-in links as fallback  */
@@ -152,9 +158,6 @@ const isSmart = (n: Pick<NavItem, 'to' | 'external' | 'children'>) => !n.externa
 
 /** Image tiles that are real shop entities (categories, collections…) — page tiles (finder, lens guide) are links on phones. */
 const isEntityTile = (n: NavItem) => isTile(n) && !n.tile;
-
-/** Top-level links left out of the full desktop header (the footer and the phone drawer have them). */
-const DRAWER_ONLY = ['/lookbook'];
 
 /** Short label for the smart-glasses capsule where the header is tight (lg–xl). */
 const SMART_SHORT: L10n = { me: 'Smart', sq: 'Smart', en: 'Smart' };
@@ -376,16 +379,88 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
 }
 
 /**
+ * How many of the menu's links fit in the header; the rest go into "More". An invisible copy of the row is measured before
+ * the page is drawn, and again (still before the next picture) when the window, the texts or the fonts change, so no
+ * link is ever seen jumping.
+ */
+function useFitting(count: number) {
+  const room = useRef<HTMLElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(count);
+  useLayoutEffect(() => {
+    const nav = room.current;
+    const row = copy.current;
+    if (!nav || !row) return;
+    const measure = () => {
+      const free = nav.clientWidth;
+      if (!free) return; // below the wide layout the menu is behind the button
+      const widths = [...row.children].map((e) => e.getBoundingClientRect().width);
+      const more = widths.pop() ?? 0;
+      let n = widths.length;
+      if (widths.reduce((a, b) => a + b, 0) > free) {
+        let used = more;
+        for (n = 0; n < widths.length && used + widths[n] <= free; n++) used += widths[n];
+      }
+      setFits(n);
+    };
+    measure();
+    const ro = new ResizeObserver(() => flushSync(measure));
+    ro.observe(nav);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [count]);
+  return { room, copy, fits };
+}
+
+/** The links that did not fit in the row, with their own links under them. */
+function MoreMenu({ items, onClose, dark }: { items: NavItem[]; onClose: () => void; dark: boolean }) {
+  const row = cn('flex w-full items-center gap-2.5 rounded-xl px-3.5 transition-colors', dark ? 'hover:bg-white/[0.06]' : 'hover:bg-ink/[0.05]');
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.18 }}
+      className={cn(
+        'absolute right-0 top-[calc(100%+14px)] max-h-[calc(100svh-150px)] w-[270px] overflow-y-auto rounded-2xl border p-2',
+        dark ? 'border-white/10 bg-[#111111] text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper text-ink shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)]',
+      )}
+    >
+      {items.map((n) => (
+        <div key={n.id}>
+          <NavTarget item={n} onClick={onClose} className={cn(n.to ? row : 'px-3.5', 'py-2.5 text-[14.5px] font-semibold')}>
+            {isSmart(n) && <GoldDot />}
+            {isTryOn(n) && <ScanFace className={cn('h-4 w-4 shrink-0', dark ? 'text-brand-400' : 'text-brand-700')} />}
+            {n.label}
+          </NavTarget>
+          {n.children.map((c) => (
+            <NavTarget key={c.id} item={c} onClick={onClose} className={cn(row, 'py-2 pl-7! text-[13.5px] font-medium', isPromo(c) ? (dark ? 'text-brand-400' : 'text-brand-700') : dark ? 'text-white/75' : 'text-ink-soft')}>
+              {c.label}
+            </NavTarget>
+          ))}
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
+/**
  * Site header. `transparentTop`: transparent over a full-bleed hero until the page scrolls. `dark`: the page itself is
  * dark (the smart-glasses launch page) — the header stays light-on-dark and turns into dark glass when solid.
  */
 export function Header({ transparentTop = false, dark = false }: { transparentTop?: boolean; dark?: boolean }) {
   const t = useDict(site);
   const tc = useDict(common);
+  const tm = useDict(M);
   const l = useL();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [mega, setMega] = useState<string | null>(null);
+  /** The open menu: a link's id, or MORE. `pinned`: opened by a click, a tap or the keyboard, so pressing again closes it. */
+  const [menu, setMenu] = useState<{ id: string; pinned: boolean } | null>(null);
+  const mega = menu?.id ?? null;
+  const setMega = (id: string | null) => setMenu(id === null ? null : { id, pinned: false });
+  const head = useRef<HTMLElement>(null);
+  const settings = useSettings();
   const cartCount = useUi((s) => s.cart.length);
   // saved products that were unpublished or deleted in the CMS are not on the wishlist page, so not in the count
   const wishlist = useUi((s) => s.wishlist);
@@ -398,6 +473,28 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
   const setSearchOpen = useUi((s) => s.setSearchOpen);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { items: nav, fallback } = useMainNav();
+  const wide = useMemo(() => nav.filter(inWideHeader), [nav]);
+  const { room, copy, fits } = useFitting(wide.length);
+  const rest = wide.slice(fits);
+
+  // an open menu closes with Escape (back to its button) and with a press outside the header
+  useEffect(() => {
+    if (!mega) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (head.current?.contains(document.activeElement)) head.current.querySelector<HTMLElement>('nav [aria-expanded="true"]')?.focus();
+      setMenu(null);
+    };
+    const press = (e: globalThis.PointerEvent) => {
+      if (e.target instanceof Node && !head.current?.contains(e.target)) setMenu(null);
+    };
+    window.addEventListener('keydown', key);
+    window.addEventListener('pointerdown', press);
+    return () => {
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('pointerdown', press);
+    };
+  }, [mega]);
 
   useEffect(() => {
     // "scrolled past 24 px", without a scroll listener: reading scrollY on every scroll event forced a style and layout
@@ -419,8 +516,9 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
     setMobileOpen(false);
   }, [location.pathname, location.search]);
 
-  const megaItem = mega ? nav.find((n) => n.id === mega && n.children.length) : undefined;
-  const solid = !transparentTop || scrolled || !!megaItem;
+  const megaItem = mega ? wide.find((n, i) => n.id === mega && n.children.length && i < fits) : undefined;
+  const moreOpen = mega === MORE && rest.length > 0;
+  const solid = !transparentTop || scrolled || !!megaItem || moreOpen;
   /** White text and icons: over a transparent hero, or on the dark page */
   const onDark = dark || !solid;
   const tone = onDark ? 'light' : 'dark';
@@ -450,67 +548,112 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
       active && 'ring-1 ring-inset ring-[#d4af37]/55',
     );
 
+  /** Pointing with a mouse opens a menu; a finger does not point, it presses (which would open and close it at once). */
+  const point = (id: string | null) => (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && mega !== id) setMega(id);
+  };
+  const press = (id: string) => () => setMenu((m) => (m?.id === id && m.pinned ? null : { id, pinned: true }));
+
+  const smartBody = (n: NavItem) => (
+    <>
+      <GoldDot />
+      <span className="xl:hidden">{l(SMART_SHORT)}</span>
+      <span className="hidden xl:inline">{n.label}</span>
+    </>
+  );
+  const moreBody = (
+    <>
+      {tm('more')}
+      <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', moreOpen && 'rotate-180')} />
+    </>
+  );
+
   const iconBtn = cn('relative grid h-10 w-10 place-items-center rounded-full transition-colors', onDark ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/[0.06]');
 
   return (
     <>
       <AnnouncementBar />
       <header
+        ref={head}
         className={cn(
           'sticky top-0 z-40 transition-[background,box-shadow,border-color] duration-300',
           !solid ? 'border-b border-transparent bg-transparent' : dark ? 'border-b border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl' : 'border-b border-line/80 bg-paper/95 backdrop-blur-xl',
           transparentTop && '-mb-[77px]',
         )}
         onMouseLeave={() => setMega(null)}
+        onBlur={(e: FocusEvent) => {
+          // the keyboard has moved on into the page (no target: a click on an empty spot, or another window)
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMega(null);
+        }}
       >
         <div className="container-x flex h-[76px] items-center gap-3">
           <button className={cn(iconBtn, 'lg:hidden -ml-2')} onClick={() => setMobileOpen(true)} aria-label={t('menu')}>
             <Menu className="h-5 w-5" />
           </button>
-          <Link to="/" className="shrink-0">
-            <Logo tone={tone} className="h-[28px] min-[360px]:h-[30px] lg:h-[27px] 2xl:h-[30px]" />
+          <Link to="/" aria-label={settings.companyName} className="min-w-0 lg:shrink-0">
+            <SiteLogo header tone={tone} />
           </Link>
 
-          <nav className="ml-3 hidden items-center gap-0 lg:flex 2xl:ml-4">
-            {/* the header is full: secondary links (Lookbook) live in the footer and the phone drawer */}
-            {nav.filter((n) => n.children.length || n.external || !DRAWER_ONLY.includes(pathOf(n.to))).map((n) => {
+          <nav ref={room} className="ml-3 hidden min-w-0 flex-1 items-center gap-0 lg:flex 2xl:ml-4">
+            {wide.slice(0, fits).map((n) => {
               return n.children.length ? (
                 <button
                   key={n.id}
                   type="button"
-                  onMouseEnter={() => setMega(n.id)}
-                  onClick={() => setMega((m) => (m === n.id ? null : n.id))}
+                  onPointerEnter={point(n.id)}
+                  onClick={press(n.id)}
                   className={linkCls(inSection(n, location.pathname) || mega === n.id)}
                   aria-expanded={mega === n.id}
                 >
                   {n.label}
                 </button>
               ) : isBookingHref(n.to) ? (
-                <button key={n.id} type="button" onMouseEnter={() => setMega(null)} onClick={() => openBooking()} className={linkCls(false)}>
+                <button key={n.id} type="button" onPointerEnter={point(null)} onClick={() => openBooking()} className={linkCls(false)}>
                   {n.label}
                 </button>
               ) : n.external ? (
-                <a key={n.id} href={n.to} target="_blank" rel="noreferrer" onMouseEnter={() => setMega(null)} className={linkCls(false)}>
+                <a key={n.id} href={n.to} target="_blank" rel="noreferrer" onPointerEnter={point(null)} className={linkCls(false)}>
                   {n.label}
                 </a>
               ) : isSmart(n) ? (
-                <NavLink key={n.id} to={n.to} onMouseEnter={() => setMega(null)} className={({ isActive }) => smartCls(isActive)}>
-                  <GoldDot />
-                  <span className="xl:hidden">{l(SMART_SHORT)}</span>
-                  <span className="hidden xl:inline">{n.label}</span>
+                <NavLink key={n.id} to={n.to} onPointerEnter={point(null)} className={({ isActive }) => smartCls(isActive)}>
+                  {smartBody(n)}
                   <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-[#d4af37] px-1.5 py-[3px] text-[8.5px] font-mono font-medium uppercase leading-none tracking-[0.08em] text-[#111111]">{tc('badge_new')}</span>
                 </NavLink>
               ) : (
-                <NavLink key={n.id} to={n.to} onMouseEnter={() => setMega(null)} className={({ isActive }) => linkCls(isActive)}>
+                <NavLink key={n.id} to={n.to} onPointerEnter={point(null)} className={({ isActive }) => linkCls(isActive)}>
                   {isTryOn(n) && tryOnIcon}
                   {n.label}
                   {isTryOn(n) && tryOnDot}
                 </NavLink>
               );
             })}
+            {rest.length > 0 && (
+              <div className="relative">
+                <button type="button" onPointerEnter={point(MORE)} onClick={press(MORE)} aria-expanded={moreOpen} className={linkCls(moreOpen || rest.some((n) => inSection(n, location.pathname)))}>
+                  {moreBody}
+                </button>
+                <AnimatePresence>{moreOpen && <MoreMenu items={rest} dark={dark} onClose={() => setMega(null)} />}</AnimatePresence>
+              </div>
+            )}
           </nav>
+          {/* the same row, never seen: how wide each link is (see useFitting) */}
+          <div aria-hidden className="pointer-events-none invisible absolute left-0 top-0 hidden h-0 overflow-hidden lg:block">
+            <div ref={copy} className="flex w-max">
+              {wide.map((n) => (
+                <span key={n.id} className="flex">
+                  <span className={isSmart(n) ? smartCls(false) : linkCls(false)}>
+                    {isSmart(n) ? smartBody(n) : <>{isTryOn(n) && tryOnIcon}{n.label}</>}
+                  </span>
+                </span>
+              ))}
+              <span className="flex">
+                <span className={linkCls(false)}>{moreBody}</span>
+              </span>
+            </div>
+          </div>
 
-          <div className="ml-auto flex items-center gap-0.5">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
             <button className={iconBtn} onClick={() => setSearchOpen(true)} aria-label={t('searchPlaceholder')}>
               <Search className="h-[19px] w-[19px]" />
             </button>
@@ -536,7 +679,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
         </div>
         <AnimatePresence>{megaItem && <MegaMenu key={megaItem.id} item={megaItem} dark={dark} onClose={() => setMega(null)} />}</AnimatePresence>
       </header>
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} nav={nav} fallback={fallback} />
+      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} nav={nav} fallback={fallback} wishCount={wishCount} />
     </>
   );
 }
@@ -550,7 +693,7 @@ interface MobileRow {
   sub: NavItem[];
 }
 
-function MobileMenu({ open, onClose, nav, fallback }: { open: boolean; onClose: () => void; nav: NavItem[]; fallback: boolean }) {
+function MobileMenu({ open, onClose, nav, fallback, wishCount }: { open: boolean; onClose: () => void; nav: NavItem[]; fallback: boolean; wishCount: number }) {
   const t = useDict(site);
   const tc = useDict(common);
   const settings = useSettings();
@@ -571,7 +714,7 @@ function MobileMenu({ open, onClose, nav, fallback }: { open: boolean; onClose: 
   ];
   const rowCls = 'border-b border-line py-3.5 text-[17px] font-semibold';
   return (
-    <Drawer open={open} onClose={onClose} side="left" title={<Logo className="h-8" />} width="max-w-[380px]">
+    <Drawer open={open} onClose={onClose} side="left" title={<SiteLogo className="h-8" />} width="max-w-[380px]">
       <div className="px-5 py-5">
         {smart && (
           <NavTarget item={smart} onClick={onClose} className="group relative mb-6 flex min-h-[104px] items-center gap-4 overflow-hidden rounded-2xl bg-[#0d0d0d] p-4 pr-3 text-white ring-1 ring-inset ring-white/[0.06]">
@@ -646,6 +789,12 @@ function MobileMenu({ open, onClose, nav, fallback }: { open: boolean; onClose: 
               ))}
             </div>
           ))}
+          {/* the header has no room for its heart on a phone */}
+          <NavLink to="/te-preferuarat" onClick={onClose} className={({ isActive }) => cn(rowCls, 'flex items-center gap-2.5', isActive ? 'text-brand-700' : 'text-ink')}>
+            <Heart className="h-[18px] w-[18px] text-brand-600" />
+            {t('wishlist')}
+            {wishCount > 0 && <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-brand-600 px-1.5 text-[12px] font-bold tabular-nums text-on-brand">{wishCount}</span>}
+          </NavLink>
         </nav>
         <div className="mt-6 flex items-center justify-between">
           <LangSwitcher align="left" />

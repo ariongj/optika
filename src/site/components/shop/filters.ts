@@ -1,6 +1,7 @@
 import type { Badge, Category, L10n, Lang, Product } from '@/lib/types';
-import { basePrice, isOnSale, priceOnRequest } from '@/lib/pricing';
+import { basePrice, priceOnRequest } from '@/lib/pricing';
 import { isTracked, sellableStock } from '@/lib/inventory';
+import type { SaleMap } from '@/lib/onSale';
 import { rxReady } from '@/site/components/product/optical';
 
 /* ------------------------------------------------------------------ */
@@ -230,12 +231,13 @@ export type Facet = 'cats' | 'price' | 'avail' | 'sale' | 'feats' | 'badges' | '
 
 export interface MatchCtx {
   sale: boolean;
+  onSale: SaleMap;
   colors: Map<string, ColorFamily[]>;
 }
 
 export function passes(p: Product, f: Filters, ctx: MatchCtx, skip?: Facet) {
   if (skip !== 'cats' && f.cats.length && !f.cats.includes(p.categoryId)) return false;
-  if (skip !== 'sale' && ctx.sale && !isOnSale(p)) return false;
+  if (skip !== 'sale' && ctx.sale && !ctx.onSale.has(p.id)) return false;
   if (skip !== 'price' && f.price) {
     // a price range only keeps products that have a price
     if (priceOnRequest(p)) return false;
@@ -258,6 +260,8 @@ export interface FacetData {
   cats: { id: string; count: number }[];
   avail: Record<Avail, number>;
   sale: number;
+  /** Something in scope is on sale, whatever else is chosen (no sale filter otherwise) */
+  anySale: boolean;
   feats: { id: Feature; count: number }[];
   badges: { id: BadgeKey; count: number }[];
   colors: { id: ColorFamily; count: number }[];
@@ -286,14 +290,15 @@ export function computeFacets(scope: Product[], f: Filters, ctx: MatchCtx, categ
   const shapeKeys = [...shapes.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
   const withPrice = scope.filter((p) => !priceOnRequest(p));
-  const priced = (ctx.sale ? withPrice.filter(isOnSale) : withPrice).map(basePrice);
+  const priced = (ctx.sale ? withPrice.filter((p) => ctx.onSale.has(p.id)) : withPrice).map(basePrice);
   const lo = priced.length ? Math.floor(Math.min(...priced)) : 0;
   const hi = priced.length ? Math.ceil(Math.max(...priced)) : 0;
 
   return {
     cats: categories.map((c) => ({ id: c.id, count: count('cats', (p) => p.categoryId === c.id) })),
     avail: { stock: count('avail', (p) => availOf(p) === 'stock'), order: count('avail', (p) => availOf(p) === 'order'), request: count('avail', (p) => availOf(p) === 'request') },
-    sale: count('sale', isOnSale),
+    sale: count('sale', (p) => ctx.onSale.has(p.id)),
+    anySale: scope.some((p) => ctx.onSale.has(p.id)),
     // features are AND-ed: a feature's count keeps the other selected features applied
     feats: FEATURES.filter((x) => scope.some((p) => hasFeature(p, x))).map((x) => ({ id: x, count: count('feats', (p) => [...f.feats, x].every((y) => hasFeature(p, y))) })),
     badges: BADGES.filter((b) => scope.some((p) => p.badges.includes(b))).map((b) => ({ id: b, count: count('badges', (p) => p.badges.includes(b)) })),

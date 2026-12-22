@@ -101,7 +101,11 @@ const put = (route, meta) => pages.set(route, meta);
 
 // Home: preload the first hero photo (portrait crop on phones) so it downloads in parallel with the JavaScript.
 const hero = db.home.find((h) => h.enabled && h.type === 'hero');
-const heroImg = hero?.data.slides?.[0]?.image;
+// The home page shows the running slides of "Slideshow & banners"; one with dates or an offer may not run when the page is opened.
+const firstSlide = db.placements
+  .filter((p) => p.position === 'home-hero' && p.status === 'active' && !p.offerId && !p.startsAt && !p.endsAt)
+  .sort((a, b) => a.order - b.order)[0];
+const heroImg = hero && (firstSlide ?? hero.data.slides?.[0])?.image;
 const heroRel = heroImg ? (BASE !== '/' && heroImg.startsWith(BASE) ? heroImg.slice(BASE.length) : heroImg).replace(/^\/+/, '') : '';
 const heroPortrait = /^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '';
 const heroPreload = heroRel

@@ -6,6 +6,7 @@ import { activeShippingRule, freeShippingFrom, priceCart } from '@/lib/pricing';
 import { comboOff, inShop, maxOrderQty, orderableItems } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
 import { writtenAlts } from '@/lib/mediaAlt';
+import { useNowAt } from '@/lib/useNowAt';
 import { collectionProducts } from '@/lib/collections';
 import { can, type Action, type Module } from '@/lib/permissions';
 import type { DeliveryMethod, PlacementPosition, Product } from '@/lib/types';
@@ -72,11 +73,12 @@ export function useFreeShippingFrom() {
   }, [discounts]);
 }
 
-/** Live placements (slides / banners / announcement bar) for a storefront position. */
+/** Live placements (slides / banners / announcement bar) for a storefront position; they come and go by themselves at their dates. */
 export function usePlacements(position: PlacementPosition) {
   const placements = useDb((s) => s.placements);
   const offers = useDb((s) => s.offers);
-  return useMemo(() => activePlacements(placements, position, offers), [placements, offers, position]);
+  const now = useNowAt([...placements, ...offers].flatMap((x) => [x.startsAt, x.endsAt]));
+  return useMemo(() => activePlacements(placements, position, offers, now), [placements, offers, position, now]);
 }
 
 /** Products of a collection (by id, slug or former slug), storefront-visible only, sorted per collection. */

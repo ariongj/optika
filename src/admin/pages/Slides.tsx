@@ -18,9 +18,9 @@ import { placementState } from '@/lib/offers';
 import { href } from '@/lib/paths';
 import type { Lang, Offer, Placement, PlacementKind, PlacementPosition, PlacementState } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
-import { SD, SL } from '@/admin/components/store/i18n';
+import { SD, SE, SL } from '@/admin/components/store/i18n';
 import { ChipSelect, RowMenu, Segmented, StatePill, Tip, type MenuAction } from '@/admin/components/store/parts';
-import { KIND_POSITIONS, KINDS, POSITION_PATH, commitOrder, linkOf, missingIn, rangeLabel, scheduleOf, type LinkCtx } from '@/admin/components/store/placements';
+import { KIND_POSITIONS, KINDS, POSITION_PATH, commitOrder, linkOf, missingIn, placementProblem, rangeLabel, scheduleOf, type LinkCtx } from '@/admin/components/store/placements';
 import { readTheme, themePatch, type SlideLayout } from '@/admin/components/store/theme';
 
 type StatusF = 'all' | PlacementState;
@@ -41,6 +41,7 @@ export default function Slides() {
   const ta = useDict(adm, 'admin');
   const t = useDict(SL, 'admin');
   const ts = useDict(SD, 'admin');
+  const te = useDict(SE, 'admin');
   const adminLang = useLang('admin');
   const navigate = useNavigate();
   const can = useCan();
@@ -173,7 +174,13 @@ export default function Slides() {
   const editUrl = (id: string) => `/admin/prodavnica/slajdovi/${id}`;
   const label = (p: Placement) => plain(lt(p.title, lang)) || p.name || ts('untitled');
   const setStatus = (p: Placement, active: boolean) => {
-    upsert('placements', { ...p, status: active ? 'active' : 'draft' });
+    const next: Placement = { ...p, status: active ? 'active' : 'draft' };
+    const problem = active && placementProblem(next);
+    if (problem) {
+      toast.error(te(problem), { description: label(p), action: { label: ts('edit'), onClick: () => navigate(editUrl(p.id)) } });
+      return;
+    }
+    upsert('placements', next);
     toast.success(active ? t('nowActive', { name: label(p) }) : t('nowDraft', { name: label(p) }));
   };
   const duplicate = (p: Placement) => {
@@ -217,7 +224,7 @@ export default function Slides() {
       </span>
     );
   const ScheduleCell = ({ r }: { r: Row }) => (
-    <div className="whitespace-nowrap">
+    <div className="w-[124px] 2xl:w-auto 2xl:whitespace-nowrap">
       <div className={cn('tabular-nums', r.schedule ? 'text-ink' : 'text-muted')}>{r.schedule ?? ts('noEnd')}</div>
       {r.inherited && <div className="mt-0.5 text-[11.5px] text-muted">{ts('inherited')}</div>}
     </div>
@@ -352,8 +359,9 @@ export default function Slides() {
             <Table className="hidden md:block">
               <thead>
                 <tr>
-                  <Th>{t('col_content')}</Th>
-                  <Th>{t('col_link')}</Th>
+                  {/* the text columns share what the others leave: status and menu stay in view beside the side menu */}
+                  <Th className="w-full">{t('col_content')}</Th>
+                  <Th className="hidden xl:table-cell">{t('col_link')}</Th>
                   <Th>{t('col_schedule')}</Th>
                   <Th>{t('col_status')}</Th>
                   <Th className="w-[104px]" />
@@ -387,7 +395,7 @@ export default function Slides() {
                           onClick={() => navigate(editUrl(r.p.id))}
                           className={cn('group cursor-pointer transition-colors hover:bg-canvas/70', drag?.id === r.p.id && 'opacity-40', over === r.p.id && drag?.id !== r.p.id && 'shadow-[inset_0_2px_0_var(--color-ink)]')}
                         >
-                          <Td>
+                          <Td className="max-w-0">
                             <div className="flex min-w-0 items-center gap-3">
                               {canReorder && (
                                 <span className="-ml-2 cursor-grab text-ink/25 transition-colors group-hover:text-ink/60 active:cursor-grabbing" title={t('drag')} aria-hidden>
@@ -401,11 +409,14 @@ export default function Slides() {
                                   <span className="truncate font-semibold text-ink">{plain(lt(r.p.title, lang)) || ts('untitled')}</span>
                                   <Missing r={r} />
                                 </div>
-                                <div className="mt-0.5 truncate text-[12px] text-muted">{r.p.name || '—'}</div>
+                                <div className="mt-0.5 truncate text-[12px] text-muted max-xl:hidden">{r.p.name || '—'}</div>
+                                <div className="mt-0.5 text-[12px] xl:hidden">
+                                  <LinkCell r={r} />
+                                </div>
                               </div>
                             </div>
                           </Td>
-                          <Td className="max-w-[260px]">
+                          <Td className="hidden min-w-[190px] max-w-[190px] xl:table-cell 2xl:min-w-[260px] 2xl:max-w-[260px]">
                             <LinkCell r={r} />
                           </Td>
                           <Td>

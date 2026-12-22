@@ -18,8 +18,6 @@ export interface StoreTheme {
   logoSize: number;
   font: FontPair;
   density: Density;
-  /** Open Graph image (1200×630) used when the site is shared */
-  shareImage: string;
   maintenance: { on: boolean; message: L10n };
   /** Homepage slideshow behaviour (PDF p.31) */
   slideshow: { layout: SlideLayout; autoplay: boolean; interval: number; controls: boolean };
@@ -35,7 +33,6 @@ export const DEFAULT_THEME = (phone = '+383 43 777 667'): StoreTheme => ({
   logoSize: 30,
   font: 'classic',
   density: 'comfortable',
-  shareImage: '/images/hero/optical.webp',
   maintenance: {
     on: false,
     message: {
@@ -114,7 +111,7 @@ export const FONT_PAIRS: Record<FontPair, { heading: CSSProperties; body: CSSPro
     label: 'Montserrat Bold',
   },
   modern: {
-    heading: { fontFamily: 'var(--font-sans)', fontWeight: 600, letterSpacing: '-0.03em' },
+    heading: { fontFamily: 'var(--font-display)', fontWeight: 600, letterSpacing: '-0.03em' },
     body: { fontFamily: 'var(--font-sans)' },
     label: 'Montserrat SemiBold',
   },

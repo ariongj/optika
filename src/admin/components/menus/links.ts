@@ -1,11 +1,12 @@
 // Navigation menus (PDF p.36 "Menu kryesore, footer… Lidhje te faqe, produkt, koleksion, ofertë ose URL;
 // renditje dhe nënmenu"). Pure helpers shared by the CMS menu editor and the storefront header/footer —
 // no admin UI imports here, so the storefront bundle stays light.
-import type { Category, CmsPage, Collection, L10n, Menu, MenuItem, MenuItemType, Offer, Product } from '@/lib/types';
+import type { Category, CmsPage, Collection, Discount, L10n, Menu, MenuItem, MenuItemType, Offer, Product } from '@/lib/types';
 import { offerState } from '@/lib/offers';
 import { isOnSale } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
 import { bySlug } from '@/lib/utils';
+import { saleMap } from '@/lib/onSale';
 import { contentState, type PageX } from '@/admin/components/editorial/meta';
 
 export interface LinkSources {
@@ -14,6 +15,7 @@ export interface LinkSources {
   collections: Collection[];
   categories: Category[];
   offers: Offer[];
+  discounts?: Discount[];
 }
 
 /** Why a link is not shown on the storefront. */
@@ -106,8 +108,8 @@ export function resolveLink(item: Pick<MenuItem, 'type' | 'target'>, src: LinkSo
         const to = saleHref(src, now);
         return to ? { to, external: false, live: true } : { to: key, external: false, live: false, issue: 'empty' };
       }
-      // a filtered sale listing keeps its filters; with nothing marked down it would be an empty page
-      if (SALE_FILTER.test(key.trim()) && !src.products.some((p) => inShop(p) && isOnSale(p))) return { to: key, external: false, live: false, issue: 'empty' };
+      // a filtered sale listing keeps its filters; with nothing on sale it would be an empty page
+      if (SALE_FILTER.test(key.trim()) && !saleMap(src.products.filter(inShop), src.discounts ?? [], src.collections, now).size) return { to: key, external: false, live: false, issue: 'empty' };
       return { to: key, external: EXTERNAL.test(key), live: true };
     }
   }
@@ -142,6 +144,12 @@ export function liveTree(items: MenuItem[], src: LinkSources, now = Date.now()):
   }
   return out;
 }
+
+/**
+ * Top-level links left out of the wide header: they are in the phone menu and the footer. (Links that do not fit there
+ * go into its "More" menu, which the header measures itself.)
+ */
+export const inWideHeader = (n: { to: string; external: boolean; children: unknown[] }) => n.children.length > 0 || n.external || n.to.split(/[?#]/)[0] !== '/lookbook';
 
 /** Visual children (category / collection / product / offer with an image) — drive the mega menu tiles. */
 export const isVisual = (n: NavNode) => !!n.entity?.image && (n.type === 'category' || n.type === 'collection' || n.type === 'product' || n.type === 'offer');

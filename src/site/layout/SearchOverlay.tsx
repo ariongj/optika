@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
+import { useLockBody } from '@/components/ui/Overlay';
 import { Price } from '@/site/components/Price';
 import { useDict, useL, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -35,10 +36,25 @@ export function SearchOverlay() {
       setQ('');
       setTimeout(() => input.current?.focus(), 60);
       const fn = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+      // the browser's Back changes the page behind: the search must not stay on top of it
+      const back = () => setOpen(false);
       window.addEventListener('keydown', fn);
-      return () => window.removeEventListener('keydown', fn);
+      window.addEventListener('popstate', back);
+      return () => {
+        window.removeEventListener('keydown', fn);
+        window.removeEventListener('popstate', back);
+      };
     }
   }, [open, setOpen]);
+  useLockBody(open);
+
+  // nor after any other move to another page
+  const { pathname } = useLocation();
+  const at = useRef(pathname);
+  useEffect(() => {
+    if (at.current !== pathname) setOpen(false);
+    at.current = pathname;
+  }, [pathname, setOpen]);
 
   const pages = useDb((s) => s.pages);
   const posts = useDb((s) => s.posts);
