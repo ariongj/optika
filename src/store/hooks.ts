@@ -13,7 +13,7 @@ import { BACKEND } from '@/lib/backend/api';
 import { useSession } from '@/lib/backend/session';
 import { CARD_PAYMENTS } from '@/lib/launch';
 import { withStoreAddress } from '@/lib/locations';
-import type { DeliveryMethod, PaymentMethod, PlacementPosition, Product, Staff } from '@/lib/types';
+import type { DeliveryMethod, Discount, PaymentMethod, PlacementPosition, Product, Staff } from '@/lib/types';
 import { bySlug } from '@/lib/utils';
 
 /** Shop settings; the store address in them is that of the default location. */
@@ -47,6 +47,9 @@ export function useCategory(idOrSlug: string | undefined) {
   return useDb((s) => s.categories.find((c) => c.id === idOrSlug || c.slug === idOrSlug));
 }
 
+/** The time for the discounts: renewed by itself when one starts or ends, so an open page does not keep one that is over. */
+export const useDiscountsNow = (discounts: Discount[]) => useNowAt(discounts.flatMap((d) => [d.startsAt, d.endsAt]));
+
 /**
  * Priced cart for the current shopper (storefront language): automatic discounts + the codes the
  * shopper entered (useUi().codes), evaluated by the discount engine (lib/discounts.ts).
@@ -58,9 +61,10 @@ export function useCart(opts: { delivery?: DeliveryMethod; city?: string } = {})
   );
   // only what is on sale: a line taken off sale since it was added is not priced or ordered (tidyCart drops it)
   const live = useMemo(() => orderableItems(cart, products), [cart, products]);
+  const now = useDiscountsNow(discounts);
   return useMemo(
-    () => priceCart(live, products, settings, { lang, codes, discounts, collections, delivery: opts.delivery, city: opts.city }),
-    [live, products, settings, lang, codes, discounts, collections, opts.delivery, opts.city],
+    () => priceCart(live, products, settings, { lang, codes, discounts, collections, delivery: opts.delivery, city: opts.city, now }),
+    [live, products, settings, lang, codes, discounts, collections, opts.delivery, opts.city, now],
   );
 }
 
@@ -82,9 +86,10 @@ export function useTidyCart() {
 /** Order amount from which delivery is free under the live free-shipping rule; null when no such rule is live (0 = always). */
 export function useFreeShippingFrom() {
   const discounts = useDb((s) => s.discounts);
+  const now = useDiscountsNow(discounts);
   return useMemo(() => {
-    return freeShippingFrom(activeShippingRule(discounts));
-  }, [discounts]);
+    return freeShippingFrom(activeShippingRule(discounts, now));
+  }, [discounts, now]);
 }
 
 /** Live placements (slides / banners / announcement bar) for a storefront position; they come and go by themselves at their dates. */

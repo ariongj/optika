@@ -3,6 +3,7 @@
 // no admin UI imports here, so the storefront bundle stays light.
 import type { Category, CmsPage, Collection, Discount, L10n, Menu, MenuItem, MenuItemType, Offer, Product } from '@/lib/types';
 import { offerState } from '@/lib/offers';
+import { discountState } from '@/lib/discounts';
 import { isOnSale } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
 import { bySlug } from '@/lib/utils';
@@ -54,11 +55,13 @@ const saleRuns = (src: LinkSources, now: number) => anyOnSale(src.products.filte
 /**
  * Where an "Ofertat" link leads right now: the products on sale. When all of the sale is one automatic discount with a live
  * campaign page of its own, that page (it explains the offer); with several the page would show only one of them. With
- * nothing on sale the live campaign (a code, "buy X get Y"); null while nothing is on offer — the link is then not shown.
+ * nothing on sale the live campaign (a code, "buy X get Y"), one whose discount is paused or over only when there is no
+ * other; null while nothing is on offer — the link is then not shown.
  */
 export function saleHref(src: LinkSources, now = Date.now()): string | null {
   const live = src.offers.filter((o) => offerState(o, now) === 'active');
-  let page: Offer | undefined = live[0];
+  const gives = (o: Offer) => !o.discountId || !!src.discounts?.some((d) => d.id === o.discountId && discountState(d, now) === 'active');
+  let page: Offer | undefined = live.find(gives) ?? live[0];
   if (saleRuns(src, now)) {
     const rules = runningSaleRules(src.discounts ?? [], now);
     page = rules.length === 1 && !src.products.some((p) => inShop(p) && isOnSale(p)) ? live.find((o) => o.discountId === rules[0].id) : undefined;
@@ -168,11 +171,12 @@ export const isPromo = (n: Pick<NavNode, 'type' | 'to'>) => n.type === 'offer' |
 
 /**
  * The figure in large on the tile of a sale / campaign link: the badge of the offer it opens, or the saving on the listing
- * it opens. Null when there is none, also when the listing has more filters (its highest saving is not known here).
+ * it opens. Null when there is none, also when the offer is not running (a typed address stays in the menu) or the listing
+ * has more filters (its highest saving is not known here).
  */
-export function promoFigure(to: string, src: Pick<LinkSources, 'offers' | 'products' | 'categories'>, onSale: SaleMap): L10n | null {
+export function promoFigure(to: string, src: Pick<LinkSources, 'offers' | 'products' | 'categories'>, onSale: SaleMap, now = Date.now()): L10n | null {
   const offer = /^\/oferta\/([^/?#]+)/.exec(to)?.[1];
-  if (offer) return src.offers.find((o) => o.slug === offer)?.badge ?? null;
+  if (offer) return src.offers.find((o) => o.slug === offer && offerState(o, now) === 'active')?.badge ?? null;
   if (!SALE_FILTER.test(to)) return null;
   const { pathname, searchParams } = new URL(to, 'http://x');
   if ([...searchParams.keys()].some((k) => k !== 'akcija' && k !== 'sort')) return null;

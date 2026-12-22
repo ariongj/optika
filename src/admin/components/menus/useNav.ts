@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useDb } from '@/store/db';
 import type { L10n, Menu } from '@/lib/types';
-import { saleRules } from '@/lib/onSale';
 import { useNowAt } from '@/lib/useNowAt';
 import { useOnSale } from '@/store/sale';
 import { liveTree, promoFigure, saleHref, type LinkSources, type NavNode } from './links';
@@ -14,9 +13,9 @@ export function useLinkSources(): LinkSources {
   return useDb(useShallow((s) => ({ pages: s.pages, products: s.products, collections: s.collections, categories: s.categories, offers: s.offers, discounts: s.discounts })));
 }
 
-/** The time for what links lead to: renewed by itself when a page appears, or an offer or a sale starts or ends. */
+/** The time for what links lead to: renewed by itself when a page appears, or an offer or a discount starts or ends. */
 const useLinkNow = ({ pages, offers, discounts = [] }: LinkSources) =>
-  useNowAt([...pages.map((p) => p.publishedAt), ...[...offers, ...saleRules(discounts)].flatMap((x) => [x.startsAt, x.endsAt])]);
+  useNowAt([...pages.map((p) => p.publishedAt), ...[...offers, ...discounts].flatMap((x) => [x.startsAt, x.endsAt])]);
 
 /** Where "Ofertat" leads now (sale listing or the live campaign); null while nothing is on offer. */
 export function useSaleHref(): string | null {
@@ -29,7 +28,8 @@ export function useSaleHref(): string | null {
 export function usePromoFigure(to: string | undefined): L10n | null {
   const src = useLinkSources();
   const onSale = useOnSale();
-  return useMemo(() => (to ? promoFigure(to, src, onSale) : null), [to, src, onSale]);
+  const now = useLinkNow(src);
+  return useMemo(() => (to ? promoFigure(to, src, onSale, now) : null), [to, src, onSale, now]);
 }
 
 /**

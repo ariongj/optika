@@ -97,8 +97,10 @@ function ShopView({ slug }: { slug?: string }) {
   const patchParams = useCallback(
     (patch: Record<string, string | null>, replace = false) =>
       setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
+        () => {
+          // the browser's address: the router's copy is late while a slow phone still draws an earlier change, and what that
+          // change removed ("clear all" with the sale filter on) would be written back
+          const next = new URLSearchParams(window.location.search);
           for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
           return next;
         },
@@ -126,7 +128,9 @@ function ShopView({ slug }: { slug?: string }) {
     if (fKey === urlKey) return;
     const write = () => {
       window.clearTimeout(id);
-      setSync((s) => ({ ...s, wrote: fKey }));
+      // the whole value, not (s) => …: while an earlier address change is still being drawn (a slow phone), React hands that
+      // unfinished state to such a function, and the filters would then jump back to the old address
+      setSync({ url: urlKey, wrote: fKey });
       patchParams(filtersToParams(filters), true);
     };
     const id = window.setTimeout(write, 300);
