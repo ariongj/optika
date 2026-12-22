@@ -75,7 +75,6 @@ export default function SettingsPage() {
   const base = useMemo(() => withExt(saved), [saved]);
   const [draft, setDraft] = useState<SettingsX>(base);
   const [errors, setErrors] = useState<Errors>({});
-  const [saving, setSaving] = useState(false);
 
   // Saved settings changed elsewhere (another tab, import, reset): follow them, keeping what is being edited.
   useFollowStored(base, draft, setDraft);
@@ -86,7 +85,7 @@ export default function SettingsPage() {
   const set: SetX = useCallback((key, value) => setDraft((d) => ({ ...d, [key]: value })), []);
   const setExt: SetExt = useCallback((key, value) => setDraft((d) => ({ ...d, ext: { ...d.ext, [key]: value } })), []);
 
-  const save = useCallback(async () => {
+  const save = useCallback(() => {
     if (readOnly) {
       toast.error(t('ownerOnly'));
       return;
@@ -97,10 +96,7 @@ export default function SettingsPage() {
       toast.error(Object.values(errs)[0]);
       return;
     }
-    setSaving(true);
-    await new Promise((r) => setTimeout(r, 300));
     updateSettings(mergeEdits(base, draft, withExt(useDb.getState().settings)) as unknown as Partial<Settings>);
-    setSaving(false);
     toast.success(ta('saved'));
   }, [base, draft, readOnly, t, ta, tp, updateSettings]);
 
@@ -114,7 +110,7 @@ export default function SettingsPage() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (dirty) void save();
+        if (dirty) save();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -164,7 +160,7 @@ export default function SettingsPage() {
           {body}
         </div>
       </div>
-      {editsSettings && <SaveBar dirty={dirty && !readOnly} onSave={() => void save()} onDiscard={discard} saving={saving} />}
+      {editsSettings && <SaveBar dirty={dirty && !readOnly} onSave={save} onDiscard={discard} />}
     </div>
   );
 }

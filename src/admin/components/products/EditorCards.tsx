@@ -375,13 +375,13 @@ export function ShippingCard({ value, onChange }: { value: ShippingInfo; onChang
         {value.physical && (
           <div className="grid gap-4 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)]">
             <FormField label={`${t('f_weight')} (${t('optional')})`}>
-              <NumInput value={value.weight ?? null} onChange={(v) => set({ weight: opt(v) })} suffix="kg" placeholder="—" aria-label={t('f_weight')} />
+              <NumInput zeroAsEmpty value={value.weight ?? null} onChange={(v) => set({ weight: opt(v) })} suffix="kg" placeholder="—" aria-label={t('f_weight')} />
             </FormField>
             <FormField label={`${t('f_dims')} (${t('optional')})`}>
               <div className="grid grid-cols-3 gap-2">
-                <NumInput value={value.length ?? null} onChange={(v) => set({ length: opt(v) })} suffix="cm" placeholder={t('dim_l')} aria-label={t('dim_l')} />
-                <NumInput value={value.width ?? null} onChange={(v) => set({ width: opt(v) })} suffix="cm" placeholder={t('dim_w')} aria-label={t('dim_w')} />
-                <NumInput value={value.height ?? null} onChange={(v) => set({ height: opt(v) })} suffix="cm" placeholder={t('dim_h')} aria-label={t('dim_h')} />
+                <NumInput zeroAsEmpty value={value.length ?? null} onChange={(v) => set({ length: opt(v) })} suffix="cm" placeholder={t('dim_l')} aria-label={t('dim_l')} />
+                <NumInput zeroAsEmpty value={value.width ?? null} onChange={(v) => set({ width: opt(v) })} suffix="cm" placeholder={t('dim_w')} aria-label={t('dim_w')} />
+                <NumInput zeroAsEmpty value={value.height ?? null} onChange={(v) => set({ height: opt(v) })} suffix="cm" placeholder={t('dim_h')} aria-label={t('dim_h')} />
               </div>
             </FormField>
           </div>

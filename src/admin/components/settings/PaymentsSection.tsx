@@ -10,6 +10,8 @@ import type { Integration, Order } from '@/lib/types';
 import { cn, sleep } from '@/lib/utils';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
+import { BACKEND } from '@/lib/backend/api';
+import { CARD_PAYMENTS } from '@/lib/launch';
 import { T } from './i18n';
 import { S } from './strings';
 import { TextField, ToggleRow } from './fields';
@@ -214,7 +216,9 @@ export function PaymentsSection({ s, set, setExt, readOnly }: SecProps) {
 
   const p = s.payments;
   const ext = s.ext;
-  const enabled = [p.cod, p.bank, p.card].filter(Boolean).length;
+  // only what the checkout can offer counts (as in usePayMethods): one of these has to stay on
+  const cardOffered = p.card && CARD_PAYMENTS && !BACKEND;
+  const enabled = [p.cod, p.bank, cardOffered].filter(Boolean).length;
   const integration = s.integrations.find((i) => i.kind === 'payment');
   const seeLogs = allow('integrations', 'view');
   const canRefund = allow('orders', 'refund');
@@ -283,7 +287,7 @@ export function PaymentsSection({ s, set, setExt, readOnly }: SecProps) {
                 title={t('card')}
                 description={t('card_d')}
                 checked={p.card}
-                disabled={p.card && enabled === 1}
+                disabled={cardOffered && enabled === 1}
                 onChange={(v) => set('payments', { ...p, card: v })}
               />
             </div>

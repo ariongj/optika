@@ -207,6 +207,8 @@ function RuleRow({ rule, onChange, onRemove, count, cities, tags, disabled, canR
   const listId = useId();
   const numeric = isNumericField(rule.field);
   const invalid = !ruleValid(rule);
+  // the rule keeps its number with a point, the field shows the separator of the language; while typing, the text stays as typed
+  const [typed, setTyped] = useState<string | null>(null);
   const ctl = 'h-10 w-full rounded-lg border bg-white px-3 text-[13.5px] text-ink outline-none transition focus:border-ink/40 focus:ring-4 focus:ring-ink/5 disabled:bg-canvas disabled:text-muted';
   const setField = (field: SegmentField) => onChange({ field, op: isNumericField(field) ? 'gt' : 'eq', value: field === 'lang' ? 'sq' : '' });
   const unit = rule.field === 'spent' ? '€' : rule.field === 'lastOrderDays' ? tx('unit_days') : rule.field === 'orders' ? tx('unit_orders') : null;
@@ -258,16 +260,21 @@ function RuleRow({ rule, onChange, onRemove, count, cities, tags, disabled, canR
           ) : (
             <>
               <input
-                value={rule.value}
+                value={typed ?? (numeric && lang !== 'en' ? rule.value.replace('.', ',') : rule.value)}
                 disabled={disabled}
                 inputMode={numeric ? 'decimal' : undefined}
                 list={numeric ? undefined : listId}
                 placeholder={t('valuePh')}
-                onChange={(e) => onChange({ ...rule, value: e.target.value })}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  onChange({ ...rule, value: e.target.value });
+                }}
                 onBlur={() => {
-                  // "1.249,50" is kept as 1249,5: a rule reads one decimal separator only
-                  const n = numeric ? parseNumber(rule.value, true) : null;
-                  if (n != null) onChange({ ...rule, value: String(n).replace('.', ',') });
+                  if (typed === null) return;
+                  setTyped(null);
+                  // "1.249,50" is kept as 1249.5: a rule reads one decimal separator only
+                  const n = numeric ? parseNumber(typed, true) : null;
+                  if (n != null) onChange({ ...rule, value: String(n) });
                 }}
                 aria-invalid={invalid || undefined}
                 className={cn(ctl, unit && 'pr-16', invalid ? 'border-amber-500/70' : 'border-line')}
@@ -351,6 +358,7 @@ export function SegmentEditor({ id, customers, now }: { id: string; customers: C
     const first = draft.name.sq || draft.name.me || draft.name.en;
     const name: L10n = { me: draft.name.me || first, sq: draft.name.sq || first, en: draft.name.en || first };
     const next: Segment = { ...draft, id: draft.id || uid('seg'), name, rules: draft.rules.map((r) => ({ ...r, value: String(r.value).trim().replace(',', '.') })) };
+    if (!isNew) setDraft(structuredClone(next)); // saving tidies the values: the form shows what was stored
     upsert('segments', next);
     toast.success(isNew ? t('created') : t('saved'), { description: l(name) });
     if (isNew) navigate(`/admin/segmenti?id=${next.id}`, { replace: true });

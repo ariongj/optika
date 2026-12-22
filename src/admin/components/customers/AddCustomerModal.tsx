@@ -7,6 +7,7 @@ import { Checkbox, Input, Select } from '@/components/ui/Field';
 import { defineDict, useDict } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCurrentStaff } from '@/store/hooks';
+import { customerKeyOf } from '@/lib/crm';
 import type { Lang } from '@/lib/types';
 import { cx } from './i18n';
 import { manualKey, phone8, type CustomerRecord } from './model';
@@ -125,7 +126,12 @@ export function AddCustomerModal({ open, onClose, customers, cities, onCreated, 
   }, [open, edit?.key]);
 
   const email = f.email.trim().toLowerCase();
-  const existing = customers.find((c) => c.key !== edit?.key && ((email && c.emails.includes(email)) || (phone8(f.phone) && c.phones.some((p) => phone8(p) === phone8(f.phone)))));
+  // a correction checks only the e-mail or phone it changes: relatives may already share one with another record
+  const newEmail = email !== edit?.email.trim().toLowerCase() && email;
+  const newPhone = phone8(f.phone) !== phone8(edit?.phone) && phone8(f.phone);
+  // (without an e-mail the phone becomes the key of the record: it must not be another customer's)
+  const newKey = !!edit && !email && customerKeyOf({ customer: { ...f, email } });
+  const existing = customers.find((c) => c.key !== edit?.key && ((newEmail && c.emails.includes(newEmail)) || (newPhone && c.phones.some((p) => phone8(p) === newPhone)) || (newKey && c.key === newKey)));
   const errors = {
     firstName: !f.firstName.trim() ? t('errName') : undefined,
     contact: !email && !phone8(f.phone) ? t('errContact') : undefined,

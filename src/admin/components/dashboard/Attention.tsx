@@ -1,14 +1,15 @@
 import { useMemo, type ComponentType } from 'react';
 import { Link } from 'react-router';
-import { CalendarClock, CheckCheck, ChevronRight, CreditCard, Hourglass, PackageMinus, Truck, Undo2, UserX } from 'lucide-react';
+import { CalendarClock, CheckCheck, ChevronRight, CreditCard, Hourglass, PackageMinus, PackageX, Truck, Undo2, UserX } from 'lucide-react';
 import { Card } from '@/admin/components/kit';
 import { useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { money, timeAgo, unitLabel } from '@/lib/format';
+import { sellableStock } from '@/lib/inventory';
 import type { Lang } from '@/lib/types';
-import { daysUntil, expiringOffers, lowStockProducts, openReturns, pendingBookings, pendingPayments, unassignedContacts, unfulfilledOrders } from './data';
+import { daysUntil, expiringOffers, lowStockProducts, openReturns, outOfStockProducts, pendingBookings, pendingPayments, unassignedContacts, unfulfilledOrders } from './data';
 import { fmtDate } from './dates';
 import { wallDate } from '@/admin/components/appointments/dates';
 import { D, pluralKey } from './i18n';
@@ -44,16 +45,18 @@ function useAttentionItems(now: Date): Item[] {
 
   return useMemo(() => {
     const out: Item[] = [];
-    const plural = (base: 'low' | 'book' | 'offers' | 'contacts' | 'payments' | 'unful' | 'returns', n: number) => t(`${base}_${pluralKey(lang, n)}`, { n });
+    const plural = (base: 'low' | 'out' | 'book' | 'offers' | 'contacts' | 'payments' | 'unful' | 'returns', n: number) => t(`${base}_${pluralKey(lang, n)}`, { n });
 
-    // 1 · low stock (mock-up row 1)
+    // 1 · low stock (mock-up row 1), and what has none left to sell
     if (can('inventory') && can('products')) {
       const low = lowStockProducts(products);
       if (low.length) {
         const p = low[0];
-        const qty = `${p.stock} ${p.unit === 'm2' ? tc('packs') : unitLabel(p.unit, lang)}`;
-        out.push({ id: 'low', icon: PackageMinus, text: plural('low', low.length), detail: t('d_low', { name: l(p.name), n: qty }), to: '/admin/proizvodi?zalihe=low' });
+        const qty = `${sellableStock(p)} ${p.unit === 'm2' ? tc('packs') : unitLabel(p.unit, lang)}`;
+        out.push({ id: 'low', icon: PackageMinus, text: plural('low', low.length), detail: t('d_low', { name: l(p.name), n: qty }), to: '/admin/proizvodi?status=active&zalihe=low' });
       }
+      const none = outOfStockProducts(products);
+      if (none.length) out.push({ id: 'out', icon: PackageX, text: plural('out', none.length), detail: t('d_out'), to: '/admin/proizvodi?status=active&zalihe=out' });
     }
     // 2 · bookings awaiting confirmation
     if (can('appointments')) {

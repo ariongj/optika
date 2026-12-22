@@ -460,7 +460,7 @@ function Sheet({ order }: { order: Order }) {
             <TotalRow label={t('vat', { rate: s.vatRate })} value={money(vat, lang)} />
           </dl>
           <div className="mt-2 flex items-baseline justify-between gap-3 rounded-lg bg-ink px-3.5 py-2 text-paper">
-            <span className="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.08em] text-paper/75">{t(cancelled ? 'orderTotal' : 'toPay')}</span>
+            <span className="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.08em] text-paper/75">{t(open ? 'toPay' : 'orderTotal')}</span>
             <span className="text-[17px] font-extrabold tabular-nums">{money(order.total, lang)}</span>
           </div>
           {refunded > 0 && (
