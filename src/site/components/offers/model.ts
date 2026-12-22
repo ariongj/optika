@@ -82,11 +82,17 @@ export function useOfferLanding(slug: string | undefined): OfferLanding {
   }, [offers, discounts, collections, products, slug, wantsPreview, authed]);
 }
 
+/** "Buy X, get Y": the product the discount is on, when it is a single one — it goes into the bag as a product of its own. */
+export function discountedProduct(d: Discount | undefined, products: Product[]): Product | undefined {
+  const b = d?.kind === 'bxgy' ? d.bxgy : undefined;
+  return b?.getScope === 'products' && b.getIds.length === 1 ? products.find((p) => p.id === b.getIds[0] && p.status === 'active') : undefined;
+}
+
 /** "−15%", "−25,00 €", "free shipping", "a free item" — the big number of the offer. */
 export function valueText(d: Discount | undefined, lang: Lang, words: { free: string; bxgy: string }): string | null {
   if (!d) return null;
   const v = discountValueLabel(d);
-  if (v.type === 'percent') return `−${v.value}%`;
+  if (v.type === 'percent' || (v.type === 'bxgy' && v.value < 100)) return `−${v.value}%`;
   if (v.type === 'fixed') return `−${money(v.value, lang, { decimals: v.value % 1 !== 0 })}`;
   if (v.type === 'free') return words.free;
   return words.bxgy;

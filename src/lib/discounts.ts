@@ -32,7 +32,7 @@
  *  • Automatic discounts apply without a code; codes are normalised (trim + uppercase).
  *  • Every rule that does not apply is explained with a reason code (p.23 "Arsyet e refuzimit").
  */
-import type { AppliedDiscount, Discount, DiscountClass, DiscountKind, DiscountState, DiscountTarget } from './types';
+import type { AppliedDiscount, Discount, DiscountClass, DiscountKind, DiscountState, DiscountTarget, Order } from './types';
 
 /* ================================================================== */
 /* Public types                                                        */
@@ -602,6 +602,19 @@ export function discountValueLabel(d: Discount): { type: 'percent' | 'fixed' | '
   if (d.kind === 'bxgy') return { type: 'bxgy', value: d.bxgy?.getType === 'percent' ? d.bxgy.getValue : 100 };
   if (d.kind === 'shipping' && d.valueType === 'percent' && d.value >= 100) return { type: 'free', value: 100 };
   return { type: d.valueType, value: d.value };
+}
+
+/** Rules this customer's earlier orders used (same e-mail or phone, cancelled orders aside) — as mv_route_order in server/api/lib/visitor.php decides it. */
+export function usedDiscountIds(orders: Order[], who: { email: string; phone: string }): string[] {
+  const phone8 = (p: string) => {
+    const d = p.replace(/\D/g, '');
+    return d.length >= 6 ? d.slice(-8) : '';
+  };
+  const email = who.email.trim().toLowerCase();
+  const phone = phone8(who.phone);
+  return orders
+    .filter((o) => o.status !== 'cancelled' && (o.customer.email.toLowerCase() === email || (!!phone && phone8(o.customer.phone) === phone)))
+    .flatMap((o) => (o.discounts ?? []).map((a) => a.id));
 }
 
 /** True when a code is already used by another discount (case/space-insensitive). */

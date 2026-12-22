@@ -29,6 +29,8 @@ import { date, dateTime, money, unitLabel, waDigits } from '@/lib/format';
 import { fulfillmentOf, paymentOf } from '@/lib/orders';
 import type { Booking, Order, PaymentState, Product } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { pickupPlace } from '@/lib/locations';
+import { TotalsRows, useOrderTotals } from '@/site/components/checkout/parts';
 import { timeRange } from '@/admin/components/appointments/dates';
 import { telHref } from '@/site/components/content/posts';
 import { STAGES, cancelledAt, labEta, lastUpdate, stageDates, stageIndex, usesLab } from './tracking';
@@ -122,8 +124,9 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
   const cancelled = order.status === 'cancelled';
   const status = statusLabel(order, lab, t);
   const eta = labEta(order, products);
+  const view = useOrderTotals(order);
 
-  const next = t(nextKey(order, lab), { address: settings.pickupAddress, date: date(cancelledAt(order) ?? lastUpdate(order), lang, { day: 'numeric', month: 'long' }) });
+  const next = t(nextKey(order, lab), { address: pickupPlace(order, settings), date: date(cancelledAt(order) ?? lastUpdate(order), lang, { day: 'numeric', month: 'long' }) });
 
   return (
     <div className="space-y-5">
@@ -191,7 +194,7 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
         <Fact icon={pickup ? Store : Truck} label={t('method')}>
           <span className="block">{tc(`delivery_${order.delivery.method}`)}</span>
           <span className="mt-0.5 block text-[13px] font-normal text-muted">
-            {pickup ? settings.pickupAddress : [order.customer.address, order.customer.city].filter(Boolean).join(', ')}
+            {pickup ? pickupPlace(order, settings) : [order.customer.address, order.customer.city].filter(Boolean).join(', ')}
           </span>
         </Fact>
         <Fact icon={MapPin} label={t('tracking')}>
@@ -214,11 +217,8 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
             <Line key={i} it={it} products={products} />
           ))}
         </ul>
-        <div className="flex items-baseline justify-between gap-4 border-t border-line bg-paper/60 px-5 py-4 sm:px-6">
-          <span className="text-[14px] font-semibold text-ink">
-            {t('total')} <span className="text-[12px] font-normal text-muted">· {t('vat')}</span>
-          </span>
-          <span className="text-[20px] font-bold tabular-nums text-ink">{money(order.total, lang)}</span>
+        <div className="border-t border-line bg-paper/60 px-5 py-4 sm:px-6">
+          <TotalsRows v={view} />
         </div>
       </section>
 

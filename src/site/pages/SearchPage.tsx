@@ -16,6 +16,7 @@ import { CtaBand } from '@/site/components/utility/CtaBand';
 import { diverseBestsellers, pluralOne } from '@/site/components/utility/shared';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
+import { addressLine } from '@/lib/locations';
 import { searchProducts } from '@/lib/search';
 import { SiteHits, searchSite } from '@/site/components/search/siteSearch';
 import { useDb } from '@/store/db';
@@ -195,7 +196,8 @@ export default function SearchPage() {
   const results = useMemo(() => searchProducts(products, cats, q, lang), [products, cats, q, lang]);
   const pages = useDb((s) => s.pages);
   const posts = useDb((s) => s.posts);
-  const siteHits = useMemo(() => searchSite(q, lang, pages, posts).slice(0, 6), [q, lang, pages, posts]);
+  const address = addressLine(settings);
+  const siteHits = useMemo(() => searchSite(q, lang, pages, posts, address).slice(0, 6), [q, lang, pages, posts, address]);
 
   // Categories the results fall into, most hits first
   const groups = useMemo(() => {

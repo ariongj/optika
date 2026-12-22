@@ -37,10 +37,20 @@ function mv_public_discounts(array $discounts, array $offers): array
     return $out;
 }
 
+/** Without the staff's own notes and internal name ("title"): customers see the public title or the code. */
 function mv_public_discount(array $d): array
 {
-    unset($d['tags'], $d['note'], $d['notes'], $d['createdBy']);
+    unset($d['title'], $d['tags'], $d['note'], $d['notes'], $d['createdBy']);
     return $d;
+}
+
+/** The discounts on a customer's order, without their internal names. */
+function mv_public_applied($applied): array
+{
+    return array_values(array_map(function ($a) {
+        unset($a['title']);
+        return $a;
+    }, array_filter((array) $applied, 'is_array')));
 }
 
 function mv_public_offer(array $o): array

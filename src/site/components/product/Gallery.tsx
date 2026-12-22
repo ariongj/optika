@@ -143,8 +143,9 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
   useEffect(() => {
     if (!open || n < 2) return;
     const fn = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); // the photo strip behind would scroll along and count as a second step
+      step(e.key === 'ArrowRight' ? 1 : -1);
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);

@@ -25,6 +25,7 @@ const C = defineDict({
 export function ProductBadges({ product, className }: { product: Product; className?: string }) {
   const tc = useDict(common);
   const pct = discountPct(product);
+  if (pct <= 0 && !product.badges.some((b) => b === 'new' || b === 'bestseller' || b === 'premium')) return null;
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)}>
       {pct > 0 && <Badge tone="brand">−{pct}%</Badge>}

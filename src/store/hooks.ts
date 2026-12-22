@@ -7,9 +7,22 @@ import { maxOrderQty } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
 import { collectionProducts } from '@/lib/collections';
 import { can, type Action, type Module } from '@/lib/permissions';
-import type { DeliveryMethod, PlacementPosition, Product } from '@/lib/types';
+import { BACKEND } from '@/lib/backend/api';
+import { CARD_PAYMENTS } from '@/lib/launch';
+import { withStoreAddress } from '@/lib/locations';
+import type { DeliveryMethod, PaymentMethod, PlacementPosition, Product } from '@/lib/types';
 
-export const useSettings = () => useDb((s) => s.settings);
+/** Shop settings; the store address in them is that of the default location. */
+export const useSettings = () => withStoreAddress(useDb((s) => s.settings));
+
+/** The ways of paying the shop offers (card needs a bank's payment page, which neither the site nor the shop's server has yet). */
+export function usePayMethods(): PaymentMethod[] {
+  const payments = useDb((s) => s.settings.payments);
+  return useMemo(() => {
+    const m = (['cod', 'bank', 'card'] as const).filter((k) => payments[k] && (k !== 'card' || (CARD_PAYMENTS && !BACKEND)));
+    return m.length ? m : ['cod'];
+  }, [payments]);
+}
 
 export function useCategories() {
   const cats = useDb((s) => s.categories);

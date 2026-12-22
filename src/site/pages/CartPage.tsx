@@ -8,8 +8,9 @@ import { openBooking } from '@/site/components/utility/Booking';
 import { cartNeedsRx } from '@/site/components/product/optical';
 import { Accent } from '@/components/ui/misc';
 import { defineDict, useDict, useLang } from '@/i18n';
+import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
-import { useActiveProducts, useCart } from '@/store/hooks';
+import { useActiveProducts, useCart, usePayMethods } from '@/store/hooks';
 import { money } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { CartLine, FreeShippingBar } from '@/site/layout/CartDrawer';
@@ -28,7 +29,6 @@ const T = defineDict({
     clear: 'Isprazni korpu',
     cleared: 'Korpa je ispražnjena',
     undo: 'Vrati',
-    payMethods: 'Pouzeće · Uplata na račun · Kartica',
     examTitle: 'Treba vam novi recept?',
     examText: 'Zakažite pregled vida u optici — izmerićemo dioptriju i PD pre nego što laboratorija izradi vaša sočiva.',
     examTitleNoRx: 'Niste sigurni koja sočiva da izaberete?',
@@ -51,7 +51,6 @@ const T = defineDict({
     clear: 'Zbraz shportën',
     cleared: 'Shporta u zbraz',
     undo: 'Kthe',
-    payMethods: 'Në dorëzim · Transfertë bankare · Kartelë',
     examTitle: 'Ju duhet recetë e re?',
     examText: 'Rezervoni kontrollin e syve në optikë — ua masim dioptrinë dhe PD-në para se laboratori t’i punojë lentet tuaja.',
     examTitleNoRx: 'Nuk jeni të sigurt cilat lente t’i zgjidhni?',
@@ -74,7 +73,6 @@ const T = defineDict({
     clear: 'Empty bag',
     cleared: 'Bag emptied',
     undo: 'Undo',
-    payMethods: 'Cash on delivery · Bank transfer · Card',
     examTitle: 'Need a new prescription?',
     examText: 'Book an eye exam at the store — we’ll check your prescription and PD before our lab makes your lenses.',
     examTitleNoRx: 'Not sure which lenses to choose?',
@@ -107,9 +105,11 @@ function pickRecommendations(products: Product[], inCart: Set<string>, cats: str
 
 export default function CartPage() {
   const t = useDict(T);
+  const tc = useDict(common);
   const lang = useLang();
   const items = useItemsLabel();
   const navigate = useNavigate();
+  const payMethods = usePayMethods();
   const totals = useCart();
   const view = useTotalsView(totals, { showEstimateHint: true });
   const cart = useUi((s) => s.cart);
@@ -228,7 +228,7 @@ export default function CartPage() {
                   </Button>
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-muted">
                     <Lock className="h-3.5 w-3.5" />
-                    {t('payMethods')}
+                    {payMethods.map((m) => tc(`pay_${m}`)).join(' · ')}
                   </p>
                 </div>
                 <TrustNotes className="mt-6 px-1" />

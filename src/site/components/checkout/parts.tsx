@@ -11,7 +11,7 @@ import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { money, num, unitLabel } from '@/lib/format';
 import type { PricedLine, Totals } from '@/lib/pricing';
-import type { AppliedDiscount } from '@/lib/types';
+import type { AppliedDiscount, Order } from '@/lib/types';
 import { discountState } from '@/lib/discounts';
 import { cn } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
@@ -134,6 +134,7 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
   // Valid coupon → success state
   if (totals.coupon) {
     const c = totals.coupon;
+    const used = totals.applied.find((a) => a.code === c.code);
     return (
       <div className={cn('flex animate-fade-in items-center gap-3 rounded-xl bg-emerald-50 px-3.5 py-3 ring-1 ring-inset ring-emerald-600/15', className)}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-emerald-600 shadow-sm">
@@ -142,10 +143,10 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
         <div className="min-w-0 flex-1">
           <div className="text-[13.5px] font-bold tracking-wide text-emerald-800">
             {c.code}
-            <span className="ml-1.5 font-semibold tracking-normal text-emerald-700">· {c.type === 'percent' ? `−${c.value}%` : `−${money(c.value, lang, { decimals: c.value % 1 !== 0 })}`}</span>
+            <span className="ml-1.5 font-semibold tracking-normal text-emerald-700">· {used?.kind === 'shipping' ? t('freeDelivery') : c.type === 'percent' ? `−${c.value}%` : `−${money(c.value, lang, { decimals: c.value % 1 !== 0 })}`}</span>
           </div>
           {/* saving of THIS code only — automatic discounts are listed separately in the totals */}
-          <div className="text-[12.5px] leading-snug text-emerald-700">{t('couponSaving', { amount: money(totals.applied.find((a) => a.code === c.code)?.amount ?? totals.discount, lang) })}</div>
+          <div className="text-[12.5px] leading-snug text-emerald-700">{t('couponSaving', { amount: money(used?.amount ?? totals.discount, lang) })}</div>
         </div>
         <button
           type="button"
@@ -382,20 +383,24 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
   );
 }
 
-/** Shopper-facing name of an applied discount: the rule's public title (storefront language), else its internal title. */
+/** Shopper-facing name of an applied discount: the rule's public title (storefront language), else its code, else "Discount" — never its internal title. */
 export function useDiscountLabel() {
   const l = useL();
+  const tc = useDict(common);
   const discounts = useDb((s) => s.discounts);
-  return (a: Pick<AppliedDiscount, 'id' | 'title'>) => {
+  return (a: Pick<AppliedDiscount, 'id' | 'code'>) => {
     const d = discounts.find((x) => x.id === a.id);
-    return (d && l(d.publicTitle)) || a.title;
+    return (d && l(d.publicTitle)) || a.code || tc('discount');
   };
 }
 
 /** Applied product / order discounts as totals rows (shipping discounts are shown in the shipping row). */
 export function useDiscountRows(applied: AppliedDiscount[] | undefined): TotalsView['discounts'] {
   const label = useDiscountLabel();
-  return (applied ?? []).filter((a) => a.kind !== 'shipping' && a.amount > 0).map((a) => ({ id: a.id, label: label(a), code: a.code, amount: a.amount }));
+  return (applied ?? []).filter((a) => a.kind !== 'shipping' && a.amount > 0).map((a) => {
+    const name = label(a);
+    return { id: a.id, label: name, code: name === a.code ? undefined : a.code, amount: a.amount };
+  });
 }
 
 /** Maps a priced cart (useCart) to the totals view. */
@@ -414,11 +419,13 @@ export function useTotalsView(totals: Totals, opts: { showEstimateHint?: boolean
         : undefined
       : r === 'installation'
         ? t('free_installation')
-        : r === 'pickup'
-          ? undefined
-          : totals.shippingEstimate && opts.showEstimateHint
-            ? t('shippingCalc')
-            : undefined;
+        : r === 'code'
+          ? t('free_code', { code: totals.applied.find((a) => a.kind === 'shipping')?.code ?? '' })
+          : r === 'pickup'
+            ? undefined
+            : totals.shippingEstimate && opts.showEstimateHint
+              ? t('shippingCalc')
+              : undefined;
   return {
     subtotal: totals.subtotal,
     installationTotal: totals.installationTotal,
@@ -432,6 +439,23 @@ export function useTotalsView(totals: Totals, opts: { showEstimateHint?: boolean
     shippingLabel: r === 'pickup' ? tc('delivery_pickup') : tc('shipping'),
     total: totals.total,
     vat: totals.vat,
+  };
+}
+
+/** A placed order as the same rows (confirmation and tracking). */
+export function useOrderTotals(order: Order): TotalsView {
+  const tc = useDict(common);
+  return {
+    subtotal: order.subtotal,
+    installationTotal: order.installationTotal,
+    discount: order.discount,
+    couponCode: order.coupon?.code,
+    discounts: useDiscountRows(order.discounts),
+    shipping: order.shipping,
+    shippingFree: order.shipping === 0,
+    shippingLabel: order.delivery.method === 'pickup' ? tc('delivery_pickup') : tc('shipping'),
+    total: order.total,
+    vat: order.vat,
   };
 }
 
@@ -482,7 +506,7 @@ export function LineDiscounts({ line, className }: { line: PricedLine; className
       {rows.map(({ a, d }) => (
         <span key={a.discountId} className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
           <TicketPercent className="h-3 w-3 shrink-0" />
-          {label({ id: d!.id, title: d!.title })} · −{money(a.amount, lang)}
+          {label({ id: d!.id, code: d!.code })} · −{money(a.amount, lang)}
         </span>
       ))}
     </div>
@@ -513,7 +537,7 @@ export function CompactLine({ line }: { line: PricedLine }) {
           <span className="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{money(line.lineTotal, lang)}</span>
         </div>
         {(line.optionsLabel || isPack) && (
-          <p className="mt-0.5 truncate text-[12px] text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : line.optionsLabel}</p>
+          <p className="mt-0.5 text-[12px] text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : line.optionsLabel}</p>
         )}
         {line.installationTotal > 0 && (
           <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-brand-700">

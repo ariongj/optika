@@ -1391,7 +1391,7 @@ function mvp_price_cart(array $cart, array $products, array $settings, array $op
         elseif (mvp_num($fee) > 0 && $shipping == 0.0) {
             foreach ($res['applied'] as $a) {
                 if (($a['kind'] ?? null) === 'shipping') {
-                    $freeShippingReason = 'threshold';
+                    $freeShippingReason = ($a['code'] ?? '') !== '' ? 'code' : 'threshold';
                     break;
                 }
             }

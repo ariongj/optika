@@ -33,7 +33,7 @@ const STATIC_PAGES: StaticPage[] = [
   { to: '/provo-virtualisht', icon: ScanFace, title: T('Virtuelna proba', 'Provo virtualisht', 'Virtual try-on'), sub: T('Kamera, fotografija ili 3D', 'Kamera, foto ose 3D', 'Camera, photo or 3D'), keys: 'provo virtual virtuelno try on kamera camera foto selfie 3d' },
   { to: '/matja-pd', icon: Ruler, title: T('Merenje PD kamerom', 'Matja e PD-së me kamerë', 'Measure your PD'), sub: T('Razmak zenica za nekoliko sekundi', 'Distanca pupilare për pak sekonda', 'Your pupillary distance in a few seconds'), keys: 'pd matja mat mas distanca pupilare bebeza razmak zenica merenje pupillary distance measure kamera camera' },
   { to: '/gjurmo-porosine', icon: PackageSearch, title: T('Pratite porudžbinu', 'Gjurmo porosinë', 'Track your order'), sub: T('Status porudžbine', 'Statusi i porosisë', 'Order status'), keys: 'gjurmo porosi porosine status order track narudzba porudzbina dergesa delivery dostava' },
-  { to: '/kontakt', icon: MapPin, title: T('Kontakt', 'Kontakt', 'Contact'), sub: T('Mbretëresha Teutë 182, Mitrovica', 'Mbretëresha Teutë 182, Mitrovicë', 'Mbretëresha Teutë 182, Mitrovica'), keys: 'kontakt contact adresa address telefon phone whatsapp orari hours mitrovice mitrovica' },
+  { to: '/kontakt', icon: MapPin, title: T('Kontakt', 'Kontakt', 'Contact'), sub: T('', '', ''), keys: 'kontakt contact adresa address telefon phone whatsapp orari hours mitrovice mitrovica' },
   { to: '/rreth-nesh', icon: Users, title: T('O nama', 'Rreth nesh', 'About'), sub: T('30 godina porodične tradicije', '30 vjet traditë familjare', '30 years of family tradition'), keys: 'rreth nesh o nama about histori familje family miftari vision group grupi kompani holding' },
   { to: '/lookbook', icon: Images, title: T('Lookbook', 'Lookbook', 'Lookbook'), sub: T('Kampanje i editorijali', 'Fushata dhe editoriale', 'Campaigns and editorials'), keys: 'lookbook kampanje fushata campaign foto editorial' },
 ];
@@ -49,8 +49,8 @@ export interface SiteHit {
 
 const strip = (s: string) => s.replace(/[*#>[\]()_`-]/g, ' ');
 
-/** Built-in pages, published CMS pages and advice posts that match every word of the query. */
-export function searchSite(query: string, lang: Lang, pages: CmsPage[], posts: Post[]): SiteHit[] {
+/** Built-in pages, published CMS pages and advice posts that match every word of the query. `address` is the line under "Contact". */
+export function searchSite(query: string, lang: Lang, pages: CmsPage[], posts: Post[], address: string): SiteHit[] {
   const terms = fold(query.trim()).split(/\s+/).filter((t) => t.length > 1);
   if (!terms.length) return [];
   const scored: { hit: SiteHit; score: number }[] = [];
@@ -67,10 +67,11 @@ export function searchSite(query: string, lang: Lang, pages: CmsPage[], posts: P
   };
   for (const p of STATIC_PAGES) {
     const title = lt(p.title, lang);
+    const sub = p.to === '/kontakt' ? address : lt(p.sub, lang);
     consider(
-      { key: p.to, to: p.to, icon: p.icon, title, sub: lt(p.sub, lang), kind: 'page' },
+      { key: p.to, to: p.to, icon: p.icon, title, sub, kind: 'page' },
       title,
-      `${p.title.me} ${p.title.sq} ${p.title.en} ${p.sub.sq} ${p.sub.en} ${p.keys}`,
+      `${p.title.me} ${p.title.sq} ${p.title.en} ${sub} ${p.sub.sq} ${p.sub.en} ${p.keys}`,
     );
   }
   for (const pg of pages.filter((x) => x.published)) {

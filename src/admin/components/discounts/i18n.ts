@@ -110,7 +110,7 @@ export const dd = defineDict({
     internalTitle: 'Interni naziv',
     internalHint: 'Vidi ga samo osoblje.',
     publicTitle: 'Naziv za kupce',
-    publicHint: 'Prikazuje se u korpi i na naplati.',
+    publicHint: 'Prikazuje se u korpi i na naplati. Ako je prazan, kupac vidi kod ili reč „Popust“.',
 
     sec_value: 'Vrednost',
     vt_percent: 'Procenat',
@@ -455,7 +455,7 @@ export const dd = defineDict({
     internalTitle: 'Emri i brendshëm',
     internalHint: 'E sheh vetëm stafi.',
     publicTitle: 'Titulli publik',
-    publicHint: 'Shfaqet në shportë dhe në checkout.',
+    publicHint: 'Shfaqet në shportë dhe në checkout. Po mbeti bosh, klienti sheh kodin ose fjalën „Zbritje“.',
 
     sec_value: 'Vlera',
     vt_percent: 'Përqindje',
@@ -800,7 +800,7 @@ export const dd = defineDict({
     internalTitle: 'Internal name',
     internalHint: 'Only staff see it.',
     publicTitle: 'Public title',
-    publicHint: 'Shown in the cart and at checkout.',
+    publicHint: 'Shown in the cart and at checkout. If left empty, customers see the code or the word “Discount”.',
 
     sec_value: 'Value',
     vt_percent: 'Percentage',

@@ -164,6 +164,7 @@ function Root() {
   setFallbackLang(useDb((s) => (s.settings as { ext?: { langFallback?: Lang } }).ext?.langFallback));
   const { pathname } = useLocation();
   const admin = pathname === '/admin' || pathname.startsWith('/admin/');
+  const bagOpen = useUi((s) => s.cartOpen);
   // Neutral CMS theme under /admin (PDF p.07); the storefront (and the builder's preview iframe) keeps the Miftari Vision gold.
   useLayoutEffect(() => setAdminTheme(admin), [admin]);
   // the static first screen and its styles are gone with the first commit (unlayered, the rules would beat the sheet's base styles)
@@ -187,7 +188,8 @@ function Root() {
       <Suspense fallback={<Loader />}>
         <Outlet />
       </Suspense>
-      <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      {/* while the bag is open its buttons are at the bottom right: messages move to the top (on a phone below the bag's close button) */}
+      <Toaster position={bagOpen ? 'top-center' : 'bottom-right'} mobileOffset={bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </>
   );
 }

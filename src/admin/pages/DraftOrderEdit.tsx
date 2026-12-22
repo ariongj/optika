@@ -18,6 +18,7 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
 import { allCities, defaultOptions, zoneForCity } from '@/lib/pricing';
+import { addressLine, pickupLocations, pickupSnapshot, withStoreAddress } from '@/lib/locations';
 import { normalizeCode } from '@/lib/discounts';
 import { fold } from '@/lib/search';
 import { dateTime, money, num, perUnit } from '@/lib/format';
@@ -884,6 +885,7 @@ function DeliveryCard({ draft, patch, patchCustomer, readOnly, problems, t }: { 
   const lang = useLang('admin');
   const settings = useDb((s) => s.settings);
   const cities = useMemo(() => allCities(settings), [settings]);
+  const pickups = pickupLocations(settings);
   const zone = zoneForCity(settings, draft.customer.city);
   const err = (p: Problem) => (problems.includes(p) ? t('required') : undefined);
   const city = draft.customer.city ?? '';
@@ -906,7 +908,17 @@ function DeliveryCard({ draft, patch, patchCustomer, readOnly, problems, t }: { 
           ))}
         </div>
         {draft.delivery === 'pickup' ? (
-          <p className="text-[13px] text-ink-soft">{t('pickupAt', { addr: settings.pickupAddress })}</p>
+          pickups.length > 1 ? (
+            <SelectInput label={tc('delivery_pickup')} value={pickupSnapshot(settings, draft.pickupId)?.id} onChange={(e) => patch({ pickupId: e.target.value })} disabled={readOnly}>
+              {pickups.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name} — {addressLine(x)}
+                </option>
+              ))}
+            </SelectInput>
+          ) : (
+            <p className="text-[13px] text-ink-soft">{t('pickupAt', { addr: withStoreAddress(settings).pickupAddress })}</p>
+          )
         ) : (
           <>
             <SelectInput label={t('city')} value={cities.includes(city) ? city : ''} onChange={(e) => patchCustomer({ city: e.target.value })} disabled={readOnly} hint={zone ? t('zone', { zone: zone.name, fee: money(zone.fee, lang), days: zone.days }) : undefined}>

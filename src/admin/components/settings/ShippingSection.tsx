@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 import { ArrowUpRight, BadgePercent, MapPin, Plus, Receipt, Store, Trash2, TriangleAlert, Truck } from 'lucide-react';
 import { adm } from '@/admin/i18n';
 import { Button } from '@/components/ui/Button';
-import { Select } from '@/components/ui/Field';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { money } from '@/lib/format';
+import { addressLine, pickupLocations } from '@/lib/locations';
 import { activeShippingRule } from '@/lib/pricing';
 import type { ShippingZone } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
@@ -26,8 +26,7 @@ const D = defineDict({
     freeOff: 'Nema aktivnog pravila',
     openRule: 'Otvori pravilo',
     pickup: 'Preuzimanje u optici',
-    pickup_h: 'Lokacije sa preuzimanjem nude se na checkout-u bez troškova dostave.',
-    pickupAddr: 'Adresa za preuzimanje na checkout-u',
+    pickup_h: 'Sve lokacije sa preuzimanjem nude se na checkout-u, bez troškova dostave. Izabrana lokacija ostaje zapisana uz narudžbu.',
     pickupNone: 'Nijedna lokacija nema uključeno preuzimanje.',
     locations: 'Lokacije',
     local: 'Lokalna dostava',
@@ -45,8 +44,7 @@ const D = defineDict({
     freeOff: 'Nuk ka rregull aktiv',
     openRule: 'Hap rregullin',
     pickup: 'Marrje në optikë',
-    pickup_h: 'Lokacionet me marrje ofrohen në checkout pa kosto dërgese.',
-    pickupAddr: 'Adresa e marrjes në checkout',
+    pickup_h: 'Të gjitha lokacionet me marrje ofrohen në checkout, pa kosto dërgese. Lokacioni i zgjedhur ruhet me porosinë.',
     pickupNone: 'Asnjë lokacion nuk ka marrje të aktivizuar.',
     locations: 'Lokacionet',
     local: 'Dorëzim lokal',
@@ -64,8 +62,7 @@ const D = defineDict({
     freeOff: 'No active rule',
     openRule: 'Open rule',
     pickup: 'Pickup in store',
-    pickup_h: 'Pickup locations are offered at checkout with no shipping fee.',
-    pickupAddr: 'Pickup address at checkout',
+    pickup_h: 'Every location with pickup is offered at checkout, with no shipping fee. The chosen one is kept with the order.',
     pickupNone: 'No location has pickup enabled.',
     locations: 'Locations',
     local: 'Local delivery',
@@ -91,8 +88,7 @@ export function ShippingSection({ s, set, setExt, errors }: SecProps) {
   const [focusId, setFocusId] = useState<string | null>(null);
 
   const rule = useMemo(() => activeShippingRule(discounts), [discounts]);
-  const pickups = s.locations.filter((l) => l.pickup);
-  const addr = (l: { address: string; city: string }) => `${l.address}, ${l.city}`;
+  const pickups = pickupLocations(s);
   const local = s.ext.localDelivery;
 
   const patchZone = (id: string, patch: Partial<ShippingZone>) => set('shippingZones', zones.map((z) => (z.id === id ? { ...z, ...patch } : z)));
@@ -201,28 +197,15 @@ export function ShippingSection({ s, set, setExt, errors }: SecProps) {
           {pickups.length === 0 ? (
             <Note>{t('pickupNone')}</Note>
           ) : (
-            <>
-              <ul className="mb-4 flex flex-wrap gap-2">
-                {pickups.map((l) => (
-                  <li key={l.id} className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-[13px]">
-                    <Store className="h-3.5 w-3.5 text-muted" />
-                    <span className="font-semibold text-ink">{l.name}</span>
-                    <span className="text-muted">{l.city}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="max-w-lg">
-                <div className="mb-2 text-[12.5px] font-medium text-muted">{t('pickupAddr')}</div>
-                <Select aria-label={t('pickupAddr')} value={s.pickupAddress} onChange={(e) => set('pickupAddress', e.target.value)} className="h-10! rounded-lg! text-[14px]!">
-                  {!pickups.some((l) => addr(l) === s.pickupAddress) && <option value={s.pickupAddress}>{s.pickupAddress}</option>}
-                  {pickups.map((l) => (
-                    <option key={l.id} value={addr(l)}>
-                      {l.name} — {addr(l)}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </>
+            <ul className="flex flex-wrap gap-2">
+              {pickups.map((l) => (
+                <li key={l.id} className="inline-flex flex-wrap items-center gap-x-2 rounded-lg border border-line px-3 py-2 text-[13px]">
+                  <Store className="h-3.5 w-3.5 text-muted" />
+                  <span className="font-semibold text-ink">{l.name}</span>
+                  <span className="text-muted">{addressLine(l)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </Block>
 

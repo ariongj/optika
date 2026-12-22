@@ -12,9 +12,11 @@ import { common } from '@/i18n/common';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
-import { useActiveProducts, useCart, useSettings } from '@/store/hooks';
+import { useActiveProducts, useCart, usePayMethods, useSettings } from '@/store/hooks';
 import { allCities, localDeliveryFor, priceCart, zoneForCity } from '@/lib/pricing';
-import { EMAIL_RE, money } from '@/lib/format';
+import { EMAIL_RE, daysText, money } from '@/lib/format';
+import { usedDiscountIds } from '@/lib/discounts';
+import { addressLine, pickupLocations } from '@/lib/locations';
 import type { Customer, DeliveryMethod, Lang, PaymentMethod } from '@/lib/types';
 import { cn, scrollMotion } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -24,7 +26,6 @@ import { RX_CHOICES, ck, rxNoteLine, type RxChoice } from '@/site/components/che
 import { cartNeedsRx } from '@/site/components/product/optical';
 import { openBooking } from '@/site/components/utility/Booking';
 import { notifyOrder } from '@/lib/leads';
-import { CARD_PAYMENTS } from '@/lib/launch';
 import { BACKEND } from '@/lib/backend/api';
 import { orderError, refreshShop, sendOrder, type OrderField } from '@/lib/backend/visitor';
 
@@ -47,7 +48,7 @@ const T = defineDict({
     phone: 'Telefon',
     phoneHint: 'Zovemo vas radi potvrde narudžbe i recepta.',
     email: 'E-mail',
-    emailHint: 'Ovde stiže potvrda narudžbe.',
+    emailHint: 'Uz ovu adresu možete pratiti narudžbu na sajtu.',
     emailPh: 'ime@primer.com',
     city: 'Grad',
     chooseCity: 'Izaberite grad',
@@ -69,13 +70,14 @@ const T = defineDict({
     err_pib: 'NUI ima 9 cifara',
     err_terms: 'Potrebno je prihvatiti uslove',
     fixErrors: 'Proverite označena polja',
-    deliveryDays: 'Isporuka za {days} radna dana',
+    deliveryDays: 'Isporuka za {days}',
     deliveryChooseCity: 'Izaberite grad za tačnu cenu i rok isporuke',
     freeThreshold: 'Besplatno za narudžbe preko {amount}',
     freeInstallation: 'Besplatna dostava uz Nega+',
+    freeCode: 'Besplatno uz kod {code}',
     pickupNote: 'Pri preuzimanju okvir besplatno prilagođavamo vašem licu.',
     labNote: 'Dioptrijska sočiva su gotova za 2–7 radnih dana nakon potvrde recepta; rok dostave računa se od tada.',
-    codDesc: 'Plaćate kuriru ili u optici — gotovinom ili karticom.',
+    codDesc: 'Plaćate kuriru pri isporuci ili u optici pri preuzimanju.',
     bankDesc: 'Podatke za uplatu ({bank}, broj računa i poziv na broj) dobijate uz potvrdu narudžbe.',
     cardDesc: 'Visa, Mastercard ili Maestro — na zaštićenoj stranici banke.',
     cardPanelTitle: 'Podatke o kartici unosite samo kod banke',
@@ -111,7 +113,7 @@ const T = defineDict({
     phone: 'Telefoni',
     phoneHint: 'Ju telefonojmë për konfirmimin e porosisë dhe të recetës.',
     email: 'E-mail',
-    emailHint: 'Këtu vjen konfirmimi i porosisë.',
+    emailHint: 'Me këtë adresë mund ta gjurmoni porosinë në faqe.',
     emailPh: 'emri@shembull.com',
     city: 'Qyteti',
     chooseCity: 'Zgjidhni qytetin',
@@ -133,13 +135,14 @@ const T = defineDict({
     err_pib: 'NUI ka 9 shifra',
     err_terms: 'Duhet të pranoni kushtet',
     fixErrors: 'Kontrolloni fushat e shënuara',
-    deliveryDays: 'Dorëzim për {days} ditë pune',
+    deliveryDays: 'Dorëzim për {days}',
     deliveryChooseCity: 'Zgjidhni qytetin për çmimin dhe afatin e saktë',
     freeThreshold: 'Falas për porosi mbi {amount}',
     freeInstallation: 'Transport falas me Kujdes+',
+    freeCode: 'Falas me kodin {code}',
     pickupNote: 'Gjatë marrjes e përshtatim kornizën në fytyrën tuaj — pa pagesë.',
     labNote: 'Lentet me dioptri janë gati për 2–7 ditë pune pas konfirmimit të recetës; afati i dërgesës llogaritet prej atëherë.',
-    codDesc: 'Paguani korrierit ose në optikë — me para në dorë ose me kartelë.',
+    codDesc: 'Paguani korrierit në dorëzim ose në optikë kur ta merrni porosinë.',
     bankDesc: 'Të dhënat për pagesë ({bank}, llogaria dhe referenca) i merrni me konfirmimin e porosisë.',
     cardDesc: 'Visa, Mastercard ose Maestro — në faqen e mbrojtur të bankës.',
     cardPanelTitle: 'Të dhënat e kartelës i shkruani vetëm te banka',
@@ -175,7 +178,7 @@ const T = defineDict({
     phone: 'Phone',
     phoneHint: 'We’ll call you to confirm the order and your prescription.',
     email: 'E-mail',
-    emailHint: 'Your order confirmation goes here.',
+    emailHint: 'You can use this address to track your order on the site.',
     emailPh: 'name@example.com',
     city: 'City',
     chooseCity: 'Choose a city',
@@ -197,13 +200,14 @@ const T = defineDict({
     err_pib: 'The NUI has 9 digits',
     err_terms: 'Please accept the terms',
     fixErrors: 'Please check the highlighted fields',
-    deliveryDays: 'Delivered in {days} working days',
+    deliveryDays: 'Delivered in {days}',
     deliveryChooseCity: 'Choose a city for the exact price and delivery time',
     freeThreshold: 'Free on orders over {amount}',
     freeInstallation: 'Free delivery with Care+',
+    freeCode: 'Free with code {code}',
     pickupNote: 'When you collect, we fit the frame to your face — free of charge.',
     labNote: 'Prescription lenses are ready 2–7 working days after we confirm your prescription; delivery time counts from then.',
-    codDesc: 'Pay the courier or at the store — cash or card.',
+    codDesc: 'Pay the courier on delivery, or at the store when you collect.',
     bankDesc: 'Bank details ({bank}, account number and reference) come with your order confirmation.',
     cardDesc: 'Visa, Mastercard or Maestro — on the bank’s secure page.',
     cardPanelTitle: 'Card details are entered only at the bank',
@@ -255,6 +259,7 @@ const DRAFT_KEY = 'optika-checkout-draft';
 interface Draft {
   form: FormState;
   delivery: DeliveryMethod;
+  pickupId?: string;
   payment: PaymentMethod;
   rx: RxChoice;
 }
@@ -339,18 +344,17 @@ export default function Checkout() {
   usePageTitle(t('pageTitle'));
 
   const cities = useMemo(() => allCities(settings), [settings]);
-  const methods = useMemo(() => {
-    // the shop's server takes cash on delivery and bank transfer only: no card option in the server-backed build
-    const m = (['cod', 'bank', 'card'] as const).filter((k) => settings.payments[k] && (k !== 'card' || (CARD_PAYMENTS && !BACKEND)));
-    return m.length ? m : (['cod'] as PaymentMethod[]);
-  }, [settings.payments]);
+  const methods = usePayMethods();
   const needsRx = useMemo(() => cartNeedsRx(cart, products), [cart, products]);
 
   const [draft] = useState(loadDraft);
   const [form, setForm] = useState<FormState>(() => ({ ...EMPTY, ...draft.form }));
   const [delivery, setDelivery] = useState<DeliveryMethod>(draft.delivery ?? 'delivery');
   // pickup only while a location offers it (Settings → Locations)
-  const pickupOn = (settings.locations ?? []).some((x) => x.pickup);
+  const pickups = useMemo(() => pickupLocations(settings), [settings]);
+  const pickupOn = pickups.length > 0;
+  const [pickupChoice, setPickupChoice] = useState(draft.pickupId);
+  const pickupId = (pickups.find((x) => x.id === pickupChoice) ?? pickups[0])?.id;
   useEffect(() => {
     if (!pickupOn && delivery === 'pickup') setDelivery('delivery');
   }, [pickupOn, delivery]);
@@ -379,8 +383,8 @@ export default function Checkout() {
 
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   useEffect(() => {
-    if (!placed.current) saveDraft({ form, delivery, payment, rx });
-  }, [form, delivery, payment, rx]);
+    if (!placed.current) saveDraft({ form, delivery, pickupId, payment, rx });
+  }, [form, delivery, pickupId, payment, rx]);
   // keep the chosen method valid if the CMS switches one off
   useEffect(() => {
     if (!methods.includes(payment)) setPayment(methods[0]);
@@ -444,7 +448,7 @@ export default function Checkout() {
       void sendToServer(customer);
       return;
     }
-    const order = placeOrder({ customer, items: cart, delivery, payment, codes, lang });
+    const order = placeOrder({ customer, items: cart, delivery, pickupId, payment, codes, lang });
     notifyOrder(order); // e-mail to the shop (no-op until a form key is configured)
     placed.current = true;
     saveDraft(null);
@@ -461,7 +465,7 @@ export default function Checkout() {
     try {
       // the opt-in wording the shopper ticked is kept with the consent record
       const consentText = customer.marketing ? `${t('newsOptIn')} — ${t('newsOptInDesc')}` : '';
-      const order = await sendOrder({ customer, items: cart, delivery, payment, codes, lang }, shown, consentText);
+      const order = await sendOrder({ customer, items: cart, delivery, pickupId, payment, codes, lang }, shown, consentText);
       placed.current = true;
       saveDraft(null);
       clearCart();
@@ -531,6 +535,19 @@ export default function Checkout() {
       toast.error(t('fixErrors'));
       return;
     }
+    // a code meant once per customer: the shop's server checks this itself (discount_used), the demo does it here
+    if (!BACKEND) {
+      const { orders, discounts } = useDb.getState();
+      const before = usedDiscountIds(orders, form);
+      const used = totals.applied.find((a) => before.includes(a.id) && discounts.some((d) => d.id === a.id && d.method === 'code' && d.oncePerCustomer));
+      if (used) {
+        const text = tk('srv_discountUsed', { code: used.code ?? '' });
+        setRefusal({ text, review: false });
+        toast.error(text);
+        return;
+      }
+      setRefusal(null);
+    }
     setBusy(true);
     if (BACKEND) {
       sending.current = true;
@@ -568,13 +585,15 @@ export default function Checkout() {
   const homeDesc = [
     homeFree === 'installation' && homeTotals.freeShippingRemaining > 0
       ? t('freeInstallation')
-      : homeFree
-        ? // no figure when the rule has none (always free, or by number of items): the price beside it already says "free"
-          homeTotals.freeShippingThreshold
-          ? t('freeThreshold', { amount: money(homeTotals.freeShippingThreshold, lang, { decimals: false }) })
-          : null
-        : null,
-    zone ? t('deliveryDays', { days: zone.days }) : !homeFree ? t('deliveryChooseCity') : null,
+      : homeFree === 'code'
+        ? t('freeCode', { code: homeTotals.applied.find((a) => a.kind === 'shipping')?.code ?? '' })
+        : homeFree
+          ? // no figure when the rule has none (always free, or by number of items): the price beside it already says "free"
+            homeTotals.freeShippingThreshold
+            ? t('freeThreshold', { amount: money(homeTotals.freeShippingThreshold, lang, { decimals: false }) })
+            : null
+          : null,
+    zone ? t('deliveryDays', { days: daysText(zone.days, lang, true) }) : !homeFree ? t('deliveryChooseCity') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -821,16 +840,21 @@ export default function Checkout() {
                     description={homeDesc}
                     aside={homeAside}
                   />
-                  {pickupOn && (
+                  {pickups.map((x) => (
                     <RadioCard
-                      checked={delivery === 'pickup'}
-                      onSelect={() => setDelivery('pickup')}
+                      key={x.id}
+                      checked={delivery === 'pickup' && pickupId === x.id}
+                      onSelect={() => {
+                        setDelivery('pickup');
+                        setPickupChoice(x.id);
+                      }}
                       icon={<Store className="h-5 w-5" />}
                       title={tc('delivery_pickup')}
-                      description={`${settings.pickupAddress} · ${l(settings.hours)}`}
+                      // the opening hours in the settings are the store's own (the default location)
+                      description={[addressLine(x), pickups.length > 1 ? x.name : '', x.isDefault ? l(settings.hours) : ''].filter(Boolean).join(' · ')}
                       aside={<span className="text-emerald-700">{tk('free')}</span>}
                     />
-                  )}
+                  ))}
                 </div>
                 <AnimatePresence initial={false}>
                   {(delivery === 'pickup' || needsRx) && (

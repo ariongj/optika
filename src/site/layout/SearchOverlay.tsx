@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
-import { useActiveProducts, useCategories } from '@/store/hooks';
+import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
+import { addressLine } from '@/lib/locations';
 import { searchProducts } from '@/lib/search';
 import { EYEWEAR_SEARCHES } from '@/site/components/shop/searches';
 import { SiteHits, searchSite } from '@/site/components/search/siteSearch';
@@ -43,7 +44,8 @@ export function SearchOverlay() {
   const pages = useDb((s) => s.pages);
   const posts = useDb((s) => s.posts);
   const results = useMemo(() => searchProducts(products, cats, q, lang), [products, cats, q, lang]);
-  const siteHits = useMemo(() => searchSite(q, lang, pages, posts).slice(0, 4), [q, lang, pages, posts]);
+  const address = addressLine(useSettings());
+  const siteHits = useMemo(() => searchSite(q, lang, pages, posts, address).slice(0, 4), [q, lang, pages, posts, address]);
   const popular = useMemo(() => EYEWEAR_SEARCHES[lang].filter((term) => searchProducts(products, cats, term, lang).length > 0), [products, cats, lang]);
   const close = () => setOpen(false);
   const submit = () => {
