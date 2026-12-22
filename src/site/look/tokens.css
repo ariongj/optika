@@ -1,0 +1,52 @@
+/* The new look of the shop: one place for grounds, ink, gold, sizes and movement (tools/e2e/walk/look/plan.md, section 3).
+   Loaded with the storefront only; the CMS never sees it. */
+:root {
+  --lk-white: #ffffff;
+  --lk-soft: #fafafa;
+  --lk-paper: #f2f2f2;
+  --lk-grey: #e9e9e9;
+  --lk-black: #0d0d0d;
+  --lk-night: #111111;
+
+  --lk-ink: #0d0d0d;
+  --lk-text: #2b2b2b;
+  --lk-quiet: #595959;
+  --lk-on-dark: rgb(255 255 255 / 0.92);
+  --lk-quiet-dark: rgb(255 255 255 / 0.78);
+
+  --lk-gold: #d4af37;
+  --lk-gold-deep: #a67c00;
+  --lk-gold-text: #8a6700;
+  --lk-line: rgb(13 13 13 / 0.16);
+  --lk-line-dark: rgb(255 255 255 / 0.2);
+  --lk-error: #b3261e;
+
+  --lk-gutter: 16px;
+  --lk-section: 56px;
+  --lk-body: 17px;
+  --lk-small: 15px;
+  --lk-h2: clamp(34px, 9.4vw, 40px);
+  --lk-h3: clamp(22px, 6vw, 28px);
+  --lk-btn: 56px;
+  --lk-field: 60px;
+  --lk-dock: 64px;
+
+  --lk-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lk-fast: 200ms;
+  --lk-open: 450ms;
+  --lk-clear: 900ms;
+}
+@media (min-width: 768px) {
+  :root { --lk-gutter: 32px; --lk-section: 88px; }
+}
+@media (min-width: 1024px) {
+  :root {
+    --lk-gutter: 48px;
+    --lk-section: 120px;
+    --lk-body: 18px;
+    --lk-small: 16px;
+    --lk-h2: clamp(64px, 5.6vw, 88px);
+    --lk-h3: clamp(30px, 2.9vw, 44px);
+    --lk-btn: 52px;
+  }
+}
