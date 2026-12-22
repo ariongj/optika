@@ -16,6 +16,7 @@ import { ProductCard } from '@/site/components/ProductCard';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { BOOK_ID, CtaLink } from '@/site/components/utility/Booking';
 import { pluralOne } from '@/site/components/utility/shared';
+import { FaqAnswer, useExamPrice } from '@/site/components/booking/price';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
@@ -51,7 +52,6 @@ const H = defineDict({
     helpTitle: 'Niste pronašli odgovor?',
     helpText: 'Pozovite nas ili pošaljite poruku — odgovaramo istog dana.',
     follow: 'Zapratite nas',
-    benefit1: 'Pregled 15 € — besplatan uz kupovinu okvira',
     benefit2: 'Merenje PD-a i prilagođavanje besplatno',
     benefit3: 'Sočiva iz naše laboratorije za 2–7 radnih dana',
     learnMore: 'Sve usluge',
@@ -80,7 +80,6 @@ const H = defineDict({
     helpTitle: 'Nuk e gjetët përgjigjen?',
     helpText: 'Na telefononi ose na shkruani — përgjigjemi të njëjtën ditë.',
     follow: 'Na ndiqni',
-    benefit1: 'Kontrolli 15 € — falas me blerjen e kornizës',
     benefit2: 'Matja e PD-së dhe përshtatja falas',
     benefit3: 'Lente nga laboratori ynë për 2–7 ditë pune',
     learnMore: 'Të gjitha shërbimet',
@@ -109,7 +108,6 @@ const H = defineDict({
     helpTitle: 'Didn’t find your answer?',
     helpText: 'Call us or send a message — we reply the same day.',
     follow: 'Follow us',
-    benefit1: 'Eye exam €15 — free with a frame purchase',
     benefit2: 'Free PD measurement and fitting',
     benefit3: 'Lenses from our own lab in 2–7 working days',
     learnMore: 'All services',
@@ -635,7 +633,7 @@ export function FaqSection({ data }: { data: DataOf<'faq'> }) {
           </div>
         </Reveal>
         <Reveal delay={120}>
-          <Accordion items={data.items.map((it) => ({ title: l(it.q), content: l(it.a) }))} />
+          <Accordion items={data.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
         </Reveal>
       </div>
     </section>
@@ -685,6 +683,7 @@ export function InstagramSection({ data }: { data: DataOf<'instagram'> }) {
 export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const l = useL();
   const h = useDict(H);
+  const exam = useExamPrice();
   return (
     <section id={BOOK_ID} className="scroll-mt-28 pb-8">
       <div className="container-x">
@@ -700,7 +699,7 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{l(data.text)}</p>
                 <ul className="mt-6 space-y-2.5">
-                  {[h('benefit1'), h('benefit2'), h('benefit3')].map((b) => (
+                  {[exam('line'), h('benefit2'), h('benefit3')].map((b) => (
                     <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white">
                       <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-brand-400">
                         <Check className="h-3.5 w-3.5" />

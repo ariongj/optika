@@ -146,7 +146,7 @@ export function entriesOf(m: Pick<ModelX, 'source' | 'entries'>, db: Pick<Db, 'p
       return { count: items.length, items };
     }
     case 'settings.locations': {
-      const items = db.settings.locations.map((x) => ({ id: x.id, title: same(x.name), sub: same(`${x.address}, ${x.city}`) }));
+      const items = db.settings.locations.map((x) => ({ id: x.id, title: same(x.name), sub: same([x.address, x.city].filter(Boolean).join(', ')) }));
       return { count: items.length, items };
     }
     default:

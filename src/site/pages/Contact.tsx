@@ -9,6 +9,7 @@ import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { MapCard } from '@/site/components/content/MapCard';
 import { openBooking } from '@/site/components/utility/Booking';
+import { FaqAnswer } from '@/site/components/booking/price';
 import { telHref } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL } from '@/i18n';
@@ -285,7 +286,7 @@ export default function Contact() {
               </div>
             </Reveal>
             <Reveal delay={120}>
-              <Accordion items={faq.data.items.map((it) => ({ title: l(it.q), content: l(it.a) }))} />
+              <Accordion items={faq.data.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
             </Reveal>
           </div>
         </section>

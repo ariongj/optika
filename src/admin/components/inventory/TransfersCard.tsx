@@ -52,7 +52,7 @@ export function TransfersCard() {
                   <span className="font-semibold text-ink">{x.name}</span>
                   {x.isDefault && <span className="ml-1.5 text-[11.5px] text-muted">({t('defaultLoc')})</span>}
                   <span className="block text-[12px] text-muted">
-                    {x.address}, {x.city}
+                    {[x.address, x.city].filter(Boolean).join(', ')}
                     {x.pickup && ` · ${t('tr_pickup')}`}
                   </span>
                 </span>

@@ -993,7 +993,7 @@ export function TryOnStudio() {
     if (!c) return;
     const blob = await canvasToBlob(c);
     if (!blob || !mounted.current) return;
-    const name = `optika-miftari-${slug(productName)}-${slug(colorLabel) || 'provo'}.png`;
+    const name = `miftari-vision-${slug(productName)}-${slug(colorLabel) || 'provo'}.png`;
     downloadBlob(blob, name);
     const item: Capture = { id: `${Date.now()}`, url: URL.createObjectURL(blob), label: productName, sub: colorLabel, width: c.width, height: c.height };
     const next = [...capturesRef.current, item];
@@ -1005,7 +1005,7 @@ export function TryOnStudio() {
 
   const downloadCapture = async (cap: Capture) => {
     const blob = await fetch(cap.url).then((r) => r.blob());
-    downloadBlob(blob, `optika-miftari-${slug(cap.label)}-${slug(cap.sub) || 'provo'}.png`);
+    downloadBlob(blob, `miftari-vision-${slug(cap.label)}-${slug(cap.sub) || 'provo'}.png`);
   };
 
   const downloadCompare = async () => {
@@ -1033,7 +1033,7 @@ export function TryOnStudio() {
     ctx.drawImage(ia, 0, 0, wa, h);
     ctx.drawImage(ib, wa + gap, 0, wb, h);
     const blob = await canvasToBlob(c);
-    if (blob) downloadBlob(blob, `optika-miftari-krahasim-${slug(a.label)}-${slug(b.label)}.png`);
+    if (blob) downloadBlob(blob, `miftari-vision-krahasim-${slug(a.label)}-${slug(b.label)}.png`);
   };
 
   const removeCapture = (id: string) => {
@@ -1359,14 +1359,14 @@ export function TryOnStudio() {
             <span
               role="status"
               aria-live="polite"
-              className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-full bg-black/50 py-2 pl-2.5 pr-3.5 text-[12.5px] font-semibold text-white ring-1 ring-white/10 backdrop-blur-md"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-[18px] bg-black/50 py-2 pl-2.5 pr-3.5 text-[12.5px] font-semibold text-white ring-1 ring-white/10 backdrop-blur-md"
             >
               {chip.tone === 'busy' ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
               ) : (
                 <span className={cn('h-2 w-2 shrink-0 rounded-full', chip.tone === 'ok' ? 'bg-emerald-400' : chip.tone === 'warn' ? 'bg-amber-300' : 'bg-brand-200')} />
               )}
-              <span className="truncate">
+              <span className="leading-snug sm:truncate">
                 {chip.text}
                 {chip.extra && <span className="hidden font-medium text-white/65 sm:inline"> · {chip.extra}</span>}
               </span>

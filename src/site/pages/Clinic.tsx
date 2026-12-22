@@ -8,12 +8,15 @@ import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { ProcessSteps } from '@/site/components/company/Blocks';
 import { pad2, scrollToId } from '@/site/components/company/data';
+import { resolveService } from '@/site/components/booking/availability';
+import { useServicePrice } from '@/site/components/booking/price';
 import { ContactButtons, FaqSection, GroupFamily, l10nOf } from '@/site/components/group/shared';
 import { CL } from '@/site/components/group/clinicDict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDict, useL, useLang } from '@/i18n';
+import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
+import { useDb } from '@/store/db';
 import { cn } from '@/lib/utils';
 
 /** In-page anchor of the clinic booking form (`/klinika#konsulta`). */
@@ -62,8 +65,9 @@ export default function Clinic() {
   const t = useDict(CL);
   const ts = useDict(site);
   const l = useL();
-  const lang = useLang();
   const settings = useSettings();
+  const price = useServicePrice();
+  const consult = useDb((s) => resolveService('clinic', s.services));
   const [topic, setTopic] = useState<Topic>('consult');
   usePageTitle('Klinika Miftari');
 
@@ -294,14 +298,14 @@ export default function Clinic() {
                     ))}
                   </div>
                 </div>
-                <MeasureForm key={`${topic}-${lang}`} type="measurement" defaultService="clinic" defaultMessage={t(TOPIC_MSG[topic])} className="flex-1 shadow-none ring-0! lg:p-10!" />
+                <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(TOPIC_MSG[topic])} className="flex-1 shadow-none ring-0! lg:p-10!" />
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <FaqSection title={t('faqTitle')} items={FAQ.map((n) => ({ q: t(`q${n}`), a: t(`a${n}`) }))} />
+      <FaqSection title={t('faqTitle')} items={FAQ.map((n) => ({ q: t(`q${n}`), a: n === 3 && consult?.price != null ? t('a3p', { price: price(consult) }) : t(`a${n}`) }))} />
 
       <GroupFamily current="clinic" />
     </>

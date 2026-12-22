@@ -92,12 +92,12 @@ export function ProjectLightbox({
     });
   }, [open, i, n, projects]);
 
-  // Keep the active thumbnail in view
+  // Keep the active thumbnail in view (only the strip moves: on a phone the whole story would jump down to it)
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const el = strip.current?.querySelector<HTMLElement>(`[data-i="${i}"]`);
-    el?.scrollIntoView({ behavior: scrollMotion(), block: 'nearest', inline: 'center' });
+    if (el) strip.current?.scrollTo({ left: el.offsetLeft - (strip.current.clientWidth - el.clientWidth) / 2, behavior: scrollMotion() });
   }, [open, i]);
 
   const touchX = useRef<number | null>(null);
@@ -105,9 +105,9 @@ export function ProjectLightbox({
   const arrow = 'grid h-12 w-12 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white';
 
   return (
-    <Modal open={open && !!p} onClose={onClose} size="full">
+    <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)}>
       {p && (
-        <div className="grid lg:h-[min(84vh,760px)] lg:grid-cols-[1.62fr_1fr]">
+        <div className="grid grid-cols-1 lg:h-[min(84vh,760px)] lg:grid-cols-[1.62fr_1fr]">
           {/* Image */}
           <div
             className="relative aspect-[4/3] overflow-hidden bg-ink lg:aspect-auto lg:h-full"
@@ -194,7 +194,7 @@ export function ProjectLightbox({
                   <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
                   <span className="hidden text-[12px] text-muted lg:inline">{t('keys')}</span>
                 </div>
-                <div ref={strip} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+                <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
                   {projects.map((x, k) => (
                     <button
                       key={x.id}

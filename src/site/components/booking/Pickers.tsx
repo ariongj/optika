@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, CalendarX2, ChevronLeft, ChevronRight, Clock, Eye, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, CalendarX2, ChevronLeft, ChevronRight, Clock, Eye, MapPin, Phone, Tag } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { useDict, useL, useLang } from '@/i18n';
@@ -13,6 +13,7 @@ import { telHref } from '@/site/components/content/posts';
 import { SERVICE_IMAGE, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
 import { bk } from './dict';
 import { Meta, cap } from './parts';
+import { useServicePrice } from './price';
 
 type T = ReturnType<typeof useDict<typeof bk.me>>;
 
@@ -41,6 +42,7 @@ export function ServicePicker({ services, value, onChange, ctx }: { services: Se
   const l = useL();
   const lang = useLang();
   const settings = useSettings();
+  const price = useServicePrice();
   const firsts = useMemo(() => new Map(services.map((s) => [s.id, firstFree(s, ctx)] as const)), [services, ctx]);
   return (
     <fieldset className="min-w-0">
@@ -75,6 +77,7 @@ export function ServicePicker({ services, value, onChange, ctx }: { services: Se
                 {s.description && <span className="mt-1 block text-[12.5px] leading-snug text-muted">{l(s.description)}</span>}
                 <span className="mt-2.5 flex flex-wrap gap-1.5">
                   <Meta icon={<Clock className="h-3 w-3" />}>{t('min', { n: s.durationMin })}</Meta>
+                  <Meta icon={<Tag className="h-3 w-3" />}>{price(s)}</Meta>
                   {loc && <Meta icon={<MapPin className="h-3 w-3" />}>{loc.name}</Meta>}
                 </span>
                 <span className={cn('mt-2 flex items-center gap-1.5 text-[12px] font-semibold', first ? 'text-emerald-700' : 'text-muted')}>

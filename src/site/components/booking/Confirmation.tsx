@@ -29,6 +29,8 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
   const loc = locationOf(service, settings);
   const isMain = !!loc?.isDefault;
   const address = isMain ? `${settings.address}, ${settings.city}` : [loc?.address, loc?.city].filter(Boolean).join(', ');
+  // the exact address is not entered yet: the team gives it when it confirms the appointment
+  const byPhone = !isMain && !!loc && !loc.address;
   const name = booking.customerName.split(/\s+/)[0] || booking.customerName;
   const svc = l(service.name);
   // the shop's date and time (a wall date), also for a visitor in another time zone
@@ -40,14 +42,14 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
 
   const addToCalendar = () =>
     downloadIcs(
-      `optika-miftari-${dayKey(start)}.ics`,
+      `miftari-vision-${dayKey(start)}.ics`,
       buildIcs({
         uid: booking.id,
         start: booking.start,
         durationMin: booking.durationMin,
         title: t('icsTitle', { service: svc }),
         location: [loc?.name ?? settings.companyName, address].filter(Boolean).join(', '),
-        description: `${t('icsDesc', { phone: settings.phone })}\n${address}`,
+        description: `${t('icsDesc', { phone: settings.phone })}\n${byPhone ? t('streetByPhone') : address}`,
         alarm: t('icsAlarm'),
         tentative: booking.status === 'pending',
       }),
@@ -95,6 +97,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                     <span>
                       <span className="font-semibold text-ink-soft">{loc.name}</span> · {address}
+                      {byPhone && <span className="block">{t('streetByPhone')}</span>}
                     </span>
                   </p>
                 )}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2, Send, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/Field';
@@ -9,7 +9,8 @@ import { useDb, type InquiryInput } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { allCities } from '@/lib/pricing';
 import type { Lang } from '@/lib/types';
-import { cn, scrollMotion } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { useFormFocus } from '@/site/components/useFormFocus';
 import { notifyInquiry } from '@/lib/leads';
 import { BACKEND } from '@/lib/backend/api';
 import { formErrorKey, sendInquiry, visitorErrors } from '@/lib/backend/visitor';
@@ -207,7 +208,7 @@ export function PartnerForm({
   // server-backed build: why the application could not be sent (shown above the button until the next attempt)
   const tv = useDict(visitorErrors);
   const [sendError, setSendError] = useState('');
-  const top = useRef<HTMLDivElement>(null);
+  const focus = useFormFocus(errors, sent);
   const set = (k: 'company' | 'name' | 'phone' | 'email' | 'cityXk' | 'cityEu' | 'country' | 'message') => (e: { target: { value: string } }) => setForm((x) => ({ ...x, [k]: e.target.value }));
   const cities = allCities(settings);
 
@@ -272,7 +273,6 @@ export function PartnerForm({
           phone: form.phone.trim(),
           ref: saved.id.replace(/^inq_/, '').slice(0, 6).toUpperCase(),
         });
-        requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: scrollMotion(), block: 'center' }));
       } catch (e1) {
         const key = formErrorKey(e1);
         if (key === 'sv_name') setErrors({ name: ts('f_required') });
@@ -296,7 +296,6 @@ export function PartnerForm({
       phone: form.phone.trim(),
       ref: inq.id.replace(/^inq_/, '').slice(0, 6).toUpperCase(),
     });
-    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: scrollMotion(), block: 'center' }));
   };
 
   const chip = (on: boolean) =>
@@ -304,7 +303,7 @@ export function PartnerForm({
 
   if (sent) {
     return (
-      <div ref={top} className={cn('flex flex-col items-center justify-center rounded-[28px] bg-white p-8 text-center text-ink sm:p-12', className)} role="status">
+      <div ref={focus.card} tabIndex={-1} className={cn('flex flex-col items-center justify-center rounded-[28px] bg-white p-8 text-center text-ink outline-none sm:p-12', className)} role="status">
         <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
           <CheckCircle2 className="h-7 w-7" />
         </span>
@@ -331,7 +330,7 @@ export function PartnerForm({
   }
 
   return (
-    <div ref={top} className={cn('rounded-[28px] bg-white text-ink', className)}>
+    <div className={cn('rounded-[28px] bg-white text-ink', className)}>
       <div className="px-6 pt-7 sm:px-8 sm:pt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="display text-[28px] leading-tight sm:text-[32px]">
@@ -343,7 +342,7 @@ export function PartnerForm({
         </div>
         <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t('text')}</p>
       </div>
-      <form onSubmit={submit} noValidate className="p-6 sm:p-8">
+      <form ref={focus.form} onSubmit={submit} noValidate className="p-6 sm:p-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t('company')} required value={form.company} onChange={set('company')} error={errors.company} placeholder={t('companyPh')} autoComplete="organization" />
           <Input label={t('contact')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
@@ -394,7 +393,7 @@ export function PartnerForm({
             </div>
           </div>
           <Textarea label={ts('f_message')} rows={3} value={form.message} onChange={set('message')} placeholder={t('messagePh')} wrapClassName="sm:col-span-2" />
-          <div className="sm:col-span-2">
+          <div className="outline-none sm:col-span-2" tabIndex={-1} data-invalid={errors.consent ? '' : undefined}>
             <Checkbox checked={form.consent} onChange={(v) => setForm((x) => ({ ...x, consent: v }))} label={t('consent')} />
             {errors.consent && <p className="mt-1.5 pl-8 text-xs font-medium text-red-600">{errors.consent}</p>}
           </div>

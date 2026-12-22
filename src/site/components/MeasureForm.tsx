@@ -12,6 +12,7 @@ import type { InquiryType, Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { dayKey, longDate, timeRange } from '@/admin/components/appointments/dates';
 import { EMAIL_RE } from '@/lib/format';
+import { useFormFocus } from '@/site/components/useFormFocus';
 import { readRules, webSlot } from '@/admin/components/appointments/rules';
 import { BACKEND } from '@/lib/backend/api';
 import { loadPublic } from '@/lib/backend/data';
@@ -28,6 +29,7 @@ const F = defineDict({
     sv_repair: 'Popravka i podešavanje',
     sv_clinic: 'Konsultacija u Klinici Miftari',
     sv_other: 'Drugo',
+    datePast: 'Izaberite dan od danas pa nadalje',
     rx: 'Imate li recept?',
     rx_yes: 'Imam recept',
     rx_no: 'Još nemam recept',
@@ -49,6 +51,7 @@ const F = defineDict({
     sv_repair: 'Riparim & rregullim',
     sv_clinic: 'Konsultë në Klinikën Miftari',
     sv_other: 'Tjetër',
+    datePast: 'Zgjidhni një ditë nga sot e tutje',
     rx: 'Keni recetë?',
     rx_yes: 'Kam recetë',
     rx_no: 'Nuk kam ende recetë',
@@ -70,6 +73,7 @@ const F = defineDict({
     sv_repair: 'Repair & adjustment',
     sv_clinic: 'Klinika Miftari consultation',
     sv_other: 'Other',
+    datePast: 'Choose a day from today on',
     rx: 'Do you have a prescription?',
     rx_yes: 'I have a prescription',
     rx_no: 'I don’t have one yet',
@@ -117,18 +121,22 @@ export function MeasureForm({
   b2b = false,
   tags,
   className,
+  onService,
   onDone,
 }: {
   type?: InquiryType;
   productId?: string;
   /** A service key ("exam", "clinic"…) or free text */
   defaultService?: string;
+  /** Suggested message; when it changes (another topic, another model) it replaces the old one, never the visitor's own words */
   defaultMessage?: string;
   /** Optical Lab partner request: shows the company field and a lab-order placeholder */
   b2b?: boolean;
   /** Inbox tags for the CMS (e.g. ["smart-glasses"]) */
   tags?: string[];
   className?: string;
+  /** The visitor chose another service ('' = none) */
+  onService?: (service: string) => void;
   onDone?: () => void;
 }) {
   const t = useDict(site);
@@ -141,6 +149,16 @@ export function MeasureForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<{ name: string; phone: string; slot?: { start: string; durationMin: number } } | null>(null);
   const [busy, setBusy] = useState(false);
+  const focus = useFormFocus(errors, sent);
+  const suggested = defaultMessage ?? '';
+  const [seen, setSeen] = useState({ text: suggested, lang });
+  if (seen.text !== suggested) {
+    setSeen({ text: suggested, lang });
+    // after a request was sent, another topic or model starts a new one (another language does not)
+    const again = !!sent && seen.lang === lang;
+    if (again) setSent(null);
+    if (again || !form.message.trim() || form.message === seen.text) setForm({ ...form, message: suggested });
+  }
   // server-backed build: why the request could not be sent (shown above the button until the next attempt)
   const tv = useDict(visitorErrors);
   const [sendError, setSendError] = useState('');
@@ -149,6 +167,10 @@ export function MeasureForm({
   const today = dayKey(Date.now());
   const exam = type === 'measurement';
   const serviceLabel = (v: string) => (isServiceKey(v) ? f(`sv_${v}`) : v);
+  const chooseService = (service: string) => {
+    setForm((x) => ({ ...x, service }));
+    onService?.(service);
+  };
   const placeholder = exam ? t('f_messagePh') : type === 'contact' ? f('ph_contact') : b2b || !productId ? f('ph_quote') : f('ph_quoteProduct');
   const cities = allCities(settings);
 
@@ -202,6 +224,8 @@ export function MeasureForm({
     else if (form.phone.replace(/\D/g, '').length < 8) err.phone = t('f_invalidPhone');
     // optional, but a mistyped address would make the reply bounce
     if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) err.email = t('f_invalidEmail');
+    // (typed by hand: the field's own calendar starts today)
+    if (exam && form.date && form.date < dayKey(Date.now())) err.date = f('datePast');
     if (type === 'contact' && !form.message.trim()) err.message = t('f_required');
     setErrors(err);
     if (Object.keys(err).length) return;
@@ -270,7 +294,7 @@ export function MeasureForm({
 
   if (sent) {
     return (
-      <div className={cn('flex flex-col items-center justify-center rounded-3xl bg-white p-8 text-center ring-1 ring-line sm:p-10', className)}>
+      <div ref={focus.card} tabIndex={-1} role="status" className={cn('flex flex-col items-center justify-center rounded-3xl bg-white p-8 text-center outline-none ring-1 ring-line sm:p-10', className)}>
         <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
           <CheckCircle2 className="h-7 w-7" />
         </span>
@@ -300,7 +324,7 @@ export function MeasureForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className={cn('rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8', className)}>
+    <form ref={focus.form} onSubmit={submit} noValidate className={cn('rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8', className)}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label={t('f_name')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <Input label={t('f_phone')} required type="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder="+383 4_ ___ ___" autoComplete="tel" />
@@ -319,7 +343,7 @@ export function MeasureForm({
               <option value={f('otherCity')}>{f('otherCity')}</option>
             </Select>
             {exam ? (
-              <Input label={t('f_date')} type="date" min={today} value={form.date} onChange={set('date')} />
+              <Input label={t('f_date')} type="date" min={today} value={form.date} onChange={set('date')} error={errors.date} />
             ) : (
               <Input label={t('f_email')} type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" wrapClassName={b2b ? 'sm:col-span-2' : undefined} />
             )}
@@ -328,12 +352,12 @@ export function MeasureForm({
                 <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('f_service')}</span>
                 <div className="flex flex-wrap gap-2">
                   {SERVICE_KEYS.map((k) => (
-                    <button key={k} type="button" aria-pressed={form.service === k} onClick={() => setForm((x) => ({ ...x, service: x.service === k ? '' : k }))} className={chip(form.service === k)}>
+                    <button key={k} type="button" aria-pressed={form.service === k} onClick={() => chooseService(form.service === k ? '' : k)} className={chip(form.service === k)}>
                       {f(`sv_${k}`)}
                     </button>
                   ))}
                   {form.service && !isServiceKey(form.service) && (
-                    <button type="button" aria-pressed className={chip(true)} onClick={() => setForm((x) => ({ ...x, service: '' }))}>
+                    <button type="button" aria-pressed className={chip(true)} onClick={() => chooseService('')}>
                       {form.service}
                     </button>
                   )}
@@ -360,7 +384,7 @@ export function MeasureForm({
             )}
           </>
         )}
-        <Textarea label={t('f_message')} rows={3} value={form.message} onChange={set('message')} placeholder={placeholder} error={errors.message} wrapClassName="sm:col-span-2" />
+        <Textarea label={t('f_message')} required={type === 'contact'} rows={3} value={form.message} onChange={set('message')} placeholder={placeholder} error={errors.message} wrapClassName="sm:col-span-2" />
       </div>
       {sendError && (
         <p role="alert" className="mt-5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium leading-snug text-red-700 ring-1 ring-inset ring-red-600/15">
