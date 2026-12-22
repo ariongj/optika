@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { AlertTriangle, Copy, ExternalLink, Flag, Megaphone, Pause, Pencil, Play, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
-import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Thumb, Tr, confirmDialog } from '@/admin/components/kit';
+import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Thumb, Tr, actionTd, actionTh, confirmDialog } from '@/admin/components/kit';
 import { adm } from '@/admin/i18n';
 import { useDict, useL, useLang } from '@/i18n';
 import { useCan } from '@/store/hooks';
@@ -41,7 +41,7 @@ export default function Offers() {
     setParams(
       (prev) => {
         const n = new URLSearchParams(prev);
-        if (!v || v === 'all') n.delete(k);
+        if (!v || (v === 'all' && k !== 'q')) n.delete(k);
         else n.set(k, v);
         return n;
       },
@@ -188,10 +188,10 @@ export default function Offers() {
                 <tr>
                   <Th className="w-[34%]">{t('col_offer')}</Th>
                   <Th>{t('col_rule')}</Th>
-                  <Th>{t('col_content')}</Th>
+                  <Th className="max-[1500px]:hidden">{t('col_content')}</Th>
                   <Th>{t('col_period')}</Th>
                   <Th>{t('col_status')}</Th>
-                  <Th className="w-12" aria-label={ta('actions')} />
+                  <Th className={cn(actionTh, 'w-12')} aria-label={ta('actions')} />
                 </tr>
               </thead>
               <tbody>
@@ -200,33 +200,33 @@ export default function Offers() {
                   const p = periodLines(o, state, t, lang);
                   const issues = stats ? stats.fail + stats.warn : 0;
                   return (
-                    <Tr key={o.id} onClick={() => open(o)} className={cn(state === 'expired' && 'text-ink-soft')}>
-                      <Td>
+                    <Tr key={o.id} onClick={() => open(o)} className={cn('group', state === 'expired' && 'text-ink-soft')}>
+                      <Td className="max-w-[220px]">
                         <div className="flex min-w-0 items-center gap-3">
                           <Thumb src={o.image} className={cn('h-10 w-10', state === 'expired' && 'opacity-60 grayscale')} />
                           <div className="min-w-0">
-                            <div className="truncate font-semibold text-ink">{l(o.name) || t('unnamed')}</div>
+                            <div className="line-clamp-2 font-semibold text-ink">{l(o.name) || t('unnamed')}</div>
                             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted">
                               <span className="truncate">/oferta/{o.slug}</span>
                               {owner && (
                                 <>
                                   <span aria-hidden>·</span>
                                   <StaffAvatar staff={owner} size="sm" />
-                                  <span className="truncate">{owner.name.split(' ')[0]}</span>
+                                  <span className="shrink-0">{owner.name.split(' ')[0]}</span>
                                 </>
                               )}
                             </div>
                           </div>
                         </div>
                       </Td>
-                      <Td className="max-w-[220px]">
+                      <Td className="max-w-[150px] xl:max-w-[220px]">
                         <RuleCell discount={discount} missing={!!o.discountId && !discount} />
                       </Td>
-                      <Td className="max-w-[220px]">
+                      <Td className="max-w-[220px] max-[1500px]:hidden">
                         <div className="truncate">{c.head}</div>
                         {c.sub && <div className="truncate text-[12.5px] text-muted">{c.sub}</div>}
                       </Td>
-                      <Td className="whitespace-nowrap">
+                      <Td className="xl:whitespace-nowrap">
                         <div className="tabular-nums">{p.head}</div>
                         {p.sub && <div className="text-[12.5px] text-muted">{p.sub}</div>}
                       </Td>
@@ -234,7 +234,7 @@ export default function Offers() {
                         <OfferStatusPill state={state} size="sm" />
                         {issues > 0 && <Attention fail={!!stats?.fail} label={t('attention', { n: issues })} />}
                       </Td>
-                      <Td className="text-right" onClick={(e) => e.stopPropagation()}>
+                      <Td className={cn(actionTd, 'text-right')} onClick={(e) => e.stopPropagation()}>
                         <ActionMenu items={menuFor(o, state)} label={t('more')} />
                       </Td>
                     </Tr>
@@ -307,7 +307,7 @@ function Kpi({ label, value, hint }: { label: string; value: ReactNode; hint: Re
 
 function Attention({ fail, label, inline }: { fail: boolean; label: string; inline?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[12px] font-medium', fail ? 'text-red-700' : 'text-amber-800', !inline && 'mt-1 flex')}>
+    <span className={cn('items-center gap-1 text-[12px] font-medium', fail ? 'text-red-700' : 'text-amber-800', inline ? 'inline-flex' : 'mt-1 flex')}>
       <AlertTriangle className="h-3.5 w-3.5" />
       {label}
     </span>

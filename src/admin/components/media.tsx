@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { Check, ImagePlus, Images, Upload, X, GripVertical, Star } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ImagePlus, Images, Upload, X, GripVertical, Star } from 'lucide-react';
 import { Modal } from '@/components/ui/Overlay';
 import { Button } from '@/components/ui/Button';
 import { Label } from '@/components/ui/Field';
@@ -244,7 +244,11 @@ export function ImageField({ label, value, onChange, aspect = 'aspect-[16/10]', 
   );
 }
 
-/** Multi-image gallery field (first image = cover). Drag to reorder. */
+/** Buttons on a picture: on hover and keyboard focus; always on touch screens, which have no hover. */
+const onPicture = 'opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100';
+const pictureBtn = 'grid h-6 w-6 place-items-center rounded-md bg-white/90 text-ink-soft shadow pointer-coarse:h-8 pointer-coarse:w-8';
+
+/** Multi-image gallery field (first image = cover). Reorder by dragging or with the arrows (dragging does not work by touch). */
 export function GalleryField({ label, value, onChange }: { label?: ReactNode; value: string[]; onChange: (v: string[]) => void }) {
   const t = useDict(adm, 'admin');
   const [open, setOpen] = useState(false);
@@ -276,13 +280,23 @@ export function GalleryField({ label, value, onChange }: { label?: ReactNode; va
             <img src={thumb(url)} alt="" className="h-full w-full object-cover" />
             {i === 0 && (
               <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-ink/80 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                <Star className="h-2.5 w-2.5 fill-current" /> {t('cover')}
+                <Star className="h-2.5 w-2.5 fill-current" /> <span className="pointer-coarse:sr-only">{t('cover')}</span>
               </span>
             )}
-            <span className="absolute bottom-1.5 left-1.5 grid h-6 w-6 cursor-grab place-items-center rounded-md bg-white/90 text-ink-soft opacity-0 shadow transition group-hover:opacity-100">
+            <span className={cn('absolute bottom-1.5 left-1.5 cursor-grab pointer-coarse:hidden', onPicture, pictureBtn)}>
               <GripVertical className="h-3.5 w-3.5" />
             </span>
-            <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md bg-white/90 text-ink-soft opacity-0 shadow transition hover:text-red-600 group-hover:opacity-100" aria-label={t('remove')}>
+            {value.length > 1 && (
+              <span className={cn('absolute bottom-1.5 right-1.5 flex gap-1', onPicture)}>
+                <button type="button" disabled={i === 0} onClick={() => move(i, i - 1)} title={t('moveLeft')} aria-label={t('moveLeft')} className={cn(pictureBtn, 'hover:text-ink disabled:opacity-40')}>
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button type="button" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} title={t('moveRight')} aria-label={t('moveRight')} className={cn(pictureBtn, 'hover:text-ink disabled:opacity-40')}>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            )}
+            <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} className={cn('absolute right-1.5 top-1.5 hover:text-red-600', onPicture, pictureBtn)} aria-label={t('remove')}>
               <X className="h-3.5 w-3.5" />
             </button>
           </div>

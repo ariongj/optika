@@ -7,6 +7,7 @@ import { Check, CircleAlert, FileQuestion, Lock, PackageCheck, Plus, Send, Trash
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Table, Td, Th, Thumb, confirmDialog } from '@/admin/components/kit';
+import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
@@ -93,6 +94,10 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
       );
   }
 
+  const dirty = !!draft && (isNew ? !!(draft.supplier.trim() || draft.lines.length || draft.reference?.trim() || draft.note?.trim()) : !!saved && !same(draft, saved));
+  // the editor and the list share one address, so "back to the list" is leaving as well
+  const allowNav = useUnsavedGuard(dirty, undefined, 'id');
+
   if (!draft) {
     return (
       <div className="pb-16">
@@ -115,7 +120,6 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
 
   const status = draft.status;
   const readOnly = !canEdit || status === 'closed';
-  const dirty = isNew ? !!(draft.supplier.trim() || draft.lines.length || draft.reference?.trim() || draft.note?.trim()) : !!saved && !same(draft, saved);
 
   const set = (patch: Partial<PurchaseOrder>) => setDraft((d) => (d ? { ...d, ...patch } : d));
   const setLine = (pid: string, patch: Partial<PurchaseOrderLine>) => set({ lines: draft.lines.map((x) => (x.productId === pid ? { ...x, ...patch } : x)) });
@@ -151,7 +155,10 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
     };
     upsert('purchaseOrders', item);
     setShowErrors(false);
-    if (isNew) navigate(`/admin/nabavke?id=${item.id}`, { replace: true });
+    if (isNew) {
+      allowNav();
+      navigate(`/admin/nabavke?id=${item.id}`, { replace: true });
+    } else setDraft(item); // the trimmed texts, otherwise a saved order still counts as changed
     return item;
   };
 
@@ -160,8 +167,10 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
     if (item) toast.success(isNew ? t('ed_created') : t('ed_saved'), { description: item.number });
   };
   const onDiscard = () => {
-    if (isNew) navigate('/admin/nabavke');
-    else if (saved) setDraft(saved);
+    if (isNew) {
+      allowNav();
+      navigate('/admin/nabavke');
+    } else if (saved) setDraft(saved);
     setShowErrors(false);
   };
   const markSent = () => {
@@ -181,6 +190,7 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
     if (!ok) return;
     remove('purchaseOrders', saved.id);
     toast.success(t('ed_deleted'), { description: saved.number });
+    allowNav();
     navigate('/admin/nabavke');
   };
 

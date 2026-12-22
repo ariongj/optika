@@ -225,7 +225,7 @@ export default function Customers() {
       (prev) => {
         const n = new URLSearchParams(prev);
         for (const [k, v] of Object.entries(patch)) {
-          if (v === null || v === '' || v === 'all' || (k === 'sort' && v === 'spent')) n.delete(k);
+          if (v === null || v === '' || (v === 'all' && k !== 'q') || (k === 'sort' && v === 'spent')) n.delete(k);
           else n.set(k, v);
         }
         return n;

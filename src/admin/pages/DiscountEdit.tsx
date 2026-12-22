@@ -640,7 +640,7 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
                             {x.kind(o.kind)}
                           </span>
                         </span>
-                        <span className={cn('text-[12.5px]', ok ? 'font-medium text-emerald-800' : 'text-ink-soft')}>{ok ? t('mutualYes') : why}</span>
+                        <span className={cn('text-[12.5px] max-sm:basis-full max-sm:pl-8', ok ? 'font-medium text-emerald-800' : 'text-ink-soft')}>{ok ? t('mutualYes') : why}</span>
                       </li>
                     ))}
                   </ul>

@@ -224,7 +224,7 @@ function UtmBuilder({ offer, data, onUtm }: { offer: OfferX; data: OfferData; on
                 {t('dest_collection')} — {l(collection.title)}
               </option>
             )}
-            <option value="catalog">{t('dest_catalog')} — /proizvodi</option>
+            <option value="catalog">{t('dest_catalog')} — /produktet</option>
           </SelectBox>
         </div>
         {field('source', t('utm_source'))}

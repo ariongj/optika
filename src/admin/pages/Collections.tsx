@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Copy, ExternalLink, EyeOff, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
-import { Card, PageHeader, SearchInput, Table, Td, Th, Thumb, confirmDialog } from '@/admin/components/kit';
+import { Card, PageHeader, SearchInput, Table, Td, Th, Thumb, actionTd, actionTh, confirmDialog } from '@/admin/components/kit';
 import { Tabs } from '@/admin/components/orders/ui';
 import { RowMenu, type MenuItem } from '@/admin/components/products/parts';
 import { pd } from '@/admin/components/products/dict';
@@ -179,8 +179,8 @@ export default function Collections() {
                   <Th className="hidden xl:table-cell">{t('col_conditions')}</Th>
                   <Th className="text-right">{t('col_products')}</Th>
                   <Th>{t('col_status')}</Th>
-                  <Th>{t('col_sort')}</Th>
-                  <Th className="w-12" />
+                  <Th className="max-[1400px]:hidden">{t('col_sort')}</Th>
+                  <Th className={`${actionTh} w-12`} />
                 </tr>
               </thead>
               <tbody>
@@ -215,8 +215,8 @@ export default function Collections() {
                       <PublishedLabel published={c.published} />
                       {usage > 0 && <span className="mt-1 block text-[12px] text-muted">{t('col_usage')}: {t('usageN', { n: usage })}</span>}
                     </Td>
-                    <Td className="whitespace-nowrap text-[13px] text-ink-soft">{t(`sort_${c.sort}` as CdKey)}</Td>
-                    <Td className="w-12 text-right" onClick={(e) => e.stopPropagation()}>
+                    <Td className="whitespace-nowrap text-[13px] text-ink-soft max-[1400px]:hidden">{t(`sort_${c.sort}` as CdKey)}</Td>
+                    <Td className={`${actionTd} w-12 text-right`} onClick={(e) => e.stopPropagation()}>
                       <RowMenu items={menuFor(c)} label={t('moreActions')} />
                     </Td>
                   </tr>

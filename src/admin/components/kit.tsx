@@ -1,4 +1,4 @@
-import type { ReactNode, ThHTMLAttributes, TdHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type ThHTMLAttributes, type TdHTMLAttributes } from 'react';
 import { Link } from 'react-router';
 import { create } from 'zustand';
 import { AnimatePresence, motion } from '@/lib/motion';
@@ -129,17 +129,37 @@ export function Tr({ children, className, onClick }: { children: ReactNode; clas
   );
 }
 
+/** Column with the row's buttons: stays in sight at the right edge when the table is wider than its card (the row needs `group`). */
+export const actionTh = 'sticky right-0 bg-[color-mix(in_srgb,var(--color-canvas)_60%,white)]!';
+export const actionTd = 'sticky right-0 bg-white transition-colors group-hover:bg-[color-mix(in_srgb,var(--color-canvas)_70%,white)]';
+
 /* ------------------------------------------------------------------ */
 /* Search + filter pills                                               */
 /* ------------------------------------------------------------------ */
+/**
+ * Many lists keep the search in the page address, which follows the keys a moment later. So the field holds what is
+ * typed itself; a value that is not the echo of its own keys ("clear filters", a link) comes from outside and is taken over.
+ */
 export function SearchInput({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   const t = useDict(adm, 'admin');
+  const [text, setText] = useState(value);
+  const typed = useRef<string[]>([]);
+  useEffect(() => {
+    const i = typed.current.indexOf(value);
+    typed.current = i < 0 ? [] : typed.current.slice(i + 1);
+    if (i < 0) setText(value);
+  }, [value]);
   return (
     <div className={cn('relative', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={text}
+        onChange={(e) => {
+          typed.current.push(e.target.value);
+          setText(e.target.value);
+          onChange(e.target.value);
+        }}
+        onBlur={() => (typed.current = [])}
         placeholder={placeholder ?? t('search')}
         className="h-10 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-sm outline-none transition focus:border-ink/40 focus:ring-4 focus:ring-ink/5"
       />
@@ -149,7 +169,7 @@ export function SearchInput({ value, onChange, placeholder, className }: { value
 
 export function FilterPills<T extends string>({ options, value, onChange, className }: { options: { id: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; className?: string }) {
   return (
-    <div className={cn('no-scrollbar flex gap-1.5 overflow-x-auto', className)}>
+    <div className={cn('no-scrollbar flex gap-1.5 overflow-x-auto p-px', className)}>
       {options.map((o) => (
         <button
           key={o.id}

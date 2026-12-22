@@ -111,7 +111,7 @@ export default function Products() {
       (prev) => {
         const n = new URLSearchParams(prev);
         for (const [k, v] of Object.entries(patch)) {
-          if (v === null || v === '' || v === 'all') n.delete(k);
+          if (v === null || v === '' || (v === 'all' && k !== 'q')) n.delete(k);
           else n.set(k, v);
         }
         if (!keepPage) n.delete('strana');
