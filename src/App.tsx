@@ -360,14 +360,19 @@ if ('startViewTransition' in document && 'userAgentData' in navigator && !matchM
   router.navigate = ((to: To | number | null, opts?: RouterNavigateOptions) =>
     typeof to === 'number' ? navigate(to) : navigate(to, fadesTo(to) ? { ...opts, viewTransition: true } : opts)) as typeof router.navigate;
   watchCards();
-  // told before the page changes (the router's own subscriber, which starts the cross-fade, comes after this one). Going
-  // back cross-fades like going there did; the router then names the two places the other way round, hence `here`.
+  // told just before the page changes, and with it the cross-fade starts. Going back cross-fades like going there did; the
+  // router then names the two places the other way round, hence `here`. Around the page's own subscription and not as one
+  // beside it: the router keeps what happens before the first subscription (a reload's return to its scroll position) for
+  // whoever comes first, and that has to be the page.
   let here = router.state.location.pathname;
-  router.subscribe((state, { viewTransitionOpts }) => {
-    const from = here;
-    here = state.location.pathname;
-    if (viewTransitionOpts) depart(from, here);
-  });
+  const subscribe = router.subscribe;
+  router.subscribe = (fn) =>
+    subscribe((state, opts) => {
+      const from = here;
+      here = state.location.pathname;
+      if (opts.viewTransitionOpts && from !== here) depart(from, here);
+      fn(state, opts);
+    });
 }
 
 export default function App() {
