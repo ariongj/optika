@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { CalendarDays, Clock, MapPin, Phone, Stethoscope } from 'lucide-react';
+import { CalendarDays, Clock, MapPin, Phone, Stethoscope, Tag } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { useDict, useL, useLang } from '@/i18n';
@@ -11,6 +11,7 @@ import { telHref } from '@/site/components/content/posts';
 import { SERVICE_IMAGE, locationOf } from './availability';
 import { bk } from './dict';
 import { longDay } from './Pickers';
+import { useServicePrice } from './price';
 import { waDigits } from '@/lib/format';
 
 function Row({ icon: Icon, label, children, muted }: { icon: ComponentType<{ className?: string }>; label: string; children: ReactNode; muted?: boolean }) {
@@ -33,6 +34,7 @@ export function SummaryCard({ service, day, start, compact }: { service?: Servic
   const l = useL();
   const lang = useLang();
   const settings = useSettings();
+  const price = useServicePrice();
   const loc = service ? locationOf(service, settings) : undefined;
   const img = service ? SERVICE_IMAGE[service.id] : undefined;
   const when = day ? `${longDay(day, lang)}${start && service ? ` · ${timeRange(start, service.durationMin)}` : ''}` : '';
@@ -77,11 +79,15 @@ export function SummaryCard({ service, day, start, compact }: { service?: Servic
             <Row icon={Clock} label={t('sumDuration')}>
               {t('min', { n: service.durationMin })}
             </Row>
+            <Row icon={Tag} label={t('sumPrice')}>
+              {price(service)}
+            </Row>
             {loc && (
               <Row icon={MapPin} label={t('sumWhere')}>
                 {loc.name}
                 <span className="block text-[13px] font-normal text-muted">
                   {isMain ? `${settings.address}, ${settings.city}` : [loc.address, loc.city].filter(Boolean).join(', ')}
+                  {!isMain && !loc.address && <span className="block">{t('streetByPhone')}</span>}
                 </span>
                 {isMain && settings.mapUrl && (
                   <a href={settings.mapUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12.5px] font-semibold text-brand-700 hover:underline">

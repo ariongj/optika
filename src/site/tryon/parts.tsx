@@ -196,6 +196,7 @@ function usePaged(products: Product[], filter: string, value: string | undefined
   const shown = all.slice(0, n);
   const lead = shown.some((p) => p.id === value) ? undefined : all.find((p) => p.id === value);
   return {
+    total: all.length,
     shown: lead ? [lead, ...shown] : shown,
     rest: Math.max(0, all.length - n - (lead ? 1 : 0)),
     more: () => setPaging({ filter, n: n + page }),
@@ -208,14 +209,14 @@ export const FramePicker = memo(function FramePicker({ products, categories, fil
   const l = useL();
   const lang = useLang();
   const cats = categories.filter((c) => products.some((p) => p.categoryId === c.id));
-  const { shown, rest, more } = usePaged(products, filter, value, 24);
+  const { total, shown, rest, more } = usePaged(products, filter, value, 24);
   const pill = (on: boolean) =>
     cn('inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold transition', on ? 'bg-ink text-paper' : 'border border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink');
   return (
     <section aria-labelledby="tryon-frames">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <div className="eyebrow">{t('framesCount', { n: products.length })}</div>
+          <div className="eyebrow">{t('framesCount', { n: total })}</div>
           <h2 id="tryon-frames" className="display mt-1.5 text-[28px] leading-tight text-ink sm:text-[32px]">
             {t('chooseFrame')}
           </h2>

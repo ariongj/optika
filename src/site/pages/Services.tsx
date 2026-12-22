@@ -8,17 +8,19 @@ import { WhatsAppIcon } from '@/components/brand/Social';
 import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { BOOK_ID, openBooking } from '@/site/components/utility/Booking';
+import { FaqAnswer, useExamPrice, useServicePrice } from '@/site/components/booking/price';
+import { resolveService } from '@/site/components/booking/availability';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { C, ProcessSteps, StatsBand } from '@/site/components/company/Blocks';
 import { pad2, scrollToId, telHref, useHomeData, waHref } from '@/site/components/company/data';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
+import { useDb } from '@/store/db';
 import { useCategories, useSettings } from '@/store/hooks';
 import { bySlug, cn } from '@/lib/utils';
 
 const T = defineDict({
   me: {
-    heroFact1: 'Pregled 15 € — besplatno uz okvir',
     heroFact2: 'Sopstvena optička laboratorija',
     heroFact3: '30 godina porodične tradicije',
     index: 'Pregled usluga',
@@ -41,13 +43,11 @@ const T = defineDict({
     bookEyebrow: 'Pregled vida',
     bookTitle: 'Zakažite *pregled vida*',
     bookText: 'Izaberite uslugu i dan koji vam odgovara — termin vam potvrđujemo telefonom istog dana.',
-    book1: 'Pregled 15 € — besplatan uz kupovinu okvira',
     book2: 'Merenje PD-a i prilagođavanje besplatno',
     book3: 'Sočiva iz naše laboratorije za 2–7 radnih dana',
     preferPhone: 'Radije telefonom?',
   },
   sq: {
-    heroFact1: 'Kontrolli 15 € — falas me kornizë',
     heroFact2: 'Laborator optik i yni',
     heroFact3: '30 vjet traditë familjare',
     index: 'Pasqyra e shërbimeve',
@@ -70,13 +70,11 @@ const T = defineDict({
     bookEyebrow: 'Kontroll i syve',
     bookTitle: 'Rezervoni *kontrollin e syve*',
     bookText: 'Zgjidhni shërbimin dhe ditën që ju përshtatet — orarin jua konfirmojmë me telefon po atë ditë.',
-    book1: 'Kontrolli 15 € — falas me blerjen e kornizës',
     book2: 'Matja e PD-së dhe përshtatja falas',
     book3: 'Lente nga laboratori ynë për 2–7 ditë pune',
     preferPhone: 'Preferoni telefonin?',
   },
   en: {
-    heroFact1: 'Eye exam €15 — free with a frame',
     heroFact2: 'Our own optical lab',
     heroFact3: '30 years of family tradition',
     index: 'Services at a glance',
@@ -99,7 +97,6 @@ const T = defineDict({
     bookEyebrow: 'Eye exam',
     bookTitle: 'Book an *eye exam*',
     bookText: 'Choose a service and a day that suits you — we’ll confirm the time by phone the same day.',
-    book1: 'Eye exam €15 — free with a frame purchase',
     book2: 'Free PD measurement and fitting',
     book3: 'Lenses from our own lab in 2–7 working days',
     preferPhone: 'Prefer to call?',
@@ -122,19 +119,18 @@ const MATCH: [Kind, RegExp][] = [
 ];
 const kindOf = (title: L10n): Kind | undefined => MATCH.find(([, re]) => re.test(`${title.sq} ${title.en}`))?.[0];
 
-/** What's included per kind of service. */
+/** What's included per kind of service (the eye exam's price is added to its list). */
 const INCLUDED: Record<Kind, L10n[]> = {
   exam: [
     tri('Oštrina vida na daljinu i blizinu', 'Matje e mprehtësisë së shikimit për larg dhe afër', 'Visual acuity for distance and near'),
     tri('Određivanje dioptrije i provera starog recepta', 'Përcaktim i dioptrisë dhe verifikim i recetës së vjetër', 'Refraction and a check of your old prescription'),
     tri('Savet o sočivima prema poslu i načinu života', 'Këshillë për lentet sipas punës dhe stilit të jetës', 'Lens advice for your work and lifestyle'),
-    tri('15 € — besplatno uz kupovinu okvira', '15 € — falas me blerjen e kornizës', '€15 — free with a frame purchase'),
   ],
   fitting: [
     tri('Merenje pupilarne distance (PD) i visine centra', 'Matje e distancës pupilare (PD) dhe e lartësisë së qendrës', 'Pupillary distance (PD) and fitting-height measurement'),
     tri('Podešavanje drški i jastučića za nos', 'Përshtatje e krahëve dhe e mbështetëseve të hundës', 'Temple and nose-pad adjustment'),
     tri('Provera okvira nakon montaže sočiva', 'Kontroll i kornizës pas montimit të lenteve', 'Frame check after the lenses are mounted'),
-    tri('Besplatno za svaki par iz naše optike', 'Falas për çdo palë nga optika jonë', 'Free for every pair from our store'),
+    tri('Podešavanja besplatna 30 dana od preuzimanja, uz Negu+ cele godine', 'Rregullimet falas 30 ditë pas dorëzimit, me Kujdes+ gjatë gjithë vitit', 'Adjustments free for 30 days after collection, all year with Care+'),
   ],
   contacts: [
     tri('Procena oka i izbor vrste sočiva', 'Vlerësim i syrit dhe zgjedhje e llojit të lenteve', 'Eye assessment and choice of lens type'),
@@ -168,10 +164,8 @@ const INCLUDED: Record<Kind, L10n[]> = {
   ],
 };
 
-/** Price / lead-time chip per kind (only where the figure is known). */
-const PRICE: Partial<Record<Kind, L10n>> = {
-  exam: tri('15 € · besplatno uz okvir', '15 € · falas me kornizë', '€15 · free with a frame'),
-  fitting: tri('Besplatno', 'Falas', 'Free'),
+/** Chip per kind that is not a bookable service; the others show the price of the saved service. */
+const CHIP: Partial<Record<Kind, L10n>> = {
   lab: tri('2–7 radnih dana', '2–7 ditë pune', '2–7 working days'),
   b2b: tri('Ponuda po porudžbini', 'Ofertë sipas porosisë', 'Quoted per order'),
 };
@@ -189,7 +183,7 @@ const BOOK_SERVICE: Partial<Record<Kind, string>> = { exam: 'exam', fitting: 'fi
 const LAB_ID = 'optical-lab';
 
 const HERO_FACTS = [
-  { icon: Eye, key: 'heroFact1' },
+  { icon: Eye, key: 'exam' },
   { icon: FlaskConical, key: 'heroFact2' },
   { icon: ShieldCheck, key: 'heroFact3' },
 ] as const;
@@ -200,6 +194,13 @@ export default function Services() {
   const tc = useDict(C);
   const l = useL();
   const settings = useSettings();
+  const exam = useExamPrice();
+  const price = useServicePrice();
+  const saved = useDb((s) => s.services);
+  const chipOf = (kind: Kind) => {
+    const service = resolveService(kind, saved);
+    return kind === 'exam' ? exam('tag') : CHIP[kind] ? l(CHIP[kind]) : service && price(service);
+  };
   const cats = useCategories();
   const services = useHomeData('services');
   const process = useHomeData('process');
@@ -230,7 +231,7 @@ export default function Services() {
         <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[13.5px] font-medium text-paper/75">
           {HERO_FACTS.map(({ icon: Icon, key }) => (
             <li key={key} className="inline-flex items-center gap-2">
-              <Icon className="h-4 w-4 text-brand-400" /> {t(key)}
+              <Icon className="h-4 w-4 text-brand-400" /> {key === 'exam' ? exam('fact') : t(key)}
             </li>
           ))}
         </ul>
@@ -267,9 +268,10 @@ export default function Services() {
         <div className="container-x space-y-24 sm:space-y-32">
           {items.map((it, i) => {
             const flip = i % 2 === 1;
-            const incl = it.kind ? INCLUDED[it.kind] : [];
+            const incl = it.kind ? INCLUDED[it.kind].map((x) => l(x)) : [];
+            if (it.kind === 'exam') incl.push(exam('cost'));
             const rel = related(it.kind);
-            const price = it.kind ? PRICE[it.kind] : undefined;
+            const chip = it.kind && chipOf(it.kind);
             return (
               <article key={i} id={`sherbimi-${i + 1}`} className="grid scroll-mt-32 items-center gap-10 lg:grid-cols-2 lg:gap-20">
                 <Reveal className={cn('relative', flip && 'lg:order-2')}>
@@ -279,8 +281,8 @@ export default function Services() {
                     <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-ink backdrop-blur-md">
                       {pad2(i + 1)} / {pad2(items.length)}
                     </span>
-                    {price && (
-                      <span className="absolute bottom-5 left-5 rounded-full bg-ink/80 px-3.5 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">{l(price)}</span>
+                    {chip && (
+                      <span className="absolute bottom-5 left-5 rounded-full bg-ink/80 px-3.5 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">{chip}</span>
                     )}
                   </div>
                 </Reveal>
@@ -301,7 +303,7 @@ export default function Services() {
                             <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-paper">
                               <Check className="h-3 w-3" strokeWidth={3} />
                             </span>
-                            {l(x)}
+                            {x}
                           </li>
                         ))}
                       </ul>
@@ -420,7 +422,7 @@ export default function Services() {
               </a>
             </Reveal>
             <Reveal delay={120}>
-              <Accordion items={faq.items.map((it) => ({ title: l(it.q), content: l(it.a) }))} />
+              <Accordion items={faq.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
             </Reveal>
           </div>
         </section>
@@ -440,7 +442,7 @@ export default function Services() {
                 </h2>
                 <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{t('bookText')}</p>
                 <ul className="mt-6 space-y-2.5">
-                  {[t('book1'), t('book2'), t('book3')].map((b) => (
+                  {[exam('line'), t('book2'), t('book3')].map((b) => (
                     <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white">
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                         <Check className="h-3.5 w-3.5" />

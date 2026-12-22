@@ -345,7 +345,7 @@ function FaqForm({ data, set }: { data: DataOf<'faq'>; set: SetData<'faq'> }) {
           render={(s, up) => (
             <>
               <L10nInput label={t('q')} value={s.q} onChange={(q) => up({ q })} />
-              <L10nInput label={t('a')} value={s.a} onChange={(a) => up({ a })} multiline rows={5} />
+              <L10nInput label={t('a')} value={s.a} onChange={(a) => up({ a })} multiline rows={5} hint={t('aHint', { token: '{kontrolli}' })} />
             </>
           )}
         />

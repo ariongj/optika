@@ -417,7 +417,6 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
               </div>
               <div className="sg-form mt-6 border-t border-white/[0.08] pt-6">
                 <MeasureForm
-                  key={pick || 'any'}
                   type="contact"
                   productId={product?.id}
                   defaultService={l({ me: 'Pametne naočare', sq: 'Syze inteligjente', en: 'Smart glasses' })}
@@ -427,7 +426,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                 />
               </div>
               {/* what happens next */}
-              <ol className="mt-auto grid grid-cols-3 gap-2 pt-8 sm:gap-3">
+              <ol className="mt-auto grid gap-2 pt-8 sm:grid-cols-3 sm:gap-3">
                 {[t('reqStep1'), t('reqStep2'), t('reqStep3')].map((s, i) => (
                   <li key={s} className="relative rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-inset ring-white/[0.08] sm:p-4">
                     <span className="sg-mono text-[10.5px] text-[#d4af37]">{String(i + 1).padStart(2, '0')}</span>

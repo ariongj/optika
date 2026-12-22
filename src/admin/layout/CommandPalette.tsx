@@ -212,7 +212,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   const activeId = hits[active] ? `cmd-${hits[active].key}` : undefined;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t('cmdTitle')} className="overflow-hidden rounded-xl bg-white text-ink shadow-[0_24px_80px_-20px_rgb(0_0_0/0.55)] ring-1 ring-black/10">
+    <div role="dialog" aria-modal="true" aria-label={t('cmdTitle')} onKeyDown={(e) => e.key === 'Escape' && onClose()} className="overflow-hidden rounded-xl bg-white text-ink shadow-[0_24px_80px_-20px_rgb(0_0_0/0.55)] ring-1 ring-black/10">
       <div className="flex items-center gap-3 border-b border-black/[0.08] px-4">
         <Search className="h-[18px] w-[18px] shrink-0 text-muted" />
         <input

@@ -2,8 +2,8 @@ import { defineDict } from '@/i18n';
 
 /**
  * Klinika Miftari page copy (/klinika). Honesty rules from the old site: clinical services are a
- * "konsultë / vlerësim", no named clinicians, procedures, prices or certifications — specifics are confirmed
- * by the team.
+ * "konsultë / vlerësim", no named clinicians, procedures or certifications — specifics are confirmed
+ * by the team. The price of the consultation is the saved service's (a3p).
  */
 export const CL = defineDict({
   me: {
@@ -44,7 +44,7 @@ export const CL = defineDict({
     f3t: 'Sočiva iz naše laboratorije',
     f3: 'Optical Lab izrađuje, centrira i proverava sočiva za 2–7 radnih dana.',
     f4t: 'Prilagođavanje u optici',
-    f4: 'Naočare podešavamo prema vašem licu — podešavanja su uvek besplatna.',
+    f4: 'Naočare podešavamo prema vašem licu — besplatno 30 dana od preuzimanja, a uz Negu+ cele godine.',
     f1link: 'Usluge',
     f3link: 'Optical Lab',
     f4link: 'Kolekcija',
@@ -89,6 +89,7 @@ export const CL = defineDict({
     a2: 'Pregled vida u optici meri vid i određuje dioptriju za naočare ili sočiva. Konsultacija u Klinici Miftari odnosi se na zdravlje oka — tegobe, procenu pre lečenja i kontrolne preglede. Ako niste sigurni, pozovite nas i uputićemo vas.',
     q3: 'Koliko košta konsultacija?',
     a3: 'Cena zavisi od vrste posete i potvrđuje je tim tokom razgovora, pre termina.',
+    a3p: 'Oftalmološki pregled: {price}. Cenu ostalih poseta potvrđuje tim tokom razgovora, pre termina.',
     q4: 'Gde se obavlja poseta?',
     a4: 'Klinika Miftari se nalazi u Mitrovici. Tačnu adresu i uputstva za posetu tim vam daje kada potvrdi termin.',
     q5: 'Da li ovde treba da pošaljem recept ili medicinsku dokumentaciju?',
@@ -134,7 +135,7 @@ export const CL = defineDict({
     f3t: 'Lentet nga laboratori ynë',
     f3: 'Optical Lab i punon, i centron dhe i kontrollon lentet për 2–7 ditë pune.',
     f4t: 'Përshtatja në optikë',
-    f4: 'Syzet i rregullojmë sipas fytyrës suaj — rregullimet janë gjithmonë falas.',
+    f4: 'Syzet i rregullojmë sipas fytyrës suaj — falas 30 ditë pas dorëzimit, me Kujdes+ gjatë gjithë vitit.',
     f1link: 'Shërbimet',
     f3link: 'Optical Lab',
     f4link: 'Koleksioni',
@@ -179,6 +180,7 @@ export const CL = defineDict({
     a2: 'Kontrolli i syve në optikë mat shikimin dhe përcakton dioptrinë për syze ose lente. Konsulta në Klinikën Miftari ka të bëjë me shëndetin e syve — shqetësime, vlerësim para trajtimit dhe kontrolle pasuese. Nëse nuk jeni të sigurt, na telefononi dhe ju drejtojmë.',
     q3: 'Sa kushton konsulta?',
     a3: 'Çmimi varet nga lloji i vizitës dhe jua konfirmon ekipi gjatë telefonatës, para takimit.',
+    a3p: 'Konsulta oftalmologjike: {price}. Çmimin e vizitave të tjera jua konfirmon ekipi gjatë telefonatës, para takimit.',
     q4: 'Ku zhvillohet vizita?',
     a4: 'Klinika Miftari ndodhet në Mitrovicë. Adresën e saktë dhe udhëzimet për vizitën jua jep ekipi kur e konfirmon takimin.',
     q5: 'A duhet të dërgoj receta ose dokumente mjekësore këtu?',
@@ -224,7 +226,7 @@ export const CL = defineDict({
     f3t: 'Lenses from our lab',
     f3: 'Optical Lab surfaces, centres and checks your lenses in 2–7 working days.',
     f4t: 'Fitting in store',
-    f4: 'We adjust the glasses to your face — adjustments are always free.',
+    f4: 'We adjust the glasses to your face — free for 30 days after collection, all year with Care+.',
     f1link: 'Services',
     f3link: 'Optical Lab',
     f4link: 'Collection',
@@ -269,6 +271,7 @@ export const CL = defineDict({
     a2: 'The eye exam in our store measures your vision and determines your prescription for glasses or lenses. A consultation at Klinika Miftari is about eye health — concerns, assessment before treatment and follow-up visits. Not sure which you need? Call us and we’ll point you the right way.',
     q3: 'How much does a consultation cost?',
     a3: 'The price depends on the type of visit and is confirmed by the team when they call, before the appointment.',
+    a3p: 'Ophthalmology consultation: {price}. The team confirms the price of other visits when they call, before the appointment.',
     q4: 'Where does the visit take place?',
     a4: 'Klinika Miftari is in Mitrovica. The team gives you the exact address and visit instructions when they confirm the appointment.',
     q5: 'Should I send prescriptions or medical documents here?',

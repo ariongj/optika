@@ -180,7 +180,7 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
   };
 
   return (
-    <Modal open={open} onClose={onClose} size="full" className="h-[92vh] bg-ink! sm:h-[90vh]">
+    <Modal open={open} onClose={onClose} size="full" className="h-[92vh] bg-ink! sm:h-[90vh]" label={alt}>
       <div className="relative flex h-full flex-col">
         <div className="flex items-center justify-between px-5 py-4 text-white sm:px-6">
           <span className="text-[13px] font-semibold tabular-nums text-white/70">

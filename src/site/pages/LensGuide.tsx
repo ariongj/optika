@@ -11,6 +11,7 @@ import { CtaBand } from '@/site/components/company/Blocks';
 import { scrollToId, telHref } from '@/site/components/company/data';
 import { isLensPackage } from '@/site/components/product/optical';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { FaqAnswer } from '@/site/components/booking/price';
 import { LensChooser } from '@/site/components/guides/LensChooser';
 import { LensSimulator } from '@/site/components/guides/simulator/LensSimulator';
 import { SIM } from '@/site/components/guides/simulator/dict';
@@ -150,7 +151,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
             </a>
           </Reveal>
           <Reveal delay={120}>
-            <Accordion items={LENS_FAQ.map((f) => ({ title: l(f.q), content: l(f.a) }))} />
+            <Accordion items={LENS_FAQ.map((f) => ({ title: l(f.q), content: <FaqAnswer text={l(f.a)} /> }))} />
           </Reveal>
         </div>
       </section>

@@ -2,6 +2,7 @@ import { Check, Eye, Phone } from 'lucide-react';
 import { Accent, Img } from '@/components/ui/misc';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { openBooking } from '@/site/components/utility/Booking';
+import { useExamPrice } from '@/site/components/booking/price';
 import { useDict } from '@/i18n';
 import { useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
@@ -11,6 +12,7 @@ import { telHref } from './posts';
 /** Dark call-to-action box: book an eye exam (opens the booking modal). */
 export function MeasureCta({ image, className }: { image?: string; className?: string }) {
   const c = useDict(C);
+  const exam = useExamPrice();
   const settings = useSettings();
   return (
     <div className={cn('relative isolate grid overflow-hidden rounded-[32px] bg-ink text-white lg:grid-cols-[1.12fr_1fr]', className)}>
@@ -22,7 +24,7 @@ export function MeasureCta({ image, className }: { image?: string; className?: s
         </h2>
         <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-paper/70">{c('cta_text')}</p>
         <ul className="mt-7 space-y-3">
-          {[c('cta_b1'), c('cta_b2'), c('cta_b3')].map((b) => (
+          {[exam('line'), c('cta_b2'), c('cta_b3')].map((b) => (
             <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white/90">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                 <Check className="h-3.5 w-3.5" />

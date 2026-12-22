@@ -79,12 +79,12 @@ export const USE_WHY: Record<LensUse, L10n> = {
   inout: tri('Tamni na suncu i svetli u zatvorenom — jedan par za ceo dan', 'Errësohet në diell dhe zbardhet brenda — një palë për gjithë ditën', 'Darkens in the sun and clears indoors — one pair all day'),
 };
 
-export const STRENGTH_WHY: Record<Strength, L10n> = {
+/** (for the index of the same strength in IDEAL_INDEX) */
+export const STRENGTH_WHY: Record<KnownStrength, L10n> = {
   low: tri('Za dioptriju do ±2 standardni indeks 1.50 je sasvim dovoljan', 'Për recetë deri ±2 mjafton indeksi standard 1.50', 'Up to ±2 the standard 1.50 index is all you need'),
   mid: tri('Indeks 1.60 drži sočivo primetno tanjim i lakšim', 'Indeksi 1.60 e mban lenten dukshëm më të hollë dhe më të lehtë', 'A 1.60 index keeps the lens noticeably thinner and lighter'),
   high: tri('Indeks 1.67 — znatno tanje ivice i lakše naočare', 'Indeksi 1.67 — skaje dukshëm më të holla dhe syze më të lehta', 'A 1.67 index — much thinner edges and lighter glasses'),
   vhigh: tri('Visok indeks 1.74 — najtanje sočivo koje izrađujemo', 'Indeks i lartë 1.74 — lentja më e hollë që punojmë', 'High-index 1.74 — the thinnest lens we make'),
-  unknown: tri('Bez važećeg recepta? Pregled vida je 15 € — besplatan uz okvir', 'Pa recetë të vlefshme? Kontrolli i syve 15 € — falas me kornizë', 'No valid prescription? An eye exam is €15 — free with a frame'),
 };
 
 /** Ideal index per strength (ids match the catalogue's `index` option values). */
@@ -296,7 +296,7 @@ export const LENS_FAQ: { q: L10n; a: L10n }[] = [
   },
   {
     q: tri('Šta ako nemam recept?', 'Po nëse nuk kam recetë?', 'What if I don’t have a prescription?'),
-    a: tri('Zakažite pregled vida kod nas: 15 €, besplatno uz kupovinu okvira. Recept dobijate na licu mesta.', 'Rezervoni kontrollin e syve te ne: 15 €, falas me blerjen e kornizës. Recetën e merrni në vend.', 'Book an eye exam with us: €15, free with a frame purchase. You get your prescription on the spot.'),
+    a: tri('Zakažite pregled vida kod nas. {kontrolli} Recept dobijate na licu mesta.', 'Rezervoni kontrollin e syve te ne. {kontrolli} Recetën e merrni në vend.', 'Book an eye exam with us. {kontrolli} You get your prescription on the spot.'),
   },
   {
     q: tri('Koliko se navikava na progresivna sočiva?', 'Sa kohë duhet për t’u mësuar me progresivet?', 'How long does it take to get used to progressives?'),

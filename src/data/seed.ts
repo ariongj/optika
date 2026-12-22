@@ -69,7 +69,7 @@ export function createSeed(now = new Date()): Db {
     orders,
     inquiries,
     coupons: buildCoupons(now),
-    pages: buildPages(now),
+    pages: buildPages(),
     posts: buildPosts(now),
     projects: structuredClone(PROJECTS),
     media: buildMedia(products.flatMap((p) => p.images), now),

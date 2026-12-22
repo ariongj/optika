@@ -41,6 +41,7 @@ const L = defineDict({
     pickupOff: 'Ne',
     count: 'Lokacija: {n}',
     noPickup: 'Nijedna lokacija nema preuzimanje — ta opcija neće biti ponuđena na checkout-u.',
+    noAddress: 'Bez adrese — uz termin piše da tačnu adresu tim daje telefonom.',
   },
   sq: {
     addLoc: 'Shto lokacion',
@@ -67,6 +68,7 @@ const L = defineDict({
     pickupOff: 'Jo',
     count: 'Lokacione: {n}',
     noPickup: 'Asnjë lokacion nuk ka marrje në optikë — kjo mundësi nuk do të ofrohet në checkout.',
+    noAddress: 'Pa adresë — te termini shkruhet se adresën e saktë e jep ekipi me telefon.',
   },
   en: {
     addLoc: 'Add location',
@@ -93,6 +95,7 @@ const L = defineDict({
     pickupOff: 'No',
     count: 'Locations: {n}',
     noPickup: 'No location offers pickup — the option won’t be offered at checkout.',
+    noAddress: 'No address — appointments say that the team gives the exact address by phone.',
   },
 });
 
@@ -102,7 +105,7 @@ function LocationModal({ open, loc, onClose, onApply }: { open: boolean; loc: St
   const ta = useDict(adm, 'admin');
   const [d, setD] = useState<StoreLocation>(() => loc ?? { id: uid('loc'), name: '', address: '', city: '', pickup: true, isDefault: false });
   const [tried, setTried] = useState(false);
-  const err = { name: !d.name.trim() ? tl('required') : undefined, address: !d.address.trim() ? tl('required') : undefined, city: !d.city.trim() ? tl('required') : undefined };
+  const err = { name: !d.name.trim() ? tl('required') : undefined, address: (d.pickup || d.isDefault) && !d.address.trim() ? tl('required') : undefined, city: !d.city.trim() ? tl('required') : undefined };
   const apply = () => {
     setTried(true);
     if (err.name || err.address || err.city) return;
@@ -168,7 +171,8 @@ export function LocationsSection({ s, set, readOnly }: SecProps) {
   }, [bookings]);
 
   const write = (next: StoreLocation[]) => set('locations', next);
-  const makeDefault = (id: string) => write(locs.map((l) => ({ ...l, isDefault: l.id === id })));
+  // pickup and the default location need an address: without one the editor opens and asks for it
+  const switchOn = (l: StoreLocation, on: Partial<StoreLocation>) => (l.address ? apply({ ...l, ...on }) : openEditor({ ...l, ...on }));
   const apply = (loc: StoreLocation) => {
     const exists = locs.some((l) => l.id === loc.id);
     let next = exists ? locs.map((l) => (l.id === loc.id ? loc : l)) : [...locs, loc];
@@ -223,20 +227,21 @@ export function LocationsSection({ s, set, readOnly }: SecProps) {
                       {l.isDefault && <span className="rounded bg-ink px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-white">{t('defaultBadge')}</span>}
                     </div>
                     <div className="mt-0.5 text-[13px] text-muted">
-                      {l.address}, {l.city}
+                      {[l.address, l.city].filter(Boolean).join(', ')}
+                      {!l.address && <span className="block text-[12.5px]">{t('noAddress')}</span>}
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pl-12 md:pl-0">
                   <div className="flex items-center gap-2.5">
                     <span className="text-[12px] text-muted">{t('colPickup')}</span>
-                    <Switch size="sm" checked={l.pickup} onChange={(v) => write(locs.map((x) => (x.id === l.id ? { ...x, pickup: v } : x)))} label={<span className="sr-only">{`${t('colPickup')}: ${l.name}`}</span>} />
+                    <Switch size="sm" checked={l.pickup} onChange={(v) => (v ? switchOn(l, { pickup: v }) : write(locs.map((x) => (x.id === l.id ? { ...x, pickup: v } : x))))} label={<span className="sr-only">{`${t('colPickup')}: ${l.name}`}</span>} />
                   </div>
                   <div className="min-w-[132px] text-[12.5px]">
                     {l.isDefault ? (
                       <StateText tone="ok">{t('defaultBadge')}</StateText>
                     ) : (
-                      <button type="button" onClick={() => makeDefault(l.id)} className="font-semibold text-ink-soft underline decoration-ink/20 underline-offset-2 hover:text-ink hover:decoration-ink/60 disabled:no-underline disabled:opacity-50">
+                      <button type="button" onClick={() => switchOn(l, { isDefault: true })} className="font-semibold text-ink-soft underline decoration-ink/20 underline-offset-2 hover:text-ink hover:decoration-ink/60 disabled:no-underline disabled:opacity-50">
                         {t('makeDefault')}
                       </button>
                     )}

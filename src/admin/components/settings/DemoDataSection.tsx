@@ -112,7 +112,7 @@ function DemoData({ s, set, readOnly, onReplaced }: SecProps & { onReplaced: (se
   ];
 
   const onExport = () => {
-    download(`optika-miftari-demo-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(snapshot(), null, 2));
+    download(`miftari-vision-demo-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(snapshot(), null, 2));
     toast.success(t('exportDone'));
   };
 

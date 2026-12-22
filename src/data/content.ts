@@ -65,7 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   locations: [
     { id: 'loc-mitrovice', name: 'Miftari Vision', address: 'Mbretëresha Teutë 182', city: 'Mitrovicë', pickup: true, isDefault: true },
     { id: 'loc-lab', name: 'Optical Lab', address: 'Laboratori optik', city: 'Mitrovicë', pickup: false, isDefault: false },
-    { id: 'loc-klinika', name: 'Klinika Miftari', address: 'Klinika e syve', city: 'Mitrovicë', pickup: false, isDefault: false },
+    { id: 'loc-klinika', name: 'Klinika Miftari', address: '', city: 'Mitrovicë', pickup: false, isDefault: false },
   ],
   notifications: [
     { id: 'nt-order', event: 'order_placed', enabled: true, recipients: 'customer', subject: T('Primili smo vašu narudžbu {number}', 'E morëm porosinë tuaj {number}', 'We received your order {number}') },
@@ -477,9 +477,9 @@ export function buildHome(now = new Date()): HomeSection[] {
           {
             q: T('Kako da zakažem pregled vida i koliko košta?', 'Si e rezervoj kontrollin e syve dhe sa kushton?', 'How do I book an eye exam, and what does it cost?'),
             a: T(
-              'Pregledi se rade po terminu. Zakažite preko forme na ovoj stranici ili pozovite +383 43 777 667 (i WhatsApp). Potvrđujemo termin istog dana, zajedno sa cenom izabrane usluge.',
-              'Kontrollet bëhen me termin. Rezervoni përmes formularit në këtë faqe ose telefononi në +383 43 777 667 (edhe WhatsApp). Terminin jua konfirmojmë të njëjtën ditë, bashkë me çmimin e shërbimit të zgjedhur.',
-              'Eye exams are by appointment. Book through the form on this page or call +383 43 777 667 (WhatsApp too). We confirm your slot the same day, together with the price of the service you chose.',
+              'Pregledi se rade po terminu. {kontrolli} Izaberite dan i vreme na [Zakažite termin](/rezervo) ili pozovite +383 43 777 667 (i WhatsApp). Termin vam potvrđujemo telefonom.',
+              'Kontrollet bëhen me termin. {kontrolli} Zgjidhni ditën dhe orën te [Rezervo termin](/rezervo) ose telefononi në +383 43 777 667 (edhe WhatsApp). Terminin jua konfirmojmë me telefon.',
+              'Eye exams are by appointment. {kontrolli} Pick a day and time at [Book an appointment](/rezervo) or call +383 43 777 667 (WhatsApp too). We confirm your appointment by phone.',
             ),
           },
         ],
@@ -678,8 +678,8 @@ export const PROJECTS: Project[] = [
 /* ------------------------------------------------------------------ */
 /* CMS pages (ids are referenced by menus, footer and Settings)        */
 /* ------------------------------------------------------------------ */
-export function buildPages(now = new Date()): CmsPage[] {
-  const at = now.toISOString();
+/** `updatedAt` = the day the text was last changed (shown on the page): set it anew with every change of a page. */
+export function buildPages(): CmsPage[] {
   return [
     {
       id: 'pg-dostava',
@@ -705,8 +705,7 @@ Narudžbu možete besplatno preuzeti u ulici **Mbretëresha Teutë 182, Mitrovic
 
 ## Načini plaćanja
 - **Pouzećem** — plaćate kuriru ili u optici
-- **Uplatom na račun** — prema predračunu koji vam šaljemo e-mailom (ProCredit Bank Kosovo)
-- **Platnom karticom** — uskoro
+- **Uplatom na račun** — prema predračunu koji vam šaljemo e-mailom
 
 Sve cene su u eurima i uključuju PDV od 18%.`,
         `Dërgojmë në gjithë Kosovën, ndërsa porosinë mund ta merrni edhe vetë në optikën tonë në Mitrovicë.
@@ -728,8 +727,7 @@ Porosinë mund ta merrni falas në **Mbretëresha Teutë 182, Mitrovicë**, nga 
 
 ## Mënyrat e pagesës
 - **Para në dorëzim** — paguani korrierit ose në optikë
-- **Transfertë bankare** — sipas parafaturës që ju dërgojmë me e-mail (ProCredit Bank Kosovo)
-- **Kartelë pagese** — së shpejti
+- **Transfertë bankare** — sipas parafaturës që ju dërgojmë me e-mail
 
 Të gjitha çmimet janë në euro dhe përfshijnë TVSH-në 18%.`,
         `We deliver across Kosovo, and you can also collect your order in person from our store in Mitrovica.
@@ -751,14 +749,13 @@ Collect your order free of charge at **Mbretëresha Teutë 182, Mitrovica**, Mon
 
 ## Payment methods
 - **Cash on delivery** — pay the courier or in store
-- **Bank transfer** — against the pro-forma invoice we e-mail you (ProCredit Bank Kosovo)
-- **Card** — coming soon
+- **Bank transfer** — against the pro-forma invoice we e-mail you
 
 All prices are in euros and include 18% VAT.`,
       ),
       published: true,
       showInFooter: true,
-      updatedAt: at,
+      updatedAt: '2026-12-22T10:00:00.000Z',
     },
     {
       id: 'pg-reklamacije',
@@ -822,7 +819,7 @@ Prescription lenses are made to order in our lab to your prescription and measur
       ),
       published: true,
       showInFooter: true,
-      updatedAt: at,
+      updatedAt: '2026-10-09T10:00:00.000Z',
     },
     {
       id: 'pg-kujdes',
@@ -898,7 +895,7 @@ Bring your glasses to the store with your order number. Most adjustments are don
       ),
       published: true,
       showInFooter: true,
-      updatedAt: at,
+      updatedAt: '2026-10-09T10:00:00.000Z',
     },
     {
       id: 'pg-receta',
@@ -989,7 +986,7 @@ As a general guide, adults should have their prescription checked every one to t
       ),
       published: true,
       showInFooter: false,
-      updatedAt: at,
+      updatedAt: '2026-11-12T10:00:00.000Z',
     },
     {
       id: 'pg-privatnost',
@@ -1122,7 +1119,7 @@ You can ask to access, correct, export or delete the data you sent us at any tim
       ),
       published: true,
       showInFooter: true,
-      updatedAt: at,
+      updatedAt: '2026-11-12T10:00:00.000Z',
     },
     {
       id: 'pg-uslovi',
@@ -1138,7 +1135,7 @@ Narudžba je prihvaćena kada vam pošaljemo potvrdu e-mailom ili SMS-om. Za nao
 Sve cene su u eurima i uključuju PDV od 18%. Za potvrđene narudžbe važi cena u trenutku naručivanja.
 
 ## Plaćanje i dostava
-Plaćanje je moguće pouzećem ili uplatom na račun; plaćanje karticom uskoro. Uslove dostave pronaći ćete na stranici [Dostava i plaćanje](/faqe/dergesa-dhe-pagesa).
+Plaćanje je moguće pouzećem ili uplatom na račun. Uslove dostave pronaći ćete na stranici [Dostava i plaćanje](/faqe/dergesa-dhe-pagesa).
 
 ## Povraćaj i garancija
 Pravo na povraćaj i garancija na okvire opisani su na stranici [Povraćaj i garancija](/faqe/kthimet-dhe-garancia).
@@ -1157,7 +1154,7 @@ Porosia pranohet kur ju dërgojmë konfirmimin me e-mail ose SMS. Për syzet me 
 Të gjitha çmimet janë në euro dhe përfshijnë TVSH-në 18%. Për porositë e konfirmuara vlen çmimi në momentin e porosisë.
 
 ## Pagesa dhe dërgesa
-Mund të paguani me para në dorëzim ose me transfertë bankare; pagesa me kartelë së shpejti. Kushtet e dërgesës i gjeni te [Dërgesa & pagesa](/faqe/dergesa-dhe-pagesa).
+Mund të paguani me para në dorëzim ose me transfertë bankare. Kushtet e dërgesës i gjeni te [Dërgesa & pagesa](/faqe/dergesa-dhe-pagesa).
 
 ## Kthimet dhe garancia
 E drejta e kthimit dhe garancia për kornizat përshkruhen te [Kthimet & garancia](/faqe/kthimet-dhe-garancia).
@@ -1176,7 +1173,7 @@ An order is accepted once we send you a confirmation by e-mail or text. For glas
 All prices are in euros and include 18% VAT. Confirmed orders keep the price at the time of ordering.
 
 ## Payment and delivery
-You can pay cash on delivery or by bank transfer; card payment is coming soon. Delivery terms are on the [Delivery & payment](/faqe/dergesa-dhe-pagesa) page.
+You can pay cash on delivery or by bank transfer. Delivery terms are on the [Delivery & payment](/faqe/dergesa-dhe-pagesa) page.
 
 ## Returns and warranty
 Your right of return and the frame warranty are described on the [Returns & warranty](/faqe/kthimet-dhe-garancia) page.
@@ -1189,7 +1186,7 @@ These terms are governed by the law of the Republic of Kosovo. We always try to 
       ),
       published: true,
       showInFooter: true,
-      updatedAt: at,
+      updatedAt: '2026-12-22T10:00:00.000Z',
     },
   ];
 }

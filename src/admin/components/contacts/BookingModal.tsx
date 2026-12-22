@@ -210,7 +210,7 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-muted" />
             <span className="font-semibold text-ink">{t('location')}:</span>
-            <span className="truncate">{onsite ? t('onsite') : location ? `${location.name} · ${location.address}, ${location.city}` : '—'}</span>
+            <span className="truncate">{onsite ? t('onsite') : location ? `${location.name} · ${[location.address, location.city].filter(Boolean).join(', ')}` : '—'}</span>
           </div>
           {onsite && <CInput value={f.address} onChange={(e) => setF((x) => ({ ...x, address: e.target.value }))} placeholder={[t('address'), q.city].filter(Boolean).join(' · ')} wrapClassName="mt-2" />}
         </div>

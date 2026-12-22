@@ -18,6 +18,7 @@ import { defaultOptions, isOnSale, optionsLabel, regularUnitPrice, unitPrice } f
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ChoiceGroup } from './ChoiceGroup';
+import { useExamPrice } from '@/site/components/booking/price';
 import { LG } from './lensDict';
 import {
   ALTERNATIVE,
@@ -227,6 +228,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
   const t = useDict(LG);
   const l = useL();
   const lang = useLang();
+  const exam = useExamPrice();
   const addToCart = useUi((s) => s.addToCart);
   const cartFull = useCartFull();
   const setCartOpen = useUi((s) => s.setCartOpen);
@@ -247,8 +249,10 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
     });
   };
 
-  // "not sure" gets its own booking box below instead of a reason line
-  const reasons = [l(USE_WHY[use]), unknown ? null : l(STRENGTH_WHY[strength]), coating ? t('included', { coating: l(coating.value) }) : null].filter(Boolean) as string[];
+  // the reason belongs to the suggested index, which can be lower than the ideal one (1.50 is only enough for a weak
+  // prescription); "not sure" gets its own booking box below instead of a reason line
+  const why = (['low', 'mid', 'high', 'vhigh'] as const).find((s) => IDEAL_INDEX[s] === rec.index && (s !== 'low' || strength === 'low'));
+  const reasons = [l(USE_WHY[use]), why ? l(STRENGTH_WHY[why]) : null, coating ? t('included', { coating: l(coating.value) }) : null].filter(Boolean) as string[];
 
   return (
     <div className="mt-5">
@@ -292,7 +296,9 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
       {unknown && (
         <div className="mt-5 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12">
           <div className="text-[14.5px] font-bold text-white">{t('noRxTitle')}</div>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-paper/80">{t('noRxText')}</p>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-paper/80">
+            {exam('says')} {t('noRxText')}
+          </p>
         </div>
       )}
 

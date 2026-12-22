@@ -887,7 +887,7 @@ export function PdStudio() {
       <ButtonLink to="/rezervo" size="lg" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
         {t('book')}
       </ButtonLink>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
         <ButtonLink to="/produktet/lente-me-recete" variant="outline" className="min-w-0 px-3" icon={<Layers className="h-4 w-4 shrink-0" />}>
           <span className="truncate">{t('lenses')}</span>
         </ButtonLink>

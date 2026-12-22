@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, CalendarDays, Clock, Eye, Phone, Ruler, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Overlay';
@@ -5,6 +6,9 @@ import { Img } from '@/components/ui/misc';
 import { defineDict, useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useSettings } from '@/store/hooks';
+import { useDb } from '@/store/db';
+import { resolveService } from '@/site/components/booking/availability';
+import { useExamPrice, useServicePrice } from '@/site/components/booking/price';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { useBooking } from './Booking';
 
@@ -12,7 +16,9 @@ const T = defineDict({
   me: {
     eyebrow: 'Pregled vida',
     title: 'Zakažite pregled vida',
-    text: 'Pregled vida košta 15 € — besplatan je uz kupovinu okvira. Izaberite dan, a tačan termin vam potvrđujemo telefonom.',
+    anyEyebrow: 'Zakazivanje',
+    anyTitle: 'Zakažite termin',
+    text: 'Izaberite dan, a tačan termin vam potvrđujemo telefonom.',
     p1: 'Stručan pregled i provera dioptrije',
     p2: 'Merenje PD-a i savet za sočiva — besplatno',
     p3: 'Pon–Sub 10:00–19:30',
@@ -21,7 +27,9 @@ const T = defineDict({
   sq: {
     eyebrow: 'Kontroll i syve',
     title: 'Rezervoni kontrollin e syve',
-    text: 'Kontrolli i syve kushton 15 € — falas me blerjen e kornizës. Zgjidhni ditën, ndërsa orarin e saktë jua konfirmojmë me telefon.',
+    anyEyebrow: 'Rezervim',
+    anyTitle: 'Rezervoni një termin',
+    text: 'Zgjidhni ditën, ndërsa orarin e saktë jua konfirmojmë me telefon.',
     p1: 'Kontroll profesional dhe verifikim i dioptrisë',
     p2: 'Matje e PD-së dhe këshillë për lentet — falas',
     p3: 'Hën–Sht 10:00–19:30',
@@ -30,7 +38,9 @@ const T = defineDict({
   en: {
     eyebrow: 'Eye exam',
     title: 'Book an eye exam',
-    text: 'An eye exam costs €15 — free when you buy a frame. Pick a day and we’ll confirm the exact time by phone.',
+    anyEyebrow: 'Booking',
+    anyTitle: 'Book an appointment',
+    text: 'Pick a day and we’ll confirm the exact time by phone.',
     p1: 'Professional exam and prescription check',
     p2: 'PD measurement and lens advice — free',
     p3: 'Mon–Sat 10:00–19:30',
@@ -47,14 +57,24 @@ export default function BookingModal() {
   const tc = useDict(common);
   const l = useL();
   const settings = useSettings();
+  const services = useDb((s) => s.services);
+  const examPrice = useExamPrice();
+  const price = useServicePrice();
+  // the service chosen in the form since the window opened: heading and price follow it (opened without one = the eye exam)
+  const [picked, setPicked] = useState<string>();
+  useEffect(() => setPicked(undefined), [open, service]);
+  const chosen = picked ?? service;
+  const exam = (chosen ?? 'exam') === 'exam';
+  const other = exam ? undefined : resolveService(chosen, services);
+  const title = t(exam ? 'title' : 'anyTitle');
   const hours = l(settings.hours).split(/\s*·\s*/)[0] || t('p3');
   const perks = [
-    { icon: Eye, text: t('p1') },
+    ...(exam ? [{ icon: Eye, text: t('p1') }] : []),
     { icon: Ruler, text: t('p2') },
     { icon: Clock, text: hours },
   ];
   return (
-    <Modal open={open} onClose={hide} size="xl" className="sm:max-w-[1040px]">
+    <Modal open={open} onClose={hide} size="xl" className="sm:max-w-[1040px]" label={title}>
       <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
         <div className="relative isolate hidden flex-col justify-end overflow-hidden bg-ink p-8 text-white lg:flex">
           <Img src="/images/s/kontrolli.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
@@ -78,11 +98,19 @@ export default function BookingModal() {
         </div>
         <div className="min-w-0">
           <div className="px-6 pb-1 pr-16 pt-7 sm:px-8 sm:pt-8">
-            <div className="eyebrow">{t('eyebrow')}</div>
-            <h2 className="display mt-2 text-[30px] leading-[1.06] text-ink sm:text-[36px]">{t('title')}</h2>
-            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-muted">{t('text')}</p>
+            <div className="eyebrow">{t(exam ? 'eyebrow' : 'anyEyebrow')}</div>
+            <h2 className="display mt-2 text-[30px] leading-[1.06] text-ink sm:text-[36px]">{title}</h2>
+            {other && (
+              <p className="mt-2.5 text-[14.5px] font-semibold text-ink">
+                {l(other.name)} · {price(other)}
+              </p>
+            )}
+            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-muted">
+              {exam && `${examPrice('says')} `}
+              {t('text')}
+            </p>
             <Link
-              to={`/rezervo${service ? `?sherbimi=${encodeURIComponent(service)}` : ''}`}
+              to={`/rezervo${chosen ? `?sherbimi=${encodeURIComponent(chosen)}` : ''}`}
               onClick={hide}
               className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-700 underline-offset-4 hover:underline"
             >
@@ -91,7 +119,7 @@ export default function BookingModal() {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
+          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} onService={setPicked} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
         </div>
       </div>
       <button
