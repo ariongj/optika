@@ -1,0 +1,494 @@
+/* The exploded pair on the home page (AnatomyStory.tsx). The stage is a size container: the scene chooses its portrait shots
+   from the shape of the stage, so the text does too, not from the shape of the window (the header takes 77 px of it). */
+.anat {
+  --head: 77px;
+  scroll-margin-top: var(--head);
+}
+/* the pinned screen included: 7 screens on wide ones, 6 on tall ones */
+.anat-track {
+  position: relative;
+  height: 700vh;
+  height: 700svh;
+}
+@media (orientation: portrait) {
+  .anat-track {
+    height: 600vh;
+    height: 600svh;
+  }
+}
+.anat-stage {
+  position: sticky;
+  top: var(--head);
+  height: calc(100vh - var(--head));
+  height: calc(100svh - var(--head));
+  overflow: hidden;
+  isolation: isolate;
+  container: anat / size;
+}
+
+/* ---------------------------------------------------------------- the text */
+.anat-say {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  left: 6.4cqw;
+  top: 0;
+  bottom: 0;
+  width: min(29cqw, 500px);
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease-out,
+    transform 0s linear 0.16s;
+}
+.anat-say[data-on] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.4s ease-out 0.1s,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+}
+.anat-say h3 {
+  font-size: clamp(25px, 3cqw, 54px);
+  line-height: 1.06;
+}
+.anat-say .anat-p {
+  margin-top: 1.15em;
+  font-size: clamp(14.5px, 1.18cqw, 19px);
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.72);
+  text-wrap: pretty;
+}
+.anat-kick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.66);
+}
+.anat-kick b {
+  font-weight: 500;
+  color: var(--color-brand-400);
+}
+.anat-kick i {
+  width: 22px;
+  height: 1px;
+  background: var(--color-brand-400);
+}
+.anat-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  margin-left: -4px;
+  padding: 10px 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-brand-400);
+}
+.anat-more:hover {
+  color: #fff;
+}
+.anat-more svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s ease-out;
+}
+.anat-more:hover svg {
+  transform: translateX(3px);
+}
+
+/* the opening and the end stand below the pair, in the middle */
+.anat-say[data-at='whole'],
+.anat-say[data-at='close'] {
+  left: 6cqw;
+  right: 6cqw;
+  top: 56cqh;
+  bottom: 74px;
+  width: auto;
+  align-items: center;
+  text-align: center;
+}
+.anat-say h2,
+.anat-say[data-at='close'] h3 {
+  font-size: clamp(30px, 4.5cqw, 84px);
+  line-height: 1.02;
+}
+.anat-say:is([data-at='whole'], [data-at='burst'], [data-at='close']) .anat-p {
+  max-width: 600px;
+  text-wrap: balance;
+}
+/* the burst fills the picture except its lower right corner */
+.anat-say[data-at='burst'] {
+  left: 54cqw;
+  top: 66cqh;
+  bottom: 74px;
+  width: min(38cqw, 620px);
+}
+.anat-say[data-at='burst'] h3 {
+  font-size: clamp(28px, 3.7cqw, 68px);
+}
+
+/* the picture gives way to the text */
+.anat-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to right, #0a0a0a 0, rgb(10 10 10 / 0.9) 24%, rgb(10 10 10 / 0) 42%);
+  transition: opacity 0.5s ease-out;
+}
+.anat-fade[data-on] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- chapters and the way out */
+.anat-foot {
+  position: absolute;
+  right: calc(6.4cqw + 128px);
+  bottom: 38px;
+  left: 54cqw;
+}
+.anat-line {
+  display: flex;
+  gap: 4px;
+}
+.anat-line i {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.16);
+}
+.anat-line i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand-400);
+  transform: scaleX(var(--f, 0));
+  transform-origin: 0 50%;
+}
+/* (it comes right after the headline in reading order) */
+.anat-skip {
+  position: absolute;
+  right: 6.4cqw;
+  bottom: 19px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(10 10 10 / 0.7);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  transition:
+    opacity 0.3s ease-out,
+    background-color 0.2s ease-out;
+}
+.anat-skip:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.anat-skip[data-off] {
+  visibility: hidden;
+  opacity: 0;
+}
+.anat-chip {
+  position: absolute;
+  top: 18px;
+  right: 6.4cqw;
+}
+
+/* ---------------------------------------------------------------- labels on the model */
+.anat-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.anat-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease-out,
+    visibility 0s linear 0.25s;
+}
+.anat-tag[data-on] {
+  visibility: visible;
+  opacity: 1;
+  will-change: transform;
+  transition: opacity 0.25s ease-out;
+}
+.anat-tag .dot {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-brand-400);
+  background: rgb(10 10 10 / 0.6);
+}
+.anat-tag .wire {
+  position: absolute;
+  top: -0.5px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent 5px, rgb(212 175 55 / 0.9) 5px);
+  transform: rotate(var(--turn)) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease-out;
+}
+.anat-tag[data-on] .wire {
+  transform: rotate(var(--turn)) scaleX(1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.anat-tag .name {
+  position: absolute;
+  padding: 0 2px 4px;
+  border-bottom: 1px solid rgb(212 175 55 / 0.9);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 8px #0a0a0a, 0 0 3px #0a0a0a;
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+.anat-tag[data-left] .name {
+  transform: translate(-100%, -100%);
+}
+.anat-tag[data-on] .name {
+  opacity: 1;
+  transition: opacity 0.35s ease-out 0.18s;
+}
+/* a measure, as on a drawing: line, two ticks, number */
+.anat-size {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.anat-size[data-on] {
+  opacity: 1;
+}
+.anat-size > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.anat-size .bar {
+  width: 100px;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--color-brand-400);
+  transform-origin: 0 50%;
+}
+.anat-size .tick {
+  width: 1px;
+  height: 13px;
+  margin: -6.5px 0 0 -0.5px;
+  background: var(--color-brand-400);
+}
+.anat-size .num {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-brand-400);
+}
+.anat-size .num span {
+  display: block;
+  transform: translate(-50%, calc(-100% - 7px));
+}
+
+/* ---------------------------------------------------------------- tall stages: picture above, text below */
+@container anat (orientation: portrait) {
+  .anat-say,
+  .anat-say[data-at] {
+    top: 61cqh;
+    right: 20px;
+    bottom: 62px;
+    left: 20px;
+    width: auto;
+    max-width: 620px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .anat-say[data-at] h3 {
+    font-size: clamp(22px, 6.4cqw, 42px);
+    line-height: 1.1;
+  }
+  .anat-say[data-at='close'] {
+    top: 56cqh;
+  }
+  .anat-say[data-at='whole'] h2,
+  .anat-say[data-at='close'] h3,
+  .anat-say[data-at='burst'] h3 {
+    font-size: clamp(27px, 8.2cqw, 60px);
+    line-height: 1.04;
+  }
+  .anat-say[data-at] .anat-p {
+    margin-top: 10px;
+    font-size: clamp(14px, 3.85cqw, 20px);
+    line-height: 1.5;
+  }
+  .anat-kick {
+    margin-bottom: 9px;
+    font-size: clamp(11px, 1.7cqw, 14px);
+  }
+  .anat-more {
+    margin-top: 2px;
+    font-size: clamp(14px, 2.3cqw, 18px);
+  }
+  .anat-fade {
+    opacity: 1;
+    background: linear-gradient(to bottom, rgb(10 10 10 / 0) 48%, rgb(10 10 10 / 0.86) 58%, #0a0a0a 64%);
+  }
+  .anat-foot {
+    right: 138px;
+    bottom: 36px;
+    left: 72px;
+  }
+  .anat-skip {
+    right: 16px;
+    bottom: 17px;
+  }
+  .anat-chip {
+    top: 14px;
+    right: 16px;
+  }
+  .anat-tag .name {
+    font-size: clamp(10.5px, 1.75cqw, 14px);
+    letter-spacing: 0.03em;
+  }
+}
+@container anat (orientation: portrait) and (min-width: 600px) {
+  .anat-say,
+  .anat-say[data-at] {
+    left: 6cqw;
+  }
+  .anat-say[data-at] {
+    bottom: 96px;
+  }
+  .anat-foot {
+    right: 6cqw;
+    bottom: 78px;
+    left: 6cqw;
+  }
+  .anat-skip {
+    right: 6cqw;
+  }
+}
+/* small phones, and phones held sideways */
+@container anat (orientation: portrait) and (max-height: 580px) {
+  .anat-say,
+  .anat-say[data-at] {
+    top: 57cqh;
+    bottom: 50px;
+  }
+  .anat-say[data-at='burst'] {
+    top: 64cqh;
+  }
+  .anat-say[data-at='close'] {
+    top: 54cqh;
+  }
+  .anat-say[data-at] h3 {
+    font-size: 20px;
+  }
+  .anat-say[data-at] .anat-p {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.42;
+  }
+  .anat-kick {
+    margin-bottom: 6px;
+  }
+  .anat-more {
+    padding-block: 6px;
+  }
+  .anat-foot {
+    bottom: 25px;
+  }
+  .anat-skip {
+    bottom: 6px;
+  }
+}
+@container anat (orientation: portrait) and (max-height: 520px) {
+  .anat-say[data-at='close'] .anat-p {
+    display: none;
+  }
+}
+@container anat (orientation: landscape) and (max-height: 480px) {
+  .anat-say {
+    width: 33cqw;
+    bottom: 30px;
+  }
+  .anat-say h3 {
+    font-size: 21px;
+  }
+  .anat-say[data-at] .anat-p {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .anat-kick {
+    margin-bottom: 8px;
+  }
+  .anat-more {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .anat-say h2,
+  .anat-say[data-at='close'] h3,
+  .anat-say[data-at='burst'] h3 {
+    font-size: 27px;
+  }
+  .anat-say[data-at='whole'],
+  .anat-say[data-at='close'],
+  .anat-say[data-at='burst'] {
+    top: 60cqh;
+    bottom: 44px;
+  }
+  .anat-say[data-at='whole'] .anat-p {
+    max-width: none;
+  }
+  .anat-say[data-at='whole'] .eyebrow,
+  .anat-say[data-at='close'] .anat-p {
+    display: none;
+  }
+  .anat-next {
+    margin-top: 8px !important;
+  }
+  .anat-foot {
+    bottom: 23px;
+  }
+  .anat-skip {
+    bottom: 5px;
+    height: 36px;
+  }
+}

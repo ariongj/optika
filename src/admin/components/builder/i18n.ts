@@ -114,6 +114,7 @@ export const B = defineDict({
     desc_blog: 'Tri najnovija saveta iz bloga.',
     desc_cta: 'Poziv na akciju sa formom za zakazivanje pregleda vida.',
     desc_spotlight: 'Istaknuta novina (npr. pametne naočare): slika, kratak tekst, do 4 stavke i dva dugmeta.',
+    desc_anatomy: 'Naočare se u 3D-u rastavljaju dok se stranica lista i svaki deo objašnjava čemu služi. Menjaju se naslov, uvod i dugmad na kraju.',
     newFeaturedEyebrow: 'Novo',
     newFeaturedTitle: 'Novo u *ponudi*',
 
@@ -200,6 +201,7 @@ export const B = defineDict({
     type_blog: 'Saveti (blog)',
     type_cta: 'Zakazivanje pregleda',
     type_spotlight: 'Istaknuto (novo)',
+    type_anatomy: 'Anatomija naočara (3D)',
 
     count_items: 'Stavke: {n}',
     count_steps: 'Koraci: {n}',
@@ -231,6 +233,8 @@ export const B = defineDict({
     slide: 'Slajd {n}',
     primaryCta: 'Glavno dugme',
     secondaryCta: 'Sporedno dugme',
+    tertiaryCta: 'Treće dugme',
+    src_anatomy: 'Animacija i rečenice o delovima (okvir, šarka, sočivo, slojevi…) su deo prodavnice i prevedene su na sva tri jezika. Ovde menjate početak i dugmad na kraju.',
 
     items: 'Stavke',
     item: 'Stavka {n}',
@@ -407,6 +411,7 @@ export const B = defineDict({
     desc_blog: 'Tri këshillat më të reja nga blogu.',
     desc_cta: 'Thirrje për veprim me formularin për rezervimin e kontrollit të syve.',
     desc_spotlight: 'Risi në fokus (p.sh. syzet inteligjente): imazh, tekst i shkurtër, deri në 4 pika dhe dy butona.',
+    desc_anatomy: 'Një palë syze zbërthehet në 3D ndërsa faqja lëviz dhe çdo pjesë tregon punën e saj. Ndryshohen titulli, hyrja dhe butonat në fund.',
     newFeaturedEyebrow: 'Të reja',
     newFeaturedTitle: 'Të rejat në *dyqan*',
 
@@ -489,6 +494,7 @@ export const B = defineDict({
     type_blog: 'Këshilla (blog)',
     type_cta: 'Rezervo kontrollin',
     type_spotlight: 'Në fokus (e re)',
+    type_anatomy: 'Anatomia e syzeve (3D)',
 
     count_items: 'Elemente: {n}',
     count_steps: 'Hapa: {n}',
@@ -519,6 +525,8 @@ export const B = defineDict({
     slide: 'Slajdi {n}',
     primaryCta: 'Butoni kryesor',
     secondaryCta: 'Butoni dytësor',
+    tertiaryCta: 'Butoni i tretë',
+    src_anatomy: 'Animacioni dhe fjalitë për pjesët (korniza, mentesha, lentja, shtresat…) janë pjesë e dyqanit dhe janë përkthyer në të tria gjuhët. Këtu ndryshoni fillimin dhe butonat në fund.',
 
     items: 'Elementet',
     item: 'Elementi {n}',
@@ -695,6 +703,7 @@ export const B = defineDict({
     desc_blog: 'The three latest articles from the blog.',
     desc_cta: 'Call to action with the eye-exam booking form.',
     desc_spotlight: 'A new range in focus (e.g. smart glasses): image, short copy, up to 4 points and two buttons.',
+    desc_anatomy: 'A pair of glasses comes apart in 3D as the page scrolls, and each part says what it does. Headline, intro and the buttons at the end can be edited.',
     newFeaturedEyebrow: 'New',
     newFeaturedTitle: 'New in *store*',
 
@@ -777,6 +786,7 @@ export const B = defineDict({
     type_blog: 'Advice (blog)',
     type_cta: 'Book an eye exam',
     type_spotlight: 'Spotlight (new)',
+    type_anatomy: 'Anatomy of the glasses (3D)',
 
     count_items: 'Items: {n}',
     count_steps: 'Steps: {n}',
@@ -807,6 +817,8 @@ export const B = defineDict({
     slide: 'Slide {n}',
     primaryCta: 'Primary button',
     secondaryCta: 'Secondary button',
+    tertiaryCta: 'Third button',
+    src_anatomy: 'The animation and the sentences about the parts (frame, hinge, lens, layers…) belong to the shop and are translated into all three languages. Here you edit the opening and the buttons at the end.',
 
     items: 'Items',
     item: 'Item {n}',

@@ -96,10 +96,17 @@ export const stillFor = (id: Station | 'bounce', portrait = false) => `/images/a
 /** Places on the model a label can be tied to (AnatomyStage `onPoints`). */
 export type AnatomyPoint =
   | 'frame'
+  // the empty lens opening nearer to the viewer, from its outer to its inner edge, and the inner edge of the other one
+  | 'openOuter'
+  | 'openInner'
+  | 'openOther'
   | 'temple'
   | 'tip'
   | 'hinge'
   | 'screw'
+  // the other hinge and its screw, which hang free after the burst
+  | 'freeHinge'
+  | 'freeScrew'
   | 'pad'
   | 'padArm'
   | 'lens'
@@ -164,7 +171,7 @@ export const BLAST: Record<Cluster, [number, number]> = {
 
 /** How brightly each group is lit: 1 = full, near 0 = it recedes into the dark while another part speaks. */
 export const LIT: Record<Cluster, Keys> = {
-  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.72], [at('pads', 0.2), 0.62], [at('pads', 0.85), 0.62], [at('lens', 0.24), 0], [at('water', 0.85), 0], [at('centre', 0.35), 0.8], [at('close', 0), 0.8], [at('close', 0.35), 1]],
+  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.72], [at('pads', 0.2), 0.44], [at('pads', 0.85), 0.44], [at('lens', 0.24), 0], [at('water', 0.85), 0], [at('centre', 0.35), 0.8], [at('close', 0), 0.8], [at('close', 0.35), 1]],
   lensR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('pads', 0.62), 0], [at('pads', 0.95), 1]],
   lensL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('water', 0.8), 0], [at('centre', 0.35), 1]],
   hingeL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('frame', 0.8), 0], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],

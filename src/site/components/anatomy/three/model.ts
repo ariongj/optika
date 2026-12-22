@@ -23,6 +23,8 @@ const CX = (W + BRIDGE) / 2; // middle of the lens opening
 const DEPTH = 5; // thickness of the acetate
 const EDGE = { r: 1.15, rt: 2.1 }; // its rounded edge
 const HINGE_Y = 11.4;
+/** the height at which the opening is widest: where its width is written */
+const SIZE_Y = 3;
 /** how far the layers slide out of the lens when it opens (mm along its axis) */
 export const LAYER_GAP = [0, 14, 28, 42] as const;
 /** where the chosen lens floats while it explains itself */
@@ -625,12 +627,17 @@ export function* buildAnatomy(): Generator<void, AnatomyModel, void> {
   const opened = (p: number) => tracks.open(p) > 0.6;
   const points: AnatomyModel['points'] = {
     frame: { obj: anchor(front, 24, 21.5, 0), shown: on('front') },
+    openOuter: { obj: anchor(front, CX + W / 2, SIZE_Y, bend.z(CX + W / 2)), shown: on('front') },
+    openInner: { obj: anchor(front, CX - W / 2, SIZE_Y, bend.z(CX - W / 2)), shown: on('front') },
+    openOther: { obj: anchor(front, W / 2 - CX, SIZE_Y, bend.z(W / 2 - CX)), shown: on('front') },
     temple: { obj: templeAnchor.R, shown: on('templeR') },
     tip: { obj: tipAnchor.R, shown: on('templeR') },
     hinge: { obj: hingeAnchor.L, shown: on('hingeL') },
     screw: { obj: screwAnchor.L, shown: on('hingeL') },
     pad: { obj: padAnchor[0], shown: on('padR') },
-    padArm: { obj: armAnchor[1], shown: on('padL') },
+    freeHinge: { obj: hingeAnchor.R, shown: on('hingeR') },
+    freeScrew: { obj: screwAnchor.R, shown: on('hingeR') },
+    padArm: { obj: armAnchor[0], shown: on('padR') },
     lens: { obj: anchor(lensPieces.R, 12, 12, 0), shown: on('lensR') },
     body: { obj: anchor(lensPieces.R, 0, -H / 2 + 0.4, -5), shown: opened },
     hard: { obj: stackPoint(layers.hard.g, 0, H / 2 - 0.4), shown: opened },

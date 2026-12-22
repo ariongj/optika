@@ -5,6 +5,7 @@ import { useDb } from '@/store/db';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { HeroSection } from '@/site/sections/Hero';
 import { Banners, HomeOffers } from '@/site/sections/Banners';
+import { AnatomySection } from '@/site/components/anatomy/AnatomyStory';
 import { scrollMotion } from '@/lib/utils';
 import {
   BlogSection, CategoriesSection, CtaSection, FaqSection, FeaturedSection, InstagramSection, ProcessSection,
@@ -39,6 +40,8 @@ function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode
       return <InstagramSection data={s.data} />;
     case 'cta':
       return <CtaSection data={s.data} />;
+    case 'anatomy':
+      return <AnatomySection data={s.data} />;
     case 'spotlight':
       return <SpotlightSection data={s.data} />;
     default:

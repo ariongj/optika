@@ -18,6 +18,7 @@ export const SCHEMA: Record<HomeSectionType, SectionSchema> = {
   hero: { max: 1, fields: ['slides'] },
   trust: { max: 1, maxItems: 8, fields: ['items', 'icon', 'title', 'text'] },
   categories: { max: 1, fields: ['eyebrow', 'title', 'subtitle'] },
+  anatomy: { max: 1, fields: ['eyebrow', 'title', 'text', 'primaryCta', 'secondaryCta', 'tertiaryCta'] },
   featured: { max: 3, fields: ['eyebrow', 'title', 'mode', 'picked'] },
   promo: { max: 2, fields: ['eyebrow', 'title', 'text', 'endsAt', 'code', 'image', 'grpButton'] },
   spotlight: { max: 3, maxItems: 4, fields: ['eyebrow', 'title', 'text', 'image', 'points', 'primaryCta', 'secondaryCta'] },
@@ -32,7 +33,7 @@ export const SCHEMA: Record<HomeSectionType, SectionSchema> = {
 };
 
 /** Catalogue order (roughly top-to-bottom of a typical homepage). */
-export const CATALOG: HomeSectionType[] = ['hero', 'trust', 'categories', 'featured', 'spotlight', 'promo', 'process', 'services', 'projects', 'stats', 'faq', 'blog', 'instagram', 'cta'];
+export const CATALOG: HomeSectionType[] = ['hero', 'trust', 'categories', 'anatomy', 'featured', 'spotlight', 'promo', 'process', 'services', 'projects', 'stats', 'faq', 'blog', 'instagram', 'cta'];
 
 const tr = (k: BKey) => ({ me: B.me[k], sq: B.sq[k], en: B.en[k] });
 

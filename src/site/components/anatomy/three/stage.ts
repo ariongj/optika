@@ -195,7 +195,7 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       // mm from top to bottom. Wide shots are drawn for 16:9, tall ones for a phone: other formats see a little more
       let size = Math.exp(s.size(p)) / view.zoom;
       if (width >= height) size *= Math.max(1, 1.7 / aspect); // a squarer screen needs its left side for the text all the same
-      else size = (size * Math.max(1, aspect / 0.62)) / aspect;
+      else size = (size * Math.max(1, aspect / (view.centre ? 0.62 : 0.5))) / aspect; // (a short phone needs its lower part for the text)
       const d = ((size / 2) * MM) / TAN;
       pivot.rotation.set(s.pitch(p) + pose.leanY, s.yaw(p) + pose.leanX, s.roll(p));
       model.root.position.set(-s.x(p) * MM, -s.y(p) * MM, -s.z(p) * MM);

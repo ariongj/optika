@@ -62,13 +62,13 @@ function DemoBadge() {
     <Link
       to="/admin"
       aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`}
-      className={`group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 z-30 ${compact ? 'hidden min-[1400px]:flex' : tryOn ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink sm:left-4 sm:pr-4`}
+      className={`group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 z-30 ${compact ? 'hidden min-[1400px]:flex' : tryOn ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink sm:left-4 sm:pr-4 [@media(max-height:480px)]:pr-1.5!`}
     >
       <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-brand-400 sm:h-7 sm:w-7">
         <LayoutDashboard className="h-3.5 w-3.5" />
       </span>
-      <span className={compact ? 'hidden group-hover:inline group-focus-visible:inline' : 'hidden sm:inline'}>{t('demoBanner')}</span>
-      <span className={`hidden text-brand-400 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline'}`}>{t('demoBannerCta')} →</span>
+      <span className={compact ? 'hidden group-hover:inline group-focus-visible:inline' : 'hidden sm:inline [@media(max-height:480px)]:hidden!'}>{t('demoBanner')}</span>
+      <span className={`hidden text-brand-400 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline [@media(max-height:480px)]:hidden!'}`}>{t('demoBannerCta')} →</span>
     </Link>
   );
 }
