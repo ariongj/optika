@@ -13,18 +13,50 @@ export interface Lit {
 }
 export type SolidMaterial = THREE.MeshStandardMaterial & Lit;
 
+/**
+ * The soft glow behind the pair, shared by the backdrop and by every solid material: a part that leaves the story does not
+ * sink to black, it dissolves into what is behind it. `page` is only set for the stills, which have their own background.
+ */
+export const backdrop = {
+  at: uniform(new THREE.Vector2(0.5, 0.5)),
+  aspect: uniform(1),
+  power: uniform(1),
+  dither: uniform(1),
+  size: uniform(new THREE.Vector2(1, 1)),
+  page: uniform(new THREE.Vector4(0, 0, 0, 0)),
+};
+export const BACKDROP_GLSL = /* glsl */ `
+  uniform vec2 bdAt; uniform float bdAspect; uniform float bdPower; uniform float bdDither;
+  float bdHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  vec3 backdropAt(vec2 uv) {
+    vec2 d = (uv - bdAt) * vec2(max(bdAspect, 1.0), max(1.0 / bdAspect, 1.0) * 0.86) * vec2(0.92, 1.5);
+    float g = exp(-dot(d, d) * 4.2);
+    // nothing left at the edges of the canvas, so it can lie on a plain page
+    vec2 e = smoothstep(vec2(0.0), vec2(0.42), uv) * smoothstep(vec2(0.0), vec2(0.42), 1.0 - uv);
+    vec3 c = vec3(0.098, 0.096, 0.092) * g * bdPower * e.x * e.y;
+    return max(c + (bdHash(gl_FragCoord.xy) - 0.5) / 255.0 * bdDither * step(0.002, c.r), 0.0);
+  }`;
+export const backdropUniforms = { bdAt: backdrop.at, bdAspect: backdrop.aspect, bdPower: backdrop.power, bdDither: backdrop.dither };
+
 export function solid(p: THREE.MeshStandardMaterialParameters): SolidMaterial {
   const m = new THREE.MeshStandardMaterial(p) as SolidMaterial;
   m.lit = uniform(1);
   m.onBeforeCompile = (s) => {
-    s.uniforms.uLit = m.lit;
-    s.fragmentShader = `uniform float uLit;\n${s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= uLit;\n#include <opaque_fragment>')}`;
+    Object.assign(s.uniforms, backdropUniforms, { uLit: m.lit, uBang: bangLight, uSize: backdrop.size, uPage: backdrop.page });
+    s.fragmentShader = `uniform float uLit; uniform float uBang; uniform vec2 uSize; uniform vec4 uPage;\n${BACKDROP_GLSL}\n${s.fragmentShader
+      .replace('#include <opaque_fragment>', 'outgoingLight *= max(uLit, 0.3) * (1.0 + 1.5 * uBang);\n#include <opaque_fragment>')
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+    float here = smoothstep(0.0, 0.3, uLit);
+    if (here < 1.0) gl_FragColor = vec4(mix(backdropAt(gl_FragCoord.xy / uSize) + uPage.rgb, gl_FragColor.rgb, here), max(here, uPage.a));`,
+      )}`;
   };
   m.customProgramCacheKey = () => 'anatomy-solid';
   return m;
 }
 
-export const acetate = () => solid({ color: '#0a0a0b', roughness: 0.12, metalness: 0, envMapIntensity: 1.25 });
+export const acetate = () => solid({ color: '#0a0a0b', roughness: 0.12, metalness: 0, envMapIntensity: 4.2 });
 export const gold = (roughness = 0.2) => solid({ color: '#dcae55', roughness, metalness: 1, envMapIntensity: 1.15 });
 export const lacquer = () => solid({ color: '#070707', roughness: 0.16, metalness: 0 });
 
@@ -52,6 +84,9 @@ export type GlassMaterial = THREE.MeshStandardMaterial &
   Lit & {
     u: { sheenA: { value: THREE.Color }; sheenB: { value: THREE.Color }; tint: { value: THREE.Color }; levels: { value: THREE.Vector4 }; rimPower: { value: number }; boost: { value: number }; sweep: { value: number } };
   };
+
+/** The flash of the burst: how strongly it lights the parts (0..1, shared by every material). */
+export const bangLight = uniform(0);
 
 /** The band of light that runs over all glass at the end: its position in scene units (shared by every glass material). */
 export const sweepBand = { at: uniform(-9), on: uniform(0) };
@@ -92,6 +127,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
       uSweep: m.u.sweep,
       uSweepAt: sweepBand.at,
       uSweepOn: sweepBand.on,
+      uBang: bangLight,
     });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float rim;\nvarying float vRim;\nvarying float vBand;')
@@ -101,7 +137,7 @@ export function glass(look: GlassLook, side: THREE.Side = THREE.FrontSide, rough
         '#include <common>',
         `#include <common>
 uniform float uLit; uniform vec3 uSheenA; uniform vec3 uSheenB; uniform vec3 uTint; uniform vec4 uLevels;
-uniform float uRimPower; uniform float uBoost; uniform float uSweepAt; uniform float uSweepOn; uniform float uSweep;
+uniform float uRimPower; uniform float uBoost; uniform float uSweepAt; uniform float uSweepOn; uniform float uSweep; uniform float uBang;
 varying float vRim; varying float vBand;`,
       )
       .replace(
@@ -114,7 +150,7 @@ outgoingLight += uTint * (uLevels.x + uLevels.y * graze + uLevels.z * pow(clamp(
 float d = (vBand - uSweepAt) / 0.07;
 float d2 = (vBand - uSweepAt + 0.16) / 0.028;
 outgoingLight += uSweep * uSweepOn * (exp(-d * d) * vec3(0.62, 0.6, 0.55) + exp(-d2 * d2) * vec3(0.3, 0.28, 0.24));
-outgoingLight *= uLit * uBoost;
+outgoingLight *= uLit * uBoost * (1.0 + 0.8 * uBang);
 #include <opaque_fragment>`,
       );
   };
@@ -153,6 +189,52 @@ export function beam(color: string): BeamMaterial {
         #include <colorspace_fragment>
       }`,
   }) as BeamMaterial;
+  m.u = u;
+  return m;
+}
+
+export type StreakMaterial = THREE.ShaderMaterial & { u: { time: { value: number }; aspect: { value: number }; thick: { value: number } } };
+
+/**
+ * Sparks of the burst: short gold streaks that shoot out along their own direction and burn out on the way. One draw call for all
+ * of them. Attributes: dir (unit), spark = (speed, length, thickness), end = (tail 0 / head 1, side ±1).
+ */
+export function streaks(): StreakMaterial {
+  const u = { time: uniform(0), aspect: uniform(1), thick: uniform(1) };
+  const m = new THREE.ShaderMaterial({
+    uniforms: u,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    vertexShader: /* glsl */ `
+      attribute vec3 dir; attribute vec3 spark; attribute vec2 end;
+      uniform float time; uniform float aspect; uniform float thick; varying vec2 vEnd; varying float vLife;
+      void main() {
+        float t = clamp(time * (0.75 + 0.5 * spark.x), 0.0, 1.0);
+        float head = 14.0 + 190.0 * spark.x * (1.0 - exp(-3.2 * t));
+        float tail = max(10.0, head - spark.y * (1.0 - 0.7 * t));
+        vec4 a = projectionMatrix * modelViewMatrix * vec4(dir * tail, 1.0);
+        vec4 b = projectionMatrix * modelViewMatrix * vec4(dir * head, 1.0);
+        vec2 s = (b.xy / b.w - a.xy / a.w) * vec2(aspect, 1.0);
+        vec2 n = normalize(vec2(-s.y, s.x) + 1e-5) / vec2(aspect, 1.0);
+        gl_Position = mix(a, b, end.x);
+        gl_Position.xy += n * end.y * spark.z * thick * projectionMatrix[1][1] * 0.01;
+        vEnd = end;
+        vLife = smoothstep(0.0, 0.04, t) * pow(1.0 - t, 1.5);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec2 vEnd; varying float vLife;
+      void main() {
+        float core = exp(-vEnd.y * vEnd.y * 9.0);
+        float along = pow(vEnd.x, 1.6) * (1.0 - smoothstep(0.94, 1.0, vEnd.x));
+        gl_FragColor = vec4(mix(vec3(0.86, 0.6, 0.18), vec3(1.0, 0.93, 0.74), core * vEnd.x) * core * along * vLife * 1.5, 1.0);
+      }`,
+  }) as StreakMaterial;
   m.u = u;
   return m;
 }

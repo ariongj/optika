@@ -5,6 +5,7 @@ import { setGeometryDetail } from '@/site/components/smart/three/geometry';
 import { at, STAGE_COLOR, type AnatomyPoint, type AnatomyPoints } from '../timeline';
 import { spline } from './curves';
 import { MM, buildAnatomy, type AnatomyModel } from './model';
+import { BACKDROP_GLSL, backdrop, backdropUniforms } from './materials';
 import { createStudio } from './studio';
 import { TALL, WIDE, type Shot } from './shots';
 
@@ -64,9 +65,8 @@ function camera(shots: Shot[], places: AnatomyModel['places']) {
 }
 
 function createBackdrop() {
-  const uniforms = { at: { value: new THREE.Vector2(0.5, 0.5) }, aspect: { value: 1 }, power: { value: 1 }, dither: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
-    uniforms,
+    uniforms: backdropUniforms,
     depthTest: false,
     depthWrite: false,
     transparent: true,
@@ -76,22 +76,13 @@ function createBackdrop() {
     blendSrcAlpha: THREE.ZeroFactor,
     blendDstAlpha: THREE.OneFactor,
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }',
-    fragmentShader: /* glsl */ `
-      uniform vec2 at; uniform float aspect; uniform float power; uniform float dither; varying vec2 vUv;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main() {
-        vec2 d = (vUv - at) * vec2(max(aspect, 1.0), max(1.0 / aspect, 1.0) * 0.86) * vec2(0.92, 1.5);
-        float g = exp(-dot(d, d) * 4.2);
-        // nothing left at the edges of the canvas, so it can lie on a plain page
-        vec2 e = smoothstep(vec2(0.0), vec2(0.42), vUv) * smoothstep(vec2(0.0), vec2(0.42), 1.0 - vUv);
-        vec3 c = vec3(0.098, 0.096, 0.092) * g * power * e.x * e.y;
-        gl_FragColor = vec4(max(c + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * dither * step(0.002, c.r), 0.0), 1.0);
-      }`,
+    fragmentShader: `varying vec2 vUv;${BACKDROP_GLSL}
+      void main() { gl_FragColor = vec4(backdropAt(vUv), 1.0); }`,
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = -100;
-  return { mesh, uniforms };
+  return mesh;
 }
 
 /** This device can't show the live scene, now or later. */
@@ -136,9 +127,9 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
   light('#fff6ea', 1.7, -4, 6, 6);
   light('#ffffff', 1.7, 6, 3, -5);
   light('#dfe8ff', 1.0, -6, 2.5, -5);
-  const backdrop = createBackdrop();
-  backdrop.uniforms.dither.value = opts.still ? 2 : 1; // the stills are drawn larger and scaled down
-  scene.add(backdrop.mesh);
+  const backdropMesh = createBackdrop();
+  scene.add(backdropMesh);
+  const page = new THREE.Color(STAGE_COLOR).convertLinearToSRGB();
   let env: THREE.WebGLRenderTarget | null = null;
   scene.matrixWorldAutoUpdate = false; // done once per frame, in render()
 
@@ -152,14 +143,14 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
   let pending: Promise<void> | null = null;
   let disposed = false;
   const shot = { sx: 0, sy: 0 };
-  const view3 = { camera: new THREE.Vector3(), mmPerScreen: 100 };
+  const view3 = { camera: new THREE.Vector3(), mmPerScreen: 100, aspect: 1 };
 
   /** which way the camera looks at the bang: the small parts swing past it */
   const aimBurst = (s: ReturnType<typeof camera>) => {
-    const p = at('burst', 0.45);
+    const p = at('burst', 0.3);
     pivot.rotation.set(s.pitch(p), s.yaw(p), 0);
     const q = pivot.quaternion.clone().invert();
-    model!.setBurstView({ toCamera: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q) });
+    model!.setBurstView({ toCamera: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), reach: width >= height ? 1 : 2.6, spread: width >= height ? 1 : 0.8 });
   };
   const current = () => (width >= height ? wide! : tall!);
 
@@ -201,9 +192,9 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       const p = pose.progress;
       const s = current();
       const aspect = width / height;
-      // mm from top to bottom. Wide shots are drawn for 16:10, tall ones for a phone: other formats see a little more
+      // mm from top to bottom. Wide shots are drawn for 16:9, tall ones for a phone: other formats see a little more
       let size = Math.exp(s.size(p)) / view.zoom;
-      if (width >= height) size *= Math.max(1, 1.5 / aspect);
+      if (width >= height) size *= Math.max(1, 1.7 / aspect); // a squarer screen needs its left side for the text all the same
       else size = (size * Math.max(1, aspect / 0.62)) / aspect;
       const d = ((size / 2) * MM) / TAN;
       pivot.rotation.set(s.pitch(p) + pose.leanY, s.yaw(p) + pose.leanX, s.roll(p));
@@ -217,12 +208,16 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       cam.setViewOffset(width, height, -shot.sx * width, shot.sy * height, width, height);
       view3.camera.copy(cam.position);
       view3.mmPerScreen = Math.min(size, size * aspect);
+      view3.aspect = aspect;
       model.update(p, pose.time, pose.life, view3);
       scene.updateMatrixWorld();
-      const u = backdrop.uniforms;
-      u.at.value.set(0.5 + shot.sx, 0.5 + shot.sy);
-      u.aspect.value = aspect;
-      u.power.value = s.glow(p);
+      backdrop.at.value.set(0.5 + shot.sx, 0.5 + shot.sy);
+      backdrop.aspect.value = aspect;
+      backdrop.power.value = s.glow(p);
+      backdrop.dither.value = opts.still ? 2 : 1; // the stills are drawn larger and scaled down
+      renderer.getDrawingBufferSize(backdrop.size.value);
+      if (opts.still) backdrop.page.value.set(page.r, page.g, page.b, 1);
+      else backdrop.page.value.set(0, 0, 0, 0);
       renderer.render(scene, cam);
     },
     compile() {
@@ -266,8 +261,8 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       const free = () => {
         model?.dispose();
         env?.dispose();
-        backdrop.mesh.geometry.dispose();
-        (backdrop.mesh.material as THREE.Material).dispose();
+        backdropMesh.geometry.dispose();
+        (backdropMesh.material as THREE.Material).dispose();
         renderer.dispose();
         renderer.forceContextLoss();
       };

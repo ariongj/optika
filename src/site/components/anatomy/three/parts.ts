@@ -2,7 +2,7 @@
 // shells) come from the smart-glasses model; what an optical frame adds is here: solid lenses with a ground edge, hinge
 // barrels, a screw with a real thread and a slotted head, soft nose pads.
 import * as THREE from 'three';
-import { TAU, geometryDetail, lensShell, outwardNormals, resampleClosed, signedArea, slab, sweep, v2, v3, type V2 } from '@/site/components/smart/three/geometry';
+import { TAU, geometryDetail, smooth, lensShell, outwardNormals, resampleClosed, signedArea, slab, sweep, v2, v3, type V2 } from '@/site/components/smart/three/geometry';
 
 /** n segments, fewer on phones (setGeometryDetail). */
 export const seg = (n: number, min = 6) => Math.max(min, Math.round(n * geometryDetail()));
@@ -241,21 +241,49 @@ export function noseWing(w: number, h: number, d: number): THREE.BufferGeometry 
   return g;
 }
 
-/** A bead of water: a little more than half a ball, flattened, its foot at z = 0. */
-export function waterDrop(): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, seg(16, 10), seg(10, 7), 0, TAU, 0, Math.PI * 0.62);
+/** A bead of water lying on the lens: flat, never quite round (`kind` 0..2), its foot at z = 0. */
+export function waterDrop(kind: number): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, seg(30, 18), seg(16, 11), 0, TAU, 0, Math.PI * 0.5);
   g.rotateX(Math.PI / 2);
-  g.translate(0, 0, 0.36);
-  g.scale(1, 1, 0.78);
   const pos = g.attributes.position;
   const rim = new Float32Array(pos.count);
-  // light falls in at the top and gathers at the lower edge, as in a real drop
   for (let i = 0; i < pos.count; i += 1) {
-    const r = Math.min(1, Math.hypot(pos.getX(i), pos.getY(i)));
-    rim[i] = r * (0.62 - 0.38 * (pos.getY(i) / Math.max(0.001, r)) * r);
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const r = Math.min(1, Math.hypot(x, y));
+    const a = Math.atan2(y, x);
+    // light falls in at the top left, leaves one small highlight there and gathers in a crescent at the lower edge
+    const crescent = smooth((r - 0.5) / 0.38) * (1 - 0.65 * smooth((r - 0.93) / 0.07)) * Math.pow(Math.max(0, -Math.sin(a - 0.35)), 1.4);
+    const spot = Math.exp(-((x + 0.38) ** 2 + (y - 0.44) ** 2) / 0.016);
+    rim[i] = Math.max(0.93 * crescent, spot, 0.34 * smooth((r - 0.86) / 0.14));
+    const wobble = 1 + 0.07 * Math.sin(2 * a + kind * 2.1) + 0.045 * Math.sin(3 * a + kind * 4.3);
+    pos.setXYZ(i, x * wobble, y * wobble * (kind === 1 ? 1.12 : 1), pos.getZ(i) * 0.46);
   }
   g.setAttribute('rim', new THREE.BufferAttribute(rim, 1));
   g.computeVertexNormals();
+  return g;
+}
+
+/** The wet trail a rolling drop leaves above it: a narrow, tapering film, 1 long, fading upwards. */
+export function waterTrail(): THREE.BufferGeometry {
+  const rows = 10;
+  const pos: number[] = [];
+  const rim: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= rows; i += 1) {
+    const u = i / rows;
+    const w = 0.62 * (1 - 0.72 * u);
+    for (const s of [-1, -0.8, 0, 0.8, 1]) {
+      pos.push(s * w, u, 0.05);
+      rim.push((Math.abs(s) === 0.8 ? 0.62 : Math.abs(s) === 1 ? 0 : 0.2) * (1 - u));
+    }
+    if (i < rows) for (let k = 0; k < 4; k += 1) idx.push(i * 5 + k, i * 5 + k + 1, i * 5 + k + 5, i * 5 + k + 1, i * 5 + k + 6, i * 5 + k + 5);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+  g.setAttribute('rim', new THREE.Float32BufferAttribute(rim, 1));
+  g.setIndex(idx);
   return g;
 }
 
