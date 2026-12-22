@@ -222,7 +222,7 @@ export function GeneralSection({ s, set, setExt, errors }: SecProps) {
         <Block title={t('contact')} hint={t('contact_h')}>
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
             <TextField label={tl('email')} type="email" value={s.email} onChange={(v) => set('email', v)} leading={<Mail className={ico} />} error={errors.email} />
-            <TextField label={tl('phone')} type="tel" value={s.phone} onChange={(v) => set('phone', v)} leading={<Phone className={ico} />} example />
+            <TextField label={tl('phone')} type="tel" value={s.phone} onChange={(v) => set('phone', v)} leading={<Phone className={ico} />} error={errors.phone} example />
             <TextField label={tl('phone2')} type="tel" optional value={s.phone2 ?? ''} onChange={(v) => set('phone2', v)} leading={<Phone className={ico} />} example placeholder="+383 …" />
             <TextField label={tl('whatsapp')} type="tel" optional value={s.whatsapp ?? ''} onChange={(v) => set('whatsapp', v)} leading={<MessageCircle className={ico} />} example placeholder="+383 …" />
             <L10nInput className="sm:col-span-2" label={tl('hours')} value={s.hours} onChange={(v) => set('hours', v)} />

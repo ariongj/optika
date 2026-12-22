@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CircleCheck, Clock, Settings2, X } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -57,6 +57,8 @@ const T = defineDict({
     clickHint: 'Kliknite na prazno polje za novi termin.',
     noneDay: 'Nema termina za ovaj dan.',
     closedDay: 'Zatvoreno',
+    inactiveStaff: 'Nije aktivan',
+    removedStaff: 'Uklonjen iz tima',
     web: 'sa sajta',
     noPending: 'Nema termina na čekanju — sve je potvrđeno.',
   },
@@ -96,6 +98,8 @@ const T = defineDict({
     clickHint: 'Klikoni në një hapësirë bosh për termin të ri.',
     noneDay: 'Asnjë termin për këtë ditë.',
     closedDay: 'Mbyllur',
+    inactiveStaff: 'Jo aktiv',
+    removedStaff: 'I hequr nga stafi',
     web: 'nga faqja',
     noPending: 'Asnjë termin në pritje — gjithçka është konfirmuar.',
   },
@@ -135,6 +139,8 @@ const T = defineDict({
     clickHint: 'Click an empty slot to add a booking.',
     noneDay: 'No bookings this day.',
     closedDay: 'Closed',
+    inactiveStaff: 'Not active',
+    removedStaff: 'Removed from the team',
     web: 'from the website',
     noPending: 'Nothing pending — everything is confirmed.',
   },
@@ -154,7 +160,7 @@ function plural(n: number, lang: Lang): 'one' | 'few' | 'many' {
   return n === 1 ? 'one' : 'many';
 }
 
-const DAYS_SHOWN = 6; // Mon–Sat (PDF p.46)
+const DAYS_SHOWN = 6; // Mon–Sat (PDF p.46); Sunday joins when the shop is open or someone is booked that day
 
 const selectCls =
   'h-9 min-w-0 cursor-pointer appearance-none rounded-lg border border-line bg-white bg-[length:14px] bg-[right_10px_center] bg-no-repeat pl-3 pr-8 text-[13px] font-medium text-ink outline-none transition hover:border-ink/30 focus:border-ink/40';
@@ -197,8 +203,29 @@ export default function Appointments() {
   const [prefill, setPrefill] = useState<AddBookingPrefill | null>(() => (params.get('inquiry') ? { inquiryId: params.get('inquiry')! } : null));
   const canEdit = can('appointments', 'edit');
 
+  // A link to an appointment (notification bell) or to a new one, followed while the calendar is already open
+  const { key: navKey } = useLocation();
+  const [seenNav, setSeenNav] = useState(navKey);
+  if (navKey !== seenNav) {
+    setSeenNav(navKey);
+    if (linked) {
+      setAnchor(mondayOf(linked.start));
+      setDay(dayKey(linked.start));
+      setSelected(linked.id);
+      setDrawer(true);
+    }
+    if (params.get('new') === '1' && canEdit) {
+      setPrefill(params.get('inquiry') ? { inquiryId: params.get('inquiry')! } : null);
+      setAddOpen(true);
+    }
+  }
+
   /* week */
-  const days = useMemo(() => Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(anchor, i)), [anchor]);
+  const withSunday = useMemo(() => {
+    const sunday = dayKey(addDays(anchor, 6));
+    return windowFor(rules, sunday).open || bookings.some((b) => dayKey(b.start) === sunday);
+  }, [anchor, rules, bookings]);
+  const days = useMemo(() => Array.from({ length: withSunday ? 7 : DAYS_SHOWN }, (_, i) => addDays(anchor, i)), [anchor, withSunday]);
   const weekKeys = useMemo(() => new Set(days.map((d) => dayKey(d))), [days]);
   const todayKey = dayKey(now);
   useEffect(() => {
@@ -273,19 +300,23 @@ export default function Appointments() {
   });
   const dayList = byDay.get(day) ?? [];
   const dayWin = windowFor(rules, day);
-  const staffCols: GridColumn[] = (staffF === 'all' ? team : team.filter((m) => m.id === staffF)).map((m) => {
-    const list = dayList.filter((b) => b.staffId === m.id);
+  // visits of someone who is no longer in the team (inactive, deleted) get a column of their own: nobody else would see them
+  const others = [...new Set(dayList.map((b) => b.staffId))].filter((id) => !team.some((m) => m.id === id));
+  const staffCols: GridColumn[] = [...(staffF === 'all' ? team : team.filter((m) => m.id === staffF)).map((m) => m.id), ...others].map((id) => {
+    const m = staff.find((x) => x.id === id);
+    const list = dayList.filter((b) => b.staffId === id);
     const live = list.filter(isLive).length;
+    const count = live ? t(`count_${plural(live, lang)}`, { n: live }) : '—';
     return {
-      key: `${day}-${m.id}`,
+      key: `${day}-${id}`,
       day,
-      title: m.name,
+      title: m?.name ?? t('removedStaff'),
       icon: <StaffAvatar staff={m} size="xs" className="ring-0" />,
-      sub: live ? t(`count_${plural(live, lang)}`, { n: live }) : '—',
+      sub: m && !m.active ? `${t('inactiveStaff')} · ${count}` : count,
       bookings: list,
       window: dayWin,
       isToday: day === todayKey,
-      staffId: m.id,
+      staffId: id,
     };
   });
   const singleCol: GridColumn[] = weekColumns.filter((c) => c.day === day);
@@ -530,18 +561,18 @@ export default function Appointments() {
               const m = staff.find((x) => x.id === b.staffId);
               return (
                 <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-5">
-                  <button type="button" onClick={() => openBooking(b.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                  <button type="button" onClick={() => openBooking(b.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left max-sm:basis-full">
                     <span className="flex w-[74px] shrink-0 flex-col rounded-lg border border-line bg-white px-2 py-1 text-center">
                       <span className="text-[10.5px] font-semibold uppercase text-muted">{dayHeader(new Date(b.start), lang, true)}</span>
                       <span className="text-[13px] font-bold text-ink tabular-nums">{timeRange(b.start, b.durationMin).split('–')[0]}</span>
                     </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 truncate text-[13.5px] font-semibold text-ink">
-                        <ServiceDot color={s?.color ?? '#888'} /> {s ? l(s.name) : '—'} / {b.customerName}
+                      <span className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+                        <ServiceDot color={s?.color ?? '#888'} /> <span className="truncate">{b.customerName} / {s ? l(s.name) : '—'}</span>
                       </span>
-                      <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted">
-                        <StatusMark status={b.status} className="text-amber-800" />
-                        <span className="truncate">· {firstName(m)} · {[b.city, b.phone].filter(Boolean).join(' · ')}{b.inquiryId ? ` · ${t('web')}` : ''}</span>
+                      <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted max-sm:flex-wrap max-sm:gap-y-0">
+                        <StatusMark status={b.status} className="shrink-0 text-amber-800" />
+                        <span className="truncate max-sm:whitespace-normal"><span className="max-sm:hidden">· </span>{firstName(m)} · {[b.city, b.phone].filter(Boolean).join(' · ')}{b.inquiryId ? ` · ${t('web')}` : ''}</span>
                       </span>
                     </span>
                   </button>
@@ -620,9 +651,8 @@ function AgendaList({ days, byDay, rules, onOpen, highlight, todayKey }: { days:
                       >
                         <span className="w-[86px] shrink-0 text-[12.5px] font-semibold text-ink tabular-nums">{timeRange(b.start, b.durationMin)}</span>
                         <span className="min-w-0 flex-1">
-                          <span className={cn('block truncate text-[13px] font-semibold text-ink', off && 'text-muted line-through')}>
-                            {s ? l(s.name) : '—'} / {b.customerName}
-                          </span>
+                          <span className={cn('block truncate text-[13px] font-semibold text-ink', off && 'text-muted line-through')}>{b.customerName}</span>
+                          <span className="block truncate text-[12px] text-ink-soft">{s ? l(s.name) : '—'}</span>
                           <span className="mt-0.5 flex items-center gap-1 text-[11.5px] text-ink-soft">
                             <StatusMark status={b.status} /> <span className="text-muted">· {firstName(staff.find((m) => m.id === b.staffId))}</span>
                           </span>

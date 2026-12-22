@@ -2,7 +2,7 @@
 import type { Booking, DraftOrder, Inquiry, InquiryStatus, Lang, Order, Quote, Staff } from '@/lib/types';
 import { can } from '@/lib/permissions';
 import { round2 } from '@/lib/utils';
-import { addDays, startOfDay } from '@/admin/components/appointments/dates';
+import { addDays, startOfDay, toStoreInput } from '@/admin/components/appointments/dates';
 import { aggregateCustomers, type CustomerRow } from '@/admin/components/crm/customers';
 
 /* ------------------------------------------------------------------ */
@@ -190,7 +190,7 @@ export function bookingsFor(id: string, bookings: Booking[]) {
 }
 
 /** Default slot for "Krijo termin": the customer's preferred day if still ahead, else the next working day — 10:00. */
-export function defaultSlot(q: Inquiry, now = Date.now()) {
+export function defaultSlot(q: Inquiry, isOpen: (d: Date) => boolean, now = Date.now()) {
   const today = startOfDay(now);
   const m = q.preferredDate ? /^(\d{4})-(\d{2})-(\d{2})/.exec(q.preferredDate) : null;
   let d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
@@ -198,7 +198,7 @@ export function defaultSlot(q: Inquiry, now = Date.now()) {
     d = new Date(today);
     d.setDate(d.getDate() + 1);
   }
-  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  for (let i = 0; i < 21 && !isOpen(d); i++) d.setDate(d.getDate() + 1);
   d.setHours(10, 0, 0, 0);
   return d;
 }
@@ -297,11 +297,13 @@ export function inquiriesCsv(rows: { q: InquiryX; kind: string; source: string; 
     const s = String(v ?? '');
     return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
+  // times on the shop's clock, as on screen; byte-order mark and semicolons like the other exports (Excel keeps ë and ç)
+  const at = (iso?: string) => toStoreInput(iso).replace('T', ' ');
   const head = ['id', 'created', 'name', 'company', 'phone', 'email', 'city', 'type', 'source', 'status', 'assignee', 'follow_up', 'tags', 'message'];
   const lines = rows.map(({ q, kind, source, status, assignee }) =>
-    [q.id, q.createdAt.slice(0, 16).replace('T', ' '), q.name, q.company, q.phone, q.email, q.city, kind, source, status, assignee, q.followUpAt?.slice(0, 16).replace('T', ' '), (q.tags ?? []).join(' '), q.message.replace(/\s+/g, ' ')]
+    [q.id, at(q.createdAt), q.name, q.company, q.phone, q.email, q.city, kind, source, status, assignee, at(q.followUpAt), (q.tags ?? []).join(' '), q.message.replace(/\s+/g, ' ')]
       .map(esc)
-      .join(','),
+      .join(';'),
   );
-  return [head.join(','), ...lines].join('\n');
+  return `\uFEFF${[head.join(';'), ...lines].join('\n')}`;
 }

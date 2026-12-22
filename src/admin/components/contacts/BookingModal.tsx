@@ -8,11 +8,13 @@ import { adm } from '@/admin/i18n';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
-import { checkBooking, type BookingConflict } from '@/lib/bookings';
 import { dateTime } from '@/lib/format';
 import { fromStoreInput } from '@/admin/components/appointments/dates';
+import { checkSlot, slotsForDay, windowFor, type SlotCheck } from '@/admin/components/appointments/rules';
+import { useBookingRules, useReasonText } from '@/admin/components/appointments/shared';
 import { CInput, CSelect, CTextarea } from './fields';
 import { defaultSlot, kindOf, type InquiryX } from './model';
+import type { Service } from '@/lib/types';
 
 const T = defineDict({
   me: {
@@ -28,11 +30,6 @@ const T = defineDict({
     address: 'Adresa',
     note: 'Beleška za termin',
     free: 'Termin je slobodan',
-    c_invalid: 'Izaberite ispravan datum i vreme.',
-    c_service: 'Usluga ne postoji.',
-    c_staff: 'Ova osoba ne radi ovu uslugu.',
-    c_staffBusy: 'Osoba je zauzeta u to vreme.',
-    c_capacity: 'Kapacitet usluge je popunjen za taj termin.',
     create: 'Kreiraj termin',
     created: 'Termin je kreiran — {when}',
     openCal: 'Otvori u kalendaru',
@@ -50,11 +47,6 @@ const T = defineDict({
     address: 'Adresa',
     note: 'Shënim për terminin',
     free: 'Orari është i lirë',
-    c_invalid: 'Zgjidhni një datë dhe orë të saktë.',
-    c_service: 'Shërbimi nuk ekziston.',
-    c_staff: 'Ky person nuk e ofron këtë shërbim.',
-    c_staffBusy: 'Personi është i zënë në këtë orar.',
-    c_capacity: 'Kapaciteti i shërbimit është plot për këtë orar.',
     create: 'Krijo terminin',
     created: 'Termini u krijua — {when}',
     openCal: 'Hap në kalendar',
@@ -72,26 +64,15 @@ const T = defineDict({
     address: 'Address',
     note: 'Appointment note',
     free: 'The slot is free',
-    c_invalid: 'Pick a valid date and time.',
-    c_service: 'The service does not exist.',
-    c_staff: 'This person does not offer the service.',
-    c_staffBusy: 'This person is busy at that time.',
-    c_capacity: 'The service is fully booked for that slot.',
     create: 'Create appointment',
     created: 'Appointment created — {when}',
     openCal: 'Open in calendar',
   },
 });
 
-// Store hours: 10:00–19:30 (last start 19:00).
-const TIMES = Array.from({ length: 19 }, (_, i) => {
-  const h = 10 + Math.floor(i / 2);
-  return `${String(h).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
-});
-
 const p2 = (n: number) => String(n).padStart(2, '0');
 
-/** "Krijo termin" — a booking prefilled from the request, checked against staff/capacity before it is saved. */
+/** "Krijo termin" — a booking prefilled from the request, checked against the booking rules before it is saved. */
 export function BookingModal({ inquiry, open, onClose }: { inquiry: InquiryX; open: boolean; onClose: () => void }) {
   const t = useDict(T, 'admin');
   return (
@@ -111,8 +92,11 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
   const services = useDb((s) => s.services);
   const staff = useDb((s) => s.staff);
   const bookings = useDb((s) => s.bookings);
+  const rules = useBookingRules();
+  const reasonText = useReasonText();
+  const offers = (svc: Service | undefined) => staff.filter((m) => m.active && (!svc || !svc.staffIds.length || svc.staffIds.includes(m.id)));
 
-  const initial = useMemo(() => {
+  const [f, setF] = useState(() => {
     // Eye-exam requests → exam (or the clinic / contact lenses when asked for); other requests → fitting or adjustment.
     const text = `${q.service ?? ''} ${q.message}`;
     const wanted =
@@ -120,20 +104,22 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
         ? /klinik|clinic/i.test(text) ? 'sv-klinika' : /lente kontakti|kontaktn|contact lens/i.test(text) ? 'sv-lente-kontakti' : 'sv-kontrolli'
         : /riparim|rregullim|popravk|repair|adjust/i.test(text) ? 'sv-marrja' : 'sv-pershtatja';
     const svc = services.find((s) => s.id === wanted) ?? services[0];
-    const slot = defaultSlot(q);
-    const person = svc && q.assignee && svc.staffIds.includes(q.assignee) ? q.assignee : (svc?.staffIds[0] ?? staff[0]?.id ?? '');
+    const slot = defaultSlot(q, (d) => windowFor(rules, d).open);
+    const day = `${slot.getFullYear()}-${p2(slot.getMonth() + 1)}-${p2(slot.getDate())}`;
+    const team = offers(svc);
+    const person = (team.find((m) => m.id === q.assignee) ?? team.find((m) => m.id === svc?.staffIds[0]) ?? team[0])?.id ?? '';
+    const free = svc && slotsForDay(day, svc, person, { bookings, services, staff, rules }).slots.find((s) => s.check.ok);
     return {
       serviceId: svc?.id ?? '',
       staffId: person,
-      day: `${slot.getFullYear()}-${p2(slot.getMonth() + 1)}-${p2(slot.getDate())}`,
-      time: '10:00',
+      day,
+      time: free?.label ?? '10:00',
       address: '',
       note: q.message.length > 140 ? `${q.message.slice(0, 137)}…` : q.message,
     };
-  }, [q, services, staff]);
-  const [f, setF] = useState(initial);
+  });
   const service = services.find((s) => s.id === f.serviceId);
-  const people = staff.filter((m) => m.active && (!service || !service.staffIds.length || service.staffIds.includes(m.id)));
+  const people = offers(service);
   const onsite = (service?.location ?? 'onsite') === 'onsite';
   const location = settings.locations.find((x) => x.id === service?.location);
 
@@ -141,10 +127,13 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
     return (f.day && f.time && fromStoreInput(`${f.day}T${f.time}`)) || null;
   }, [f.day, f.time]);
   const start = startIso ? new Date(startIso) : null;
-  const check = useMemo((): { ok: true } | { ok: false; reason: BookingConflict } => {
-    if (!startIso || !service) return { ok: false, reason: 'invalid' };
-    return checkBooking({ serviceId: f.serviceId, staffId: f.staffId, start: startIso, durationMin: service.durationMin }, bookings, services);
-  }, [startIso, f.serviceId, f.staffId, service, bookings, services]);
+  const cand = { serviceId: f.serviceId, staffId: f.staffId, start: startIso ?? '', durationMin: service?.durationMin ?? 0 };
+  const check: SlotCheck = startIso && service ? checkSlot(cand, { bookings, services, staff, rules }) : { ok: false, reason: 'invalid' };
+  // the start times of that day's opening hours; the chosen one stays in the list when the day has none or others
+  const times = useMemo(() => {
+    const day = service && f.day ? slotsForDay(f.day, service, f.staffId, { bookings, services, staff, rules }).slots.map((s) => s.label) : [];
+    return day.includes(f.time) ? day : [...day, f.time].sort();
+  }, [service, f.day, f.staffId, f.time, bookings, services, staff, rules]);
 
   const submit = () => {
     if (!start || !service) return;
@@ -162,7 +151,7 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
       ...(onsite && f.address.trim() ? { address: f.address.trim() } : {}),
     });
     if (!res.ok) {
-      toast.error(t(`c_${res.reason}`));
+      toast.error(reasonText({ ok: false, reason: res.reason }, cand, rules));
       return;
     }
     const id = res.booking.id;
@@ -180,7 +169,7 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
             value={f.serviceId}
             onChange={(e) => {
               const svc = services.find((s) => s.id === e.target.value);
-              setF((x) => ({ ...x, serviceId: e.target.value, staffId: svc && !svc.staffIds.includes(x.staffId) ? (svc.staffIds[0] ?? x.staffId) : x.staffId }));
+              setF((x) => ({ ...x, serviceId: e.target.value, staffId: offers(svc).some((m) => m.id === x.staffId) ? x.staffId : (offers(svc)[0]?.id ?? '') }));
             }}
           >
             {services.map((s) => (
@@ -198,7 +187,7 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
           </CSelect>
           <CInput label={t('day')} type="date" value={f.day} onChange={(e) => setF((x) => ({ ...x, day: e.target.value }))} />
           <CSelect label={t('time')} value={f.time} onChange={(e) => setF((x) => ({ ...x, time: e.target.value }))}>
-            {TIMES.map((tm) => (
+            {times.map((tm) => (
               <option key={tm} value={tm}>
                 {tm}
               </option>
@@ -218,8 +207,8 @@ function BookingForm({ inquiry: q, onClose }: { inquiry: InquiryX; onClose: () =
         <CTextarea label={t('note')} rows={2} value={f.note} onChange={(e) => setF((x) => ({ ...x, note: e.target.value }))} />
 
         <div className={check.ok ? 'flex items-center gap-2 text-[13px] text-ink-soft' : 'flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-700'}>
-          {check.ok ? <Clock className="h-4 w-4 text-muted" /> : <AlertTriangle className="h-4 w-4" />}
-          {check.ok ? `${t('free')} · ${start ? dateTime(start.toISOString(), lang) : ''}` : t(`c_${check.reason}`)}
+          {check.ok ? <Clock className="h-4 w-4 shrink-0 text-muted" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+          {check.ok ? `${t('free')} · ${start ? dateTime(start.toISOString(), lang) : ''}` : reasonText(check, cand, rules)}
         </div>
       </div>
       <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-canvas px-6 py-4">

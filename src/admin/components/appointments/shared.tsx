@@ -139,6 +139,8 @@ export function useReasonText() {
       switch (check.reason) {
         case 'staff':
           return t('r_staff', { staff: member?.name ?? '—', service: service ? l(service.name) : '—' });
+        case 'inactive':
+          return t('r_inactive', { staff: member?.name ?? '—' });
         case 'staffBusy':
           return t('r_staffBusy', { staff: member?.name ?? '—', other: other(check.conflict) });
         case 'capacity': {

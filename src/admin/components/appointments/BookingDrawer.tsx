@@ -9,6 +9,7 @@ import { WhatsAppIcon } from '@/components/brand/Social';
 import { confirmDialog } from '@/admin/components/kit';
 import { customerKey } from '@/admin/components/crm/customers';
 import { telHref, waHref } from '@/admin/components/crm/shared';
+import { auditDetail } from '@/admin/components/settings/auditDetail';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
@@ -429,7 +430,7 @@ function DrawerBody({ booking: b }: { booking: Booking }) {
               <li key={e.id} className="relative text-[13px]">
                 <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-ink/30 ring-2 ring-paper" />
                 <span className="font-semibold text-ink">{who}</span> <span className="text-ink-soft">{verb}</span>
-                {e.detail && <span className="block truncate text-[12px] text-muted">{e.detail}</span>}
+                {e.detail && <span className="block truncate text-[12px] text-muted">{auditDetail(e, lang)}</span>}
                 <span className="block text-[11.5px] text-muted">{dateTime(e.at, lang)}</span>
               </li>
             );
@@ -481,21 +482,22 @@ function ReschedulePanel({ booking: b, onDone }: { booking: Booking; onDone: () 
   const reasonText = useReasonText();
   const svc = services.find((s) => s.id === b.serviceId);
   const [day, setDay] = useState(() => (new Date(b.start).getTime() < Date.now() ? dayKey(addDays(startOfDay(Date.now()), 1)) : dayKey(b.start)));
-  const [staffId, setStaffId] = useState(b.staffId);
+  const team = staff.filter((m) => m.active && (!svc || !svc.staffIds.length || svc.staffIds.includes(m.id)));
+  // someone who left the team hands the appointment over: start on the first colleague who offers the service
+  const [staffId, setStaffId] = useState(() => (team.some((m) => m.id === b.staffId) ? b.staffId : (team[0]?.id ?? b.staffId)));
   const [pick, setPick] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const team = staff.filter((m) => !svc || !svc.staffIds.length || svc.staffIds.includes(m.id));
   const { window: win, slots } = useMemo(
-    () => (svc ? slotsForDay(day, svc, staffId, { bookings, services, rules, ignoreId: b.id, durationMin: b.durationMin }) : { window: { open: false, from: 0, to: 0 }, slots: [] }),
-    [svc, day, staffId, bookings, services, rules, b.id, b.durationMin],
+    () => (svc ? slotsForDay(day, svc, staffId, { bookings, services, staff, rules, ignoreId: b.id, durationMin: b.durationMin }) : { window: { open: false, from: 0, to: 0 }, slots: [] }),
+    [svc, day, staffId, bookings, services, staff, rules, b.id, b.durationMin],
   );
   const free = slots.filter((s) => s.check.ok).length;
 
   const submit = () => {
     if (!pick) return;
     const cand = { serviceId: b.serviceId, staffId, start: pick, durationMin: b.durationMin };
-    const check = checkSlot(cand, { bookings, services, rules, ignoreId: b.id });
+    const check = checkSlot(cand, { bookings, services, staff, rules, ignoreId: b.id });
     if (!check.ok) return setError(reasonText(check, cand, rules));
     const res = rescheduleBooking(b.id, pick, staffId);
     if (!res.ok) return setError(reasonText({ ok: false, reason: res.reason }, cand, rules));

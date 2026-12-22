@@ -7,14 +7,12 @@ import { Button } from '@/components/ui/Button';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { date } from '@/lib/format';
 import { href } from '@/lib/paths';
-import type { Integration } from '@/lib/types';
 import { download } from '@/lib/utils';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { S } from './strings';
-import { ToggleRow } from './fields';
 import type { SecProps } from './model';
-import { Block, Gate, Note, Panel, StateText, type StateTone } from './ui';
+import { Block, Gate, Note, Panel, StateText } from './ui';
 
 const PR = defineDict({
   me: {
@@ -25,15 +23,9 @@ const PR = defineDict({
     view: 'Prikaži',
     edit: 'Uredi',
     cookies: 'Kolačići i saglasnost',
-    cookieBanner: 'Baner za kolačiće',
-    cookieBanner_d: 'Posetilac bira: neophodni, analitika, marketing. Nebitni kolačići se ne postavljaju bez saglasnosti.',
-    pixels: 'Pikseli i događaji kupca',
-    pixels_d: 'Analitika i marketinški pikseli aktiviraju se tek nakon saglasnosti.',
+    cookies_d: 'Prodavnica posetiocima ne postavlja kolačiće i ne koristi analitiku ni marketinške piksele, zato nema banera za kolačiće. Ako se tako nešto doda, prvo treba dodati i izbor posetioca.',
     marketing: 'Marketinška saglasnost na checkout-u',
     marketing_d: 'Posebno polje, nikad unapred označeno.',
-    st_connected: 'Povezano',
-    st_test: 'U testu',
-    st_disconnected: 'Nije povezano',
     rights: 'Prava kupca na podatke',
     rights_h: 'Izvoz i brisanje po politici podataka.',
     lookup: 'E-mail ili telefon kupca',
@@ -58,15 +50,9 @@ const PR = defineDict({
     view: 'Shiko',
     edit: 'Redakto',
     cookies: 'Cookies dhe pëlqimi',
-    cookieBanner: 'Banneri i cookies',
-    cookieBanner_d: 'Vizitori zgjedh: të domosdoshme, analitikë, marketing. Cookies jo-thelbësore nuk vendosen pa pëlqim.',
-    pixels: 'Pixels dhe ngjarjet e klientit',
-    pixels_d: 'Analitika dhe pixels e marketingut aktivizohen vetëm pas pëlqimit.',
+    cookies_d: 'Dyqani nuk u vendos cookies vizitorëve dhe nuk përdor analitikë apo pixels marketingu, prandaj nuk shfaqet banner për cookies. Nëse shtohet diçka e tillë, më parë duhet shtuar edhe zgjedhja e vizitorit.',
     marketing: 'Pëlqimi i marketingut në checkout',
     marketing_d: 'Kuti e veçantë, asnjëherë e paraplotësuar.',
-    st_connected: 'E lidhur',
-    st_test: 'Në provë',
-    st_disconnected: 'E palidhur',
     rights: 'Të drejtat e klientit mbi të dhënat',
     rights_h: 'Eksport dhe fshirje sipas politikës së të dhënave.',
     lookup: 'Email-i ose telefoni i klientit',
@@ -91,15 +77,9 @@ const PR = defineDict({
     view: 'View',
     edit: 'Edit',
     cookies: 'Cookies & consent',
-    cookieBanner: 'Cookie banner',
-    cookieBanner_d: 'Visitors choose: necessary, analytics, marketing. Non-essential cookies aren’t set without consent.',
-    pixels: 'Pixels & customer events',
-    pixels_d: 'Analytics and marketing pixels fire only after consent.',
+    cookies_d: 'The shop sets no cookies for visitors and uses no analytics or marketing pixels, so there is no cookie banner. If anything like that is added, the visitor’s choice has to be added first.',
     marketing: 'Marketing consent at checkout',
     marketing_d: 'A separate checkbox, never pre-ticked.',
-    st_connected: 'Connected',
-    st_test: 'In test',
-    st_disconnected: 'Not connected',
     rights: 'Customer data rights',
     rights_h: 'Export and deletion according to the data policy.',
     lookup: 'Customer e-mail or phone',
@@ -117,13 +97,11 @@ const PR = defineDict({
     tryonOpen: 'Open try-on',
   },
 });
-type PrKey = keyof typeof PR.me;
 
 const POLICY_PAGES = ['pg-uslovi', 'pg-privatnost', 'pg-reklamacije', 'pg-dostava'];
-const INT_TONE: Record<Integration['status'], StateTone> = { connected: 'ok', test: 'test', disconnected: 'off' };
 const digits = (v: string) => v.replace(/\D/g, '');
 
-export function PrivacySection({ s, set, readOnly }: SecProps) {
+export function PrivacySection({ s }: SecProps) {
   const t = useDict(PR, 'admin');
   const ts = useDict(S, 'admin');
   const ta = useDict(adm, 'admin');
@@ -138,7 +116,6 @@ export function PrivacySection({ s, set, readOnly }: SecProps) {
   const [q, setQ] = useState('');
 
   const policies = useMemo(() => POLICY_PAGES.map((id) => pages.find((p) => p.id === id)).filter((p) => !!p), [pages]);
-  const analytics = s.integrations.find((i) => i.kind === 'analytics');
 
   const match = useMemo(() => {
     const v = q.trim().toLowerCase();
@@ -199,23 +176,9 @@ export function PrivacySection({ s, set, readOnly }: SecProps) {
         </Block>
 
         <Block title={t('cookies')}>
-          <div className="divide-y divide-line/70">
-            <div className="pb-3.5">
-              <ToggleRow icon={<Cookie className="h-[18px] w-[18px]" />} title={t('cookieBanner')} description={t('cookieBanner_d')} checked={s.privacy.cookieBanner} disabled={readOnly} onChange={(v) => set('privacy', { ...s.privacy, cookieBanner: v })} />
-            </div>
-            <div className="flex flex-col gap-1.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-semibold text-ink">{t('pixels')}</div>
-                <p className="text-[12.5px] text-muted">{t('pixels_d')}</p>
-              </div>
-              {analytics && allow('integrations', 'view') && (
-                <Link to="/admin/integracije" className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] text-muted hover:text-ink">
-                  {analytics.name}: <StateText tone={INT_TONE[analytics.status]}>{t(`st_${analytics.status}` as PrKey)}</StateText>
-                  <ArrowUpRight className="h-3 w-3" />
-                </Link>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="space-y-3.5">
+            <Note icon={Cookie}>{t('cookies_d')}</Note>
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <div className="text-[13.5px] font-semibold text-ink">{t('marketing')}</div>
                 <p className="text-[12.5px] text-muted">{t('marketing_d')}</p>

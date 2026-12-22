@@ -13,6 +13,7 @@ import { cn, download } from '@/lib/utils';
 import { fold } from '@/lib/search';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
+import { auditDetail } from './auditDetail';
 import { S } from './strings';
 import { Avatar, Gate, Panel } from './ui';
 
@@ -159,11 +160,12 @@ export function ActivitySection() {
     const now = Date.now();
     const since = period === 'today' ? new Date().setHours(0, 0, 0, 0) : period === '7' ? now - 7 * 864e5 : period === '30' ? now - 30 * 864e5 : 0;
     const needle = fold(q.trim());
-    return [...audit]
+    return audit
+      .map((e) => ({ ...e, detail: auditDetail(e, lang) }))
       .sort((a, b) => b.at.localeCompare(a.at))
       .filter((e) => (actor === 'all' || e.actor === actor) && (object === 'all' || e.object === object) && (action === 'all' || e.action === action) && new Date(e.at).getTime() >= since)
       .filter((e) => !needle || fold(`${e.detail ?? ''} ${e.objectId} ${actorName(e.actor)}`).includes(needle));
-  }, [audit, actor, object, action, period, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [audit, actor, object, action, period, q, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = rows.slice(0, limit);
   const filtered = actor !== 'all' || object !== 'all' || action !== 'all' || period !== 'all' || !!q.trim();

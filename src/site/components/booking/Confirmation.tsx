@@ -26,6 +26,8 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
   const lang = useLang();
   const settings = useSettings();
   const cancelH = readRules(settings).cancelNoticeHours;
+  // manual confirmation switched off in the booking rules: the appointment is confirmed already
+  const auto = booking.status === 'confirmed';
   const loc = locationOf(service, settings);
   const isMain = !!loc?.isDefault;
   const address = isMain ? `${settings.address}, ${settings.city}` : [loc?.address, loc?.city].filter(Boolean).join(', ');
@@ -49,7 +51,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
         durationMin: booking.durationMin,
         title: t('icsTitle', { service: svc }),
         location: [loc?.name ?? settings.companyName, address].filter(Boolean).join(', '),
-        description: `${t('icsDesc', { phone: settings.phone })}\n${byPhone ? t('streetByPhone') : address}`,
+        description: `${t(auto ? 'icsDescAuto' : 'icsDesc', { phone: settings.phone })}\n${byPhone ? t('streetByPhone') : address}`,
         alarm: t('icsAlarm'),
         tentative: booking.status === 'pending',
       }),
@@ -60,13 +62,13 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-white/80 to-paper">
         <div className="container-x flex flex-col items-center pb-12 pt-10 text-center sm:pb-14 sm:pt-14">
           <SuccessCheck />
-          <div className="eyebrow mt-7 animate-fade-up [animation-delay:250ms]">{t('okEyebrow')}</div>
+          <div className="eyebrow mt-7 animate-fade-up [animation-delay:250ms]">{t(auto ? 'okEyebrowAuto' : 'okEyebrow')}</div>
           <h1 className="display mt-3 animate-fade-up text-[40px] leading-[1.03] text-ink [animation-delay:320ms] sm:text-[60px]">
             <Accent text={t('okTitle', { name })} />
           </h1>
-          <p className="mt-4 max-w-xl animate-fade-up text-[16px] leading-relaxed text-muted [animation-delay:400ms] sm:text-[17px]">{t('okText', { phone: booking.phone.replace(/ /g, ' ') })}</p>
-          <Badge tone="amber" dot className="mt-5 animate-fade-up [animation-delay:480ms]">
-            {t('okPending')}
+          <p className="mt-4 max-w-xl animate-fade-up text-[16px] leading-relaxed text-muted [animation-delay:400ms] sm:text-[17px]">{t(auto ? 'okTextAuto' : 'okText', { phone: booking.phone.replace(/ /g, ' ') })}</p>
+          <Badge tone={auto ? 'green' : 'amber'} dot className="mt-5 animate-fade-up [animation-delay:480ms]">
+            {t(auto ? 'okPendingAuto' : 'okPending')}
           </Badge>
         </div>
       </section>

@@ -54,8 +54,26 @@ function layout(list: Booking[]) {
   return out;
 }
 
+/** 09:00–20:00, widened to full hours for longer opening hours and for every booking outside them. */
+function hoursShown(columns: GridColumn[]) {
+  let from = GRID_FROM;
+  let to = GRID_TO;
+  for (const c of columns) {
+    if (c.window.open) {
+      from = Math.min(from, c.window.from);
+      to = Math.max(to, c.window.to);
+    }
+    for (const b of c.bookings) {
+      const start = minutesOf(b.start);
+      from = Math.min(from, start);
+      to = Math.max(to, start + b.durationMin);
+    }
+  }
+  return { from: Math.floor(from / 60) * 60, to: Math.min(24, Math.ceil(to / 60)) * 60 };
+}
+
 /**
- * Time grid 09:00–20:00 (store hours 10:00–19:30). Columns are days (week view) or staff members (day view).
+ * Time grid 09:00–20:00 or longer (store hours 10:00–19:30). Columns are days (week view) or staff members (day view).
  * Bookings are positioned by start/duration, coloured by service, and always carry a text status.
  */
 export function TimeGrid({
@@ -86,12 +104,13 @@ export function TimeGrid({
   const [hover, setHover] = useState<{ col: string; min: number } | null>(null);
   const svc = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
   const team = useMemo(() => new Map(staff.map((s) => [s.id, s])), [staff]);
-  const height = (GRID_TO - GRID_FROM) * pxPerMin;
-  const hours = useMemo(() => Array.from({ length: (GRID_TO - GRID_FROM) / 60 + 1 }, (_, i) => GRID_FROM + i * 60), []);
+  const { from, to } = hoursShown(columns);
+  const height = (to - from) * pxPerMin;
+  const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, i) => from + i * 60);
   const nowMin = minutesOf(now);
 
   const slotAt = (col: GridColumn, y: number) => {
-    const min = GRID_FROM + Math.floor(y / pxPerMin / 30) * 30;
+    const min = from + Math.floor(y / pxPerMin / 30) * 30;
     if (!col.window.open || min < col.window.from || min + 30 > col.window.to) return null;
     return min;
   };
@@ -121,7 +140,7 @@ export function TimeGrid({
             <span
               key={h}
               className={cn('absolute right-2 text-[11px] tabular-nums text-muted sm:right-2.5', i === 0 ? 'top-1' : '-translate-y-1/2')}
-              style={i === 0 ? undefined : { top: (h - GRID_FROM) * pxPerMin }}
+              style={i === 0 ? undefined : { top: (h - from) * pxPerMin }}
             >
               {i === hours.length - 1 ? '' : fromMin(h)}
             </span>
@@ -165,14 +184,14 @@ export function TimeGrid({
                 </div>
               ) : (
                 <>
-                  {c.window.from > GRID_FROM && <div className="pointer-events-none absolute inset-x-0 top-0" style={{ height: (Math.min(c.window.from, GRID_TO) - GRID_FROM) * pxPerMin, backgroundImage: HATCH }} />}
-                  {c.window.to < GRID_TO && <div className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: (GRID_TO - Math.max(c.window.to, GRID_FROM)) * pxPerMin, backgroundImage: HATCH }} />}
+                  {c.window.from > from && <div className="pointer-events-none absolute inset-x-0 top-0" style={{ height: (c.window.from - from) * pxPerMin, backgroundImage: HATCH }} />}
+                  {c.window.to < to && <div className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: (to - c.window.to) * pxPerMin, backgroundImage: HATCH }} />}
                 </>
               )}
 
               {/* Hover ghost → click to add */}
               {ghost !== null && (
-                <div className="pointer-events-none absolute inset-x-1 z-[1] flex items-center gap-1 rounded-md border border-dashed border-ink/30 bg-white/70 px-2 text-[11.5px] font-semibold text-ink-soft" style={{ top: (ghost - GRID_FROM) * pxPerMin + 1, height: 30 * pxPerMin - 2 }}>
+                <div className="pointer-events-none absolute inset-x-1 z-[1] flex items-center gap-1 rounded-md border border-dashed border-ink/30 bg-white/70 px-2 text-[11.5px] font-semibold text-ink-soft" style={{ top: (ghost - from) * pxPerMin + 1, height: 30 * pxPerMin - 2 }}>
                   <Plus className="h-3 w-3" /> {fromMin(ghost)}
                 </div>
               )}
@@ -181,10 +200,9 @@ export function TimeGrid({
               {items.map(({ b, lane, lanes }) => {
                 const s = svc.get(b.serviceId);
                 const color = s?.color ?? '#6b6b6b';
-                const start = Math.max(GRID_FROM, minutesOf(b.start));
-                const end = Math.min(GRID_TO, minutesOf(b.start) + b.durationMin);
-                if (end <= GRID_FROM || start >= GRID_TO) return null;
-                const top = (start - GRID_FROM) * pxPerMin;
+                const start = minutesOf(b.start);
+                const end = Math.min(to, start + b.durationMin);
+                const top = (start - from) * pxPerMin;
                 const h = Math.max(22, (end - start) * pxPerMin - 2);
                 const off = b.status === 'cancelled' || b.status === 'noshow';
                 const pending = b.status === 'pending';
@@ -233,8 +251,8 @@ export function TimeGrid({
               })}
 
               {/* Now line */}
-              {c.isToday && nowMin > GRID_FROM && nowMin < GRID_TO && (
-                <div className="pointer-events-none absolute inset-x-0 z-[4] flex items-center" style={{ top: (nowMin - GRID_FROM) * pxPerMin }}>
+              {c.isToday && nowMin > from && nowMin < to && (
+                <div className="pointer-events-none absolute inset-x-0 z-[4] flex items-center" style={{ top: (nowMin - from) * pxPerMin }}>
                   <span className="-ml-1 h-2 w-2 rounded-full bg-ink" />
                   <span className="h-px flex-1 bg-ink" />
                 </div>

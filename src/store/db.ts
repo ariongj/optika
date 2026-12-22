@@ -9,7 +9,8 @@ import { createSeed, DB_VERSION } from '@/data/seed';
 import { priceCart } from '@/lib/pricing';
 import { pickupSnapshot } from '@/lib/locations';
 import { refundForLines } from '@/lib/orders';
-import { checkBooking, type BookingConflict } from '@/lib/bookings';
+import { checkBooking, holdsSlot, type BookingConflict } from '@/lib/bookings';
+import { toStoreInput } from '@/admin/components/appointments/dates';
 import { isTracked, orderableItems, sellableStock, UNTRACKED_STOCK } from '@/lib/inventory';
 import { customerSegmentIds } from '@/lib/crm';
 
@@ -636,6 +637,8 @@ export const useDb = create<DbStore>()(
           const obj = AUDITED[key];
           return {
             [key]: list.filter((x) => x.id !== id),
+            // a deleted person no longer offers any service
+            ...(key === 'staff' && s.services.some((v) => v.staffIds.includes(id)) ? { services: s.services.map((v) => (v.staffIds.includes(id) ? { ...v, staffIds: v.staffIds.filter((x) => x !== id) } : v)) } : {}),
             ...(obj ? { audit: pushAudit(s, { action: 'delete', object: obj, objectId: id, detail: labelOf(item) }) } : {}),
           } as Partial<DbStore>;
         }),
@@ -776,7 +779,7 @@ export const useDb = create<DbStore>()(
         set({
           bookings: [...s.bookings, booking].sort((a, b) => a.start.localeCompare(b.start)),
           inquiries: booking.inquiryId ? s.inquiries.map((q) => (q.id === booking.inquiryId ? { ...q, status: 'scheduled', scheduledAt: booking.start, seen: true } : q)) : s.inquiries,
-          audit: pushAudit(s, { action: 'create', object: 'booking', objectId: booking.id, detail: `${booking.customerName} · ${booking.start.slice(0, 16).replace('T', ' ')}` }),
+          audit: pushAudit(s, { action: 'create', object: 'booking', objectId: booking.id, detail: `${booking.customerName} · ${toStoreInput(booking.start).replace('T', ' ')}` }),
         });
         return { ok: true, booking };
       },
@@ -790,7 +793,7 @@ export const useDb = create<DbStore>()(
         set({
           bookings: s.bookings.map((x) => (x.id === id ? next : x)).sort((a, c) => a.start.localeCompare(c.start)),
           inquiries: b.inquiryId ? s.inquiries.map((q) => (q.id === b.inquiryId ? { ...q, scheduledAt: start } : q)) : s.inquiries,
-          audit: pushAudit(s, { action: 'update', object: 'booking', objectId: id, detail: `${b.customerName} → ${start.slice(0, 16).replace('T', ' ')}` }),
+          audit: pushAudit(s, { action: 'update', object: 'booking', objectId: id, detail: `${b.customerName} → ${toStoreInput(start).replace('T', ' ')}` }),
         });
         return { ok: true, booking: next };
       },
@@ -798,9 +801,18 @@ export const useDb = create<DbStore>()(
         set((s) => {
           const b = s.bookings.find((x) => x.id === id);
           if (!b || b.status === status) return {};
+          // The request the visit came from follows it: confirmed → scheduled, done → closed. Cancelled, missed or
+          // waiting again → back in progress for the team, unless another visit of the same request still stands.
+          const other = s.bookings.some((x) => x.id !== id && x.inquiryId === b.inquiryId && holdsSlot(x));
+          const follow = (q: Inquiry): Inquiry => {
+            if (status === 'done') return { ...q, status: 'done' };
+            if (status === 'confirmed') return { ...q, status: 'scheduled', scheduledAt: b.start, seen: true };
+            if (other) return q;
+            return { ...q, status: 'contacted', scheduledAt: status === 'pending' ? b.start : undefined, seen: true };
+          };
           return {
             bookings: s.bookings.map((x) => (x.id === id ? { ...x, status } : x)),
-            inquiries: b.inquiryId && status === 'done' ? s.inquiries.map((q) => (q.id === b.inquiryId ? { ...q, status: 'done' } : q)) : s.inquiries,
+            inquiries: b.inquiryId ? s.inquiries.map((q) => (q.id === b.inquiryId ? follow(q) : q)) : s.inquiries,
             audit: pushAudit(s, { action: 'status', object: 'booking', objectId: id, detail: `${b.customerName}: ${b.status} → ${status}` }),
           };
         }),

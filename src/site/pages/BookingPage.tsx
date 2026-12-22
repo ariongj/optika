@@ -31,7 +31,7 @@ const MAX_OFFSET = 42;
  * /rezervo — real slot booking: service → day → time → details. Availability comes from the CMS booking rules
  * (opening hours, holidays, notice, buffers, capacity) and the live calendar, so a slot can't be double-booked.
  * A booking creates the same records as the booking modal: an eye-exam inquiry (Kontakti) + a PENDING
- * appointment linked to it (Terminet).
+ * appointment linked to it (Terminet) — CONFIRMED at once when manual confirmation is off in the booking rules.
  */
 export default function BookingPage() {
   const [round, setRound] = useState(0);
@@ -58,10 +58,12 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
   usePageTitle(t('pageTitle'));
   const services = useDb((s) => s.services);
   const bookings = useDb((s) => s.bookings);
+  const staff = useDb((s) => s.staff);
   const settings = useSettings();
   const now = useNow();
   const rules = useMemo(() => readRules(settings, new Date(now)), [settings, now]);
-  const ctx = useMemo<Ctx>(() => ({ bookings, services, rules, now }), [bookings, services, rules, now]);
+  const auto = !rules.manualConfirm;
+  const ctx = useMemo<Ctx>(() => ({ bookings, services, staff, rules, now }), [bookings, services, staff, rules, now]);
   const list = useMemo(() => services.filter(bookable), [services]);
 
   const [params, setParams] = useSearchParams();
@@ -139,13 +141,14 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     reveal(step3.current);
   };
 
-  /** Re-checks the slot against the live calendar, then writes inquiry + pending booking. */
+  /** Re-checks the slot against the live calendar, then writes inquiry + booking. */
   const submit = async (v: DetailsValues) => {
     if (!service || !slot) return false;
     const st = useDb.getState();
+    const live = readRules(st.settings);
     const svc = st.services.find((s) => s.id === service.id);
     const fresh = svc
-      ? slotsForDay(dayKey(slot.start), svc, '', { bookings: st.bookings, services: st.services, rules: readRules(st.settings), web: true }).slots.find((s) => s.start === slot.start && isFree(s))
+      ? slotsForDay(dayKey(slot.start), svc, '', { bookings: st.bookings, services: st.services, staff: st.staff, rules: live, web: true }).slots.find((s) => s.start === slot.start && isFree(s))
       : undefined;
     if (!svc || !fresh?.staffId) {
       taken();
@@ -168,8 +171,8 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     };
     const store = st.settings.locations?.find((x) => x.isDefault)?.id;
     if (BACKEND) {
-      // The shop's server checks the slot against its own calendar and saves the request and the pending
-      // appointment together — or neither.
+      // The shop's server checks the slot against its own calendar and saves the request and the appointment
+      // together — or neither.
       setSendError('');
       try {
         const r = await sendBooking(request, {
@@ -206,15 +209,16 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       location: svc.location ?? store ?? 'onsite',
       inquiryId: inq.id,
       note: [t('note_web'), rxLine, v.note.trim()].filter(Boolean).join(' — '),
-      status: 'pending',
+      status: live.manualConfirm ? 'pending' : 'confirmed',
     });
     if (!res.ok) {
       st.deleteInquiry(inq.id);
       taken();
       return false;
     }
-    // addBooking marks the inquiry scheduled + seen — a web request stays new/unseen in the inbox (as in MeasureForm).
-    st.updateInquiry(inq.id, { status: 'new', seen: false, scheduledAt: res.booking.start });
+    // addBooking marks the inquiry scheduled + seen — a web request stays new/unseen in the inbox (as in MeasureForm);
+    // with the visit confirmed at once nobody has to answer it: it is scheduled, only not seen yet.
+    st.updateInquiry(inq.id, { ...(live.manualConfirm ? { status: 'new' as const } : {}), seen: false, scheduledAt: res.booking.start });
     notifyInquiry(inq, { booking: res.booking, topic: lt(svc.name, 'sq') }); // e-mail to the shop
     onDone({ booking: res.booking, service: svc });
     window.scrollTo({ top: 0 });
@@ -234,7 +238,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
             <h1 className="display max-w-3xl text-[40px] leading-[1.04] text-ink sm:text-[56px]">
               <Accent text={t('title')} />
             </h1>
-            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{t('lead')}</p>
+            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{t(auto ? 'leadAuto' : 'lead')}</p>
             <div className="mt-7 flex flex-wrap gap-2">
               <span className={chip}>
                 <Clock className="h-3.5 w-3.5 text-brand-600" />
@@ -242,7 +246,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
               </span>
               <span className={chip}>
                 <PhoneCall className="h-3.5 w-3.5 text-brand-600" />
-                {t('chipConfirm')}
+                {t(auto ? 'chipConfirmAuto' : 'chipConfirm')}
               </span>
               <span className={chip}>
                 <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
@@ -309,8 +313,8 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
             {day && <TimePicker info={day} value={slot?.start ?? ''} onChange={chooseTime} nextFree={nextFree && nextFree.key !== day.key ? nextFree : undefined} onJump={chooseDay} />}
           </StepCard>
 
-          <StepCard ref={step4} n={4} title={t('s4')} hint={t('s4Hint')} locked={!slot && (service ? t('lockedTime') : t('lockedService'))}>
-            <DetailsForm askRx={serviceId !== 'sv-marrja'} summary={<SummaryCard compact service={service} day={day?.date} start={slot?.start} />} error={sendError} onSubmit={submit} />
+          <StepCard ref={step4} n={4} title={t('s4')} hint={t(auto ? 's4HintAuto' : 's4Hint')} locked={!slot && (service ? t('lockedTime') : t('lockedService'))}>
+            <DetailsForm askRx={serviceId !== 'sv-marrja'} auto={auto} summary={<SummaryCard compact service={service} day={day?.date} start={slot?.start} />} error={sendError} onSubmit={submit} />
           </StepCard>
         </div>
 

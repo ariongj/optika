@@ -10,6 +10,7 @@ import { adm } from '@/admin/i18n';
 import { defineDict, lt, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff, useSettings } from '@/store/hooks';
+import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { basePrice } from '@/lib/pricing';
 import { date, dateTime, money, unitLabel } from '@/lib/format';
 import type { L10n, Quote } from '@/lib/types';
@@ -318,6 +319,10 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
   const [draft, setDraft] = useState<Quote>(() => (saved ? structuredClone(saved) : buildBlank()));
   const [picker, setPicker] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // leaving asks first when something was changed (a new quote that is still as it opened is not work to lose)
+  const [opened] = useState(draft);
+  const start = isNew ? opened : saved;
+  const allowNav = useUnsavedGuard(!!start && (content(draft) !== content(start) || draft.owner !== start.owner), undefined, 'id');
 
   if (!isNew && !saved) {
     return (
@@ -374,6 +379,7 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
         db().logAudit({ action: 'status', object: 'inquiry', objectId: inquiry.id, detail: 'new → contacted' });
       }
       toast.success(t('savedNew', { number: q.number }));
+      allowNav();
       navigate(`/admin/kontakti/ponude?id=${q.id}`, { replace: true });
       return;
     }
@@ -386,8 +392,10 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
     toast.success(bump ? t(resend ? 'savedResend' : 'saved', { v: next.version }) : t('savedSame'));
   };
   const discard = () => {
-    if (isNew) navigate(inquiry ? `/admin/kontakti?id=${inquiry.id}` : '/admin/kontakti/ponude');
-    else if (saved) {
+    if (isNew) {
+      allowNav();
+      navigate(inquiry ? `/admin/kontakti?id=${inquiry.id}` : '/admin/kontakti/ponude');
+    } else if (saved) {
       setDraft(structuredClone(saved));
       setErrors({});
     }
@@ -458,6 +466,7 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
     if (!ok) return;
     db().remove('quotes', saved.id);
     toast.success(t('deleted'));
+    allowNav();
     navigate('/admin/kontakti/ponude', { replace: true });
   };
 
@@ -642,7 +651,7 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
           {/* Customer */}
           <Card title={t('customer')}>
             <div className="space-y-3">
-              <CInput label={t('company')} value={draft.customer.company} onChange={(e) => setCustomer('company', e.target.value)} disabled={locked} placeholder="d.o.o." />
+              <CInput label={t('company')} value={draft.customer.company} onChange={(e) => setCustomer('company', e.target.value)} disabled={locked} placeholder="Sh.p.k." />
               <CInput label={t('name')} required value={draft.customer.name} onChange={(e) => setCustomer('name', e.target.value)} disabled={locked} error={errors.name} />
               <CInput label={t('email')} type="email" value={draft.customer.email} onChange={(e) => setCustomer('email', e.target.value)} disabled={locked} error={errors.email} />
               <CInput label={t('phone')} type="tel" value={draft.customer.phone} onChange={(e) => setCustomer('phone', e.target.value)} disabled={locked} />

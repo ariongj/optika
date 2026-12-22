@@ -199,7 +199,7 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
   });
   const service = services.find((s) => s.id === serviceId);
   const team = useMemo(() => staff.filter((m) => m.active && (!service || !service.staffIds.length || service.staffIds.includes(m.id))), [staff, service]);
-  const [staffId, setStaffId] = useState(() => (prefill.staffId && (!service || service.staffIds.includes(prefill.staffId)) ? prefill.staffId : ''));
+  const [staffId, setStaffId] = useState(() => (prefill.staffId && team.some((m) => m.id === prefill.staffId) ? prefill.staffId : ''));
   const [location, setLocation] = useState(() => service?.location ?? defaultLoc);
   const [address, setAddress] = useState('');
   const [day, setDay] = useState(() => {
@@ -220,10 +220,10 @@ function AddBookingForm({ prefill, onClose, onCreated }: { prefill: AddBookingPr
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
 
-  const ctx = { bookings, services, rules };
+  const ctx = { bookings, services, staff, rules };
   const { window: win, slots } = useMemo(
-    () => (service ? slotsForDay(day, service, staffId, { bookings, services, rules }) : { window: windowFor(rules, day), slots: [] }),
-    [service, day, staffId, bookings, services, rules],
+    () => (service ? slotsForDay(day, service, staffId, { bookings, services, staff, rules }) : { window: windowFor(rules, day), slots: [] }),
+    [service, day, staffId, bookings, services, staff, rules],
   );
   const chosen = pick ? slots.find((s) => s.start === pick) : undefined;
   const assigned = staffId || chosen?.staffId || '';

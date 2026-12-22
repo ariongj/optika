@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Eye, Mail, MessageSquareText, Send, TriangleAlert, UserRound, Users } from 'lucide-react';
+import { Eye, Mail, MailX, MessageSquareText, Send, TriangleAlert, UserRound, Users } from 'lucide-react';
 import { adm } from '@/admin/i18n';
 import { Button } from '@/components/ui/Button';
-import { Switch } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Overlay';
 import { LANGS, defineDict, interpolate, useDict, useLang } from '@/i18n';
-import { dateTime, money, timeAgo } from '@/lib/format';
+import { money } from '@/lib/format';
 import type { Lang, NotificationEvent, NotificationTemplate } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { useDb } from '@/store/db';
 import { S } from './strings';
 import { TextField } from './fields';
@@ -17,16 +15,16 @@ import { Block, Code, Note, Panel, Segmented, StateText } from './ui';
 const N = defineDict({
   me: {
     sender: 'Pošiljalac i primalac osoblja',
-    sender_h: 'Odakle se šalju e-mailovi i ko u timu prima obaveštenja.',
+    noSend: 'Program još ne šalje e-mailove sam. Ovde pripremate naslove i vidite kako će poruke izgledati; dotle kupca obaveštava tim.',
+    sender_h: 'Odakle će se slati e-mailovi i ko će u timu primati obaveštenja.',
     from: 'Pošiljalac',
     staffEmail: 'E-mail za obaveštenja osoblja',
-    staffEmail_h: 'Prima nove narudžbe, upite i povrate; koristi se i za prijavu administratora.',
+    staffEmail_h: 'Primaće nove narudžbe, upite i povrate; koristi se i za prijavu administratora.',
     customers: 'Za kupce',
     staff: 'Za osoblje',
     r_customer: 'Kupac',
     r_staff: 'Osoblje',
     preview: 'Pregled',
-    enabledN: 'Uključeno: {n} od {total}',
     ev_order_placed: 'Narudžba primljena',
     ev_order_confirmed: 'Narudžba potvrđena',
     ev_payment_received: 'Uplata evidentirana',
@@ -73,28 +71,20 @@ const N = defineDict({
     lang: 'Jezik',
     apply: 'Primeni',
     emptySubject: 'Naslov ne može biti prazan',
-    log: 'Dnevnik slanja',
-    log_h: 'Poslednji poslati e-mailovi. Neuspela slanja ponavljaju se automatski do 3 puta.',
-    logEvent: 'Događaj',
-    logTo: 'Primalac',
-    logWhen: 'Vreme',
-    logStatus: 'Status',
-    sent: 'Poslato',
-    logEmpty: 'Još nema poslatih e-mailova.',
     smsNote: 'SMS i WhatsApp zahtevaju posebnog provajdera i podešavanje.',
   },
   sq: {
     sender: 'Dërguesi dhe marrësi i stafit',
-    sender_h: 'Nga dërgohen email-et dhe kush në ekip i merr njoftimet.',
+    noSend: 'Programi ende nuk dërgon email-e vetë. Këtu përgatitni titujt dhe shihni si do të duken mesazhet; deri atëherë klientin e njofton ekipi.',
+    sender_h: 'Nga do të dërgohen email-et dhe kush në ekip do t’i marrë njoftimet.',
     from: 'Dërguesi',
     staffEmail: 'Email-i i stafit për njoftime',
-    staffEmail_h: 'Merr porositë, kërkesat dhe kthimet e reja; përdoret edhe për hyrjen e administratorit.',
+    staffEmail_h: 'Do t’i marrë porositë, kërkesat dhe kthimet e reja; përdoret edhe për hyrjen e administratorit.',
     customers: 'Për klientët',
     staff: 'Për stafin',
     r_customer: 'Klienti',
     r_staff: 'Stafi',
     preview: 'Parapamje',
-    enabledN: 'Aktive: {n} nga {total}',
     ev_order_placed: 'Porosia u pranua',
     ev_order_confirmed: 'Porosia u konfirmua',
     ev_payment_received: 'Pagesa u regjistrua',
@@ -141,28 +131,20 @@ const N = defineDict({
     lang: 'Gjuha',
     apply: 'Apliko',
     emptySubject: 'Titulli nuk mund të jetë bosh',
-    log: 'Ditari i dërgimit',
-    log_h: 'Email-et e fundit të dërguara. Dërgimet e dështuara riprovohen automatikisht deri në 3 herë.',
-    logEvent: 'Ngjarja',
-    logTo: 'Marrësi',
-    logWhen: 'Koha',
-    logStatus: 'Statusi',
-    sent: 'Dërguar',
-    logEmpty: 'Ende nuk ka email-e të dërguara.',
     smsNote: 'SMS/WhatsApp kërkojnë ofrues dhe konfigurim të veçantë.',
   },
   en: {
     sender: 'Sender & staff recipient',
-    sender_h: 'Where e-mails are sent from and who in the team gets notified.',
+    noSend: 'The program does not send e-mails by itself yet. Here you prepare the subjects and see how the messages will look; until then the team tells the customer.',
+    sender_h: 'Where e-mails will be sent from and who in the team will be notified.',
     from: 'Sender',
     staffEmail: 'Staff notification e-mail',
-    staffEmail_h: 'Receives new orders, enquiries and returns; also used for the administrator sign-in.',
+    staffEmail_h: 'Will receive new orders, enquiries and returns; also used for the administrator sign-in.',
     customers: 'For customers',
     staff: 'For staff',
     r_customer: 'Customer',
     r_staff: 'Staff',
     preview: 'Preview',
-    enabledN: 'On: {n} of {total}',
     ev_order_placed: 'Order received',
     ev_order_confirmed: 'Order confirmed',
     ev_payment_received: 'Payment received',
@@ -209,14 +191,6 @@ const N = defineDict({
     lang: 'Language',
     apply: 'Apply',
     emptySubject: 'The subject can’t be empty',
-    log: 'Delivery log',
-    log_h: 'The latest e-mails sent. Failed deliveries are retried automatically up to 3 times.',
-    logEvent: 'Event',
-    logTo: 'Recipient',
-    logWhen: 'Time',
-    logStatus: 'Status',
-    sent: 'Sent',
-    logEmpty: 'No e-mails sent yet.',
     smsNote: 'SMS and WhatsApp need a separate provider and setup.',
   },
 });
@@ -401,42 +375,16 @@ function TemplateModal({ open, tpl, onClose, onApply, sender, staffEmail, compan
 /* ------------------------------------------------------------------ */
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
-interface LogRow {
-  id: string;
-  at: string;
-  event: NotificationEvent;
-  to: string;
-}
-
 export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
   const t = useDict(N, 'admin');
   const ts = useDict(S, 'admin');
   const lang = useLang('admin');
-  const orders = useDb((st) => st.orders);
-  const inquiries = useDb((st) => st.inquiries);
-  const bookings = useDb((st) => st.bookings);
   const [editing, setEditing] = useState<{ tpl: NotificationTemplate; key: number } | null>(null);
   const [open, setOpen] = useState(false);
 
   const list = s.notifications;
   const sender = `info@${s.ext.domain || 'optikamiftari.com'}`;
-  const on = (ev: NotificationEvent) => list.find((n) => n.event === ev)?.enabled ?? false;
   const patch = (id: string, p: Partial<NotificationTemplate>) => set('notifications', list.map((n) => (n.id === id ? { ...n, ...p } : n)));
-
-  // Derived delivery log from real store activity (only for enabled templates).
-  const log = useMemo(() => {
-    const rows: LogRow[] = [];
-    for (const o of orders) {
-      if (on('order_placed') && o.customer.email) rows.push({ id: `o-${o.id}`, at: o.createdAt, event: 'order_placed', to: o.customer.email });
-      if (on('staff_new_order')) rows.push({ id: `so-${o.id}`, at: o.createdAt, event: 'staff_new_order', to: s.adminEmail });
-    }
-    for (const q of inquiries) {
-      if (on('contact_received') && q.email) rows.push({ id: `q-${q.id}`, at: q.createdAt, event: 'contact_received', to: q.email });
-      if (on('staff_new_inquiry')) rows.push({ id: `sq-${q.id}`, at: q.createdAt, event: 'staff_new_inquiry', to: s.adminEmail });
-    }
-    for (const b of bookings) if (on('booking_confirmed') && b.email && b.status === 'confirmed') rows.push({ id: `b-${b.id}`, at: b.createdAt, event: 'booking_confirmed', to: b.email });
-    return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
-  }, [orders, inquiries, bookings, list, s.adminEmail]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEditor = (tpl: NotificationTemplate) => {
     setEditing({ tpl, key: Date.now() });
@@ -449,23 +397,15 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
       <div className="overflow-hidden rounded-lg border border-line">
         <ul className="divide-y divide-line/60">
           {rows.map((n) => (
-            <li key={n.id} className={cn('flex flex-col gap-2.5 px-4 py-3 transition-colors hover:bg-[#fafafa] md:flex-row md:items-center md:gap-4', !n.enabled && 'bg-[#fcfcfc]')}>
-              <div className="flex min-w-0 items-start gap-3 md:w-[38%] md:shrink-0">
-                <span className="pt-0.5">
-                  <Switch size="sm" checked={n.enabled} disabled={readOnly} onChange={(v) => patch(n.id, { enabled: v })} label={<span className="sr-only">{t(`ev_${n.event}` as NKey)}</span>} />
-                </span>
-                <div className="min-w-0">
-                  <div className={cn('text-[13.5px] font-semibold', n.enabled ? 'text-ink' : 'text-muted')}>{t(`ev_${n.event}` as NKey)}</div>
-                  <div className="text-[12px] text-muted">{t(`tr_${n.event}` as NKey)}</div>
-                </div>
+            <li key={n.id} className="flex flex-col gap-2.5 px-4 py-3 transition-colors hover:bg-[#fafafa] md:flex-row md:items-center md:gap-4">
+              <div className="min-w-0 md:w-[38%] md:shrink-0">
+                <div className="text-[13.5px] font-semibold text-ink">{t(`ev_${n.event}` as NKey)}</div>
+                <div className="text-[12px] text-muted">{t(`tr_${n.event}` as NKey)}</div>
               </div>
-              <div className={cn('min-w-0 flex-1 pl-12 text-[13px] md:pl-0', n.enabled ? 'text-ink-soft' : 'text-muted')}>
+              <div className="min-w-0 flex-1 text-[13px] text-ink-soft">
                 <Subject text={n.subject[lang] || n.subject.sq} />
               </div>
-              <div className="flex shrink-0 items-center gap-3 pl-12 md:pl-0">
-                <StateText tone={n.enabled ? 'ok' : 'off'} className="w-[72px]">
-                  {n.enabled ? ts('statusOn') : ts('statusOff')}
-                </StateText>
+              <div className="shrink-0">
                 <Button variant="outline" size="xs" shape="rounded" icon={<Eye className="h-3.5 w-3.5" />} onClick={() => openEditor(n)}>
                   {t('preview')}
                 </Button>
@@ -476,9 +416,6 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
       </div>
     );
   };
-
-  const customers = list.filter((n) => n.recipients === 'customer');
-  const staffList = list.filter((n) => n.recipients === 'staff');
 
   return (
     <div className="space-y-5">
@@ -493,6 +430,13 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
           </>
         }
       >
+        {/* `enabled` has no switch until something sends these messages */}
+        <Block>
+          <Note tone="amber" icon={MailX}>
+            {t('noSend')}
+          </Note>
+        </Block>
+
         <Block title={t('sender')} hint={t('sender_h')}>
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
             <TextField label={t('from')} value={`${s.companyName} <${sender}>`} onChange={() => undefined} readOnly leading={<Send className="h-4 w-4" />} inputClassName="bg-[#f6f6f6] text-ink-soft" />
@@ -506,7 +450,6 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
               <UserRound className="h-4 w-4 text-muted" /> {t('customers')}
             </span>
           }
-          aside={<span className="text-[12px] text-muted">{t('enabledN', { n: customers.filter((n) => n.enabled).length, total: customers.length })}</span>}
         >
           {group('customer')}
         </Block>
@@ -517,44 +460,9 @@ export function NotificationsSection({ s, set, errors, readOnly }: SecProps) {
               <Users className="h-4 w-4 text-muted" /> {t('staff')}
             </span>
           }
-          aside={<span className="text-[12px] text-muted">{t('enabledN', { n: staffList.filter((n) => n.enabled).length, total: staffList.length })}</span>}
         >
           {group('staff')}
         </Block>
-      </Panel>
-
-      <Panel title={t('log')} description={t('log_h')} flush>
-        {log.length === 0 ? (
-          <div className="px-6 py-10 text-center text-[13px] text-muted">{t('logEmpty')}</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left text-[13px]">
-              <thead>
-                <tr>
-                  {[t('logEvent'), t('logTo'), t('logWhen'), t('logStatus')].map((h) => (
-                    <th key={h} className="whitespace-nowrap border-b border-line bg-[#f7f7f7] px-3 py-2.5 text-[12px] font-semibold text-muted first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {log.map((r) => (
-                  <tr key={r.id} className="transition-colors hover:bg-[#fafafa]">
-                    <td className="border-b border-line/60 py-2.5 pl-5 pr-3 font-medium text-ink sm:pl-6">{t(`ev_${r.event}` as NKey)}</td>
-                    <td className="max-w-[240px] truncate border-b border-line/60 px-3 py-2.5 text-ink-soft">{r.to}</td>
-                    <td className="whitespace-nowrap border-b border-line/60 px-3 py-2.5 text-muted" title={dateTime(r.at, lang)}>
-                      {timeAgo(r.at, lang)}
-                    </td>
-                    <td className="border-b border-line/60 py-2.5 pl-3 pr-5 sm:pr-6">
-                      <StateText tone="ok">{t('sent')}</StateText>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </Panel>
 
       {list.some((n) => !n.subject.sq.trim()) && (

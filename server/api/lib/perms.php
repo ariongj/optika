@@ -137,7 +137,8 @@ function mv_write_problem(string $role, string $col, ?array $old, ?array $new): 
     foreach ($modules as $m) {
         if (!mv_can($role, $m, $action)) continue;
         // making something live (draft → active / published) needs 'publish' in the owning module
-        if ($new !== null && isset($new['status']) && in_array($new['status'], MV_LIVE_STATUSES, true)
+        // (a request that is 'scheduled' has an appointment: nothing of it is on the site)
+        if ($new !== null && $col !== 'inquiries' && isset($new['status']) && in_array($new['status'], MV_LIVE_STATUSES, true)
             && ($old['status'] ?? null) !== $new['status'] && !mv_can($role, $m, 'publish')) {
             return 'publish_needed';
         }
