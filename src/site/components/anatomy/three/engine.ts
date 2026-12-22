@@ -70,7 +70,6 @@ export function createAnatomyEngine(host: HTMLElement, initial: EngineProps, cb:
   let frames = 0;
   let first = true;
   let cancelStep: (() => void) | null = null;
-  let cancelWarm: (() => void) | null = null;
 
   let p = clamp01(initial.progress);
   let target = p;
@@ -152,7 +151,6 @@ export function createAnatomyEngine(host: HTMLElement, initial: EngineProps, cb:
     watchSpeed(gap, moving && !ambientOnly);
     if (first) {
       first = false;
-      canvas.style.visibility = '';
       cb.onFirstFrame?.();
     }
     if (props.wantPoints) cb.onPoints?.(stage.project(p), p);
@@ -169,21 +167,11 @@ export function createAnatomyEngine(host: HTMLElement, initial: EngineProps, cb:
   /* ------------------------------------------------------------ getting ready, a piece at a time */
   const start = () => {
     void stage.compile().then(() => {
-      if (!disposed) warmOn();
-    });
-  };
-  // graphics drivers finish a shader only when it is first drawn with: that happens here, unseen, not in the middle of the story
-  const warmOn = () => {
-    if (ready) return;
-    cancelWarm?.();
-    cancelWarm = whenIdle(() => {
-      cancelWarm = null;
       if (disposed) return;
-      if (!stage.warm()) return warmOn();
       ready = true;
       movedAt = clock;
       invalidate();
-    }, onScreen);
+    });
   };
   const buildOn = () => {
     cancelStep = whenIdle(() => {
@@ -252,10 +240,7 @@ export function createAnatomyEngine(host: HTMLElement, initial: EngineProps, cb:
   if (stage.built) {
     ready = true;
     resize();
-  } else {
-    canvas.style.visibility = 'hidden';
-    buildOn();
-  }
+  } else buildOn();
 
   return {
     get frames() {
@@ -283,8 +268,6 @@ export function createAnatomyEngine(host: HTMLElement, initial: EngineProps, cb:
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       cancelStep?.();
-      cancelWarm?.();
-      canvas.style.visibility = '';
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onTab);

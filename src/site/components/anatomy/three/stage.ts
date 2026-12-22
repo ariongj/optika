@@ -37,8 +37,6 @@ export interface AnatomyStageGL {
   setSize(w: number, h: number, pixelRatio: number): void;
   setView(v: Partial<StageView>): void;
   compile(): Promise<void>;
-  /** draws one more kind of part, somewhere out of the way, so that its first real appearance costs nothing; true once all are done */
-  warm(): boolean;
   render(pose: StagePose): void;
   project(progress: number): AnatomyPoints;
   redrawText(): void;
@@ -87,9 +85,6 @@ function createBackdrop() {
   return mesh;
 }
 
-/** layer of the one part that is being drawn ahead of time (see warm) */
-const WARM = 5;
-
 /** This device can't show the live scene, now or later. */
 export class NoStage extends Error {}
 
@@ -127,7 +122,6 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
   const light = (color: string, k: number, x: number, y: number, z: number) => {
     const l = new THREE.DirectionalLight(color, k);
     l.position.set(x, y, z);
-    l.layers.enable(WARM); // the same lights, or it would be another shader
     scene.add(l);
   };
   light('#fff6ea', 1.7, -4, 6, 6);
@@ -147,7 +141,6 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
   let height = 1;
   let view: StageView = { shiftX: 0, shiftY: 0, zoom: 1 };
   let pending: Promise<void> | null = null;
-  let cold: THREE.Object3D[] | null = null;
   let disposed = false;
   const shot = { sx: 0, sy: 0 };
   const view3 = { camera: new THREE.Vector3(), mmPerScreen: 100, aspect: 1 };
@@ -246,36 +239,6 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       });
       pending = all;
       return c;
-    },
-    warm() {
-      if (!cold) {
-        // one part per kind of shader and vertex layout
-        const kinds = new Map<string, THREE.Object3D>();
-        scene.traverse((o) => {
-          const { material: m, geometry: g } = o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
-          if (!m || !g) return;
-          kinds.set([o.type, m.type, m.customProgramCacheKey(), m.side, 'map' in m && !!m.map, Object.keys(g.attributes).sort()].join(), o);
-        });
-        cold = [...kinds.values()];
-      }
-      const o = cold.pop();
-      if (!o) return true;
-      const hidden: THREE.Object3D[] = [];
-      for (let q: THREE.Object3D | null = o; q; q = q.parent) {
-        if (q.visible) continue;
-        q.visible = true;
-        hidden.push(q);
-      }
-      const culled = o.frustumCulled;
-      o.frustumCulled = false;
-      o.layers.enable(WARM);
-      cam.layers.set(WARM);
-      renderer.render(scene, cam);
-      cam.layers.set(0);
-      o.layers.disable(WARM);
-      o.frustumCulled = culled;
-      hidden.forEach((q) => (q.visible = false));
-      return false;
     },
     project(progress) {
       const out = {} as AnatomyPoints;
