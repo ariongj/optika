@@ -13,7 +13,6 @@ import { common } from '@/i18n/common';
 import { usePlacements, useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
 import { Shade } from './Shade';
-import './home.css';
 
 /** What a slide from "Slideshow & banners" has on top of the home page builder's own ones. */
 interface Slide extends HeroSlide {

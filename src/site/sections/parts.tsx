@@ -7,7 +7,6 @@ import { Img } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
 import { common } from '@/i18n/common';
 import { cn, scrollMotion } from '@/lib/utils';
-import './home.css';
 
 /** Room above and below a section on the page's own ground (two neighbours add up), and of one with a ground of its own. */
 export const SEC = 'py-8 lg:py-14';
