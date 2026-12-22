@@ -1,3 +1,4 @@
+import { useRef, useState, type PointerEvent } from 'react';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
 import { Heart, Plus, ArrowUpRight, CalendarCheck, Glasses, FlaskConical } from 'lucide-react';
@@ -37,6 +38,41 @@ export function ProductBadges({ product, className }: { product: Product; classN
   );
 }
 
+/**
+ * The second photo while the mouse is over the card, while a finger rests on it, or while the keyboard is in it. Kept as
+ * a state and not as :hover, which stays on after a tap on screens that take both a mouse and a finger.
+ */
+function usePeek() {
+  const [by, setBy] = useState<'mouse' | 'touch' | 'key' | null>(null);
+  // the second photo is fetched when it is first wanted
+  const [wanted, setWanted] = useState(false);
+  const hold = useRef(0);
+  const show = (how: 'mouse' | 'touch' | 'key') => {
+    setWanted(true);
+    setBy(how);
+  };
+  const hide = () => {
+    window.clearTimeout(hold.current);
+    setBy(null);
+  };
+  return {
+    by,
+    wanted,
+    on: {
+      onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && show('mouse'),
+      onPointerLeave: hide,
+      onPointerCancel: hide,
+      onPointerUp: (e: PointerEvent) => e.pointerType !== 'mouse' && hide(),
+      onPointerDown: (e: PointerEvent) => {
+        window.clearTimeout(hold.current);
+        if (e.pointerType !== 'mouse') hold.current = window.setTimeout(() => show('touch'), 160);
+      },
+      onFocus: (e: React.FocusEvent) => e.target.matches(':focus-visible') && show('key'),
+      onBlur: () => setBy((b) => (b === 'key' ? null : b)),
+    },
+  };
+}
+
 /** `inBag`: % an automatic discount takes off in the bag, for lists of products on sale (the shown price is before it). */
 export function ProductCard({ product, className, priority, inBag }: { product: Product; className?: string; priority?: boolean; inBag?: number }) {
   const t = useDict(site);
@@ -48,6 +84,8 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
   const toggleWishlist = useUi((s) => s.toggleWishlist);
   const addToCart = useUi((s) => s.addToCart);
   const cartFull = useCartFull();
+  const peek = usePeek();
+  const second = product.images[1];
   const setCartOpen = useUi((s) => s.setCartOpen);
   const href = `/produkt/${product.slug}`;
   const simple = !product.quoteOnly && product.options.length === 0 && product.unit !== 'm2' && product.unit !== 'm';
@@ -63,29 +101,28 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
   };
 
   return (
-    <article className={cn('group relative flex flex-col', className)}>
+    <article {...peek.on} data-peek={peek.by ?? undefined} className={cn('group relative flex flex-col', className)}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
-        <Link to={href} aria-label={l(product.name)} className="absolute inset-0">
-          <Img src={product.images[0]} small eager={priority} alt={altOf(product.images[0], l(product.name))} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
-          {product.images[1] && (
-            <Img src={product.images[1]} small alt="" className="absolute inset-0 h-full w-full object-cover opacity-0! transition-opacity duration-700 group-hover:opacity-100!" />
-          )}
+        {/* (this box, with its own round corners, is what travels to the product page: lib/photoTravel.ts) */}
+        <Link to={href} aria-label={l(product.name)} data-photo={product.slug} className="absolute inset-0 overflow-hidden rounded-[inherit] bg-sand">
+          <Img src={product.images[0]} small eager={priority} alt={altOf(product.images[0], l(product.name))} className={cn('absolute inset-0 h-full w-full object-cover', !second && 'duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-data-[peek=mouse]:scale-[1.03]')} />
+          {second && peek.wanted && <Img src={second} small eager alt="" data-second className={cn('absolute inset-0 h-full w-full object-cover duration-500!', !peek.by && 'opacity-0!')} />}
         </Link>
         <ProductBadges product={product} className="pointer-events-none absolute left-3 top-3" />
-        {isRender(product.images[0]) && <RenderChip className="absolute bottom-3 left-3 transition-opacity duration-300 md:group-hover:opacity-0" />}
+        {isRender(product.images[0]) && <RenderChip className="absolute bottom-3 left-3 transition-opacity duration-300 md:group-data-[peek]:opacity-0" />}
         <button
           type="button"
           onClick={() => toggleWishlist(product.id)}
           aria-label={t('wishlist')}
           aria-pressed={wish}
           className={cn(
-            'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-all hover:scale-105',
+            'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-colors after:absolute after:-inset-1 after:content-[""] hover:bg-white',
             wish ? 'text-brand-700' : 'text-ink/70 hover:text-ink',
           )}
         >
           <Heart className={cn('h-4 w-4', wish && 'fill-current')} />
         </button>
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-300 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 max-md:hidden">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 opacity-0 transition-opacity duration-300 group-data-[peek=key]:pointer-events-auto group-data-[peek=key]:opacity-100 group-data-[peek=mouse]:pointer-events-auto group-data-[peek=mouse]:opacity-100 max-md:hidden">
           {simple ? (
             <button type="button" onClick={quickAdd} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/95 text-sm font-semibold text-ink shadow-lg backdrop-blur hover:bg-ink hover:text-white">
               <Plus className="h-4 w-4" /> {t('addToCart')}
@@ -97,11 +134,12 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
           )}
         </div>
       </div>
-      <div className="flex flex-1 flex-col pt-4">
+      {/* the name's link covers the text below the photo, price included */}
+      <div className="relative flex flex-1 flex-col pt-4">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{category ? l(category.name) : ''}</span>
           {swatches && (
-            <span className="flex shrink-0 items-center -space-x-1" title={swatches.values.map((v) => l(v.label)).join(' · ')}>
+            <span className="relative z-[1] flex shrink-0 items-center -space-x-1" title={swatches.values.map((v) => l(v.label)).join(' · ')}>
               {swatches.values.slice(0, 4).map((v) => (
                 <span key={v.id} className="h-3.5 w-3.5 rounded-full border-2 border-paper ring-1 ring-ink/10" style={{ background: v.swatch }} />
               ))}
@@ -110,7 +148,7 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
           )}
         </div>
         <h3 className="mt-1.5 text-[15.5px] font-semibold leading-snug text-ink">
-          <Link to={href} className="link-u">
+          <Link to={href} className="link-u after:absolute after:inset-0 after:content-['']">
             {l(product.name)}
           </Link>
         </h3>

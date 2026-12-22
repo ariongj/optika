@@ -172,6 +172,44 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
 ::view-transition-new(root) {
   animation-duration: 0.2s;
 }
+/* A product's photo between its card and its page: see lib/photoTravel.ts. */
+::view-transition-group(product-photo) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.24s;
+}
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation-duration: 0.2s;
+}
+/* the page can be used while the last frames of it run */
+::view-transition {
+  pointer-events: none;
+}
+[data-travel] img {
+  transition: none !important;
+}
+[data-travel] img:not([data-second]) {
+  opacity: 1 !important;
+}
+/* what lies on the photo (heart, labels, counter) comes in as it lands */
+[data-travel] ~ * {
+  animation: fade-in 0.2s ease-out 0.44s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
 
 @layer components {
   .container-x {

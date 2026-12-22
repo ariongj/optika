@@ -291,7 +291,7 @@ export function MeasureForm({
   };
 
   const chip = (on: boolean) =>
-    cn('rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors', on ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30');
+    cn('rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-[5px] pointer-coarse:after:content-[""]', on ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30');
 
   if (sent) {
     return (
@@ -375,7 +375,7 @@ export function MeasureForm({
                       type="button"
                       aria-pressed={form.rx === v}
                       onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))}
-                      className={cn('min-h-10 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
+                      className={cn('min-h-11 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
                     >
                       {f(v === 'yes' ? 'rx_yes' : 'rx_no')}
                     </button>
