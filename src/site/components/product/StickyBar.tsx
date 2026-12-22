@@ -82,9 +82,10 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
             <button
               type="button"
               onClick={p.quoteOnly ? onQuote : onAdd}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition-[background,transform] hover:bg-brand-500 active:scale-[0.98] sm:px-7"
+              disabled={!p.quoteOnly && cfg.notSold}
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition-[background,transform] enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-sand disabled:text-muted disabled:shadow-none sm:px-7"
             >
-              {onReq ? <Send className="h-[18px] w-[18px]" /> : p.quoteOnly ? <FileText className="h-[18px] w-[18px]" /> : <ShoppingBag className="h-[18px] w-[18px]" />}
+              {onReq ? <Send className="h-[18px] w-[18px]" /> : p.quoteOnly ? <FileText className="h-[18px] w-[18px]" /> : !cfg.notSold && <ShoppingBag className="h-[18px] w-[18px]" />}
               {onReq ? (
                 <>
                   <span className="sm:hidden">{t('sg_requestShort')}</span>
@@ -93,7 +94,7 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
               ) : p.quoteOnly ? (
                 t('requestQuote')
               ) : (
-                t('addToCart')
+                t(cfg.notSold ? 'optOff' : 'addToCart')
               )}
             </button>
           </div>

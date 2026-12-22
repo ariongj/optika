@@ -5,6 +5,8 @@ import { Card } from '@/admin/components/kit';
 import { useDict, useL, useLang } from '@/i18n';
 import { money, num, unitLabel } from '@/lib/format';
 import type { Lang, Product, ProductOption } from '@/lib/types';
+import { incomingByProduct } from '@/lib/inventory';
+import { useDb } from '@/store/db';
 import { cn } from '@/lib/utils';
 import { pd } from './dict';
 import { OptionsFields } from './OptionsEditor';
@@ -33,7 +35,7 @@ export function VariantsCard({
   takenSkus,
   skuError,
 }: {
-  product: Pick<Product, 'price' | 'salePrice' | 'options' | 'unit' | 'incoming' | 'unavailable'>;
+  product: Pick<Product, 'id' | 'price' | 'salePrice' | 'options' | 'unit' | 'unavailable'>;
   options: ProductOption[];
   onOptions: (o: ProductOption[]) => void;
   variants: Variant[];
@@ -57,9 +59,10 @@ export function VariantsCard({
   const l = useL('admin');
   const missing = useMemo(() => missingCounts(options.flatMap((o) => [o.name, ...o.values.map((v) => v.label)])), [options]);
   const unit = product.unit === 'm2' ? t('packsUnit') : unitLabel(product.unit, lang);
-  const incoming = product.incoming ?? 0;
+  const incoming = useDb((s) => incomingByProduct(s.purchaseOrders).get(product.id) ?? 0);
   const blocked = product.unavailable ?? 0;
-  const stockHint = !tracked ? undefined : stock <= 0 ? t('outOfStockWarn') : stock <= LOW_STOCK ? t('lowStockWarn') : product.unit === 'm2' ? t('stockPacksH') : undefined;
+  const free = stock - blocked;
+  const stockHint = !tracked ? undefined : free <= 0 ? t('outOfStockWarn') : free <= LOW_STOCK ? t('lowStockWarn') : product.unit === 'm2' ? t('stockPacksH') : undefined;
 
   return (
     <Card title={t('c_variants')} description={t('c_variants_d')} actions={options.length > 0 && editing && <LangTabs value={optLang} onChange={setOptLang} missing={missing} title={t('langHint')} />} padded={false}>

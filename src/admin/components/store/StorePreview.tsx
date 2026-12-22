@@ -10,6 +10,7 @@ import { Logo, LogoMark } from '@/components/brand/Logo';
 import { useDb } from '@/store/db';
 import { usePlacements } from '@/store/hooks';
 import { basePrice, isOnSale } from '@/lib/pricing';
+import { inShop } from '@/lib/inventory';
 import { money } from '@/lib/format';
 import { thumb } from '@/lib/utils';
 import { DENSITY, FONT_PAIRS, accentLast, storefrontVars, type StoreTheme } from './theme';
@@ -23,7 +24,7 @@ export function StorePreview({ brand, theme, lang, words }: { brand: string; the
   const picks = useMemo(
     () =>
       products
-        .filter((p) => p.status === 'active' && p.images[0])
+        .filter((p) => inShop(p) && p.images[0])
         .sort((a, b) => Number(isOnSale(b)) - Number(isOnSale(a)) || Number(b.featured) - Number(a.featured) || b.sold - a.sold)
         .slice(0, 2),
     [products],

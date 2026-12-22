@@ -1,6 +1,7 @@
 // Collections — CMS proposal p.14. Manual = hand-picked; smart = rules with ALL/ANY logic, evaluated
 // live, so changing a price or a tag updates membership without touching the collection.
 import type { Collection, CollectionRule, CollectionSort, Product } from './types';
+import { inShop, sellableStock } from './inventory';
 
 const fold = (s: string) =>
   s
@@ -10,8 +11,8 @@ const fold = (s: string) =>
     .replace(/đ/g, 'dj');
 
 const onSale = (p: Product) => p.salePrice != null && p.salePrice > 0 && p.salePrice < p.price;
-/** Active selling price */
-const activePrice = (p: Product) => (onSale(p) ? (p.salePrice as number) : p.price);
+/** Active selling price — none for a product listed without one ("price on request", priceOnRequest() in pricing.ts) */
+const activePrice = (p: Product): number | null => (p.quoteOnly && !(p.price > 0) ? null : onSale(p) ? (p.salePrice as number) : p.price);
 /** Compare-at (reference) price — empty when not on sale ("empty is not zero", p.11) */
 const compareAt = (p: Product): number | null => (onSale(p) ? p.price : null);
 
@@ -58,7 +59,7 @@ export function matchesRule(p: Product, r: CollectionRule): boolean {
     case 'compareAt':
       return cmpNumber(compareAt(p), r.op, r.value);
     case 'stock':
-      return cmpNumber(p.stock, r.op, r.value);
+      return cmpNumber(sellableStock(p), r.op, r.value);
     case 'status':
       return cmpText([p.status], r.op, r.value);
     case 'tag':
@@ -85,15 +86,22 @@ export function inCollection(c: Collection, p: Product): boolean {
   return c.match === 'any' ? c.rules.some((r) => matchesRule(p, r)) : c.rules.every((r) => matchesRule(p, r));
 }
 
+/** Price order in either direction; products without a price come last in both. */
+const byPrice = (dir: 1 | -1) => (a: Product, b: Product) => {
+  const x = activePrice(a);
+  const y = activePrice(b);
+  return x == null || y == null ? Number(x == null) - Number(y == null) : dir * (x - y);
+};
+
 export function sortProducts(list: Product[], sort: CollectionSort, manualOrder: string[] = []): Product[] {
   const out = [...list];
   switch (sort) {
     case 'bestselling':
       return out.sort((a, b) => b.sold - a.sold);
     case 'price-asc':
-      return out.sort((a, b) => activePrice(a) - activePrice(b));
+      return out.sort(byPrice(1));
     case 'price-desc':
-      return out.sort((a, b) => activePrice(b) - activePrice(a));
+      return out.sort(byPrice(-1));
     case 'newest':
       return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     default: {
@@ -107,11 +115,11 @@ export function sortProducts(list: Product[], sort: CollectionSort, manualOrder:
 }
 
 /**
- * Products of a collection, sorted. `publicOnly` (storefront) hides draft/archived products even when
+ * Products of a collection, sorted. `publicOnly` (storefront) hides products that are not in the online shop even when
  * they match a rule (p.14 "Produkti draft/arkivuar nuk shfaqet publikisht").
  */
 export function collectionProducts(c: Collection, products: Product[], opts: { publicOnly?: boolean } = {}): Product[] {
-  const members = products.filter((p) => inCollection(c, p) && (!opts.publicOnly || p.status === 'active'));
+  const members = products.filter((p) => inCollection(c, p) && (!opts.publicOnly || inShop(p)));
   return sortProducts(members, c.sort, c.productIds);
 }
 

@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import * as motion from 'motion/react-client';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronUp, ExternalLink, FolderTree, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, FolderTree, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Switch } from '@/components/ui/Field';
 import { Badge, EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, confirmDialog } from '@/admin/components/kit';
 import { CategoryEditor } from '@/admin/components/catalog/CategoryEditor';
@@ -25,7 +24,6 @@ const T = defineDict({
     colOrder: 'Red',
     colCategory: 'Kategorija',
     colProducts: 'Proizvodi',
-    colFeatured: 'Istaknuta',
     activeN: '{n} aktivnih',
     activeOne: '1 aktivan',
     draftsN: '+ {n} u nacrtu',
@@ -33,8 +31,6 @@ const T = defineDict({
     moveUp: 'Pomeri gore',
     moveDown: 'Pomeri dole',
     openOnSite: 'Otvori na sajtu',
-    featuredOn: 'Kategorija „{name}“ je istaknuta',
-    featuredOff: 'Kategorija „{name}“ više nije istaknuta',
     deleteBlocked: 'Kategorija „{name}“ ima proizvoda: {n}',
     deleteBlockedHint: 'Premestite proizvode u drugu kategoriju ili ih obrišite, pa pokušajte ponovo.',
     deleteTitle: 'Obrisati kategoriju „{name}“?',
@@ -55,7 +51,6 @@ const T = defineDict({
     colOrder: 'Radha',
     colCategory: 'Kategoria',
     colProducts: 'Produktet',
-    colFeatured: 'E veçuar',
     activeN: '{n} aktive',
     activeOne: '1 aktiv',
     draftsN: '+ {n} draft',
@@ -63,8 +58,6 @@ const T = defineDict({
     moveUp: 'Lëviz lart',
     moveDown: 'Lëviz poshtë',
     openOnSite: 'Hap në faqe',
-    featuredOn: 'Kategoria „{name}” u veçua',
-    featuredOff: 'Kategoria „{name}” nuk është më e veçuar',
     deleteBlocked: 'Kategoria „{name}” ka produkte: {n}',
     deleteBlockedHint: 'Zhvendosni produktet në një kategori tjetër ose fshijini, pastaj provoni përsëri.',
     deleteTitle: 'Të fshihet kategoria „{name}”?',
@@ -85,7 +78,6 @@ const T = defineDict({
     colOrder: 'Order',
     colCategory: 'Category',
     colProducts: 'Products',
-    colFeatured: 'Featured',
     activeN: '{n} active',
     activeOne: '1 active',
     draftsN: '+ {n} draft',
@@ -93,8 +85,6 @@ const T = defineDict({
     moveUp: 'Move up',
     moveDown: 'Move down',
     openOnSite: 'Open on site',
-    featuredOn: '“{name}” is now featured',
-    featuredOff: '“{name}” is no longer featured',
     deleteBlocked: '“{name}” still has products: {n}',
     deleteBlockedHint: 'Move the products to another category or delete them, then try again.',
     deleteTitle: 'Delete “{name}”?',
@@ -118,7 +108,6 @@ export default function Categories() {
   const l = useL('admin');
   const cats = useCategories();
   const products = useDb((s) => s.products);
-  const upsertCategory = useDb((s) => s.upsertCategory);
   const deleteCategory = useDb((s) => s.deleteCategory);
   const moveCategory = useDb((s) => s.moveCategory);
   const [params, setParams] = useSearchParams();
@@ -170,11 +159,6 @@ export default function Categories() {
     toast.success(t('deletedToast'));
   };
 
-  const toggleFeatured = (c: Category, featured: boolean) => {
-    upsertCategory({ ...c, featured });
-    toast.success(featured ? t('featuredOn', { name: l(c.name) }) : t('featuredOff', { name: l(c.name) }));
-  };
-
   return (
     <div className="animate-fade-in">
       <PageHeader
@@ -209,7 +193,6 @@ export default function Categories() {
               <span className="w-[68px]">{t('colOrder')}</span>
               <span className="min-w-0 flex-1">{t('colCategory')}</span>
               <span className="w-[104px]">{t('colProducts')}</span>
-              <span className="w-[76px]">{t('colFeatured')}</span>
               <span className="w-[72px]" />
             </div>
             <ul>
@@ -245,11 +228,6 @@ export default function Categories() {
                     <div className="flex min-w-0 flex-1 items-center gap-3.5">
                       <button type="button" onClick={() => openEditor(c)} aria-label={ta('edit')} className="group relative block h-14 w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
                         {c.image && <img src={thumb(c.image)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                        {c.featured && (
-                          <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white/95 text-brand-600 shadow-sm">
-                            <Star className="h-3 w-3 fill-current" />
-                          </span>
-                        )}
                       </button>
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2">
@@ -271,7 +249,7 @@ export default function Categories() {
                       </div>
                     </div>
 
-                    {/* Products + featured + actions (mobile: second row under the name) */}
+                    {/* Products + actions (mobile: second row under the name) */}
                     <div className="flex w-full items-center gap-2 pl-[84px] md:contents">
                       <div className="min-w-0 flex-1 text-[13px] md:w-[104px] md:flex-none md:shrink-0">
                         {n.active + n.draft === 0 ? (
@@ -283,10 +261,6 @@ export default function Categories() {
                           </>
                         )}
                       </div>
-                      <span className="flex shrink-0 items-center gap-1.5 md:w-[76px]" title={t('colFeatured')}>
-                        <Star className={cn('h-3.5 w-3.5 md:hidden', c.featured ? 'fill-brand-600 text-brand-600' : 'text-muted')} />
-                        <Switch size="sm" checked={c.featured} onChange={(v) => toggleFeatured(c, v)} />
-                      </span>
                       <span className="flex w-[72px] shrink-0 justify-end gap-0.5">
                         <IconBtn icon={<Pencil className="h-4 w-4" />} label={ta('edit')} onClick={() => openEditor(c)} />
                         <IconBtn icon={<Trash2 className="h-4 w-4" />} label={ta('delete')} danger onClick={() => remove(c)} />

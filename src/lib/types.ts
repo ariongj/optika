@@ -20,6 +20,8 @@ export interface Category {
   image: string;
   order: number;
   featured: boolean;
+  /** Former addresses: links to them lead here (set when staff change the address) */
+  redirects?: string[];
 }
 
 export interface ProductOptionValue {
@@ -90,7 +92,7 @@ export interface Product {
   vendor?: string;
   tags?: string[];
   barcode?: string;
-  /** Units on order from suppliers (Në ardhje) */
+  /** Not used: units on order are read from the open purchase orders (incomingByProduct) */
   incoming?: number;
   /** Blocked units — damaged, reserved for display… (E bllokuar) */
   unavailable?: number;
@@ -98,6 +100,21 @@ export interface Product {
   template?: 'standard' | 'quote';
   /** Channels the product is published to (default: online) */
   channels?: SalesChannel[];
+  /** Option combinations of the product editor ("Variantet & inventari") */
+  variants?: Variant[];
+  /** Former addresses: links to them lead here */
+  redirects?: string[];
+}
+
+export interface Variant {
+  id: string;
+  /** Canonical identity: "optionId:valueId|…" sorted by option id — label renames keep it */
+  key: string;
+  values: Record<string, string>;
+  sku: string;
+  stock: number;
+  /** false = combination not sold */
+  enabled: boolean;
 }
 
 export interface CartItem {
@@ -503,6 +520,8 @@ export interface Collection {
   published: boolean;
   seo?: { title?: string; description?: string };
   createdAt?: string;
+  /** Former addresses: links to them lead here (set when staff change the address) */
+  redirects?: string[];
 }
 
 /* ---------------- Discounts (PDF pp.20–27) ---------------- */
@@ -707,7 +726,8 @@ export interface Segment {
 }
 
 /* ---------------- Inventory & purchasing (PDF pp.15–16) ---------------- */
-export type MovementReason = 'correction' | 'received' | 'damaged' | 'return' | 'sale' | 'count';
+/** 'product' = changed in the product editor; 'blocked' = units taken off sale (−) or given back (+), the stock itself stays */
+export type MovementReason = 'correction' | 'received' | 'damaged' | 'return' | 'sale' | 'count' | 'product' | 'blocked';
 export interface InventoryMovement {
   id: string;
   productId: string;

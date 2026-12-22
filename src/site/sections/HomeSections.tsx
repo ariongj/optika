@@ -21,7 +21,7 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
-import { isOnSale } from '@/lib/pricing';
+import { isOnSale, priceOnRequest } from '@/lib/pricing';
 import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { RenderChip, isRender } from '@/site/components/smart/render';
@@ -215,6 +215,7 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
 
 /* ------------------------------------------------------------------ */
 type FeatMode = DataOf<'featured'>['mode'];
+const NONE: string[] = [];
 
 function pickProducts(products: Product[], mode: FeatMode, ids: string[]) {
   switch (mode) {
@@ -223,7 +224,8 @@ function pickProducts(products: Product[], mode: FeatMode, ids: string[]) {
     case 'new':
       return [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     case 'manual':
-      return ids.map((id) => products.find((p) => p.id === id)).filter(Boolean) as Product[];
+      // the hand-picked products, then the ones marked "featured" (those without a price have their own page and spotlight)
+      return [...new Set([...ids.map((id) => products.find((p) => p.id === id)), ...products.filter((p) => p.featured && !priceOnRequest(p))])].filter(Boolean) as Product[];
     default:
       return [...products].sort((a, b) => b.sold - a.sold);
   }
@@ -255,8 +257,10 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
   const h = useDict(H);
   const products = useActiveProducts();
   const [mode, setMode] = useState<FeatMode>(data.mode);
-  const tabs: FeatMode[] = data.mode === 'manual' ? ['manual', 'bestsellers', 'sale', 'new'] : ['bestsellers', 'sale', 'new'];
-  const list = useMemo(() => pickProducts(products, mode, data.productIds).slice(0, 10), [products, mode, data.productIds]);
+  const picked = data.mode === 'manual' ? data.productIds : NONE;
+  const list = useMemo(() => pickProducts(products, mode, picked).slice(0, mode === 'manual' ? 20 : 10), [products, mode, picked]);
+  const featured = data.mode === 'manual' || pickProducts(products, 'manual', NONE).length > 0;
+  const tabs: FeatMode[] = data.mode === 'manual' ? ['manual', 'bestsellers', 'sale', 'new'] : featured ? ['bestsellers', 'sale', 'new', 'manual'] : ['bestsellers', 'sale', 'new'];
   return (
     <section className="pb-24 sm:pb-28">
       <div className="container-x">

@@ -3,6 +3,7 @@ import { lt } from '@/i18n';
 import { round2 } from './utils';
 import { applyDiscounts, discountState, normalizeCode, type DiscountCustomer, type RejectedDiscount, type RejectReason } from './discounts';
 import { collectionIdsFor } from './collections';
+import { comboOff } from './inventory';
 
 /** Waste allowance added by the m² calculator. */
 export const WASTE = 0.1;
@@ -66,10 +67,11 @@ export function optionsLabel(p: Product, options: Record<string, string>, lang: 
     .join(' · ');
 }
 
+/** The first value of every option — or the first combination that is sold when that one is switched off. */
 export function defaultOptions(p: Product) {
   const out: Record<string, string> = {};
   for (const o of p.options) if (o.values[0]) out[o.id] = o.values[0].id;
-  return out;
+  return comboOff(p, out) ? { ...(p.variants?.find((v) => v.enabled)?.values ?? out) } : out;
 }
 
 export interface PricedLine {

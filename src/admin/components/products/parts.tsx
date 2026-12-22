@@ -5,6 +5,7 @@ import { AlertTriangle, Archive, Check, ChevronDown, CircleDashed, Ellipsis, Inf
 import { Label, Hint, FieldError, Switch } from '@/components/ui/Field';
 import { Badge } from '@/components/ui/misc';
 import { useDict, useLang } from '@/i18n';
+import { parseNumber } from './csv';
 import { common } from '@/i18n/common';
 import type { L10n, Lang, Product, ProductStatus } from '@/lib/types';
 import { discountPct } from '@/lib/pricing';
@@ -136,7 +137,7 @@ export function TextInput({ prefix, suffix, invalid, mono, size = 'md', wrapClas
 }
 
 /**
- * Numeric text field that accepts "12,90" as well as "12.90" and allows an empty value.
+ * Numeric text field that accepts "12,90" as well as "12.90" (`money` also "1.249,50") and allows an empty value.
  * Values are shown with the admin locale's decimal separator (12,90 in ME/SQ, 12.90 in EN);
  * `money` pads fractions to two decimals. `zeroAsEmpty` shows 0 as an empty field (with the placeholder).
  */
@@ -167,14 +168,13 @@ export function NumInput({
       onChange={(e) => {
         const raw = e.target.value.replace(integer ? /[^\d]/g : /[^\d.,]/g, '');
         setText(raw);
-        const clean = raw.replace(',', '.');
-        if (!clean.trim()) {
+        if (!raw) {
           setPrev(null);
           onChange(null);
           return;
         }
-        const n = integer ? parseInt(clean, 10) : Number(clean);
-        if (!Number.isNaN(n)) {
+        const n = integer ? parseInt(raw, 10) : parseNumber(raw, money);
+        if (n != null && !Number.isNaN(n)) {
           setPrev(norm(n));
           onChange(n);
         }

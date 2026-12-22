@@ -47,7 +47,7 @@ export interface CollectionUsage {
   menus: { id: string; title: string }[];
 }
 
-const menuHas = (items: MenuItem[], c: Collection): boolean => items.some((i) => (i.type === 'collection' && (i.target === c.id || i.target === c.slug)) || menuHas(i.children ?? [], c));
+const menuHas = (items: MenuItem[], c: Collection): boolean => items.some((i) => (i.type === 'collection' && (i.target === c.id || i.target === c.slug || !!c.redirects?.includes(i.target))) || menuHas(i.children ?? [], c));
 
 export function collectionUsage(c: Collection, db: Pick<Db, 'discounts' | 'offers' | 'menus'>): CollectionUsage {
   return {

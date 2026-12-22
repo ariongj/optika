@@ -169,7 +169,7 @@ function Editor({ source }: { source?: ProductX }) {
   const [original, setOriginal] = useState<Form>(() => formFrom(source, collections));
   const [form, setForm] = useState<Form>(original);
   // Albanian is the source language: the URL handle follows the SQ name.
-  const autoFor = (p: ProductX) => !p.slug || p.slug === slugify(p.name.sq);
+  const autoFor = (p: ProductX) => !p.slug;
   const [slugAuto, setSlugAuto] = useState(() => autoFor(original.p));
   const [tried, setTried] = useState(false);
   const [deleting, setDeleting] = useState<ProductX[]>([]);

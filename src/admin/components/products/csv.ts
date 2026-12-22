@@ -80,8 +80,11 @@ export function toCsv(rows: (string | number | null | undefined)[][], delimiter 
     .join('\r\n');
 }
 
-/** "1.249,90" / "1,249.90" / "19,9" / "€ 49" → number (null when empty or invalid). */
-export function parseNumber(raw: string | undefined): number | null {
+/**
+ * "1.249,90" / "1,249.90" / "19,9" / "€ 49" → number (null when empty or invalid).
+ * `grouped` (money, counts): a single point or comma with exactly three digits after it separates thousands — "1.249" = 1249.
+ */
+export function parseNumber(raw: string | undefined, grouped = false): number | null {
   if (raw == null) return null;
   let s = raw.replace(/[€\s]/g, '').replace(/eur$/i, '');
   if (!s) return null;
@@ -90,6 +93,8 @@ export function parseNumber(raw: string | undefined): number | null {
   if (lastComma > -1 && lastDot > -1) {
     // the right-most separator is the decimal one
     s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (/^-?\d{1,3}([.,]\d{3}){2,}$/.test(s) || (grouped && /^-?[1-9]\d{0,2}[.,]\d{3}$/.test(s))) {
+    s = s.replace(/[.,]/g, '');
   } else if (lastComma > -1) {
     s = s.replace(',', '.');
   }

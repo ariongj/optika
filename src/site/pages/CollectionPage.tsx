@@ -2,7 +2,7 @@
 // staff can preview an unpublished one with ?preview=1 while logged into the CMS.
 import { useMemo } from 'react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
-import { useParams, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
 import { ProductCard } from '@/site/components/ProductCard';
@@ -30,6 +30,7 @@ const SORTS: SortKey[] = ['featured', 'bestselling', 'price-asc', 'price-desc', 
 export default function CollectionPage() {
   const { slug } = useParams();
   const [params] = useSearchParams();
+  const { search, hash } = useLocation();
   const { collection, products } = useCollection(slug);
   const adminAuthed = useUi((s) => s.adminAuthed);
   const l = useL();
@@ -39,6 +40,8 @@ export default function CollectionPage() {
   usePageTitle(visible ? l(collection!.title) : t('notFoundPageTitle'));
 
   if (!visible) return <NotFoundCollection current={collection?.id} />;
+  // the address it had before it was changed in the CMS leads to the present one
+  if (slug && collection!.redirects?.includes(slug)) return <Navigate to={`/koleksioni/${collection!.slug}${search}${hash}`} replace />;
   return <CollectionView key={collection!.id} collection={collection!} products={products} preview={preview} />;
 }
 

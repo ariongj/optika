@@ -1,5 +1,5 @@
 // Customers, segments and the contacts inbox — CMS proposal p.19 and p.43.
-import type { Inquiry, InquiryKind, Lang, Order, Segment, SegmentRule } from './types';
+import type { Customer, Inquiry, InquiryKind, Lang, Order, Segment, SegmentRule } from './types';
 
 /** Inbox kind derived from the inquiry type: contact form · B2B quote request · meeting (measurement). */
 export function inquiryKind(i: Pick<Inquiry, 'type'>): InquiryKind {
@@ -95,4 +95,14 @@ export function segmentMembers(seg: Segment, subjects: SegmentSubject[]): Segmen
 /** Segment ids for one customer — feed into the discount engine's `customer.segmentIds`. */
 export function segmentIdsFor(s: SegmentSubject, segments: Segment[]): string[] {
   return segments.filter((seg) => matchesSegment(s, seg)).map((seg) => seg.id);
+}
+
+/** Segments of the customer on a draft order: the shop knows them by e-mail, else by phone, from earlier orders. */
+export function customerSegmentIds(c: Partial<Customer>, orders: Order[], segments: Segment[]): string[] {
+  const email = c.email?.trim().toLowerCase();
+  const phone = c.phone?.replace(/\D/g, '');
+  if (!email && !phone) return [];
+  const all = segmentSubjects(orders);
+  const s = all.find((x) => !!email && x.email.trim().toLowerCase() === email) ?? all.find((x) => !!phone && x.phone.replace(/\D/g, '') === phone);
+  return s ? segmentIdsFor(s, segments) : [];
 }

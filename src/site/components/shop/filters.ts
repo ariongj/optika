@@ -1,5 +1,6 @@
 import type { Badge, Category, L10n, Lang, Product } from '@/lib/types';
 import { basePrice, isOnSale, priceOnRequest } from '@/lib/pricing';
+import { isTracked, sellableStock } from '@/lib/inventory';
 import { rxReady } from '@/site/components/product/optical';
 
 /* ------------------------------------------------------------------ */
@@ -48,7 +49,7 @@ export type Feature = 'rx' | 'polarised' | 'care';
 export type BadgeKey = Extract<Badge, 'new' | 'bestseller' | 'premium'>;
 
 /** In stock vs. made to order (prescription lenses: stock ≥ 999 marks "made in our lab on demand") vs. on request (no online price). */
-export const availOf = (p: Product): Avail => (priceOnRequest(p) ? 'request' : !p.quoteOnly && p.stock > 0 && p.stock < 999 ? 'stock' : 'order');
+export const availOf = (p: Product): Avail => (priceOnRequest(p) ? 'request' : !p.quoteOnly && sellableStock(p) > 0 && isTracked(p) ? 'stock' : 'order');
 export const hasCare = (p: Product) => !!p.installation?.available;
 
 const specText = (p: Product, re: RegExp) =>

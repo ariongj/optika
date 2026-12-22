@@ -14,6 +14,7 @@ import { site } from '@/i18n/site';
 import { useUi } from '@/store/ui';
 import { useFreeShippingFrom, useSettings } from '@/store/hooks';
 import { basePrice, priceOnRequest } from '@/lib/pricing';
+import { isTracked, sellableStock } from '@/lib/inventory';
 import { money, num, perUnit, unitLabel, waDigits } from '@/lib/format';
 import { cn, round2 } from '@/lib/utils';
 import { PD, eur, packWord } from './dict';
@@ -90,7 +91,7 @@ export function BuyBox({
         <QuotePanel cfg={cfg} onQuote={onQuote} ctaRef={ctaRef} />
       ) : (
         <div className="space-y-6">
-          <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} />
+          <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} />
           <RxNote cfg={cfg} onBook={onBook} />
           <QuantityPicker cfg={cfg} />
           {cfg.canInstall && <CareCard cfg={cfg} />}
@@ -160,8 +161,9 @@ function StockLine({ cfg }: { cfg: Configurator }) {
   const t = useDict(PD);
   const p = cfg.product;
   const days = p.leadDays ?? 0;
-  const toOrder = p.stock >= 999 || p.stock <= 0;
-  const low = !toOrder && p.stock <= 5;
+  const stock = sellableStock(p);
+  const toOrder = !isTracked(p) || stock <= 0;
+  const low = !toOrder && stock <= 5;
   if (priceOnRequest(p))
     return (
       <div className="mt-5 flex items-center gap-2 text-[13.5px] font-semibold text-brand-700">
@@ -183,7 +185,7 @@ function StockLine({ cfg }: { cfg: Configurator }) {
               <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60', low ? 'bg-amber-400' : 'bg-emerald-400')} />
               <span className={cn('relative inline-flex h-2.5 w-2.5 rounded-full', low ? 'bg-amber-500' : 'bg-emerald-500')} />
             </span>
-            {low ? t('lowStock', { n: p.stock }) : t('inStock')}
+            {low ? t('lowStock', { n: stock }) : t('inStock')}
           </span>
           {days > 0 && (
             <span className="inline-flex items-center gap-1.5 font-medium text-muted">
@@ -344,7 +346,8 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
         <button
           type="button"
           onClick={add}
-          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
+          disabled={cfg.notSold}
+          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-white/15 disabled:text-paper/70 min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {justAdded ? (
@@ -353,13 +356,14 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
               </motion.span>
             ) : (
               <motion.span key="add" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} className="inline-flex items-center gap-2.5">
-                <ShoppingBag className="h-5 w-5" /> {t('addToCart')}
+                {cfg.notSold ? t('optOff') : <><ShoppingBag className="h-5 w-5" /> {t('addToCart')}</>}
               </motion.span>
             )}
           </AnimatePresence>
         </button>
         <WishButton productId={p.id} />
       </div>
+      {cfg.notSold && <p role="status" className="mt-3 text-[13px] leading-snug text-paper/75">{t('comboOff')}</p>}
       {isFrame(p) && (
         <Link
           to={tryOnPath(p.slug)}
@@ -411,7 +415,7 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
   const steps = [t('quoteStep1'), t('quoteStep2'), t('quoteStep3')];
   return (
     <div className="space-y-6">
-      <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} />
+      <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} />
       <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
         <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('quoteLead')}</p>
@@ -449,7 +453,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
   const steps = [t('sg_step1'), t('sg_step2'), t('sg_step3')];
   return (
     <div className="space-y-6">
-      <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} onRequest />
+      <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} onRequest />
       <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
         <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('sg_eyebrow')}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('sg_lead')}</p>

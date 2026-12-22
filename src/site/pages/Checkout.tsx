@@ -14,6 +14,7 @@ import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCart, useSettings } from '@/store/hooks';
 import { allCities, localDeliveryFor, priceCart, zoneForCity } from '@/lib/pricing';
+import { orderableItems } from '@/lib/inventory';
 import { EMAIL_RE, money } from '@/lib/format';
 import type { Customer, DeliveryMethod, Lang, PaymentMethod } from '@/lib/types';
 import { cn, scrollMotion } from '@/lib/utils';
@@ -488,7 +489,7 @@ export default function Checkout() {
     if (e.key === 'srv_price') {
       const db = useDb.getState();
       const ui = useUi.getState();
-      const now = priceCart(ui.cart, db.products.filter((p) => p.status === 'active'), db.settings, { lang, codes: ui.codes, discounts: db.discounts, collections: db.collections, delivery, city }).total;
+      const now = priceCart(orderableItems(ui.cart, db.products), db.products, db.settings, { lang, codes: ui.codes, discounts: db.discounts, collections: db.collections, delivery, city }).total;
       const server = e.total ?? now;
       // the page could not be brought in line with the shop (e.g. it could not be refreshed): say so instead of
       // inviting another attempt that would be refused the same way

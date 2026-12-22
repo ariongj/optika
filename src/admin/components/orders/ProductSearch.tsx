@@ -7,7 +7,7 @@ import { useDb } from '@/store/db';
 import { useCategories } from '@/store/hooks';
 import { searchProducts } from '@/lib/search';
 import { basePrice } from '@/lib/pricing';
-import { isTracked } from '@/lib/inventory';
+import { isTracked, sellableStock } from '@/lib/inventory';
 import { money, perUnit } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
@@ -113,7 +113,7 @@ export function ProductSearch({ onPick, disabled }: { onPick: (p: Product) => vo
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium text-ink">{l(p.name)}</span>
                       <span className="block truncate text-[12px] text-muted">
-                        {p.sku} · {p.quoteOnly ? t('quote') : isTracked(p) ? t('stock', { n: p.stock }) : t('toOrder')}
+                        {p.sku} · {p.quoteOnly ? t('quote') : isTracked(p) ? t('stock', { n: sellableStock(p) }) : t('toOrder')}
                       </span>
                     </span>
                     <span className="shrink-0 text-right text-[13px] tabular-nums text-ink">

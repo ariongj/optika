@@ -4,6 +4,7 @@ import { Check, Trash2 } from 'lucide-react';
 import { Drawer } from '@/components/ui/Overlay';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
+import { DecimalInput } from '@/admin/components/DecimalInput';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { confirmDialog } from '@/admin/components/kit';
 import { defineDict, useDict, useL } from '@/i18n';
@@ -191,7 +192,7 @@ function Form({ initial, exists, onClose }: { initial: Service; exists: boolean;
               </button>
             ))}
           </div>
-          {pricing === 'paid' && <Input label={t('priceLabel')} type="number" min={0} step={5} value={d.price ?? ''} onChange={(e) => set('price', Number(e.target.value))} trailing="€" wrapClassName="mt-3" className="h-10! text-[14px]!" />}
+          {pricing === 'paid' && <DecimalInput label={t('priceLabel')} value={d.price} onChange={(v) => set('price', v)} trailing="€" wrapClassName="mt-3" className="h-10! text-[14px]!" />}
         </div>
 
         <label className="block">

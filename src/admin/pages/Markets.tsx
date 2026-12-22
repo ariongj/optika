@@ -9,6 +9,7 @@ import { Card, PageHeader, SaveBar, confirmDialog } from '@/admin/components/kit
 import { L10nInput } from '@/admin/components/L10nInput';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Select } from '@/components/ui/Field';
+import { DecimalInput } from '@/admin/components/DecimalInput';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
@@ -535,14 +536,12 @@ export default function Markets() {
                     </option>
                   ))}
                 </Select>
-                <Input
+                <DecimalInput
                   label={t('rate')}
-                  type="number"
-                  min={0}
-                  step="0.01"
+                  grouped={false}
                   value={current.currency === 'EUR' ? 1 : current.fxRate ?? 1}
                   disabled={current.currency === 'EUR'}
-                  onChange={(e) => patch({ fxRate: Math.max(0, Number(e.target.value) || 0) })}
+                  onChange={(fxRate) => patch({ fxRate })}
                   trailing={current.currency}
                   hint={t('rateHint')}
                 />
@@ -655,7 +654,7 @@ export default function Markets() {
                   )}
                   {current.shipping?.mode === 'flat' && (
                     <div className="grid grid-cols-2 gap-3">
-                      <Input label={t('fee')} type="number" min={0} value={current.shipping.fee ?? 0} onChange={(e) => patch({ shipping: { ...current.shipping!, fee: Math.max(0, Number(e.target.value) || 0) } })} trailing={current.currency} />
+                      <DecimalInput label={t('fee')} value={current.shipping.fee ?? 0} onChange={(fee) => patch({ shipping: { ...current.shipping!, fee } })} trailing={current.currency} />
                       <Input label={t('days')} value={current.shipping.days ?? ''} onChange={(e) => patch({ shipping: { ...current.shipping!, days: e.target.value } })} placeholder="3–5" />
                     </div>
                   )}

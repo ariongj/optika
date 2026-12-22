@@ -144,13 +144,14 @@ export default function DraftOrders() {
   const settings = useDb((s) => s.settings);
   const discounts = useDb((s) => s.discounts);
   const collections = useDb((s) => s.collections);
+  const segments = useDb((s) => s.segments);
   const remove = useDb((s) => s.remove);
 
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const totals = useMemo(() => new Map(drafts.map((d) => [d.id, draftTotals(d, { products, settings, discounts, collections })])), [drafts, products, settings, discounts, collections]);
+  const totals = useMemo(() => new Map(drafts.map((d) => [d.id, draftTotals(d, { products, settings, discounts, collections, orders, segments })])), [drafts, products, settings, discounts, collections, orders, segments]);
 
   const searched = useMemo(() => {
     const q = fold(query.trim());

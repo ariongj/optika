@@ -14,7 +14,7 @@ import { pad2, scrollToId, telHref, useHomeData, waHref } from '@/site/component
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useCategories, useSettings } from '@/store/hooks';
-import { cn } from '@/lib/utils';
+import { bySlug, cn } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -208,7 +208,7 @@ export default function Services() {
   usePageTitle(ts('nav_services'));
 
   const items = useMemo(() => (services?.items ?? []).map((it) => ({ ...it, kind: kindOf(it.title) })), [services]);
-  const related = (kind?: Kind) => (kind ? (RELATED[kind] ?? []).map((s) => cats.find((c) => c.slug === s)).filter(Boolean) as Category[] : []);
+  const related = (kind?: Kind) => (kind ? (RELATED[kind] ?? []).map((s) => bySlug(cats, s)).filter(Boolean) as Category[] : []);
 
   return (
     <>

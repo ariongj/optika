@@ -21,7 +21,7 @@ import type { OfferStatus, Placement, PlacementKind } from '@/lib/types';
 import { useChecker, useOfferData } from '@/admin/components/offers/hooks';
 import { useOfferActions } from '@/admin/components/offers/actions';
 import {
-  checkStats, emptyOffer, fullDate, KIND_POSITION, LANG_CODES, offerProducts, placementFromOffer, slotsFor, sourceOf,
+  checkStats, emptyOffer, fullDate, KIND_POSITION, LANG_CODES, offerMarkets, offerProducts, placementFromOffer, slotsFor, sourceOf,
   type FixTarget, type OfferX, type RuleMode, type Step,
 } from '@/admin/components/offers/model';
 import { PrepareStep } from '@/admin/components/offers/PrepareStep';
@@ -87,7 +87,7 @@ function Editor({ id }: { id: string }) {
   /* ----------------------------- state ----------------------------- */
   const [init] = useState(() => {
     const offer: OfferX = stored ? structuredClone(stored) : emptyOffer(me?.id ?? 'st-gent');
-    if (!offer.markets) offer.markets = ['mk-me'];
+    offer.markets = offerMarkets(offer, data.settings.markets);
     const linked = stored ? data.placements.filter((p) => p.offerId === stored.id).map((p) => p.id) : [];
     return { offer, linked, mode: (offer.discountId || isNew ? 'link' : 'none') as RuleMode };
   });

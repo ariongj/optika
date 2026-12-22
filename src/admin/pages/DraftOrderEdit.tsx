@@ -338,6 +338,7 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
   const settings = useDb((s) => s.settings);
   const discounts = useDb((s) => s.discounts);
   const collections = useDb((s) => s.collections);
+  const segments = useDb((s) => s.segments);
   const upsert = useDb((s) => s.upsert);
   const remove = useDb((s) => s.remove);
   const logAudit = useDb((s) => s.logAudit);
@@ -359,7 +360,7 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
 
   const converted = draft.status === 'converted';
   const readOnly = converted || !can('drafts', 'edit');
-  const totals = useMemo(() => draftTotals(draft, { products, settings, discounts, collections }), [draft, products, settings, discounts, collections]);
+  const totals = useMemo(() => draftTotals(draft, { products, settings, discounts, collections, orders, segments }), [draft, products, settings, discounts, collections, orders, segments]);
   const order = draft.convertedOrderId ? orders.find((o) => o.id === draft.convertedOrderId) : undefined;
   const sentAt = useMemo(() => (stored ? audit.find((a) => a.object === 'draft' && a.objectId === stored.id && a.action === 'send')?.at : undefined), [audit, stored]);
   const problems = showErrors;

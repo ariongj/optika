@@ -40,8 +40,8 @@ interface UiState {
   /** max: the most this product may have in the bag (maxOrderQty) — adding again never goes past it */
   /** Returns how many were actually added (0 when the stock is already all in the cart). */
   addToCart: (item: Omit<CartItem, 'key'>, max?: number) => number;
-  /** Drops lines whose product is gone or no longer on sale and trims quantities to what can be ordered. */
-  tidyCart: (allowed: Map<string, number>) => void;
+  /** Drops lines whose product (or combination) is gone or no longer on sale and trims quantities to what can be ordered. */
+  tidyCart: (allowed: Map<string, number>, off?: (item: CartItem) => boolean) => void;
   setQty: (key: string, qty: number) => void;
   setInstallation: (key: string, on: boolean) => void;
   removeFromCart: (key: string) => void;
@@ -102,14 +102,14 @@ export const useUi = create<UiState>()(
         });
         return added;
       },
-      tidyCart: (allowed) =>
+      tidyCart: (allowed, off) =>
         set((s) => {
           const used = new Map<string, number>();
           let changed = false;
           const cart: CartItem[] = [];
           for (const c of s.cart) {
             const max = allowed.get(c.productId);
-            if (max === undefined) {
+            if (max === undefined || off?.(c)) {
               changed = true;
               continue;
             }

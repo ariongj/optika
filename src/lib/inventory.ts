@@ -3,19 +3,39 @@
 //   committed = units in open orders (new / confirmed / processing)
 //   onHand    = stock + committed   (still physically in the warehouse until shipped)
 //   available = stock − unavailable
-import type { Order, Product, PurchaseOrder } from './types';
+import type { CartItem, Order, Product, PurchaseOrder } from './types';
 import { isOpenOrder } from './orders';
 
 /** Products with stock ≥ 999 are made to order / not stock-tracked. */
 export const UNTRACKED_STOCK = 999;
 export const isTracked = (p: Pick<Product, 'stock'>) => p.stock < UNTRACKED_STOCK;
 
-/** Most a shopper can put in the bag: the stock on hand while there is some (in packs for area products); 999 when the
- *  frame is made to order (stock 0) or not tracked. The product page, the bag steppers and every add-to-bag use this. */
-export function maxOrderQty(p: Pick<Product, 'stock' | 'unit' | 'packSize'>) {
-  if (!(p.stock > 0 && p.stock < UNTRACKED_STOCK)) return UNTRACKED_STOCK;
+/** Units that can be sold from stock: the stock minus the blocked units (untracked products as they are).
+ *  0 = nothing on hand: the frame is made to order. Mirrors mvp_sellable_stock() in server/api/lib/pricing.php. */
+export const sellableStock = (p: Pick<Product, 'stock' | 'unavailable'>) => (isTracked(p) ? Math.max(0, p.stock - (p.unavailable ?? 0)) : p.stock);
+
+/** Most a shopper can put in the bag: the sellable stock while there is some (in packs for area products); 999 when the
+ *  frame is made to order (nothing to sell from stock) or not tracked. The product page, the bag steppers and every add-to-bag use this. */
+export function maxOrderQty(p: Pick<Product, 'stock' | 'unavailable' | 'unit' | 'packSize'>) {
+  const stock = sellableStock(p);
+  if (!(stock > 0 && stock < UNTRACKED_STOCK)) return UNTRACKED_STOCK;
   const isArea = p.unit === 'm2' && !!p.packSize;
-  return Math.max(1, isArea ? Math.floor(p.stock / (p.packSize ?? 1)) || 1 : p.stock);
+  return Math.max(1, isArea ? Math.floor(stock / (p.packSize ?? 1)) || 1 : stock);
+}
+
+/** Shown and sold in the web shop: active and published to the online channel (no channel list = online). Mirrors mv_in_shop() in visitor.php. */
+export const inShop = (p: Pick<Product, 'status' | 'channels'>) => p.status === 'active' && (p.channels ?? ['online']).includes('online');
+
+/** The chosen option combination is switched off in the product editor ("not sold"). Mirrors mv_combo_off() in visitor.php. */
+export const comboOff = (p: Pick<Product, 'options' | 'variants'>, options: Record<string, string>) =>
+  !!p.variants?.some((v) => !v.enabled && p.options.every((o) => !o.values.length || v.values[o.id] === options[o.id]));
+
+/** Bag lines the web shop can still sell. */
+export function orderableItems(items: CartItem[], products: Product[]) {
+  return items.filter((i) => {
+    const p = products.find((x) => x.id === i.productId);
+    return !!p && inShop(p) && !comboOff(p, i.options);
+  });
 }
 
 export interface StockLevels {
@@ -46,7 +66,7 @@ export function stockLevels(p: Product, committed: Map<string, number> | number 
     committed: c,
     unavailable,
     onHand: tracked ? p.stock + c : p.stock,
-    available: tracked ? Math.max(0, p.stock - unavailable) : p.stock,
+    available: sellableStock(p),
     incoming: p.incoming ?? 0,
   };
 }

@@ -188,7 +188,7 @@ const catSlug = new Map(db.categories.map((c) => [c.id, c.slug]));
 // own name, so no two pages hand search engines the same summary.
 const shortCount = new Map();
 for (const p of db.products) shortCount.set(plain(p.short.sq), (shortCount.get(plain(p.short.sq)) ?? 0) + 1);
-for (const p of db.products.filter((x) => x.status === 'active')) {
+for (const p of db.products.filter((x) => x.status === 'active' && (x.channels ?? ['online']).includes('online'))) {
   const price = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price; // as the page shows it (basePrice)
   // "price on request" listings (smart glasses): no price in the text and no Offer in the structured data
   const onRequest = !!p.quoteOnly && !(p.price > 0);

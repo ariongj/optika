@@ -3,6 +3,7 @@ import { forwardRef, useCallback, useEffect, useId, useRef, useState, type Input
 import { Link } from 'react-router';
 import { Check as CheckIcon, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useDismiss } from '@/admin/layout/popover';
+import { parseNumber } from '@/admin/components/products/csv';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
@@ -221,8 +222,8 @@ export function NumberInput({ value, onChange, min = 0, max, step = 1, className
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const commit = (raw: string) => {
-    const n = parseFloat(raw.replace(',', '.'));
-    if (Number.isNaN(n)) return setText(String(value));
+    const n = parseNumber(raw, true);
+    if (n == null) return setText(String(value));
     const v = Math.min(max ?? Infinity, Math.max(min, n));
     onChange(v);
     setText(String(v));

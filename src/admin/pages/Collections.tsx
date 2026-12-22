@@ -18,6 +18,7 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { inCollection, sortProducts } from '@/lib/collections';
+import { inShop } from '@/lib/inventory';
 import { fold } from '@/lib/search';
 import { money } from '@/lib/format';
 import { href } from '@/lib/paths';
@@ -61,7 +62,7 @@ export default function Collections() {
       collections.map((c) => {
         const members = products.filter((p) => inCollection(c, p));
         const live = sortProducts(
-          members.filter((p) => p.status === 'active'),
+          members.filter(inShop),
           c.sort,
           c.productIds,
         );

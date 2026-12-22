@@ -4,6 +4,7 @@ import { FieldError } from '@/components/ui/Field';
 import { useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import type { Category, CollectionRule, CollectionRuleField, RuleOp } from '@/lib/types';
+import { parseNumber } from '@/admin/components/products/csv';
 import { cn } from '@/lib/utils';
 import { IconBtn, Segmented, SelectInput, TextInput } from '@/admin/components/products/parts';
 import { pd } from '@/admin/components/products/dict';
@@ -85,6 +86,11 @@ export function RulesEditor({
             list={list}
             inputMode={isNumeric(r.field) ? 'decimal' : undefined}
             onChange={(e) => set(i, { value: isNumeric(r.field) ? e.target.value.replace(/[^\d.,]/g, '') : e.target.value })}
+            onBlur={() => {
+              // "1.249,50" is kept as 1249,5: a rule reads one decimal separator only
+              const n = isNumeric(r.field) ? parseNumber(r.value, true) : null;
+              if (n != null) set(i, { value: String(n).replace('.', ',') });
+            }}
             placeholder={t('valuePh')}
             suffix={r.field === 'price' || r.field === 'compareAt' ? '€' : undefined}
             invalid={invalid}

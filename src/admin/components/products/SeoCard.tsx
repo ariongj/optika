@@ -5,6 +5,7 @@ import { useDict, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import type { Product } from '@/lib/types';
 import { basePrice } from '@/lib/pricing';
+import { isTracked, sellableStock } from '@/lib/inventory';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { pd } from './dict';
@@ -49,7 +50,7 @@ export function SeoCard({
   const autoDesc = draft.short.sq.trim() || draft.description.sq.trim() || draft.short.me.trim();
   const desc = seo.description?.trim() || autoDesc;
   const price = basePrice(draft);
-  const toOrder = draft.stock >= 999 || draft.stock <= 0;
+  const toOrder = !isTracked(draft) || sellableStock(draft) <= 0;
   const stockLabel = toOrder ? t('madeToOrder') : t('inStock');
 
   return (
@@ -62,7 +63,7 @@ export function SeoCard({
               t('slugAuto')
             ) : (
               <span className="inline-flex flex-wrap items-center gap-x-2">
-                {t('slugManual')}
+                {t(draft.id ? 'slugKept' : 'slugManual')}
                 <button type="button" onClick={onResetSlug} className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
                   <RotateCcw className="h-3 w-3" /> {t('slugReset')}
                 </button>

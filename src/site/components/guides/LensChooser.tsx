@@ -1,4 +1,4 @@
-import { maxOrderQty } from '@/lib/inventory';
+import { comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { memo, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { Link } from '@/lib/router-links';
@@ -79,7 +79,7 @@ export function recommendLens(use: LensUse, strength: Strength, lenses: Product[
   // a package with a fixed index (1.74) is priced with it, like an index option
   let indexIsOption = index != null;
   if (indexOpt) {
-    const vals = indexOpt.values.map((v) => ({ id: v.id, n: indexOf(v.label) })).filter((v): v is { id: string; n: number } => v.n != null);
+    const vals = indexOpt.values.map((v) => ({ id: v.id, n: indexOf(v.label) })).filter((v): v is { id: string; n: number } => v.n != null && !comboOff(product, { ...options, index: v.id }));
     if (vals.length) {
       const target = ideal ?? Math.min(...vals.map((v) => v.n));
       const fit = vals.filter((v) => v.n <= target + 1e-6).sort((a, b) => b.n - a.n)[0] ?? vals[0];

@@ -4,7 +4,7 @@
 // "Variantet & inventari" table (SKU / stock / on-off per option combination), shipping data and URL
 // redirects as optional extension fields on the stored product (`ProductX`). Everything else in the
 // app keeps reading `product.stock`, which always equals the sum of the enabled variants.
-import type { Category, Collection, Db, L10n, Product, ProductOption, ProductOptionValue } from '@/lib/types';
+import type { Category, Collection, Db, L10n, Product, ProductOption, ProductOptionValue, Variant } from '@/lib/types';
 import { UNTRACKED_STOCK } from '@/lib/inventory';
 import { basePrice } from '@/lib/pricing';
 import { round2, slugify, uid } from '@/lib/utils';
@@ -12,16 +12,7 @@ import { round2, slugify, uid } from '@/lib/utils';
 /* ------------------------------------------------------------------ */
 /* Extension fields                                                    */
 /* ------------------------------------------------------------------ */
-export interface Variant {
-  id: string;
-  /** Canonical identity: "optionId:valueId|…" sorted by option id — label renames keep it */
-  key: string;
-  values: Record<string, string>;
-  sku: string;
-  stock: number;
-  /** false = combination not sold (removed invalid combination) */
-  enabled: boolean;
-}
+export type { Variant };
 
 export interface ShippingInfo {
   /** Physical product shipped to the customer (false = service / digital) */
@@ -34,7 +25,7 @@ export interface ShippingInfo {
   height?: number;
 }
 
-export type ProductX = Product & { variants?: Variant[]; shipping?: ShippingInfo; redirects?: string[] };
+export type ProductX = Product & { shipping?: ShippingInfo };
 
 export const isTracked = (p: Pick<Product, 'stock'>) => p.stock < UNTRACKED_STOCK;
 export const MAX_TRACKED = UNTRACKED_STOCK - 1;

@@ -1,15 +1,15 @@
 // Offers centre — pure helpers (no React): participating products, content summary, link validation,
 // pre-activation checks (PDF p.28 "Kontrollet"), UTM parsing and placement scaffolding.
 import type {
-  Category, CmsPage, Collection, Discount, DiscountState, L10n, Lang, Offer, OfferSlot, Placement, PlacementKind, PlacementPosition, Post, Product,
+  Category, CmsPage, Collection, Discount, DiscountState, L10n, Lang, Market, Offer, OfferSlot, Placement, PlacementKind, PlacementPosition, Post, Product,
 } from '@/lib/types';
 import { collectionProducts } from '@/lib/collections';
 import { discountState } from '@/lib/discounts';
-import { stockLevels } from '@/lib/inventory';
+import { inShop, stockLevels } from '@/lib/inventory';
 import { offerState } from '@/lib/offers';
 import { plain } from '@/components/ui/misc';
 import { wallDate } from '@/admin/components/appointments/dates';
-import { uid } from '@/lib/utils';
+import { bySlug, uid } from '@/lib/utils';
 import type { OfKey } from './i18n';
 
 /** Offer + the fields the editor adds locally (markets the campaign appears in). */
@@ -44,8 +44,13 @@ export function emptyOffer(ownerId: string): OfferX {
     utm: '',
     metrics: { visits: 0, ctaClicks: 0, codeUses: 0, orders: 0, revenue: 0, discountTotal: 0 },
     createdAt: new Date().toISOString(),
-    markets: ['mk-me'],
   };
+}
+
+/** Markets of an offer that exist in the shop; a new offer (or one left with none that exists) starts in the first active one. */
+export function offerMarkets(o: OfferX, markets: Market[]): string[] {
+  const known = o.markets?.filter((id) => markets.some((m) => m.id === id));
+  return known && (known.length || !o.markets?.length) ? known : [(markets.find((m) => m.status === 'active') ?? markets[0])?.id ?? 'mk-xk'];
 }
 
 /* ------------------------------------------------------------------ */
@@ -187,11 +192,11 @@ export function linkOk(href: string, c: LinkCtx): boolean {
   if (!b || extra) return false;
   switch (a) {
     case 'produktet':
-      return c.categories.some((x) => x.slug === b);
+      return !!bySlug(c.categories, b);
     case 'produkt':
-      return c.products.some((p) => p.slug === b && p.status === 'active');
+      return !!bySlug(c.products.filter(inShop), b);
     case 'koleksioni':
-      return c.collections.some((x) => x.slug === b && x.published);
+      return !!bySlug(c.collections, b)?.published;
     case 'oferta':
       return b === c.selfSlug || c.offers.some((o) => o.slug === b);
     case 'faqe':

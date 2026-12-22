@@ -9,12 +9,13 @@ import { createSeed, DB_VERSION } from '@/data/seed';
 import { priceCart } from '@/lib/pricing';
 import { refundForLines } from '@/lib/orders';
 import { checkBooking, type BookingConflict } from '@/lib/bookings';
-import { isTracked, UNTRACKED_STOCK } from '@/lib/inventory';
+import { isTracked, orderableItems, sellableStock, UNTRACKED_STOCK } from '@/lib/inventory';
+import { customerSegmentIds } from '@/lib/crm';
 
 /** A counted product never reaches the "made to order" sentinel (999) by adding stock, or it would stop being counted. */
 const capStock = (n: number) => Math.min(UNTRACKED_STOCK - 1, n);
 import { lt } from '@/i18n';
-import { round2, uid } from '@/lib/utils';
+import { keepOldSlug, round2, uid } from '@/lib/utils';
 import { safeStorage } from './storage';
 import type { StateStorage } from 'zustand/middleware';
 import { BACKEND } from '@/lib/backend/api';
@@ -85,7 +86,8 @@ export type BookingResult = { ok: true; booking: Booking } | { ok: false; reason
 interface Actions {
   updateSettings: (patch: Partial<Settings>) => void;
 
-  upsertProduct: (p: Product) => void;
+  /** A changed stock or number of blocked units leaves a movement (`note` = its remark). */
+  upsertProduct: (p: Product, note?: string) => void;
   deleteProduct: (id: string) => void;
   duplicateProduct: (id: string) => string | null;
 
@@ -244,7 +246,7 @@ function webOrderCode() {
   return 'W' + Array.from(r, (b) => abc[b % abc.length]).join('');
 }
 
-function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftOrder['customLines']; draftId?: string; by?: string; status?: OrderStatus } = {}): BuiltOrder {
+function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftOrder['customLines']; draftId?: string; by?: string; status?: OrderStatus; segmentIds?: string[] } = {}): BuiltOrder {
   const totals = priceCart(input.items, s.products, s.settings, {
     lang: input.lang,
     codes: input.codes,
@@ -253,6 +255,8 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
     collections: s.collections,
     delivery: input.delivery,
     city: input.customer.city,
+    // only staff orders know the customer's segments; the web shop never does
+    customer: { segmentIds: extra.segmentIds },
   });
   const prefix = s.settings.orderPrefix || 'SC-';
   // sequential numbers only (web orders carry a letter code — see webOrderCode)
@@ -320,12 +324,11 @@ function buildOrder(s: Db, input: PlaceOrderInput, extra: { customLines?: DraftO
   const products = s.products.map((p) => {
     const qty = input.items.filter((i) => i.productId === p.id).reduce((n, i) => n + i.qty, 0);
     if (!qty) return p;
-    if (isTracked(p)) {
-      const taken = Math.min(qty, Math.max(0, p.stock));
-      stockTaken[p.id] = taken;
-      if (taken) moves.push(movement(p.id, -taken, 'sale', by, undefined, order.number));
-    }
-    return { ...p, sold: p.sold + qty, stock: isTracked(p) ? Math.max(0, p.stock - qty) : p.stock };
+    // blocked units stay: what is beyond the sellable stock is made to order
+    const taken = isTracked(p) ? Math.min(qty, sellableStock(p)) : 0;
+    if (isTracked(p)) stockTaken[p.id] = taken;
+    if (taken) moves.push(movement(p.id, -taken, 'sale', by, undefined, order.number));
+    return { ...p, sold: p.sold + qty, stock: p.stock - taken };
   });
   order.stockTaken = stockTaken;
 
@@ -388,12 +391,22 @@ export const useDb = create<DbStore>()(
           return { settings, discounts, audit: keys.length ? pushAudit(s, { action: 'update', object: 'settings', objectId: 'settings', detail: keys.join(', ') }) : s.audit };
         }),
 
-      upsertProduct: (p) =>
+      upsertProduct: (p, note) =>
         set((s) => {
           const prev = s.products.find((x) => x.id === p.id);
+          // (an untracked product counts as 0 in stock)
+          const counted = (x: Product) => (isTracked(x) ? x.stock : 0);
+          const by = actorId(s);
+          const moves = !prev
+            ? []
+            : [
+                ...(counted(p) !== counted(prev) ? [movement(p.id, counted(p) - counted(prev), 'product', by, note)] : []),
+                ...((p.unavailable ?? 0) !== (prev.unavailable ?? 0) ? [movement(p.id, (prev.unavailable ?? 0) - (p.unavailable ?? 0), 'blocked', by, note)] : []),
+              ];
           const action: AuditAction = !prev ? 'create' : prev.status !== 'archived' && p.status === 'archived' ? 'archive' : prev.status !== 'active' && p.status === 'active' ? 'publish' : 'update';
           return {
             products: upsertIn(s.products, { ...p, updatedAt: new Date().toISOString() }),
+            ...(moves.length ? { movements: [...moves, ...s.movements].slice(0, MOVEMENTS_MAX) } : {}),
             audit: pushAudit(s, { action, object: 'product', objectId: p.id, detail: p.name.sq || p.name.me }),
           };
         }),
@@ -434,7 +447,7 @@ export const useDb = create<DbStore>()(
         return copy.id;
       },
 
-      upsertCategory: (c) => set((s) => ({ categories: upsertIn(s.categories, c).sort((a, b) => a.order - b.order) })),
+      upsertCategory: (c) => set((s) => ({ categories: upsertIn(s.categories, keepOldSlug(c, s.categories.find((x) => x.id === c.id))).sort((a, b) => a.order - b.order) })),
       deleteCategory: (id) => set((s) => ({ categories: s.categories.filter((c) => c.id !== id) })),
       moveCategory: (id, dir) =>
         set((s) => {
@@ -447,7 +460,8 @@ export const useDb = create<DbStore>()(
         }),
 
       placeOrder: (input) => {
-        const { order, patch } = buildOrder(get(), input);
+        // like the server: nothing that is off sale (product, channel, combination) gets into a web order
+        const { order, patch } = buildOrder(get(), { ...input, items: orderableItems(input.items, get().products) });
         set(patch);
         return order;
       },
@@ -599,6 +613,7 @@ export const useDb = create<DbStore>()(
               settings = { ...s.settings, freeShippingThreshold: d.minimum.value };
             }
           }
+          if (key === 'collections') value = keepOldSlug(item as Db['collections'][number], s.collections.find((x) => x.id === (item as Db['collections'][number]).id)) as ItemOf<typeof key>;
           const list = s[key] as unknown as { id: string }[];
           const exists = list.some((x) => x.id === (value as { id: string }).id);
           const next = upsertIn(list, value as { id: string });
@@ -663,8 +678,7 @@ export const useDb = create<DbStore>()(
           products: s.products.map((p) => {
             const q = added.get(p.id);
             if (!q) return p;
-            const line = nextLines.find((l) => l.productId === p.id)!;
-            return { ...p, stock: isTracked(p) ? capStock(p.stock + q) : p.stock, incoming: Math.max(0, line.ordered - line.received - line.rejected), updatedAt: new Date().toISOString() };
+            return { ...p, stock: isTracked(p) ? capStock(p.stock + q) : p.stock, updatedAt: new Date().toISOString() };
           }),
           movements: moves.length ? [...moves, ...s.movements].slice(0, MOVEMENTS_MAX) : s.movements,
           audit: total ? pushAudit(s, { action: 'receive', object: 'purchaseOrder', objectId: id, detail: `${po.number}: +${total}` }) : s.audit,
@@ -692,7 +706,7 @@ export const useDb = create<DbStore>()(
         const { order, patch } = buildOrder(
           s,
           { customer, items: d.items, delivery: d.delivery, payment: d.payment ?? 'bank', codes: d.discountCodes, lang: d.lang ?? 'sq' },
-          { customLines: d.customLines, draftId: d.id, by, status: 'confirmed' },
+          { customLines: d.customLines, draftId: d.id, by, status: 'confirmed', segmentIds: customerSegmentIds(d.customer, s.orders, s.segments) },
         );
         const withTags: Order = { ...order, tags: d.tags, timeline: [...order.timeline, { at: order.createdAt, status: 'confirmed', note: d.number, by: 'admin' }] };
         set({

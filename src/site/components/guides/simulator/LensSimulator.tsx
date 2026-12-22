@@ -25,7 +25,7 @@ import { SIM } from './dict';
 import type { LabelId, LabelMap, LensKind, ProgressiveLevel, Simulator, SimState } from './engine';
 import { bandOf, crossSection, lensStats, MATERIALS, materialOf, rightEye, solveLens, strongestPower, type LensFit } from './lensMath';
 import type { SceneId } from './plates';
-import { maxOrderQty } from '@/lib/inventory';
+import { comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 
 const KINDS: { id: string; kind: LensKind }[] = [
@@ -188,7 +188,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
   /** The product and options that buy a material in this package; null if it doesn't offer it. */
   const offerFor = (n: number) => {
     if (!product || !indexOption) return null;
-    const value = indexOption.values.find((v) => indexOf(v.label) === n);
+    const value = indexOption.values.find((v) => indexOf(v.label) === n && !comboOff(product, { ...baseOptions, index: v.id }));
     if (value) return { product, options: { ...baseOptions, index: value.id } };
     if (product.id === 'p-lens-single' && thin && specIndex(thin) === n) return { product: thin, options: {} as Record<string, string> };
     return null;
@@ -199,7 +199,7 @@ export function LensSimulator({ strength, onStrength, lenses }: { strength: Stre
   const wanted = picked ?? recommended;
   const offered = MATERIALS.filter((m) => offerFor(m.n));
   const selectedN = !indexOption || offerFor(wanted) ? wanted : (offered.filter((m) => m.n <= wanted).pop() ?? offered[0] ?? MATERIALS[0]).n;
-  const offer = indexOption ? offerFor(selectedN) : product ? { product, options: baseOptions } : null;
+  const offer = indexOption ? offerFor(selectedN) : product && !comboOff(product, baseOptions) ? { product, options: baseOptions } : null;
 
   const sizeSpec = SIZES[size];
   const fit: LensFit = useMemo(() => {

@@ -102,6 +102,7 @@ function ValueRow({
       <MiniL10n value={value.label} lang={lang} onChange={(label) => onChange({ ...value, label })} placeholder={t('valueLabel')} className="flex-1" />
       <NumInput
         size="sm"
+        money
         zeroAsEmpty
         value={value.priceDelta ?? null}
         onChange={(n) => onChange({ ...value, priceDelta: n || undefined })}
