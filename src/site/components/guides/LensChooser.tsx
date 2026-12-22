@@ -265,7 +265,7 @@ function Recommendation({ rec, use, strength }: { rec: LensRec; use: LensUse; st
         <div className="min-w-0">
           <h3 className="display text-[26px] leading-[1.08] text-white sm:text-[30px]">{l(p.name)}</h3>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[22px] font-bold tabular-nums text-white">{priceOnRequest(p) ? tc('priceOnRequest') : fmt(price)}</span>
+            <span className="text-[22px] font-bold tabular-nums text-white">{priceOnRequest(p) ? tc('priceOnRequest') : p.quoteOnly ? `${tc('from')} ${fmt(price)}` : fmt(price)}</span>
             {!priceOnRequest(p) && <span className="text-[13px] font-medium text-paper/60">/ {t('perPair')}</span>}
             {isOnSale(p) && <span className="text-[13px] text-paper/50 line-through tabular-nums">{fmt(regular)}</span>}
           </div>

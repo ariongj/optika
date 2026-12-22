@@ -4,10 +4,12 @@ import { useDb } from '@/store/db';
 import { useNow } from '@/admin/components/crm/shared';
 import { buildCustomers, findDuplicates, membersOf, seedCustomerData, type CustomerRecord } from './model';
 import { useCustomerStore, type CustomerData } from './store';
+import { BACKEND } from '@/lib/backend/api';
 
 /**
  * Every customer (web orders + staff-created / imported records) with the profile layer applied.
- * Seeds the profile store the first time (and again after the demo data is reset).
+ * Demo: seeds the profile store the first time (and again after the demo data is reset). Never on the server-backed shop, whose
+ * date also changes when a backup is restored elsewhere: sample tags and consents would be saved for real customers.
  */
 export function useCustomerList() {
   const orders = useDb((s) => s.orders);
@@ -19,7 +21,7 @@ export function useCustomerList() {
 
   // Until the store is seeded for this db, render from a freshly computed seed (no empty flash).
   const pending = useMemo<CustomerData | null>(
-    () => (stored.seed === seededAt ? null : seedCustomerData(orders, bookings, inquiries, seededAt)),
+    () => (BACKEND || stored.seed === seededAt ? null : seedCustomerData(orders, bookings, inquiries, seededAt)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [stored.seed, seededAt],
   );

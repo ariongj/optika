@@ -17,6 +17,7 @@ const T = defineDict({
   me: {
     title: 'Pripremi isporuku',
     description: 'Izaberite stavke koje idu u ovu pošiljku. Ostatak ostaje „delimično poslato“.',
+    descriptionLast: 'Nije zabeleženo šta je bilo u prvoj pošiljci, pa ova zatvara narudžbu. Označite šta sada šaljete.',
     items: 'Stavke u pošiljci',
     carrier: 'Način slanja',
     tracking: 'Broj za praćenje',
@@ -33,6 +34,7 @@ const T = defineDict({
   sq: {
     title: 'Përgatit dërgesën',
     description: 'Zgjidhni artikujt që shkojnë në këtë dërgesë. Pjesa tjetër mbetet „pjesërisht e dërguar“.',
+    descriptionLast: 'Nuk është shënuar çfarë kishte dërgesa e parë, prandaj kjo e mbyll porosinë. Zgjidhni çfarë dërgoni tani.',
     items: 'Artikujt në dërgesë',
     carrier: 'Mënyra e dërgimit',
     tracking: 'Numri i gjurmimit',
@@ -49,6 +51,7 @@ const T = defineDict({
   en: {
     title: 'Prepare shipment',
     description: 'Choose the items going into this shipment. The rest stays “partially fulfilled”.',
+    descriptionLast: 'What the first shipment held was not recorded, so this one completes the order. Choose what goes out now.',
     items: 'Items in this shipment',
     carrier: 'Shipping method',
     tracking: 'Tracking number',
@@ -110,7 +113,7 @@ export function FulfilDialog({ order, open, onClose }: { order: Order; open: boo
       open={open}
       onClose={onClose}
       title={t('title')}
-      description={t('description')}
+      description={t(!unsent.length && order.fulfillment?.partial ? 'descriptionLast' : 'description')}
       size="md"
       footer={
         <>

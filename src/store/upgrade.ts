@@ -61,6 +61,7 @@ export function upgradeDb(old: DbStore): DbStore {
   const seedSlides = seed.home.find(isOf('hero'))?.data.slides ?? [];
   const heroSection = retext((old.home ?? []).find(isOf('hero')), SALE);
   const hero = heroSection?.data;
+  const made = heroSection ? buildPlacements([heroSection]) : [];
 
   const home = <T extends HomeSection[] | null | undefined>(list: T): T =>
     retext(list, SALE)?.map((s) =>
@@ -72,7 +73,9 @@ export function upgradeDb(old: DbStore): DbStore {
     const was = seed.placements.find((x) => x.id === p.id);
     const i = seedSlides.findIndex((s) => p.id === `pl-${s.id}`);
     const s = i >= 0 ? hero?.slides.find((x) => x.id === seedSlides[i].id) : undefined;
-    if (s && !same(s, seedSlides[i])) return { ...p, eyebrow: s.eyebrow, title: s.title, subtitle: s.subtitle, cta: s.primary, secondary: s.secondary, image: s.image };
+    // (another picture: the description of the old one goes)
+    const alt = s && s.image !== p.image ? made.find((x) => x.id === p.id)?.alt : undefined;
+    if (s && !same(s, seedSlides[i])) return { ...p, eyebrow: s.eyebrow, title: s.title, subtitle: s.subtitle, cta: s.primary, secondary: s.secondary, image: s.image, alt: alt ?? p.alt };
     if (p.id === 'pl-b1' && p.overlay === 30) return { ...p, overlay: 50 };
     if (p.id === 'pl-b2' && was && p.cta.href === '/produktet' && p.cta.label.sq === 'Blini tani') return { ...p, cta: was.cta };
     return p;
@@ -81,9 +84,8 @@ export function upgradeDb(old: DbStore): DbStore {
   const placements = (): Placement[] => {
     const list = retext(old.placements ?? seed.placements, SALE).map(placement);
     const ids = (x: { id: string }[]) => x.map((v) => v.id);
-    if (!hero || !heroSection || same(ids(hero.slides), ids(seedSlides))) return list;
+    if (!hero || same(ids(hero.slides), ids(seedSlides))) return list;
     // slides added, removed or put in another order there: the home page keeps showing the same ones
-    const made = buildPlacements([heroSection]);
     const slides = hero.slides.map((x, i) => ({ ...(list.find((p) => p.id === `pl-${x.id}`) ?? made.find((p) => p.id === `pl-${x.id}`)!), order: i + 1 }));
     const rest = list.filter((p) => !ids(slides).includes(p.id));
     const after = ids(rest.filter((p) => p.position === 'home-hero').sort((a, b) => a.order - b.order));

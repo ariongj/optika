@@ -20,7 +20,7 @@ export function useOfferData() {
   const segments = useDb((s) => s.segments);
   const settings = useDb((s) => s.settings);
 
-  const committed = useMemo(() => committedByProduct(orders), [orders]);
+  const committed = useMemo(() => committedByProduct(orders, products), [orders, products]);
   const discountById = useMemo(() => new Map(discounts.map((d) => [d.id, d])), [discounts]);
   const linkedByOffer = useMemo(() => {
     const m = new Map<string, Placement[]>();

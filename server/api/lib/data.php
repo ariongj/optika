@@ -304,7 +304,7 @@ function mv_order_copy(string $role, array $o): array
     $out['seen'] = true;
     if (mv_can($role, 'analytics')) {
         $out['items'] = $lines;
-        $out['stockTaken'] = (object) ($o['stockTaken'] ?? []);
+        if (isset($o['stockTaken'])) $out['stockTaken'] = (object) $o['stockTaken']; // (missing = not recorded, not "nothing")
         $out['discounts'] = array_values((array) ($o['discounts'] ?? []));
         if (isset($o['fulfillment'])) $out['fulfillment'] = $pick($o['fulfillment'], ['shippedAt', 'deliveredAt', 'partial', 'shipments']);
     } else {

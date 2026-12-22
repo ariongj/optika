@@ -86,7 +86,8 @@ export function MovementsDrawer({
     setLimit(PAGE);
   }
 
-  const pid = row?.p.id;
+  const product = row?.p;
+  const pid = product?.id;
   const all = useMemo(() => {
     const list = pid ? movements.filter((m) => m.productId === pid) : movements;
     return [...list].sort((a, b) => b.at.localeCompare(a.at));
@@ -95,12 +96,12 @@ export function MovementsDrawer({
 
   const committedOrders = useMemo(
     () =>
-      pid
+      product
         ? orders
-            .filter((o) => isOpenOrder(o) && o.items.some((i) => i.productId === pid))
-            .map((o) => ({ o, held: unitsHeld(o).get(pid) ?? 0, qty: o.items.filter((i) => i.productId === pid).reduce((s, i) => s + i.qty, 0) }))
+            .filter((o) => isOpenOrder(o) && o.items.some((i) => i.productId === product.id))
+            .map((o) => ({ o, held: unitsHeld(o, product), qty: o.items.filter((i) => i.productId === product.id).reduce((s, i) => s + i.qty, 0) }))
         : [],
-    [orders, pid],
+    [orders, product],
   );
   const incomingPos = useMemo(
     () =>
