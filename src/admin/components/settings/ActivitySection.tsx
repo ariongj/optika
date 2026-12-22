@@ -173,8 +173,8 @@ export function ActivitySection() {
 
   const exportCsv = () => {
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lines = [[t('colTime'), t('colActor'), t('colAction'), t('colObject'), 'ID', t('colDetail')].map(esc).join(',')];
-    for (const e of rows) lines.push([e.at, actorName(e.actor), t(`a_${e.action}` as AKey), t(`o_${e.object}` as AKey), e.objectId, e.detail ?? ''].map(esc).join(','));
+    const lines = [[t('colTime'), t('colActor'), t('colAction'), t('colObject'), 'ID', t('colDetail')].map(esc).join(';')];
+    for (const e of rows) lines.push([e.at, actorName(e.actor), t(`a_${e.action}` as AKey), t(`o_${e.object}` as AKey), e.objectId, e.detail ?? ''].map(esc).join(';'));
     download(`audit-${new Date().toISOString().slice(0, 10)}.csv`, `﻿${lines.join('\n')}`, 'text/csv;charset=utf-8');
   };
 

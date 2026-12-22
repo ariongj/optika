@@ -188,8 +188,9 @@ function Root() {
       <Suspense fallback={<Loader />}>
         <Outlet />
       </Suspense>
-      {/* while the bag is open its buttons are at the bottom right: messages move to the top (on a phone below the bag's close button) */}
-      <Toaster position={bagOpen ? 'top-center' : 'bottom-right'} mobileOffset={bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      {/* Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
+          Shop: bottom right, and at the top while the bag is open, whose buttons are at the bottom right. */}
+      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : undefined} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </>
   );
 }

@@ -101,7 +101,7 @@ function Body({ ret, order, cap, step }: Props) {
 
   const markPaid = () => {
     if (!order) return;
-    updateOrder(order.id, { payment: { ...order.payment, status: 'paid', failed: false }, timeline: [...order.timeline, { at: new Date().toISOString(), status: 'payment', note: ret.number, by: 'admin' }] });
+    updateOrder(order.id, { payment: { ...order.payment, status: 'paid', failed: false }, timeline: [...order.timeline, { at: new Date().toISOString(), status: 'payment', kind: 'payment', amount: order.total, note: ret.number, by: 'admin' }] });
     toast.success(t('orderPaid', { n: order.number }));
   };
 

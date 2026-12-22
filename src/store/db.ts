@@ -8,7 +8,7 @@ import type {
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { priceCart } from '@/lib/pricing';
 import { pickupSnapshot } from '@/lib/locations';
-import { refundForLines } from '@/lib/orders';
+import { refundForLines, refundedOf, unsentLines } from '@/lib/orders';
 import { checkBooking, holdsSlot, type BookingConflict } from '@/lib/bookings';
 import { toStoreInput } from '@/admin/components/appointments/dates';
 import { isTracked, orderableItems, sellableStock, UNTRACKED_STOCK } from '@/lib/inventory';
@@ -106,8 +106,8 @@ interface Actions {
   markOrderSeen: (id: string) => void;
   markAllOrdersSeen: () => void;
   deleteOrder: (id: string) => void;
-  /** Ship the order (status → shipped) and record the shipment */
-  fulfillOrder: (id: string, info?: { carrier?: string; tracking?: string; partial?: boolean }) => void;
+  /** Ship the order (status → shipped) and record one parcel; `lines` = the order lines (indexes) in it, by default everything not sent yet */
+  fulfillOrder: (id: string, info?: { carrier?: string; tracking?: string; lines?: number[] }) => void;
   /** Record a (partial) refund; full amount → payment status 'refunded' */
   refundOrder: (id: string, amount: number, lineIds?: string[], note?: string) => void;
 
@@ -477,20 +477,34 @@ export const useDb = create<DbStore>()(
           if (!o || o.status === status) return {};
           const now = new Date().toISOString();
           const by = actorId(s);
+          // cancelling a paid order gives back everything not refunded yet — recorded like any other refund
+          const rest = status === 'cancelled' && o.payment.status === 'paid' ? round2(o.total - refundedOf(o)) : 0;
           const payment =
             status === 'completed' && o.payment.method === 'cod' ? { ...o.payment, status: 'paid' as const } : status === 'cancelled' && o.payment.status === 'paid' ? { ...o.payment, status: 'refunded' as const, refunded: o.total } : o.payment;
           const fulfillment =
-            status === 'shipped' || status === 'installation' ? { ...o.fulfillment, shippedAt: o.fulfillment?.shippedAt ?? now } : status === 'completed' ? { ...o.fulfillment, deliveredAt: now } : o.fulfillment;
-          const next: Order = { ...o, status, payment, fulfillment, seen: true, timeline: [...o.timeline, { at: now, status, note, by: 'admin' }] };
-          // cancelling an open order releases the reserved stock
+            status === 'shipped' ? { ...o.fulfillment, shippedAt: o.fulfillment?.shippedAt ?? now } : status === 'completed' ? { ...o.fulfillment, deliveredAt: now } : o.fulfillment;
+          const next: Order = {
+            ...o,
+            status,
+            payment,
+            fulfillment,
+            seen: true,
+            ...(rest > 0 ? { refunds: [...(o.refunds ?? []), { id: uid('rf'), at: now, amount: rest, lineIds: [], by }] } : {}),
+            timeline: [...o.timeline, { at: now, status, note, by: 'admin' }, ...(rest > 0 ? [{ at: now, status: 'payment' as const, kind: 'refund' as const, amount: rest, by: 'admin' }] : [])],
+          };
+          // cancelling releases the stock of what is still in the shop
           let products = s.products;
           let movements = s.movements;
-          if (status === 'cancelled' && (o.status === 'new' || o.status === 'confirmed' || o.status === 'processing')) {
+          if (status === 'cancelled') {
+            const unsent = unsentLines(o).map((i) => o.items[i]);
+            const back = s.returns.filter((r) => r.orderId === id && r.restocked).flatMap((r) => r.lines);
+            const units = (lines: { productId: string; qty: number }[], pid: string) => lines.reduce((n, l) => n + (l.productId === pid ? l.qty : 0), 0);
             const moves: InventoryMovement[] = [];
             products = s.products.map((p) => {
-              // what the order took from stock (older orders without the record: their quantity, as before)
-              const qty = o.stockTaken ? (o.stockTaken[p.id] ?? 0) : o.items.filter((l) => l.productId === p.id).reduce((n, l) => n + l.qty, 0);
-              if (!qty || !isTracked(p)) return p;
+              // what the order took from stock (older orders without the record: their quantity), minus what a return already put back
+              const taken = o.stockTaken ? (o.stockTaken[p.id] ?? 0) : units(o.items, p.id);
+              const qty = Math.min(units(unsent, p.id), taken - units(back, p.id));
+              if (qty <= 0 || !isTracked(p)) return p;
               moves.push(movement(p.id, qty, 'correction', by, `Otkazana narudžba / Porosi e anuluar`, o.number));
               return { ...p, stock: capStock(p.stock + qty) };
             });
@@ -520,12 +534,22 @@ export const useDb = create<DbStore>()(
           if (!o || o.status === 'cancelled' || o.status === 'completed') return {};
           const now = new Date().toISOString();
           const status: OrderStatus = o.status === 'shipped' || o.status === 'installation' ? o.status : 'shipped';
+          const open = unsentLines(o);
+          const lines = info.lines ?? (open.length ? open : o.items.map((_, i) => i));
+          const shipments = [...(o.fulfillment?.shipments ?? []), { at: now, ...(info.carrier ? { carrier: info.carrier } : {}), ...(info.tracking ? { tracking: info.tracking } : {}), lines }];
           const next: Order = {
             ...o,
             status,
             seen: true,
-            fulfillment: { ...o.fulfillment, shippedAt: o.fulfillment?.shippedAt ?? now, ...(info.carrier ? { carrier: info.carrier } : {}), ...(info.tracking ? { tracking: info.tracking } : {}), partial: !!info.partial },
-            timeline: o.status === status ? o.timeline : [...o.timeline, { at: now, status, note: info.tracking ? `${info.carrier ?? ''} ${info.tracking}`.trim() : undefined, by: 'admin' }],
+            fulfillment: {
+              ...o.fulfillment,
+              shippedAt: o.fulfillment?.shippedAt ?? now,
+              ...(info.carrier ? { carrier: info.carrier } : {}),
+              ...(info.tracking ? { tracking: info.tracking } : {}),
+              partial: new Set(shipments.flatMap((x) => x.lines)).size < o.items.length,
+              shipments,
+            },
+            timeline: [...o.timeline, { at: now, status, note: info.tracking ? `${info.carrier ?? ''} ${info.tracking}`.trim() : undefined, by: 'admin' }],
           };
           return { orders: s.orders.map((x) => (x.id === id ? next : x)), audit: pushAudit(s, { action: 'fulfil', object: 'order', objectId: id, detail: o.number }) };
         }),
@@ -536,13 +560,14 @@ export const useDb = create<DbStore>()(
           if (!o || !value) return {};
           const already = o.payment.refunded ?? (o.refunds ?? []).reduce((sum, r) => sum + r.amount, 0);
           const refunded = round2(Math.min(o.total, already + value));
+          if (refunded <= already) return {};
           const now = new Date().toISOString();
           const by = actorId(s);
           const next: Order = {
             ...o,
             refunds: [...(o.refunds ?? []), { id: uid('rf'), at: now, amount: round2(refunded - already), lineIds, ...(note ? { note } : {}), by }],
             payment: { ...o.payment, refunded, status: refunded >= o.total - 0.005 ? 'refunded' : o.payment.status },
-            timeline: [...o.timeline, { at: now, status: 'payment', note: note ?? `Refund ${round2(refunded - already).toFixed(2)} €`, by: 'admin' }],
+            timeline: [...o.timeline, { at: now, status: 'payment', kind: 'refund', amount: round2(refunded - already), ...(note ? { note } : {}), by: 'admin' }],
           };
           return { orders: s.orders.map((x) => (x.id === id ? next : x)), audit: pushAudit(s, { action: 'refund', object: 'order', objectId: id, detail: `${o.number}: ${round2(refunded - already).toFixed(2)} €` }) };
         }),

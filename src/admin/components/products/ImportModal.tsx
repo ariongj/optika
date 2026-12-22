@@ -175,7 +175,7 @@ export function ImportModal({ open, onClose, onImported }: { open: boolean; onCl
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-ink-soft">{t('imp_paste')}</span>
               <span className="flex gap-1.5">
-                <Button variant="outline" shape="rounded" size="xs" icon={<Download className="h-3.5 w-3.5" />} onClick={() => downloadTemplate(t, lang)}>
+                <Button variant="outline" shape="rounded" size="xs" icon={<Download className="h-3.5 w-3.5" />} onClick={() => downloadTemplate(t)}>
                   {t('imp_template')}
                 </Button>
                 <Button variant="outline" shape="rounded" size="xs" icon={<Sparkles className="h-3.5 w-3.5" />} onClick={() => load(SAMPLE_CSV, 'optika-shembull.csv')}>

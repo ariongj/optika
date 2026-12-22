@@ -78,13 +78,13 @@ export type CsvCell = string | number | null | undefined;
 
 const cell = (v: CsvCell) => {
   if (v === null || v === undefined) return '';
-  const s = typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(2)) : v;
+  const s = typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ',')) : v;
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-/** RFC 4180 CSV (comma, dot decimals) with a UTF-8 BOM so Excel opens ë/ç/š correctly. */
+/** Semicolons and decimal commas like the orders export, with a UTF-8 BOM so Excel opens ë/ç/š correctly. */
 export function toCsv(rows: CsvCell[][]) {
-  return `﻿${rows.map((r) => r.map(cell).join(',')).join('\r\n')}`;
+  return `﻿${rows.map((r) => r.map(cell).join(';')).join('\r\n')}`;
 }
 
 /* ------------------------------------------------------------------ */

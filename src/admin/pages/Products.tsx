@@ -242,7 +242,7 @@ export default function Products() {
     clearSel();
   };
   const runExport = (items: ProductX[]) => {
-    const n = exportProducts(items, { t, l, lang, categories, withCost: canCost });
+    const n = exportProducts(items, { t, l, categories, withCost: canCost });
     toast.success(t('toast_exported', { n }));
   };
   const one = (p: ProductX, status: ProductStatus) => {

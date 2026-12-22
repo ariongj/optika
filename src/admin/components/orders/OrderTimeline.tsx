@@ -6,7 +6,7 @@ import { defineDict, useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
-import { dateTime, timeAgo } from '@/lib/format';
+import { dateTime, money, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Order, OrderEvent } from '@/lib/types';
 import { actorName, isCarrierKey, isRecent } from './helpers';
@@ -60,7 +60,6 @@ const T = defineDict({
   },
 });
 
-const isRefund = (e: OrderEvent) => e.status === 'payment' && !!e.note && /refund|RT-\d/i.test(e.note);
 
 /** Order history (newest first) with an "add internal note" composer — PDF p.18 "historiku ruhet në një timeline". */
 export function OrderTimeline({ order }: { order: Order }) {
@@ -83,18 +82,24 @@ export function OrderTimeline({ order }: { order: Order }) {
 
   const events = order.timeline.map((e, i) => ({ e, i })).reverse();
 
+  // events saved without a kind: a refund and its history entry carry the same time
+  const refundOf = (e: OrderEvent) => (e.status === 'payment' && !e.kind ? order.refunds?.find((r) => r.at === e.at) : undefined);
+
   const title = (e: OrderEvent, i: number) => {
     if (e.status === 'note') return t('ev_note');
-    if (isRefund(e)) return t('ev_refund');
-    if (e.status === 'payment') return t('ev_payment');
+    if (e.status === 'payment') {
+      const amount = e.amount ?? refundOf(e)?.amount;
+      return `${t(e.kind === 'refund' || refundOf(e) ? 'ev_refund' : 'ev_payment')}${amount ? ` · ${money(amount, lang)}` : ''}`;
+    }
     if (e.status === 'cancelled') return t('ev_cancelled');
     if (i === 0 && e.status === 'new') return e.by === 'web' ? t('ev_created') : t('ev_createdStaff');
     if (order.draftId && e.status === 'confirmed' && e.note && /^D-\d+/.test(e.note)) return t('ev_fromDraft', { n: e.note });
     return t('ev_status', { s: tc(`status_${e.status}`) });
   };
 
-  // fulfillOrder() writes "<carrier key> <tracking>" — show the carrier by name
+  // fulfillOrder() writes "<carrier key> <tracking>" — show the carrier by name; older refunds only repeat the amount in English
   const noteText = (e: OrderEvent) => {
+    if (refundOf(e) && /^Refund [\d.]+ €$/.test(e.note ?? '')) return undefined;
     const m = e.status === 'shipped' && e.note ? /^(\S+)\s+(.+)$/.exec(e.note) : null;
     return m && isCarrierKey(m[1]) ? `${to(`carrier_${m[1]}`)} · ${m[2]}` : e.note;
   };
@@ -153,7 +158,7 @@ export function OrderTimeline({ order }: { order: Order }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-semibold leading-snug text-ink">{title(e, i)}</p>
-                  {e.note && !(order.draftId && e.status === 'confirmed' && /^D-\d+$/.test(e.note)) && (
+                  {noteText(e) && !(order.draftId && e.status === 'confirmed' && /^D-\d+$/.test(e.note ?? '')) && (
                     <p className={cn('mt-1 whitespace-pre-line rounded-lg px-2.5 py-1.5 text-[13px] leading-relaxed', e.status === 'note' ? 'bg-[#FFF8E1] text-ink ring-1 ring-[#E8D9A8]' : 'bg-canvas text-ink-soft')}>{noteText(e)}</p>
                   )}
                   <p className="mt-0.5 text-[12px] text-muted">

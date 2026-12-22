@@ -5,6 +5,7 @@ import { fold } from '@/lib/search';
 import type { InquiryType, Lang } from '@/lib/types';
 import { cn, initials } from '@/lib/utils';
 import { waDigits } from '@/lib/format';
+import { phoneMatches } from '@/admin/components/customers/model';
 
 /* ------------------------------------------------------------------ */
 /* Strings shared by the CRM screens (customers + inquiries)           */
@@ -86,13 +87,14 @@ export function mailHref(email: string, subject?: string) {
 /* ------------------------------------------------------------------ */
 /* Search                                                              */
 /* ------------------------------------------------------------------ */
-/** Every whitespace-separated term must appear in at least one field (diacritics-insensitive). */
+/** Every whitespace-separated term must appear in at least one field (diacritics-insensitive), or the query is one of the phone numbers. */
 export function matches(query: string, fields: (string | undefined | null)[]) {
   const q = fold(query.trim());
   if (!q) return true;
   const hay = fold(fields.filter(Boolean).join(' '));
   const hayDigits = hay.replace(/\s+/g, '');
-  return q.split(/\s+/).every((term) => hay.includes(term) || (/^\+?\d+$/.test(term) && hayDigits.includes(term)));
+  if (q.split(/\s+/).every((term) => hay.includes(term) || (/^\+?\d+$/.test(term) && hayDigits.includes(term)))) return true;
+  return fields.some((f) => f && /^\+?[\d\s()/.-]{6,}$/.test(f.trim()) && phoneMatches(query, f));
 }
 
 /* ------------------------------------------------------------------ */

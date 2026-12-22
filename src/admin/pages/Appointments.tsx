@@ -189,13 +189,25 @@ export default function Appointments() {
     return () => window.clearInterval(id);
   }, []);
 
-  const [anchor, setAnchor] = useState(() => mondayOf(linked ? linked.start : Date.now()));
-  const [day, setDay] = useState(() => dayKey(linked ? linked.start : weekdayIndex(startOfDay(Date.now())) > 5 ? addDays(mondayOf(Date.now()), 7) : Date.now()));
+  // ?status=… (dashboard links): that filter, opened on the week of the next such visit
+  const [startStatus] = useState<StatusFilter>(() => STATUSES.find((s) => s === params.get('status')) ?? 'all');
+  const [startAt] = useState(
+    () =>
+      linked?.start ??
+      (startStatus === 'all'
+        ? undefined
+        : bookings
+            .filter((b) => b.status === startStatus && new Date(b.start).getTime() + b.durationMin * 60000 > now)
+            .map((b) => b.start)
+            .sort()[0]),
+  );
+  const [anchor, setAnchor] = useState(() => mondayOf(startAt ?? Date.now()));
+  const [day, setDay] = useState(() => dayKey(startAt ?? (weekdayIndex(startOfDay(Date.now())) > 5 ? addDays(mondayOf(Date.now()), 7) : Date.now())));
   const [view, setView] = useState<View>('week');
   const [loc, setLoc] = useState('all');
   const team = useMemo(() => staff.filter((m) => m.active && services.some((s) => s.staffIds.includes(m.id))), [staff, services]);
   const [staffF, setStaffF] = useState(() => (me && me.role === 'orders' && team.some((m) => m.id === me.id) ? me.id : 'all'));
-  const [statusF, setStatusF] = useState<StatusFilter>('all');
+  const [statusF, setStatusF] = useState<StatusFilter>(startStatus);
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<string | null>(() => linked?.id ?? null);
   const [drawer, setDrawer] = useState(() => !!linked);

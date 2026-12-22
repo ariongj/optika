@@ -5,6 +5,7 @@ import { matchesSegment, type SegmentSubject } from '@/lib/crm';
 import { fold } from '@/lib/search';
 import { round2, slugify } from '@/lib/utils';
 import { customerKey } from '@/admin/components/crm/customers';
+import { phoneKey } from '@/site/components/booking/availability';
 import { CHANNELS, mergeMarketing, pairKey, type Channel, type Consent, type CustomerData, type CustomerNote, type CustomerSource, type ManualCustomer, type Marketing } from './store';
 
 /** E-mail consent given with the newest order whose customer ticked the checkout opt-in. */
@@ -72,6 +73,14 @@ export const phone8 = (p?: string) => {
   const d = (p ?? '').replace(/\D/g, '');
   return d.length >= 6 ? d.slice(-8) : '';
 };
+/** Does a typed number ("044 150 596", "+383 44 …", or a few digits from the middle) belong to this phone? */
+export function phoneMatches(query: string, phone?: string) {
+  const digits = query.replace(/\D/g, '');
+  if (digits.length < 3 || !phone || !/^[+\d][\d\s()/.-]*$/.test(query.trim())) return false;
+  if (phone.replace(/\D/g, '').includes(digits)) return true;
+  const key = phoneKey(query);
+  return key.length >= 2 && key !== digits && phoneKey(phone).startsWith(key);
+}
 const low = (s?: string) => (s ?? '').trim().toLowerCase();
 
 /** Follow the merge chain to the primary key. */
@@ -142,29 +151,35 @@ export function buildCustomers(input: { orders: Order[]; inquiries: Inquiry[]; b
     // the primary's own manual record first, then the others (oldest first)
     const manual = [...g.manual].sort((a, b) => (a.key === key ? -1 : b.key === key ? 1 : a.createdAt.localeCompare(b.createdAt)));
     const m0 = manual[0];
-    const base = latest ?? m0;
+    // details corrected by staff count until the customer orders again
+    const contact = data.profiles[key]?.contact;
+    const fixed = contact && contact.at >= (sorted[0]?.createdAt ?? '') ? contact : undefined;
+    const base = fixed ?? latest ?? m0;
     if (!base) continue;
+    // the correction replaces what staff first typed for this customer
+    const typed = contact ? manual.filter((m) => m.key !== key) : manual;
 
-    const emails = [...new Set([...sorted.map((o) => o.customer.email), ...manual.map((m) => m.email)].map(low).filter(Boolean))];
+    const emails = [...new Set([contact?.email, ...sorted.map((o) => o.customer.email), ...typed.map((m) => m.email)].map(low).filter(Boolean))];
     const phones: string[] = [];
-    for (const p of [...sorted.map((o) => o.customer.phone), ...manual.map((m) => m.phone)]) {
+    for (const p of [contact?.phone, ...sorted.map((o) => o.customer.phone), ...typed.map((m) => m.phone)]) {
       if (p && !phones.some((x) => phone8(x) === phone8(p))) phones.push(p);
     }
 
     const addr = new Map<string, CustomerAddress>();
+    if (fixed && (fixed.address || fixed.city)) addr.set(fold(`${fixed.address}|${fixed.city}`), { address: fixed.address, city: fixed.city, orders: 0, last: fixed.at });
     for (const o of sorted) {
       const k = fold(`${o.customer.address}|${o.customer.city}`);
       const a = addr.get(k);
       if (a) a.orders++;
       else if (o.customer.address || o.customer.city) addr.set(k, { address: o.customer.address, city: o.customer.city, orders: 1, last: o.createdAt });
     }
-    for (const m of manual) {
+    for (const m of typed) {
       const k = fold(`${m.address}|${m.city}`);
       if (!addr.has(k) && (m.address || m.city)) addr.set(k, { address: m.address, city: m.city, orders: 0, last: m.createdAt });
     }
 
     const profile = data.profiles[key];
-    const company = sorted.find((o) => o.customer.company)?.customer.company ?? manual.find((m) => m.company)?.company;
+    const company = fixed ? fixed.company : (sorted.find((o) => o.customer.company)?.customer.company ?? manual.find((m) => m.company)?.company);
     const autoTags = company ? ['b2b'] : [];
     const orderTags = sorted.flatMap((o) => o.tags ?? []);
     const tags = [...new Set([...(profile?.tags ?? []), ...orderTags, ...autoTags])];
@@ -175,16 +190,16 @@ export function buildCustomers(input: { orders: Order[]; inquiries: Inquiry[]; b
       name: `${base.firstName} ${base.lastName}`.trim(),
       firstName: base.firstName,
       lastName: base.lastName,
-      email: low(base.email) || emails[0] || '',
-      phone: base.phone || phones[0] || '',
+      email: low(base.email) || (fixed ? '' : emails[0]) || '',
+      phone: base.phone || (fixed ? '' : phones[0]) || '',
       emails,
       phones,
       city: base.city,
       address: base.address,
       addresses: [...addr.values()],
       company,
-      pib: sorted.find((o) => o.customer.pib)?.customer.pib ?? manual.find((m) => m.pib)?.pib,
-      lang: sorted[0]?.lang ?? m0?.lang ?? 'me',
+      pib: fixed ? fixed.pib : (sorted.find((o) => o.customer.pib)?.customer.pib ?? manual.find((m) => m.pib)?.pib),
+      lang: fixed?.lang ?? sorted[0]?.lang ?? m0?.lang ?? 'sq',
       orders: sorted,
       count: sorted.length,
       valid: valid.length,
@@ -390,16 +405,16 @@ const esc = (v: string | number | undefined) => {
 };
 const consentCell = (c: Consent) => (c.status === 'subscribed' ? 'yes' : c.status === 'unsubscribed' ? 'unsubscribed' : 'no');
 
-/** Export — private notes are never exported (PDF p.19 acceptance). */
+/** Export — private notes are never exported (PDF p.19 acceptance). Semicolons and decimal comma, like the orders export. */
 export function exportCsv(rows: CustomerRecord[]) {
   const head = ['first_name', 'last_name', 'email', 'phone', 'city', 'address', 'company', 'language', 'orders', 'total_spent_eur', 'last_order', 'customer_since', 'tags', 'email_marketing', 'sms_marketing', 'whatsapp_marketing', 'viber_marketing'];
   const lines = rows.map((r) =>
     [
-      r.firstName, r.lastName, r.email, r.phone, r.city, r.address, r.company ?? '', r.lang, r.valid, r.spent.toFixed(2), r.last?.slice(0, 10) ?? '', r.since.slice(0, 10), r.tags.join(';'),
+      r.firstName, r.lastName, r.email, r.phone, r.city, r.address, r.company ?? '', r.lang, r.valid, r.spent.toFixed(2).replace('.', ','), r.last?.slice(0, 10) ?? '', r.since.slice(0, 10), r.tags.join(';'),
       consentCell(r.marketing.email), consentCell(r.marketing.sms), consentCell(r.marketing.whatsapp), consentCell(r.marketing.viber),
-    ].map(esc).join(','),
+    ].map(esc).join(';'),
   );
-  return '﻿' + [head.join(','), ...lines].join('\n');
+  return '﻿' + [head.join(';'), ...lines].join('\n');
 }
 
 export const IMPORT_TEMPLATE_HEAD = ['first_name', 'last_name', 'email', 'phone', 'city', 'address', 'language', 'tags', 'email_marketing', 'sms_marketing'];
@@ -529,7 +544,7 @@ export function analyseImport(text: string, existing: CustomerRecord[], now: str
       city: get('city'),
       address: get('address'),
       company: get('company') || undefined,
-      lang: LANGS[low(get('lang'))] ?? 'me',
+      lang: LANGS[low(get('lang'))] ?? match?.lang ?? 'sq',
       source: 'import',
       createdAt: now,
     };

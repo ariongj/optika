@@ -241,7 +241,7 @@ export function ImportModal({ open, onClose, customers }: { open: boolean; onClo
               <span className="mt-1 text-[12.5px] text-muted">{t('dropHint')}</span>
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" shape="rounded" size="sm" icon={<Download className="h-4 w-4" />} onClick={() => download('optika-klientet-shabllon.csv', '﻿' + IMPORT_TEMPLATE_HEAD.join(',') + '\n', 'text/csv;charset=utf-8')}>
+              <Button variant="outline" shape="rounded" size="sm" icon={<Download className="h-4 w-4" />} onClick={() => download('optika-klientet-shabllon.csv', '﻿' + IMPORT_TEMPLATE_HEAD.join(';') + '\n', 'text/csv;charset=utf-8')}>
                 {t('template')}
               </Button>
               <Button variant="outline" shape="rounded" size="sm" icon={<Sparkles className="h-4 w-4" />} onClick={() => setFile({ name: 'shembull.csv', text: sampleCsv(customers) })}>

@@ -14,6 +14,7 @@ export const od = defineDict({
     // fulfilment states
     ful_unfulfilled: 'Nije poslato',
     ful_partial: 'Delimično poslato',
+    ful_ready: 'Spremno za preuzimanje',
     ful_fulfilled: 'Poslato',
     ful_delivered: 'Isporučeno',
     // returns
@@ -78,6 +79,7 @@ export const od = defineDict({
     pay_failed: 'Pagesa dështoi',
     ful_unfulfilled: 'E papërmbushur',
     ful_partial: 'Pjesërisht e dërguar',
+    ful_ready: 'Gati për marrje',
     ful_fulfilled: 'E dërguar',
     ful_delivered: 'E dorëzuar',
     ret_requested: 'Kërkesë',
@@ -135,6 +137,7 @@ export const od = defineDict({
     pay_failed: 'Payment failed',
     ful_unfulfilled: 'Unfulfilled',
     ful_partial: 'Partially fulfilled',
+    ful_ready: 'Ready for pickup',
     ful_fulfilled: 'Fulfilled',
     ful_delivered: 'Delivered',
     ret_requested: 'Requested',

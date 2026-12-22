@@ -179,7 +179,7 @@ export interface Refund {
 }
 
 /** Derived order states (PDF p.17) — see lib/orders.ts */
-export type FulfillmentState = 'unfulfilled' | 'partial' | 'fulfilled' | 'delivered';
+export type FulfillmentState = 'unfulfilled' | 'partial' | 'ready' | 'fulfilled' | 'delivered';
 export type PaymentState = 'pending' | 'authorized' | 'paid' | 'partially_refunded' | 'refunded' | 'failed';
 
 export interface Customer {
@@ -199,6 +199,10 @@ export interface Customer {
 export interface OrderEvent {
   at: string;
   status: OrderStatus | 'note' | 'payment';
+  /** What a 'payment' event records (events saved before it existed have neither field) */
+  kind?: 'payment' | 'refund';
+  /** EUR paid or refunded */
+  amount?: number;
   note?: string;
   by?: string;
 }
@@ -246,7 +250,16 @@ export interface Order {
   /** Shipping fee before any shipping discount */
   shippingBeforeDiscount?: number;
   refunds?: Refund[];
-  fulfillment?: { shippedAt?: string; deliveredAt?: string; carrier?: string; tracking?: string; partial?: boolean };
+  fulfillment?: {
+    /** First parcel; carrier and tracking belong to the latest one */
+    shippedAt?: string;
+    deliveredAt?: string;
+    carrier?: string;
+    tracking?: string;
+    partial?: boolean;
+    /** Every parcel with the order lines (indexes) it carried */
+    shipments?: { at: string; carrier?: string; tracking?: string; lines: number[] }[];
+  };
   tags?: string[];
   /** Draft order this order was converted from */
   draftId?: string;

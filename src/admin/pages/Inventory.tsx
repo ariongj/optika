@@ -161,7 +161,7 @@ export default function Inventory() {
       r.lv.tracked ? r.lv.available : t('untracked'),
       r.lv.incoming,
       locName(r.locationId) ?? '',
-      ...(canCost ? [String(r.p.cost ?? '').replace('.', lang === 'en' ? '.' : ',')] : []),
+      ...(canCost ? [String(r.p.cost ?? '').replace('.', ',')] : []),
     ]);
     download(`inventar-${new Date().toISOString().slice(0, 10)}.csv`, toCsv([header, ...body]), 'text/csv;charset=utf-8');
     toast.success(t('exported'), { description: t('showing', { n: list.length, total: rows.length }) });

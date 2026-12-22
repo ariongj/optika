@@ -79,7 +79,7 @@ export function Tip({ tip, children, className }: { tip?: string | false | null;
 /* Action menu ("Veprime")                                             */
 /* ------------------------------------------------------------------ */
 export type MenuItem =
-  | { type?: 'item'; label: ReactNode; icon?: ReactNode; onClick?: () => void; to?: string; danger?: boolean; disabled?: boolean; hint?: string }
+  | { type?: 'item'; label: ReactNode; icon?: ReactNode; onClick?: () => void; to?: string; /** mailto: or another address outside the app */ href?: string; danger?: boolean; disabled?: boolean; hint?: string }
   | { type: 'separator' };
 
 export function ActionMenu({ label, items, align = 'right', className, buttonClassName }: { label: ReactNode; items: MenuItem[]; align?: 'left' | 'right'; className?: string; buttonClassName?: string }) {
@@ -108,7 +108,8 @@ export function ActionMenu({ label, items, align = 'right', className, buttonCla
           role="menu"
           className={cn(
             'absolute top-full z-40 mt-1.5 min-w-[236px] overflow-hidden rounded-xl border border-black/10 bg-white p-1 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.35)] animate-fade-in',
-            align === 'right' ? 'right-0' : 'left-0',
+            // on a phone the button sits at the left edge, so a right-aligned menu would leave the screen
+            align === 'right' ? 'left-0 sm:left-auto sm:right-0' : 'left-0',
           )}
         >
           {items.map((it, i) => {
@@ -128,6 +129,12 @@ export function ActionMenu({ label, items, align = 'right', className, buttonCla
                 <Link key={i} role="menuitem" to={it.to} className={cls} onClick={close}>
                   {body}
                 </Link>
+              );
+            if (it.href && !it.disabled)
+              return (
+                <a key={i} role="menuitem" href={it.href} className={cls} onClick={close}>
+                  {body}
+                </a>
               );
             return (
               <button
@@ -246,8 +253,9 @@ export function NumberInput({ value, onChange, min = 0, max, step = 1, className
   );
 }
 
-/** Compact − n + stepper. */
+/** Compact − n + stepper. The number may be cleared while typing; an empty or too small one becomes the minimum on leaving the field. */
 export function Stepper({ value, onChange, min = 0, max = 9999, ariaLabel, disabled }: { value: number; onChange: (v: number) => void; min?: number; max?: number; ariaLabel?: string; disabled?: boolean }) {
+  const [text, setText] = useState<string | null>(null); // null = not being typed in
   return (
     <div className={cn('inline-flex h-8 items-center rounded-lg border border-line bg-white', disabled && 'opacity-50')}>
       <button type="button" aria-label="−" disabled={disabled || value <= min} onClick={() => onChange(Math.max(min, value - 1))} className="grid h-full w-7 place-items-center rounded-l-lg text-ink-soft hover:bg-ink/[0.04] hover:text-ink disabled:opacity-30">
@@ -257,10 +265,16 @@ export function Stepper({ value, onChange, min = 0, max = 9999, ariaLabel, disab
         aria-label={ariaLabel}
         inputMode="numeric"
         disabled={disabled}
-        value={value}
+        value={text ?? value}
         onChange={(e) => {
-          const n = parseInt(e.target.value, 10);
-          if (!Number.isNaN(n)) onChange(Math.min(max, Math.max(min, n)));
+          const digits = e.target.value.replace(/\D/g, '');
+          const n = digits ? Math.min(max, parseInt(digits, 10)) : null;
+          setText(n === null ? '' : String(n));
+          if (n !== null && n >= min) onChange(n);
+        }}
+        onBlur={() => {
+          if (text !== null && (text === '' || Number(text) < min)) onChange(min);
+          setText(null);
         }}
         className="h-full w-9 bg-transparent text-center text-[13px] font-semibold tabular-nums outline-none"
       />

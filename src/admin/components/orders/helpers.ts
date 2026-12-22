@@ -4,6 +4,7 @@ import { lt } from '@/i18n';
 import { money, num, unitLabel } from '@/lib/format';
 import { fold } from '@/lib/search';
 import { customerKeyOf } from '@/lib/crm';
+import { phoneMatches } from '@/admin/components/customers/model';
 import type { RejectedDiscount } from '@/lib/discounts';
 import type { Discount, Lang, Order, OrderLine, OrderStatus, PaymentMethod, Product, Staff } from '@/lib/types';
 
@@ -117,15 +118,13 @@ export function mapsUrl(address: string, city: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([address, city, 'Kosovo'].filter(Boolean).join(', '))}`;
 }
 
-/** Case/diacritic-insensitive match on number, name, email, phone (digits only) and city. */
+/** Case/diacritic-insensitive match on number, name, email, phone (with or without +383 / 0) and city. */
 export function matchesOrder(o: Order, query: string) {
   const q = fold(query.trim());
   if (!q) return true;
   const c = o.customer;
   const hay = fold(`${o.number} ${c.firstName} ${c.lastName} ${c.email} ${c.phone} ${c.city} ${c.company ?? ''}`);
-  if (q.split(/\s+/).every((term) => hay.includes(term))) return true;
-  const digits = q.replace(/\D/g, '');
-  return digits.length >= 3 && c.phone.replace(/\D/g, '').includes(digits);
+  return q.split(/\s+/).every((term) => hay.includes(term)) || phoneMatches(query, c.phone);
 }
 
 /** Pick a plural form: Serbian (the `me` slot) has one/few/many, Albanian + English one/many. */
@@ -152,5 +151,5 @@ export function toCsv(rows: (string | number)[][]) {
   return rows.map((r) => r.map(cell).join(';')).join('\r\n');
 }
 
-/** 1234.5 → "1234,50" (SQ/SR) or "1234.50" (EN) — plain, spreadsheet friendly. */
-export const csvNum = (v: number, lang: Lang) => (lang === 'en' ? v.toFixed(2) : v.toFixed(2).replace('.', ','));
+/** 1234.5 → "1234,50" — the same in every admin language, like the separator. */
+export const csvNum = (v: number) => v.toFixed(2).replace('.', ',');

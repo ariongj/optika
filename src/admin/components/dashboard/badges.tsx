@@ -65,11 +65,13 @@ const PAY: Record<PaymentState, { symbol: StatusSymbol; tone: StatusTone }> = {
   failed: { symbol: 'fail', tone: 'critical' },
 };
 
-const FULFIL: Record<FulfillmentState, { symbol: StatusSymbol; tone: StatusTone }> = {
+const FULFIL: Record<FulfillmentState | 'cancelled', { symbol: StatusSymbol; tone: StatusTone }> = {
   unfulfilled: { symbol: 'open', tone: 'attention' },
   partial: { symbol: 'partial', tone: 'attention' },
+  ready: { symbol: 'partial', tone: 'neutral' },
   fulfilled: { symbol: 'done', tone: 'neutral' },
   delivered: { symbol: 'check', tone: 'neutral' },
+  cancelled: { symbol: 'fail', tone: 'critical' },
 };
 
 /** Payment state badge — feed it `paymentOf(order)`. */
@@ -83,8 +85,8 @@ export function PaymentBadge({ state }: { state: PaymentState }) {
   );
 }
 
-/** Fulfilment state badge — feed it `fulfillmentOf(order)`. */
-export function FulfillmentBadge({ state }: { state: FulfillmentState }) {
+/** Fulfilment state badge — feed it `fulfillmentOf(order)`, or 'cancelled' for a cancelled order. */
+export function FulfillmentBadge({ state }: { state: FulfillmentState | 'cancelled' }) {
   const t = useDict(D, 'admin');
   const m = FULFIL[state];
   return (

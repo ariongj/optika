@@ -12,7 +12,8 @@ import { BACKEND } from '@/lib/backend/api';
 
 /** Server-backed build: customer profiles live on the server (synced), never in this browser's storage. */
 const noStorage: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-import type { Lang } from '@/lib/types';
+import type { Customer, Lang } from '@/lib/types';
+import { customerKeyOf } from '@/lib/crm';
 import { uid } from '@/lib/utils';
 
 export type Channel = 'email' | 'sms' | 'whatsapp' | 'viber';
@@ -43,7 +44,11 @@ export interface CustomerProfile {
   tags: string[];
   notes: CustomerNote[];
   marketing?: Partial<Marketing>;
+  /** Details corrected by staff: they replace those of the orders until a newer order arrives */
+  contact?: CustomerContact;
 }
+
+export type CustomerContact = Pick<Customer, 'firstName' | 'lastName' | 'email' | 'phone' | 'city' | 'address' | 'company' | 'pib'> & { lang: Lang; at: string };
 
 export type CustomerSource = 'web' | 'import' | 'manual' | 'appointment' | 'contact';
 
@@ -85,6 +90,8 @@ interface Actions {
   addNote: (key: string, text: string, by: string) => void;
   removeNote: (key: string, id: string) => void;
   setConsent: (key: string, channel: Channel, consent: Consent) => void;
+  /** Correct name, contact and address; orders that later arrive under the new e-mail or phone stay with this customer */
+  setContact: (key: string, contact: CustomerContact) => void;
   /** Add (or update by key) manual customers and their initial profile */
   addCustomers: (items: { customer?: ManualCustomer; key: string; tags?: string[]; marketing?: Partial<Marketing> }[]) => void;
   removeCustomer: (key: string) => void;
@@ -145,6 +152,15 @@ export const useCustomerStore = create<State & Actions>()(
           return { profiles: { ...s.profiles, [key]: { ...p, marketing: { ...p.marketing, [channel]: consent } } } };
         }),
 
+      setContact: (key, contact) =>
+        set((s) => {
+          const alias = customerKeyOf({ customer: contact });
+          return {
+            profiles: { ...s.profiles, [key]: { ...(s.profiles[key] ?? emptyProfile()), contact } },
+            ...(alias && alias !== key && !s.merges[alias] ? { merges: { ...s.merges, [alias]: key } } : {}),
+          };
+        }),
+
       addCustomers: (items) =>
         set((s) => {
           let manual = s.manual;
@@ -182,6 +198,7 @@ export const useCustomerStore = create<State & Actions>()(
             tags: uniq([...a.tags, ...b.tags]),
             notes: [...a.notes, ...b.notes].sort((x, y) => y.at.localeCompare(x.at)),
             marketing: mergeMarketing(a.marketing, b.marketing),
+            ...(a.contact ? { contact: a.contact } : {}),
           };
           const profiles = { ...s.profiles, [primary]: merged };
           delete profiles[secondary];
