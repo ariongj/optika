@@ -231,7 +231,7 @@ export async function copyToClipboard(text: string) {
 export function discountsCsv(list: Discount[], now = Date.now()) {
   const head = ['id', 'title', 'kind', 'method', 'code', 'valueType', 'value', 'minimumType', 'minimumValue', 'audience', 'combines', 'usageLimit', 'oncePerCustomer', 'uses', 'state', 'startsAt', 'endsAt', 'tags'];
   const esc = (v: unknown) => {
-    const s = v === undefined || v === null ? '' : String(v);
+    const s = v === undefined || v === null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = list.map((d) =>
@@ -256,7 +256,7 @@ export function discountsCsv(list: Discount[], now = Date.now()) {
       (d.tags ?? []).join('|'),
     ]
       .map(esc)
-      .join(','),
+      .join(';'),
   );
-  return '﻿' + [head.join(','), ...rows].join('\n');
+  return '﻿' + [head.join(';'), ...rows].join('\n');
 }

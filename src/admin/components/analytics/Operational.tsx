@@ -72,7 +72,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
     title: <span className="font-mono text-[12.5px]">{r.number}</span>,
     meta: r.reason,
     right: <span className="font-semibold tabular-nums">{money(r.refundAmount, lang)}</span>,
-    to: '/admin/povrati',
+    to: `/admin/povrati?id=${r.id}`,
   });
   const payLabel = (o: Order) => {
     const s = paymentOf(o);
@@ -132,7 +132,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
           count={ops.unfulfilled.length}
           items={ops.unfulfilled.map((o) => orderItem(o, <OrderStatusBadge status={o.status} />))}
           module="orders"
-          links={(['new', 'confirmed', 'processing'] as const).filter((s) => ops.unfulfilledBy[s] > 0).map((s) => ({ to: `/admin/narudzbe?status=${s}`, label: `${tc(`status_${s}`)} · ${ops.unfulfilledBy[s]}` }))}
+          links={(['new', 'confirmed', 'processing', 'shipped', 'installation'] as const).filter((s) => ops.unfulfilledBy[s]).map((s) => ({ to: `/admin/narudzbe?tab=unfulfilled&status=${s}`, label: `${tc(`status_${s}`)} · ${ops.unfulfilledBy[s]}` }))}
         />
         <OpsCard
           icon={CircleDollarSign}
@@ -152,7 +152,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
             ),
           )}
           module="orders"
-          links={[{ to: '/admin/narudzbe', label: t('open_list') }]}
+          links={[{ to: '/admin/narudzbe?tab=unpaid', label: t('open_list') }]}
         />
         <OpsCard
           icon={UserX}
@@ -161,7 +161,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
           count={ops.unassigned.length}
           items={ops.unassigned.map(inquiryItem)}
           module="contacts"
-          links={[{ to: '/admin/kontakti', label: t('open_list') }]}
+          links={[{ to: '/admin/kontakti?assignee=none', label: t('open_list') }]}
         />
         <OpsCard
           icon={CalendarClock}
@@ -170,7 +170,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
           count={ops.pendingBookings.length}
           items={ops.pendingBookings.map(bookingItem)}
           module="appointments"
-          links={[{ to: '/admin/termini', label: t('open_list') }]}
+          links={[{ to: '/admin/termini?status=pending', label: t('open_list') }]}
         />
         <OpsCard
           icon={Hourglass}
@@ -191,7 +191,7 @@ export function Operational({ ops, services, staff }: { ops: Ops; services: Serv
             { to: '/admin/popusti', label: t('kind_discount'), module: 'discounts' },
           ]}
         />
-        <OpsCard icon={RotateCcw} title={t('op_returns')} def={t('d_returnsOpen')} count={ops.openReturns.length} items={ops.openReturns.map(returnItem)} module="returns" links={[{ to: '/admin/povrati', label: t('open_list') }]} />
+        <OpsCard icon={RotateCcw} title={t('op_returns')} def={t('d_returnsOpen')} count={ops.openReturns.length} items={ops.openReturns.map(returnItem)} module="returns" links={[{ to: '/admin/povrati?status=open', label: t('open_list') }]} />
       </div>
     </div>
   );

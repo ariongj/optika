@@ -218,11 +218,11 @@ function mv_route_consent(string $path, array $me): never
             header('Content-Disposition: attachment; filename="subscribers-' . $channel . '-' . gmdate('Y-m-d') . '.csv"');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['email', 'phone', 'status', 'since', 'first_subscribed', 'source', 'language', 'unsubscribe_url']);
+            fputcsv($out, ['email', 'phone', 'status', 'since', 'first_subscribed', 'source', 'language', 'unsubscribe_url'], ';');
             foreach ($rows as $r) {
                 // a leading = + - @ would run as a formula in spreadsheet apps
                 $cells = array_map(fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v, [$r['email'], $r['phone'], $r['status'], $r['since'], $r['firstSubscribed'], $r['source'], $r['lang'], $r['unsubscribeUrl']]);
-                fputcsv($out, $cells);
+                fputcsv($out, $cells, ';');
             }
             fclose($out);
             exit;

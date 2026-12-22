@@ -1,27 +1,47 @@
 // Derived order states (CMS proposal p.17: order, payment and fulfilment are three separate things)
 // plus money helpers for returns/refunds. Pure — type imports only.
-import type { FulfillmentState, Order, OrderLine, PaymentState } from './types';
+import type { FulfillmentState, Order, OrderLine, PaymentState, ReturnRequest } from './types';
 
-export const FULFILLMENT_STATES: FulfillmentState[] = ['unfulfilled', 'partial', 'fulfilled', 'delivered'];
+export const FULFILLMENT_STATES: FulfillmentState[] = ['unfulfilled', 'partial', 'ready', 'fulfilled', 'delivered'];
 export const PAYMENT_STATES: PaymentState[] = ['pending', 'authorized', 'paid', 'partially_refunded', 'refunded', 'failed'];
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * Fulfilment is derived from the order status:
- * new / confirmed / processing → unfulfilled · shipped / installation → fulfilled ·
+ * new / confirmed / processing → unfulfilled · shipped → fulfilled · installation → ready (waits in the shop) ·
  * completed → delivered · cancelled → unfulfilled. A shipment flagged partial → 'partial'.
  */
 export function fulfillmentOf(o: Pick<Order, 'status' | 'fulfillment'>): FulfillmentState {
   switch (o.status) {
     case 'shipped':
-    case 'installation':
       return o.fulfillment?.partial ? 'partial' : 'fulfilled';
+    case 'installation':
+      return o.fulfillment?.partial ? 'partial' : 'ready';
     case 'completed':
       return 'delivered';
     default:
       return o.fulfillment?.partial && o.status !== 'cancelled' ? 'partial' : 'unfulfilled';
   }
+}
+
+/**
+ * Order lines (indexes) that have not left the shop: all of them before the first parcel and while a pickup order waits,
+ * the rest of a partial shipment. A shipment without recorded lines (older orders) counts as everything sent.
+ */
+export function unsentLines(o: Pick<Order, 'status' | 'items' | 'fulfillment'>): number[] {
+  const all = o.items.map((_, i) => i);
+  if (o.status === 'completed') return [];
+  if (o.status !== 'shipped') return all;
+  const sent = new Set((o.fulfillment?.shipments ?? []).flatMap((x) => x.lines));
+  return sent.size ? all.filter((i) => !sent.has(i)) : [];
+}
+
+/** Every parcel of an order; orders sent before parcels were recorded have one without its lines. */
+export function parcelsOf(o: Pick<Order, 'fulfillment'>) {
+  const f = o.fulfillment;
+  if (f?.shipments?.length) return f.shipments;
+  return f?.shippedAt ? [{ at: f.shippedAt, carrier: f.carrier, tracking: f.tracking, lines: [] as number[] }] : [];
 }
 
 /** Total refunded so far (EUR). */
@@ -90,6 +110,9 @@ export function refundForLines(o: Pick<Order, 'items' | 'discount' | 'subtotal'>
   }
   return r2(total);
 }
+
+/** Return still waiting for a decision, for the goods or for the refund. */
+export const isOpenReturn = (r: Pick<ReturnRequest, 'status'>) => r.status === 'requested' || r.status === 'approved' || r.status === 'received';
 
 /** Order is still open for fulfilment (counts as "committed" stock). */
 export const isOpenOrder = (o: Pick<Order, 'status'>) => o.status === 'new' || o.status === 'confirmed' || o.status === 'processing';

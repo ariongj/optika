@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, Thumb, confirmDialog } from '@/admin/components/kit';
 import { OrderTimeline } from '@/admin/components/orders/OrderTimeline';
 import { FulfilDialog } from '@/admin/components/orders/FulfilDialog';
+import { OrderContactDialog } from '@/admin/components/orders/OrderContactDialog';
 import { RefundDialog } from '@/admin/components/orders/RefundDialog';
 import {
   PAY_ICON, archivePatch, archivedAtOf, channelOf, customerLink, customerName, discountName, installationAmount, isCarrierKey, localizeLine, mapsUrl,
@@ -23,7 +24,7 @@ import { LANGS, defineDict, useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan, useSettings } from '@/store/hooks';
-import { fulfillmentOf, orderLineNet, paymentOf, refundedOf } from '@/lib/orders';
+import { fulfillmentOf, orderLineNet, parcelsOf, paymentOf, refundedOf, unsentLines } from '@/lib/orders';
 import { zoneForCity } from '@/lib/pricing';
 import { customerKeyOf } from '@/lib/crm';
 import { date, dateTime, money, perUnit } from '@/lib/format';
@@ -47,6 +48,8 @@ const T = defineDict({
     nothingToRefund: 'Nema uplate koja se može refundirati',
     cancelTitle: 'Otkazati narudžbu #{n}?',
     cancelText: 'Rezervisana roba se vraća na stanje. Ako je narudžba plaćena, uplata se označava kao refundirana.',
+    cancelTextPart: 'Na stanje se vraćaju samo stavke koje još nisu poslate. Ako se vraća i poslata roba, prvo otvorite povrat: posle otkazivanja to više nije moguće. Ako je narudžba plaćena, uplata se označava kao refundirana.',
+    cancelTextSent: 'Roba je već poslata, pa se stanje ne menja. Ako se roba vraća, prvo otvorite povrat: posle otkazivanja to više nije moguće. Ako je narudžba plaćena, uplata se označava kao refundirana.',
     cancelConfirm: 'Da, otkaži',
     cancelled: 'Narudžba #{n} je otkazana',
     archived: 'Narudžba #{n} je arhivirana',
@@ -68,6 +71,7 @@ const T = defineDict({
     markDelivered: 'Označi kao isporučeno',
     advanced: 'Status: „{s}“',
     shippedOn: 'Poslato {date}',
+    readySince: 'Spremno za preuzimanje od {date}',
     deliveredOn: 'Isporučeno {date}',
     trackingNo: 'Praćenje: {n}',
     // payment card
@@ -93,6 +97,8 @@ const T = defineDict({
     customer: 'Kupac',
     ordersOf: '{n}',
     noEmail: 'Bez e-maila',
+    editContact: 'Izmeni podatke',
+    editAddress: 'Izmeni adresu',
     delivery: 'Dostava',
     pickupAt: 'Preuzimanje: {addr}',
     zone: 'Zona: {zone} · {days} dana',
@@ -133,6 +139,8 @@ const T = defineDict({
     nothingToRefund: 'Nuk ka pagesë që mund të rimbursohet',
     cancelTitle: 'Të anulohet porosia #{n}?',
     cancelText: 'Malli i rezervuar kthehet në stok. Nëse porosia është paguar, pagesa shënohet si e rimbursuar.',
+    cancelTextPart: 'Në stok kthehen vetëm artikujt që ende nuk janë dërguar. Nëse kthehet edhe malli i dërguar, hapni më parë një kthim: pas anulimit kjo nuk është më e mundur. Nëse porosia është paguar, pagesa shënohet si e rimbursuar.',
+    cancelTextSent: 'Malli është dërguar, prandaj stoku nuk ndryshon. Nëse malli kthehet, hapni më parë një kthim: pas anulimit kjo nuk është më e mundur. Nëse porosia është paguar, pagesa shënohet si e rimbursuar.',
     cancelConfirm: 'Po, anuloje',
     cancelled: 'Porosia #{n} u anulua',
     archived: 'Porosia #{n} u arkivua',
@@ -153,6 +161,7 @@ const T = defineDict({
     markDelivered: 'Shëno si të dorëzuar',
     advanced: 'Statusi: „{s}“',
     shippedOn: 'Dërguar më {date}',
+    readySince: 'Gati për marrje që nga {date}',
     deliveredOn: 'Dorëzuar më {date}',
     trackingNo: 'Gjurmimi: {n}',
     payment: 'Pagesa dhe historiku',
@@ -176,6 +185,8 @@ const T = defineDict({
     customer: 'Klienti',
     ordersOf: '{n}',
     noEmail: 'Pa e-mail',
+    editContact: 'Ndrysho të dhënat',
+    editAddress: 'Ndrysho adresën',
     delivery: 'Dërgesa',
     pickupAt: 'Marrje: {addr}',
     zone: 'Zona: {zone} · {days} ditë',
@@ -216,6 +227,8 @@ const T = defineDict({
     nothingToRefund: 'There is no payment left to refund',
     cancelTitle: 'Cancel order #{n}?',
     cancelText: 'Reserved stock goes back to inventory. If the order was paid, the payment is marked as refunded.',
+    cancelTextPart: 'Only the items that have not been sent yet go back to stock. If the sent goods come back too, open a return first: that is no longer possible after cancelling. If the order was paid, the payment is marked as refunded.',
+    cancelTextSent: 'The goods have been sent, so the stock does not change. If they come back, open a return first: that is no longer possible after cancelling. If the order was paid, the payment is marked as refunded.',
     cancelConfirm: 'Yes, cancel it',
     cancelled: 'Order #{n} was cancelled',
     archived: 'Order #{n} archived',
@@ -236,6 +249,7 @@ const T = defineDict({
     markDelivered: 'Mark as delivered',
     advanced: 'Status: “{s}”',
     shippedOn: 'Shipped {date}',
+    readySince: 'Ready for pickup since {date}',
     deliveredOn: 'Delivered {date}',
     trackingNo: 'Tracking: {n}',
     payment: 'Payment & history',
@@ -259,6 +273,8 @@ const T = defineDict({
     customer: 'Customer',
     ordersOf: '{n}',
     noEmail: 'No e-mail',
+    editContact: 'Edit details',
+    editAddress: 'Edit address',
     delivery: 'Delivery',
     pickupAt: 'Pickup: {addr}',
     zone: 'Zone: {zone} · {days} days',
@@ -333,6 +349,7 @@ function OrderView({ order }: { order: Order }) {
   const logAudit = useDb((s) => s.logAudit);
   const [fulfilOpen, setFulfilOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   const pay = paymentOf(order);
   const ful = fulfillmentOf(order);
@@ -348,8 +365,13 @@ function OrderView({ order }: { order: Order }) {
     return { prev: i > 0 ? sorted[i - 1] : null, next: i >= 0 && i < sorted.length - 1 ? sorted[i + 1] : null };
   }, [orders, order.id]);
 
+  // contact and address can be corrected until the goods leave the shop
+  const unsent = unsentLines(order).length;
+  const editContact = can('orders', 'edit') && !cancelled && unsent === order.items.length ? () => setContactOpen(true) : undefined;
+
   const cancel = async () => {
-    const ok = await confirmDialog({ title: t('cancelTitle', { n: order.number }), text: t('cancelText'), confirmLabel: t('cancelConfirm'), danger: true });
+    const text = t(unsent === order.items.length ? 'cancelText' : unsent ? 'cancelTextPart' : 'cancelTextSent');
+    const ok = await confirmDialog({ title: t('cancelTitle', { n: order.number }), text, confirmLabel: t('cancelConfirm'), danger: true });
     if (!ok) return;
     setOrderStatus(order.id, 'cancelled');
     toast.success(t('cancelled', { n: order.number }));
@@ -437,8 +459,8 @@ function OrderView({ order }: { order: Order }) {
           <PaymentCard order={order} t={t} onRefund={() => setRefundOpen(true)} refundable={refundable} />
         </div>
         <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-1">
-          <CustomerCard order={order} t={t} />
-          <DeliveryCard order={order} t={t} />
+          <CustomerCard order={order} t={t} onEdit={editContact} />
+          <DeliveryCard order={order} t={t} onEdit={editContact} />
           <NotesCard order={order} t={t} />
           <DiscountCard order={order} t={t} />
           <ReturnsCard order={order} t={t} />
@@ -446,6 +468,7 @@ function OrderView({ order }: { order: Order }) {
       </div>
 
       {can('orders', 'edit') && <FulfilDialog order={order} open={fulfilOpen} onClose={() => setFulfilOpen(false)} />}
+      {can('orders', 'edit') && <OrderContactDialog order={order} open={contactOpen} onClose={() => setContactOpen(false)} />}
       {can('orders', 'refund') && <RefundDialog order={order} open={refundOpen} onClose={() => setRefundOpen(false)} />}
     </div>
   );
@@ -482,7 +505,11 @@ function ItemsCard({ order, t, onFulfil }: { order: Order; t: Dict; onFulfil: ()
   const editable = can('orders', 'edit') && s !== 'cancelled' && s !== 'completed';
   // Pickup orders follow the in-store flow: processing (lab) → ready for fitting → handed over; no shipment step.
   const pickup = order.delivery.method === 'pickup';
-  const f = order.fulfillment;
+  const deliveredAt = order.fulfillment?.deliveredAt;
+  const readyAt = s === 'installation' ? [...order.timeline].reverse().find((e) => e.status === s)?.at : undefined;
+  const parcels = pickup ? [] : parcelsOf(order);
+  const short = (iso: string) => date(iso, lang, { day: 'numeric', month: 'short' });
+  const lineNames = (idx: number[]) => idx.filter((i) => order.items[i]).map((i) => localizeLine(order.items[i], products.find((p) => p.id === order.items[i].productId), order.lang, lang).name).join(', ');
 
   const advance = (next: OrderStatus) => {
     setOrderStatus(order.id, next);
@@ -569,13 +596,23 @@ function ItemsCard({ order, t, onFulfil }: { order: Order; t: Dict; onFulfil: ()
       {/* fulfilment footer */}
       <div className="flex flex-col gap-3 border-t border-line/70 bg-canvas/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="min-w-0 text-[13px] text-ink-soft">
-          {f?.shippedAt ? (
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <Truck className="h-4 w-4 text-ink" />
-              <span>{t('shippedOn', { date: date(f.shippedAt, lang, { day: 'numeric', month: 'short' }) })}</span>
-              {f.carrier && <span>· {isCarrierKey(f.carrier) ? to(`carrier_${f.carrier}`) : f.carrier}</span>}
-              {f.tracking && <span>· {t('trackingNo', { n: f.tracking })}</span>}
-              {f.deliveredAt && <span>· {t('deliveredOn', { date: date(f.deliveredAt, lang, { day: 'numeric', month: 'short' }) })}</span>}
+          {parcels.length || readyAt || deliveredAt ? (
+            <span className="block space-y-1.5">
+              {parcels.map((p, i) => (
+                <span key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <Truck className="h-4 w-4 text-ink" />
+                  <span>{t('shippedOn', { date: short(p.at) })}</span>
+                  {p.carrier && <span>· {isCarrierKey(p.carrier) ? to(`carrier_${p.carrier}`) : p.carrier}</span>}
+                  {p.tracking && <span>· {t('trackingNo', { n: p.tracking })}</span>}
+                  {p.lines.length > 0 && p.lines.length < order.items.length && <span className="basis-full pl-6 text-[12px] text-muted">{lineNames(p.lines)}</span>}
+                </span>
+              ))}
+              {(readyAt || deliveredAt) && (
+                <span className="flex items-center gap-2">
+                  {deliveredAt ? <CheckCircle2 className="h-4 w-4 text-ink" /> : <Store className="h-4 w-4 text-ink" />}
+                  {deliveredAt ? t('deliveredOn', { date: short(deliveredAt) }) : t('readySince', { date: short(readyAt!) })}
+                </span>
+              )}
             </span>
           ) : (
             <span className="sm:hidden">
@@ -638,6 +675,8 @@ function PaymentCard({ order, t, onRefund, refundable }: { order: Order; t: Dict
   const shipDiscount = applied.find((d) => d.kind === 'shipping');
   const shipBefore = order.shippingBeforeDiscount ?? order.shipping;
   const paidAmount = pay === 'paid' || pay === 'partially_refunded' || pay === 'refunded' ? order.total : 0;
+  // refunds without an entry of their own (orders cancelled before every refund was recorded)
+  const unlisted = round2(refunded - (order.refunds ?? []).reduce((sum, r) => sum + r.amount, 0));
   const itemCount = to(pluralKey('items', order.items.length, lang), { n: order.items.length });
 
   // cost & margin — internal, permission "viewCost"
@@ -654,7 +693,7 @@ function PaymentCard({ order, t, onRefund, refundable }: { order: Order; t: Dict
   const showCost = can('products', 'viewCost') && cost != null && order.status !== 'cancelled';
 
   const markPaid = () => {
-    updateOrder(order.id, { payment: { ...order.payment, status: 'paid', failed: false }, timeline: [...order.timeline, { at: new Date().toISOString(), status: 'payment', by: 'admin' }] });
+    updateOrder(order.id, { payment: { ...order.payment, status: 'paid', failed: false }, timeline: [...order.timeline, { at: new Date().toISOString(), status: 'payment', kind: 'payment', amount: order.total, by: 'admin' }] });
     logAudit({ action: 'status', object: 'order', objectId: order.id, detail: `${order.number}: payment → paid` });
     toast.success(t('markedPaid'));
   };
@@ -715,11 +754,11 @@ function PaymentCard({ order, t, onRefund, refundable }: { order: Order; t: Dict
       </dl>
 
       <div className="mt-3 rounded-lg bg-canvas/70 px-3.5 py-2">
-        <SumRow label={paidAmount > 0 ? t('paidByCustomer') : t('due')} value={money(paidAmount > 0 ? paidAmount : order.total, lang)} />
+        <SumRow label={paidAmount > 0 ? t('paidByCustomer') : t('due')} value={money(paidAmount > 0 ? paidAmount : order.status === 'cancelled' ? 0 : order.total, lang)} />
         {(order.refunds ?? []).map((r) => (
           <SumRow key={r.id} muted label={t('refundedRow', { date: date(r.at, lang, { day: 'numeric', month: 'short' }) })} sub={r.note} value={`−${money(r.amount, lang)}`} />
         ))}
-        {!order.refunds?.length && refunded > 0 && <SumRow muted label={to('pay_refunded')} value={`−${money(refunded, lang)}`} />}
+        {unlisted > 0 && <SumRow muted label={to('pay_refunded')} value={`−${money(unlisted, lang)}`} />}
         {refunded > 0 && <SumRow strong label={t('net')} value={money(round2(paidAmount - refunded), lang)} />}
       </div>
 
@@ -758,7 +797,16 @@ function PaymentCard({ order, t, onRefund, refundable }: { order: Order; t: Dict
 /* ================================================================== */
 /* Right column                                                        */
 /* ================================================================== */
-function CustomerCard({ order, t }: { order: Order; t: Dict }) {
+function EditLink({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+  if (!onClick) return null;
+  return (
+    <button type="button" onClick={onClick} className="text-[12.5px] font-semibold text-ink-soft hover:text-ink hover:underline">
+      {children}
+    </button>
+  );
+}
+
+function CustomerCard({ order, t, onEdit }: { order: Order; t: Dict; onEdit?: () => void }) {
   const to = useDict(od, 'admin');
   const orders = useDb((s) => s.orders);
   const can = useCan();
@@ -769,7 +817,7 @@ function CustomerCard({ order, t }: { order: Order; t: Dict }) {
   }, [orders, order]);
   const lang = useLang('admin');
   return (
-    <Card title={t('customer')}>
+    <Card title={t('customer')} actions={<EditLink onClick={onEdit}>{t('editContact')}</EditLink>}>
       <div className="space-y-3 text-[13.5px]">
         <div>
           {can('customers') ? (
@@ -818,7 +866,7 @@ function CustomerCard({ order, t }: { order: Order; t: Dict }) {
   );
 }
 
-function DeliveryCard({ order, t }: { order: Order; t: Dict }) {
+function DeliveryCard({ order, t, onEdit }: { order: Order; t: Dict; onEdit?: () => void }) {
   const to = useDict(od, 'admin');
   const tc = useDict(common, 'admin');
   const lang = useLang('admin');
@@ -827,8 +875,9 @@ function DeliveryCard({ order, t }: { order: Order; t: Dict }) {
   const pickup = order.delivery.method === 'pickup';
   const zone = pickup ? null : zoneForCity(settings, c.city);
   const f = order.fulfillment;
+  const tracked = parcelsOf(order).filter((p) => p.tracking);
   return (
-    <Card title={t('delivery')}>
+    <Card title={t('delivery')} actions={!pickup && <EditLink onClick={onEdit}>{t('editAddress')}</EditLink>}>
       <div className="space-y-3 text-[13.5px]">
         <p className="flex items-center gap-2 font-medium text-ink">
           {pickup ? <Store className="h-4 w-4 text-muted" /> : <Truck className="h-4 w-4 text-muted" />}
@@ -858,11 +907,13 @@ function DeliveryCard({ order, t }: { order: Order; t: Dict }) {
         {/* pickup in store: nothing is shipped, so there is no tracking to wait for */}
         {(!pickup || f?.tracking || f?.carrier) && (
           <div className="border-t border-line/70 pt-3 text-[12.5px]">
-            {f?.tracking ? (
-              <p className="text-ink-soft">
-                {f.carrier && <span className="font-medium text-ink">{isCarrierKey(f.carrier) ? to(`carrier_${f.carrier}`) : f.carrier} · </span>}
-                {t('trackingNo', { n: f.tracking })}
-              </p>
+            {tracked.length ? (
+              tracked.map((p, i) => (
+                <p key={i} className="text-ink-soft">
+                  {p.carrier && <span className="font-medium text-ink">{isCarrierKey(p.carrier) ? to(`carrier_${p.carrier}`) : p.carrier} · </span>}
+                  {t('trackingNo', { n: p.tracking! })}
+                </p>
+              ))
             ) : f?.carrier ? (
               <p className="text-ink-soft">{isCarrierKey(f.carrier) ? to(`carrier_${f.carrier}`) : f.carrier}</p>
             ) : (

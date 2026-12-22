@@ -236,6 +236,7 @@ export default function Customers() {
   const [mergeOpen, setMergeOpen] = useState<{ focus?: string } | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   /* ---------------------------- derived ---------------------------- */
   const allTags = useMemo(() => [...new Set(customers.flatMap((c) => c.tags ?? []).filter(Boolean))].sort(), [customers]);
@@ -583,10 +584,11 @@ export default function Customers() {
         </>
       )}
 
-      <CustomerDrawer customer={shown} open={!!current} onClose={closeCustomer} segments={currentSegments} duplicates={currentDups} allTags={allTags} onReviewMerge={reviewMerge} />
+      <CustomerDrawer customer={shown} open={!!current} onClose={closeCustomer} segments={currentSegments} duplicates={currentDups} allTags={allTags} onReviewMerge={reviewMerge} onEdit={() => setEditOpen(true)} />
       <MergeModal open={!!mergeOpen} onClose={() => setMergeOpen(null)} pairs={duplicates} focusId={mergeOpen?.focus} />
       <ImportModal open={importOpen} onClose={() => setImportOpen(false)} customers={customers} />
       <AddCustomerModal open={addOpen} onClose={() => setAddOpen(false)} customers={customers} cities={cities} onCreated={openCustomer} />
+      <AddCustomerModal open={editOpen && !!current} onClose={() => setEditOpen(false)} customers={customers} cities={cities} edit={shown} />
     </div>
   );
 }

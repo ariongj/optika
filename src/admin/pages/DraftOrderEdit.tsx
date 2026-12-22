@@ -2,18 +2,20 @@ import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { AlertCircle, ArrowRightLeft, CheckCircle2, FileText, Plus, Search, Send, ShieldCheck, Store, Tag, Trash2, Truck, UserRound, X } from 'lucide-react';
+import { AlertCircle, ArrowRightLeft, CheckCircle2, FileText, Mail, Plus, Search, Send, ShieldCheck, Store, Tag, Trash2, Truck, UserRound, X } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Thumb, confirmDialog } from '@/admin/components/kit';
 import { ProductSearch } from '@/admin/components/orders/ProductSearch';
-import { blankDraft, draftCustomerName, draftProblems, draftTotals, knownCustomers, nextDraftNumber, normalizeItems, type KnownCustomer } from '@/admin/components/orders/drafts';
+import { blankDraft, draftCustomerName, draftProblems, draftTotals, isUnnamedLine, knownCustomers, nextDraftNumber, normalizeItems, validCustomLines, type KnownCustomer } from '@/admin/components/orders/drafts';
 import { actorName, discountName, rejectText } from '@/admin/components/orders/helpers';
 import { DraftBadge } from '@/admin/components/orders/status';
 import { ActionMenu, Check, CodeChip, NumberInput, SelectInput, Stepper, SumRow, TextArea, TextInput } from '@/admin/components/orders/ui';
 import { od } from '@/admin/components/orders/dict';
+import { phoneMatches } from '@/admin/components/customers/model';
+import { mailHref } from '@/admin/components/crm/shared';
 import { adm } from '@/admin/i18n';
-import { LANGS, defineDict, useDict, useL, useLang } from '@/i18n';
+import { LANGS, defineDict, lt, useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
@@ -30,8 +32,14 @@ const T = defineDict({
     title: 'Nacrt {n}',
     createdBy: 'Kreirao {name} · {date}',
     newDesc: 'Sastavite narudžbu za kupca koji zove telefonom ili je u optici.',
-    sendInvoice: 'Pošalji predračun',
-    resendInvoice: 'Pošalji ponovo',
+    sendInvoice: 'Označi kao poslato',
+    resendInvoice: 'Ponovo označi kao poslato',
+    openMail: 'Otvori e-mail sa pregledom',
+    openMailHint: 'Prvo sačuvajte nacrt i upišite e-mail kupca',
+    mailSubject: 'Vaša narudžba {n} — {shop}',
+    mailHello: 'Poštovani/a {name},',
+    mailIntro: 'ovo je pregled narudžbe {n} o kojoj smo razgovarali:',
+    mailConfirm: 'Molimo potvrdite odgovorom na ovaj e-mail ili na broj {phone}.',
     convert: 'Konvertuj u narudžbu',
     more: 'Više',
     deleteDraft: 'Obriši nacrt',
@@ -39,20 +47,22 @@ const T = defineDict({
     deleteText: 'Nacrt se briše trajno.',
     deleted: 'Nacrt {n} je obrisan',
     saved: 'Nacrt {n} je sačuvan',
-    invoiceSent: 'Predračun za {n} je poslat na {email}',
+    invoiceSent: 'Nacrt {n} je označen kao poslat. Program ne šalje ništa: predračun pošaljite vi.',
     convertTitle: 'Konvertovati {n} u narudžbu?',
     convertText: 'Kreira se narudžba sa ovim cenama, popustima i dostavom ({total}); roba se rezerviše, a nacrt se zatvara.',
     convertConfirm: 'Konvertuj',
     converted: 'Kreirana je narudžba #{n}',
     convertedBanner: 'Nacrt je konvertovan u narudžbu #{n}. Izmene više nisu moguće.',
     openOrder: 'Otvori narudžbu',
-    sentBanner: 'Predračun je poslat {date}. Kupac još nije potvrdio — konvertujte nacrt kada potvrdi ili uplati.',
+    sentBanner: 'Označeno kao poslato {date} (program ne šalje e-mail). Kupac još nije potvrdio — konvertujte nacrt kada potvrdi ili uplati.',
     readOnly: 'Samo pregled — vaša uloga ne može da menja nacrte.',
     fixFirst: 'Dopunite: {list}',
     p_lines: 'bar jedna stavka',
+    p_customName: 'naziv posebne stavke',
+    unnamed: 'Bez naziva stavka ne ulazi u ukupan iznos ni u narudžbu',
     p_name: 'ime kupca',
     p_contact: 'telefon ili e-mail',
-    p_email: 'e-mail za predračun',
+
     p_city: 'grad',
     p_address: 'adresa dostave',
     required: 'Obavezno',
@@ -121,8 +131,14 @@ const T = defineDict({
     title: 'Drafti {n}',
     createdBy: 'Krijuar nga {name} · {date}',
     newDesc: 'Përgatitni një porosi për klientin që telefonon ose është në optikë.',
-    sendInvoice: 'Dërgo faturën',
-    resendInvoice: 'Ridërgo faturën',
+    sendInvoice: 'Shëno si të dërguar',
+    resendInvoice: 'Shëno sërish si të dërguar',
+    openMail: 'Hap e-mailin me përmbledhjen',
+    openMailHint: 'Së pari ruani draftin dhe shkruani e-mailin e klientit',
+    mailSubject: 'Porosia juaj {n} — {shop}',
+    mailHello: 'Përshëndetje {name},',
+    mailIntro: 'kjo është përmbledhja e porosisë {n} për të cilën biseduam:',
+    mailConfirm: 'Ju lutemi na e konfirmoni duke iu përgjigjur këtij e-maili ose në numrin {phone}.',
     convert: 'Konverto në porosi',
     more: 'Më shumë',
     deleteDraft: 'Fshij draftin',
@@ -130,20 +146,22 @@ const T = defineDict({
     deleteText: 'Drafti fshihet përfundimisht.',
     deleted: 'Drafti {n} u fshi',
     saved: 'Drafti {n} u ruajt',
-    invoiceSent: 'Fatura për {n} u dërgua te {email}',
+    invoiceSent: 'Drafti {n} u shënua si i dërguar. Programi nuk dërgon asgjë: faturën e dërgoni ju.',
     convertTitle: 'Të konvertohet {n} në porosi?',
     convertText: 'Krijohet porosia me këto çmime, zbritje dhe dërgesë ({total}); malli rezervohet dhe drafti mbyllet.',
     convertConfirm: 'Konverto',
     converted: 'U krijua porosia #{n}',
     convertedBanner: 'Drafti u konvertua në porosinë #{n}. Ndryshimet nuk janë më të mundshme.',
     openOrder: 'Hap porosinë',
-    sentBanner: 'Fatura u dërgua më {date}. Klienti ende nuk ka konfirmuar — konvertojeni draftin kur të konfirmojë ose të paguajë.',
+    sentBanner: 'E shënuar si e dërguar më {date} (programi nuk dërgon e-mail). Klienti ende nuk ka konfirmuar — konvertojeni draftin kur të konfirmojë ose të paguajë.',
     readOnly: 'Vetëm shikim — roli juaj nuk mund të ndryshojë draftet.',
     fixFirst: 'Plotësoni: {list}',
     p_lines: 'të paktën një artikull',
+    p_customName: 'emrin e artikullit custom',
+    unnamed: 'Pa emër, artikulli nuk hyn në total dhe as në porosi',
     p_name: 'emrin e klientit',
     p_contact: 'telefonin ose e-mailin',
-    p_email: 'e-mailin për faturën',
+
     p_city: 'qytetin',
     p_address: 'adresën e dërgesës',
     required: 'E detyrueshme',
@@ -207,8 +225,14 @@ const T = defineDict({
     title: 'Draft {n}',
     createdBy: 'Created by {name} · {date}',
     newDesc: 'Build an order for a customer calling by phone or visiting the store.',
-    sendInvoice: 'Send invoice',
-    resendInvoice: 'Resend invoice',
+    sendInvoice: 'Mark as sent',
+    resendInvoice: 'Mark as sent again',
+    openMail: 'Open an e-mail with the summary',
+    openMailHint: 'First save the draft and enter the customer’s e-mail',
+    mailSubject: 'Your order {n} — {shop}',
+    mailHello: 'Dear {name},',
+    mailIntro: 'this is the summary of order {n} we talked about:',
+    mailConfirm: 'Please confirm by replying to this e-mail or by phone at {phone}.',
     convert: 'Convert to order',
     more: 'More',
     deleteDraft: 'Delete draft',
@@ -216,20 +240,22 @@ const T = defineDict({
     deleteText: 'The draft is deleted permanently.',
     deleted: 'Draft {n} deleted',
     saved: 'Draft {n} saved',
-    invoiceSent: 'Invoice for {n} sent to {email}',
+    invoiceSent: 'Draft {n} is marked as sent. The program sends nothing: you send the invoice yourself.',
     convertTitle: 'Convert {n} into an order?',
     convertText: 'An order is created with these prices, discounts and delivery ({total}); stock is reserved and the draft is closed.',
     convertConfirm: 'Convert',
     converted: 'Order #{n} created',
     convertedBanner: 'This draft was converted into order #{n}. It can no longer be edited.',
     openOrder: 'Open order',
-    sentBanner: 'Invoice sent on {date}. The customer has not confirmed yet — convert the draft once they confirm or pay.',
+    sentBanner: 'Marked as sent on {date} (the program sends no e-mail). The customer has not confirmed yet — convert the draft once they confirm or pay.',
     readOnly: 'View only — your role cannot edit drafts.',
     fixFirst: 'Please add: {list}',
     p_lines: 'at least one item',
+    p_customName: 'custom item name',
+    unnamed: 'Without a name the item is not part of the total or the order',
     p_name: 'customer name',
     p_contact: 'phone or e-mail',
-    p_email: 'e-mail for the invoice',
+
     p_city: 'city',
     p_address: 'delivery address',
     required: 'Required',
@@ -386,18 +412,43 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
     toast.success(t('saved', { n: saved.number }));
   };
 
-  const check = (needEmail = false) => {
-    const p = draftProblems(draft, { needEmail });
+  const check = () => {
+    const p = draftProblems(draft);
     setShowErrors(p);
     if (p.length) toast.error(t('fixFirst', { list: p.map((x) => t(`p_${x}`)).join(', ') }));
     return p.length === 0;
   };
 
-  const sendInvoice = () => {
-    if (!check(true)) return;
+  // nothing here sends e-mails: staff send the invoice themselves and record that it went out
+  const markSent = () => {
+    if (!check()) return;
     const saved = persist({ ...draft, status: 'invoice_sent' });
-    logAudit({ action: 'send', object: 'draft', objectId: saved.id, detail: `${saved.number} → ${saved.customer.email}` });
-    toast.success(t('invoiceSent', { n: saved.number, email: saved.customer.email ?? '' }));
+    logAudit({ action: 'send', object: 'draft', objectId: saved.id, detail: saved.number });
+    toast.success(t('invoiceSent', { n: saved.number }));
+  };
+
+  /** mailto: with the order summary, in the customer's language — opens in the staff member's own mail program. */
+  const mailto = () => {
+    const cl = draft.lang ?? 'sq';
+    const x = T[cl];
+    const fill = (text: string, v: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+    const row = (label: string, amount: number) => `${label}: ${money(amount, cl)}`;
+    const body = [
+      fill(x.mailHello, { name: draftCustomerName(draft) }),
+      '',
+      fill(x.mailIntro, { n: draft.number }),
+      '',
+      ...totals.lines.map((ln) => row(`- ${ln.item.qty} × ${lt(ln.product.name, cl)}${ln.optionsLabel ? ` (${ln.optionsLabel})` : ''}`, ln.lineTotal + ln.installationTotal)),
+      ...validCustomLines(draft).map((c) => row(`- ${c.qty} × ${c.title.trim()}`, c.price * c.qty)),
+      ...(totals.discount > 0 ? [row(common[cl].discount, -totals.discount)] : []),
+      ...(draft.delivery === 'pickup' ? [] : [row(x.shippingRow, totals.shipping)]),
+      row(x.total, totals.grandTotal),
+      '',
+      fill(x.mailConfirm, { phone: settings.phone }),
+      '',
+      settings.companyName,
+    ].join('\r\n');
+    return `${mailHref(draft.customer.email ?? '', fill(x.mailSubject, { n: draft.number, shop: settings.companyName }))}&body=${encodeURIComponent(body)}`;
   };
 
   const convert = async () => {
@@ -440,7 +491,7 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
         actions={
           !readOnly && (
             <>
-              <Button variant="outline" size="sm" shape="rounded" icon={<Send className="h-4 w-4" />} onClick={sendInvoice}>
+              <Button variant="outline" size="sm" shape="rounded" icon={<Send className="h-4 w-4" />} onClick={markSent}>
                 {draft.status === 'invoice_sent' ? t('resendInvoice') : t('sendInvoice')}
               </Button>
               <Button size="sm" shape="rounded" icon={<ArrowRightLeft className="h-4 w-4" />} onClick={convert}>
@@ -449,7 +500,11 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
               {draft.id && (
                 <ActionMenu
                   label={t('more')}
-                  items={[{ label: t('deleteDraft'), icon: <Trash2 />, danger: true, onClick: del, disabled: !can('drafts', 'delete'), hint: to('noPermission') }]}
+                  items={[
+                    { label: t('openMail'), icon: <Mail />, href: mailto(), disabled: dirty || !draft.customer.email?.trim(), hint: t('openMailHint') },
+                    { type: 'separator' },
+                    { label: t('deleteDraft'), icon: <Trash2 />, danger: true, onClick: del, disabled: !can('drafts', 'delete'), hint: to('noPermission') },
+                  ]}
                 />
               )}
             </>
@@ -604,6 +659,7 @@ function ProductsCard({ draft, setDraft, totals, readOnly, error, t }: { draft: 
                     disabled={readOnly}
                     placeholder={t('customPh')}
                     onChange={(e) => setCustom((list) => list.map((x, k) => (k === i ? { ...x, title: e.target.value } : x)))}
+                    error={isUnnamedLine(c) && t('unnamed')}
                     wrapClassName="min-w-0 flex-1"
                   />
                   <span className="shrink-0 pt-2 text-right font-semibold tabular-nums text-ink">{money(c.price * c.qty, lang)}</span>
@@ -805,7 +861,7 @@ function CustomerCard({ draft, patch, patchCustomer, readOnly, problems, t }: { 
   const hits = useMemo(() => {
     const f = fold(q.trim());
     if (!f) return [];
-    return known.filter((k) => fold(`${k.customer.firstName} ${k.customer.lastName} ${k.customer.email} ${k.customer.phone} ${k.customer.company ?? ''} ${k.customer.city}`).includes(f)).slice(0, 6);
+    return known.filter((k) => fold(`${k.customer.firstName} ${k.customer.lastName} ${k.customer.email} ${k.customer.phone} ${k.customer.company ?? ''} ${k.customer.city}`).includes(f) || phoneMatches(q, k.customer.phone)).slice(0, 6);
   }, [q, known]);
 
   const pick = (k: KnownCustomer) => {
@@ -860,10 +916,10 @@ function CustomerCard({ draft, patch, patchCustomer, readOnly, problems, t }: { 
           <TextInput label={t('firstName')} value={c.firstName ?? ''} onChange={(e) => patchCustomer({ firstName: e.target.value })} disabled={readOnly} error={err('name')} />
           <TextInput label={t('lastName')} value={c.lastName ?? ''} onChange={(e) => patchCustomer({ lastName: e.target.value })} disabled={readOnly} />
           <TextInput label={t('phone')} type="tel" value={c.phone ?? ''} onChange={(e) => patchCustomer({ phone: e.target.value })} disabled={readOnly} error={err('contact')} wrapClassName="col-span-2" />
-          <TextInput label={t('email')} type="email" value={c.email ?? ''} onChange={(e) => patchCustomer({ email: e.target.value })} disabled={readOnly} error={err('email')} wrapClassName="col-span-2" />
+          <TextInput label={t('email')} type="email" value={c.email ?? ''} onChange={(e) => patchCustomer({ email: e.target.value })} disabled={readOnly} wrapClassName="col-span-2" />
           <TextInput label={t('company')} value={c.company ?? ''} onChange={(e) => patchCustomer({ company: e.target.value || undefined })} disabled={readOnly} />
           <TextInput label={t('pib')} value={c.pib ?? ''} onChange={(e) => patchCustomer({ pib: e.target.value || undefined })} disabled={readOnly} />
-          <SelectInput label={t('customerLang')} value={draft.lang ?? 'me'} onChange={(e) => patch({ lang: e.target.value as Lang })} disabled={readOnly} wrapClassName="col-span-2">
+          <SelectInput label={t('customerLang')} value={draft.lang ?? 'sq'} onChange={(e) => patch({ lang: e.target.value as Lang })} disabled={readOnly} wrapClassName="col-span-2">
             {LANGS.map((x) => (
               <option key={x.code} value={x.code}>
                 {x.label}

@@ -1,5 +1,5 @@
 // Kthimet — returns (PDF p.17 "Porosi > Porositë / Draftet / Kthimet", p.24 refunds from the net paid amount).
-// Deep links: ?status=requested (tab) · ?id=<return> (drawer) · ?order=<order id>&new=1 (create for that order).
+// Deep links: ?status=requested|open|… (tab) · ?id=<return> (drawer) · ?order=<order id>&new=1 (create for that order).
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Plus, Undo2 } from 'lucide-react';
@@ -17,13 +17,15 @@ import { adm } from '@/admin/i18n';
 import { useDict, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
+import { isOpenReturn } from '@/lib/orders';
 import { fold } from '@/lib/search';
 import { date, money } from '@/lib/format';
 import { cn, round2 } from '@/lib/utils';
 import type { Lang, Order, Product, ReturnRequest, ReturnStatus } from '@/lib/types';
 
-type Tab = 'all' | ReturnStatus;
-const TABS: Tab[] = ['all', ...RETURN_STATUSES];
+type Tab = 'all' | 'open' | ReturnStatus;
+const TABS: Tab[] = ['all', 'open', ...RETURN_STATUSES];
+const inTab = (r: ReturnRequest, tab: Tab) => tab === 'all' || (tab === 'open' ? isOpenReturn(r) : r.status === tab);
 const DAY = 86400000;
 
 const timeOf = (iso: string, lang: Lang) => new Date(iso).toLocaleTimeString(lang === 'en' ? 'en-GB' : lang === 'sq' ? 'sq-AL' : 'sr-Latn', { hour: '2-digit', minute: '2-digit' });
@@ -68,8 +70,8 @@ export default function Returns() {
     });
   }, [returns, query, orderOf, products, lang]);
 
-  const counts = useMemo(() => Object.fromEntries(TABS.map((k) => [k, k === 'all' ? searched.length : searched.filter((r) => r.status === k).length])) as Record<Tab, number>, [searched]);
-  const filtered = tab === 'all' ? searched : searched.filter((r) => r.status === tab);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((k) => [k, searched.filter((r) => inTab(r, k)).length])) as Record<Tab, number>, [searched]);
+  const filtered = searched.filter((r) => inTab(r, tab));
 
   const stats = useMemo(() => {
     const by = (s: ReturnStatus) => returns.filter((r) => r.status === s);

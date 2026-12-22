@@ -1,8 +1,10 @@
 // Pure overview maths (PDF p.08 + p.38): period windows, net sales, chart buckets, top products and the
 // "Kërkojnë vëmendje" queues. Everything is derived from raw store slices inside `useMemo` (see Dashboard.tsx).
 import type { Booking, Inquiry, Offer, Order, OrderStatus, Product, ReturnRequest, Unit } from '@/lib/types';
-import { fulfillmentOf, orderLineNet, orderLineUnits, paymentOf, refundedOf } from '@/lib/orders';
+import { fulfillmentOf, isOpenReturn, paymentOf } from '@/lib/orders';
 import { offerState } from '@/lib/offers';
+import { breakdownFor, refundEvents, salesFor } from '@/admin/components/analytics/metrics';
+import { isArchived } from '@/admin/components/orders/helpers';
 
 export type Period = 'today' | '7' | '30' | '90';
 export const PERIODS: Period[] = ['today', '7', '30', '90'];
@@ -43,18 +45,10 @@ export function daysUntil(d: Date, now: Date) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Net sales — one definition for the KPI, the chart and top products  */
+/* Net sales — the Analytics definition (analytics/metrics.ts) for the KPI, the chart and top products:
+   goods + installation after discounts, minus the refunds given in the window; no shipping, no cancelled orders */
 /* ------------------------------------------------------------------ */
 export const isCounted = (o: Pick<Order, 'status'>) => o.status !== 'cancelled';
-
-/**
- * Net sales of an order (PDF p.38 "Shitje bruto/neto"): products + installation after every discount and
- * refund, without shipping; VAT included (prices are gross). Cancelled orders count 0.
- */
-export function netSales(o: Order): number {
-  if (!isCounted(o)) return 0;
-  return Math.max(0, r2(o.total - o.shipping - refundedOf(o)));
-}
 
 /* ------------------------------------------------------------------ */
 /* Period windows                                                       */
@@ -111,28 +105,20 @@ export interface WindowStats {
 
 export function windowStats(orders: Order[], inquiries: Inquiry[], r: Range): WindowStats {
   const byStatus = Object.fromEntries(STATUS_ORDER.map((s) => [s, 0])) as Record<OrderStatus, number>;
-  const top = new Map<string, TopProduct>();
-  let net = 0;
+  const range = { from: r.start, to: r.end };
   let count = 0;
   for (const o of orders) {
     if (!inRange(o.createdAt, r)) continue;
     count++;
     byStatus[o.status]++;
-    if (!isCounted(o)) continue;
-    net += netSales(o);
-    o.items.forEach((l, i) => {
-      if (!l.productId) return;
-      const row = top.get(l.productId) ?? { productId: l.productId, name: l.name, image: l.image, unit: l.unit, units: 0, net: 0 };
-      row.units += orderLineUnits(l);
-      row.net += orderLineNet(o, i);
-      top.set(l.productId, row);
-    });
   }
   return {
-    net: r2(net),
+    net: salesFor(orders, range, 'all', 0, new Map()).net,
     orders: count,
     byStatus,
-    top: [...top.values()].sort((a, b) => b.net - a.net).slice(0, 5),
+    top: breakdownFor(orders, range, 'all', new Map())
+      .products.filter((x) => x.productId && x.net > 0)
+      .slice(0, 5),
     contacts: inquiries.filter((q) => inRange(q.createdAt, r)).length,
   };
 }
@@ -197,13 +183,19 @@ export function buildBuckets(orders: Order[], now: Date, p: Period): { buckets: 
   }
   const first = buckets[0].start.getTime();
   const last = buckets[buckets.length - 1].end.getTime();
+  const bucketOf = (iso: string) => {
+    const t = new Date(iso).getTime();
+    return t < first || t >= last ? undefined : buckets.find((x) => t >= x.start.getTime() && t < x.end.getTime());
+  };
   for (const o of orders) {
     if (!isCounted(o)) continue;
-    const t = new Date(o.createdAt).getTime();
-    if (t < first || t >= last) continue;
-    const b = buckets.find((x) => t >= x.start.getTime() && t < x.end.getTime());
+    for (const ev of refundEvents(o)) {
+      const b = bucketOf(ev.at);
+      if (b) b.net = r2(b.net - ev.amount);
+    }
+    const b = bucketOf(o.createdAt);
     if (!b) continue;
-    b.net = r2(b.net + netSales(o));
+    b.net = r2(b.net + o.subtotal + o.installationTotal - o.discount);
     b.orders += 1;
   }
   return { buckets, step };
@@ -231,25 +223,25 @@ export function lowStockProducts(products: Product[]) {
     .sort((a, b) => a.stock - b.stock || a.sku.localeCompare(b.sku));
 }
 
-/** Open (not cancelled) orders whose payment is still outstanding. */
+/** Open (not cancelled, not archived) orders whose payment is still outstanding — the "unpaid" tab of the orders list. */
 export function pendingPayments(orders: Order[]) {
   return orders.filter((o) => {
-    if (!isCounted(o)) return false;
+    if (!isCounted(o) || isArchived(o)) return false;
     const s = paymentOf(o);
     return s === 'pending' || s === 'authorized' || s === 'failed';
   });
 }
 
-/** Not-cancelled orders that have not (fully) left the warehouse, oldest first. */
+/** Orders that have not (fully) left the shop, oldest first — the "unfulfilled" tab of the orders list. */
 export function unfulfilledOrders(orders: Order[]) {
   return orders
-    .filter((o) => isCounted(o) && (fulfillmentOf(o) === 'unfulfilled' || fulfillmentOf(o) === 'partial'))
+    .filter((o) => isCounted(o) && !isArchived(o) && (fulfillmentOf(o) === 'unfulfilled' || fulfillmentOf(o) === 'partial'))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-/** Bookings the customer asked for that nobody confirmed yet, soonest first. */
-export function pendingBookings(bookings: Booking[]) {
-  return bookings.filter((b) => b.status === 'pending').sort((a, b) => a.start.localeCompare(b.start));
+/** Bookings the customer asked for that nobody confirmed yet and that are not over, soonest first. */
+export function pendingBookings(bookings: Booking[], now: Date) {
+  return bookings.filter((b) => b.status === 'pending' && new Date(b.start).getTime() + b.durationMin * 60000 > now.getTime()).sort((a, b) => a.start.localeCompare(b.start));
 }
 
 /** Open contacts with no one responsible, newest first. */
@@ -265,9 +257,9 @@ export function expiringOffers(offers: Offer[], now: Date) {
     .sort((a, b) => (a.endsAt ?? '').localeCompare(b.endsAt ?? ''));
 }
 
-/** Returns waiting for a decision or for the goods. */
+/** Returns waiting for a decision, for the goods or for the refund. */
 export function openReturns(returns: ReturnRequest[]) {
-  return returns.filter((r) => r.status === 'requested' || r.status === 'approved').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return returns.filter(isOpenReturn).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 /* ------------------------------------------------------------------ */

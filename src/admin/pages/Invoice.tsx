@@ -6,10 +6,12 @@ import { Logo } from '@/components/brand/Logo';
 import { LangSwitcher } from '@/components/LangSwitcher';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { installationAmount, lineUnits, localizeLine } from '@/admin/components/orders/helpers';
+import { od } from '@/admin/components/orders/dict';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
+import { paymentOf, refundedOf } from '@/lib/orders';
 import { date, money, num, unitLabel } from '@/lib/format';
 import { cn, round2 } from '@/lib/utils';
 import type { Order } from '@/lib/types';
@@ -53,8 +55,12 @@ const T = defineDict({
     base: 'Osnovica (bez PDV-a)',
     vat: 'PDV {rate}%',
     toPay: 'Ukupno za uplatu',
+    orderTotal: 'Vrednost narudžbe',
+    refunded: 'Refundirano',
+    afterRefund: 'Neto posle refundacije',
     paidStamp: 'Plaćeno',
     payTitle: 'Instrukcije za plaćanje',
+    payDone: 'Plaćanje',
     payMethod: 'Izabrani način plaćanja',
     recipient: 'Primalac',
     bank: 'Banka',
@@ -65,6 +71,8 @@ const T = defineDict({
     note_cod: 'Iznos se plaća prilikom isporuke ili preuzimanja robe.',
     note_card: 'Narudžba je plaćena platnom karticom putem web prodavnice.',
     note_bank: 'Molimo izvršite uplatu u roku od 8 dana, uz poziv na broj iz ovog dokumenta.',
+    note_paid: 'Iznos je plaćen, nema ničega za uplatu.',
+    note_cancelled: 'Narudžba je otkazana. Ovaj dokument nije zahtev za plaćanje.',
     thanks: 'Hvala vam na poverenju!',
     thanksText: 'Za sva pitanja u vezi sa narudžbom, isporukom ili prilagođavanjem naočara stojimo vam na raspolaganju na {phone} ili {email}.',
     legal: 'Dokument je izdat elektronski i punovažan je bez pečata i potpisa. Cene su iskazane u evrima sa uračunatim PDV-om. Fiskalni račun izdaje se zasebno, u skladu sa propisima ATK.',
@@ -110,8 +118,12 @@ const T = defineDict({
     base: 'Baza (pa TVSH)',
     vat: 'TVSH {rate}%',
     toPay: 'Totali për pagesë',
+    orderTotal: 'Vlera e porosisë',
+    refunded: 'Rimbursuar',
+    afterRefund: 'Neto pas rimbursimit',
     paidStamp: 'E paguar',
     payTitle: 'Udhëzime për pagesë',
+    payDone: 'Pagesa',
     payMethod: 'Mënyra e zgjedhur e pagesës',
     recipient: 'Përfituesi',
     bank: 'Banka',
@@ -122,6 +134,8 @@ const T = defineDict({
     note_cod: 'Shuma paguhet në momentin e dorëzimit ose të marrjes së mallit.',
     note_card: 'Porosia është paguar me kartelë përmes dyqanit online.',
     note_bank: 'Ju lutemi kryeni pagesën brenda 8 ditëve, duke shënuar referencën e këtij dokumenti.',
+    note_paid: 'Shuma është paguar, nuk ka asgjë për të paguar.',
+    note_cancelled: 'Porosia është anuluar. Ky dokument nuk është kërkesë për pagesë.',
     thanks: 'Faleminderit për besimin!',
     thanksText: 'Për çdo pyetje rreth porosisë, dorëzimit ose përshtatjes së syzeve jemi në dispozicionin tuaj në {phone} ose {email}.',
     legal: 'Dokumenti është lëshuar elektronikisht dhe është i vlefshëm pa vulë dhe nënshkrim. Çmimet janë në euro me TVSH të përfshirë. Kuponi fiskal lëshohet veçmas, sipas rregullave të ATK-së.',
@@ -167,8 +181,12 @@ const T = defineDict({
     base: 'Tax base (excl. VAT)',
     vat: 'VAT {rate}%',
     toPay: 'Total to pay',
+    orderTotal: 'Order value',
+    refunded: 'Refunded',
+    afterRefund: 'Net after refund',
     paidStamp: 'Paid',
     payTitle: 'Payment instructions',
+    payDone: 'Payment',
     payMethod: 'Selected payment method',
     recipient: 'Beneficiary',
     bank: 'Bank',
@@ -179,6 +197,8 @@ const T = defineDict({
     note_cod: 'The amount is paid on delivery or when collecting the goods.',
     note_card: 'This order was paid by card through the online shop.',
     note_bank: 'Please pay within 8 days, quoting the reference shown on this document.',
+    note_paid: 'The amount has been paid, nothing is due.',
+    note_cancelled: 'The order was cancelled. This document is not a request for payment.',
     thanks: 'Thank you for your trust!',
     thanksText: 'For any questions about your order, delivery or the fitting of your glasses, reach us at {phone} or {email}.',
     legal: 'This document was issued electronically and is valid without stamp or signature. Prices are in euros and include VAT. The fiscal receipt is issued separately under ATK (Tax Administration of Kosovo) rules.',
@@ -263,6 +283,7 @@ type InvoiceRow = { key: string; desc: ReactNode; sub?: ReactNode; qty: string; 
 
 function Sheet({ order }: { order: Order }) {
   const t = useDict(T, 'admin');
+  const to = useDict(od, 'admin');
   const tc = useDict(common, 'admin');
   const lang = useLang('admin');
   const s = useSettings();
@@ -271,7 +292,7 @@ function Sheet({ order }: { order: Order }) {
   const tl = useL('admin');
   const c = order.customer;
 
-  const issued = new Date().toISOString();
+  // the document belongs to the order: its date is the order date, however often it is opened or printed
   const dueDate = new Date(new Date(order.createdAt).getTime() + 8 * 86400000).toISOString();
   const d = (iso: string) => date(iso, lang, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -299,7 +320,14 @@ function Sheet({ order }: { order: Order }) {
 
   const vat = order.vat || round2(order.total - order.total / (1 + s.vatRate / 100));
   const base = round2(order.total - vat);
-  const paid = order.payment.status === 'paid';
+  const cancelled = order.status === 'cancelled';
+  const pay = paymentOf(order);
+  const paid = pay === 'paid' || pay === 'partially_refunded' || pay === 'refunded';
+  const refunded = paid ? refundedOf(order) : 0;
+  const open = !paid && !cancelled; // still something to pay
+  const payNote = cancelled ? t('note_cancelled') : paid ? t(order.payment.method === 'card' ? 'note_card' : 'note_paid') : order.payment.method === 'card' ? '' : t(`note_${order.payment.method}`);
+  // empty settings or customer fields leave no loose commas and dots on the document
+  const join = (sep: string, ...parts: (string | false | undefined)[]) => parts.map((x) => (x || '').trim()).filter(Boolean).join(sep);
   // Settings keep the city without a postcode; the store's own city gets its postcode on the document.
   const zip = /^mitrovic/i.test(s.city.trim()) ? '40000 ' : '';
 
@@ -317,29 +345,20 @@ function Sheet({ order }: { order: Order }) {
               {s.companyName}
               {s.legalName && s.legalName !== s.companyName && <span className="font-semibold text-ink-soft"> · {s.legalName}</span>}
             </p>
-            <p>
-              {s.address}, {zip}
-              {s.city}, {t('country')}
-            </p>
-            <p>
-              {t('pib')}: {s.pib} · {t('pdv')}: {s.pdv}
-            </p>
-            <p>
-              {t('account')}: {s.bankAccount} ({s.bankName})
-            </p>
-            <p>
-              {t('tel')} {s.phone} · {s.email}
-            </p>
+            <p>{join(', ', s.address, s.city && zip + s.city, t('country'))}</p>
+            <p>{join(' · ', s.pib && `${t('pib')}: ${s.pib}`, s.pdv && `${t('pdv')}: ${s.pdv}`)}</p>
+            {s.bankAccount && <p>{`${t('account')}: ${s.bankAccount}${s.bankName ? ` (${s.bankName})` : ''}`}</p>}
+            <p>{join(' · ', s.phone && `${t('tel')} ${s.phone}`, s.email)}</p>
           </div>
         </div>
         <div className="sm:text-right">
           <h1 className="display text-[26px] leading-tight text-ink sm:text-[30px]">{t('docTitle')}</h1>
           <p className="mt-0.5 text-[15px] font-extrabold tracking-wide text-brand-700">{t('docNo', { n: order.number })}</p>
           <dl className="mt-4 grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-0.5 text-[11.5px] sm:justify-end">
-            <Meta label={t('issued')}>{d(issued)}</Meta>
+            <Meta label={t('issued')}>{d(order.createdAt)}</Meta>
             <Meta label={t('orderDate')}>{d(order.createdAt)}</Meta>
             <Meta label={t('place')}>{s.city}</Meta>
-            {order.payment.method === 'bank' && !paid && <Meta label={t('due')}>{d(dueDate)}</Meta>}
+            {order.payment.method === 'bank' && open && <Meta label={t('due')}>{d(dueDate)}</Meta>}
             <Meta label={t('currency')}>EUR (€)</Meta>
           </dl>
         </div>
@@ -358,20 +377,16 @@ function Sheet({ order }: { order: Order }) {
               {t('pib')}: {c.pib}
             </p>
           )}
-          <p className="text-ink-soft">{c.address}</p>
-          <p className="text-ink-soft">
-            {c.city}, {t('country')}
-          </p>
-          <p className="text-ink-soft">
-            {c.phone} · {c.email}
-          </p>
+          {c.address && <p className="text-ink-soft">{c.address}</p>}
+          <p className="text-ink-soft">{join(', ', c.city, t('country'))}</p>
+          <p className="text-ink-soft">{join(' · ', c.phone, c.email)}</p>
         </div>
         <div className="rounded-lg border border-line px-4 py-3">
           <Label>{t('delivery')}</Label>
           <p className="mt-1 font-semibold text-ink">{tc(`delivery_${order.delivery.method}`)}</p>
-          <p className="text-ink-soft">{order.delivery.method === 'pickup' ? s.pickupAddress : `${c.address}, ${c.city}`}</p>
+          <p className="text-ink-soft">{order.delivery.method === 'pickup' ? s.pickupAddress : join(', ', c.address, c.city)}</p>
           <p className="mt-1.5 font-semibold text-ink">{tc(`pay_${order.payment.method}`)}</p>
-          <p className="text-ink-soft">{tc(`paystatus_${order.payment.status}`)}</p>
+          <p className="text-ink-soft">{cancelled && !paid ? to('cancelled') : to(`pay_${pay}`)}</p>
         </div>
       </section>
 
@@ -411,26 +426,30 @@ function Sheet({ order }: { order: Order }) {
       {/* Payment instructions + totals */}
       <section className="mt-5 grid gap-6 sm:grid-cols-[1fr_272px] sm:gap-8">
         <div className="order-2 rounded-lg border border-dashed border-ink/20 px-4 py-3 sm:order-1">
-          <Label>{t('payTitle')}</Label>
-          <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[11.5px]">
-            {(
-              [
-                [t('recipient'), s.legalName],
-                [t('bank'), s.bankName],
-                [t('account'), <span className="font-semibold tracking-wide tabular-nums">{s.bankAccount}</span>],
-                [t('reference'), <span className="font-bold tracking-wide text-brand-700">{order.number}</span>],
-                [t('amount'), <span className="font-semibold">{money(order.total, lang)}</span>],
-                [t('purpose'), t('purposeText', { n: order.number })],
-              ] as [string, ReactNode][]
-            ).map(([k, v]) => (
-              <Fragment key={k}>
-                <dt className="text-muted">{k}</dt>
-                <dd className="text-ink">{v}</dd>
-              </Fragment>
-            ))}
-          </dl>
-          <p className="mt-2.5 border-t border-line/80 pt-2 text-[11px] text-ink-soft">
-            <span className="font-semibold text-ink">{t('payMethod')}:</span> {tc(`pay_${order.payment.method}`)}. {t(`note_${order.payment.method}`)}
+          <Label>{t(open ? 'payTitle' : 'payDone')}</Label>
+          {open && (
+            <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[11.5px]">
+              {(
+                [
+                  [t('recipient'), s.legalName],
+                  [t('bank'), s.bankName],
+                  [t('account'), s.bankAccount && <span className="font-semibold tracking-wide tabular-nums">{s.bankAccount}</span>],
+                  [t('reference'), <span className="font-bold tracking-wide text-brand-700">{order.number}</span>],
+                  [t('amount'), <span className="font-semibold">{money(order.total, lang)}</span>],
+                  [t('purpose'), t('purposeText', { n: order.number })],
+                ] as [string, ReactNode][]
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <Fragment key={k}>
+                    <dt className="text-muted">{k}</dt>
+                    <dd className="text-ink">{v}</dd>
+                  </Fragment>
+                ))}
+            </dl>
+          )}
+          <p className={cn('text-[11px] text-ink-soft', open ? 'mt-2.5 border-t border-line/80 pt-2' : 'mt-1.5')}>
+            <span className="font-semibold text-ink">{t('payMethod')}:</span> {tc(`pay_${order.payment.method}`)}. {payNote}
           </p>
         </div>
 
@@ -440,12 +459,20 @@ function Sheet({ order }: { order: Order }) {
             <TotalRow label={t('vat', { rate: s.vatRate })} value={money(vat, lang)} />
           </dl>
           <div className="mt-2 flex items-baseline justify-between gap-3 rounded-lg bg-ink px-3.5 py-2 text-paper">
-            <span className="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.08em] text-paper/75">{t('toPay')}</span>
+            <span className="whitespace-nowrap text-[10.5px] font-bold uppercase tracking-[0.08em] text-paper/75">{t(cancelled ? 'orderTotal' : 'toPay')}</span>
             <span className="text-[17px] font-extrabold tabular-nums">{money(order.total, lang)}</span>
           </div>
-          {paid && (
+          {refunded > 0 && (
+            <dl className="mt-2 space-y-1 text-[12px]">
+              <TotalRow label={t('refunded')} value={`− ${money(refunded, lang)}`} />
+              <TotalRow label={t('afterRefund')} value={money(round2(order.total - refunded), lang)} />
+            </dl>
+          )}
+          {(paid || cancelled) && (
             <div className="mt-4 flex justify-end">
-              <span className="-rotate-6 rounded-md border-2 border-emerald-600 px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.25em] text-emerald-700">{t('paidStamp')}</span>
+              <span className={cn('-rotate-6 rounded-md border-2 px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.25em]', cancelled ? 'border-red-600 text-red-700' : pay === 'refunded' ? 'border-ink/50 text-ink-soft' : 'border-emerald-600 text-emerald-700')}>
+                {cancelled ? to('cancelled') : pay === 'refunded' ? to('pay_refunded') : t('paidStamp')}
+              </span>
             </div>
           )}
         </div>

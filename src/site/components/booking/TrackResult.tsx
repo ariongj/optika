@@ -26,7 +26,7 @@ import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { date, dateTime, money, unitLabel, waDigits } from '@/lib/format';
-import { fulfillmentOf, paymentOf } from '@/lib/orders';
+import { fulfillmentOf, parcelsOf, paymentOf } from '@/lib/orders';
 import type { Booking, Order, PaymentState, Product } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { timeRange } from '@/admin/components/appointments/dates';
@@ -38,6 +38,9 @@ import { longDay, midDay } from './Pickers';
 type TT = ReturnType<typeof useDict<typeof tr.me>>;
 
 const PAY_TONE: Record<PaymentState, BadgeTone> = { pending: 'amber', authorized: 'blue', paid: 'green', partially_refunded: 'violet', refunded: 'gray', failed: 'red' };
+
+/** The CMS stores the carrier as a key (orders/helpers CARRIERS). */
+const CARRIER_TEXT: Record<string, 'carrier_own' | 'carrier_courier' | 'carrier_pickup' | 'carrier_other'> = { own: 'carrier_own', courier: 'carrier_courier', pickup: 'carrier_pickup', other: 'carrier_other' };
 
 /* ------------------------------------------------------------------ */
 /* Before / failed lookup                                              */
@@ -122,6 +125,7 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
   const cancelled = order.status === 'cancelled';
   const status = statusLabel(order, lab, t);
   const eta = labEta(order, products);
+  const parcels = parcelsOf(order).filter((p) => p.tracking);
 
   const next = t(nextKey(order, lab), { address: settings.pickupAddress, date: date(cancelledAt(order) ?? lastUpdate(order), lang, { day: 'numeric', month: 'long' }) });
 
@@ -195,11 +199,13 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
           </span>
         </Fact>
         <Fact icon={MapPin} label={t('tracking')}>
-          {order.fulfillment?.tracking ? (
-            <span className="block tabular-nums">
-              {order.fulfillment.tracking}
-              {order.fulfillment.carrier && <span className="block text-[13px] font-normal text-muted">{order.fulfillment.carrier}</span>}
-            </span>
+          {parcels.length ? (
+            parcels.map((p, i) => (
+              <span key={i} className={cn('block tabular-nums', i > 0 && 'mt-2')}>
+                {p.tracking}
+                {p.carrier && <span className="block text-[13px] font-normal text-muted">{CARRIER_TEXT[p.carrier] ? t(CARRIER_TEXT[p.carrier]) : p.carrier}</span>}
+              </span>
+            ))
           ) : (
             <span className="block text-[13.5px] font-normal text-muted">{pickup ? t('trackingPickup') : cancelled ? '—' : t('trackingLater')}</span>
           )}
@@ -261,6 +267,7 @@ function nextKey(o: Order, lab: boolean) {
 function fulfilmentKey(o: Order) {
   const f = fulfillmentOf(o);
   if (f === 'fulfilled' && o.delivery.method === 'pickup') return 'ful_ready' as const;
+  if (f === 'ready' && o.delivery.method !== 'pickup') return 'ful_fulfilled' as const;
   return `ful_${f}` as const;
 }
 

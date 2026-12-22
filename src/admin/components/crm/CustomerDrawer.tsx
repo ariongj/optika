@@ -48,6 +48,7 @@ const T = defineDict({
     tagsSaved: 'Oznake su ažurirane',
     noTags: 'Bez oznaka',
     contact: 'Kontakt',
+    editContact: 'Izmeni',
     email: 'E-mail',
     phone: 'Telefon',
     language: 'Jezik komunikacije',
@@ -113,6 +114,7 @@ const T = defineDict({
     tagsSaved: 'Etiketat u përditësuan',
     noTags: 'Pa etiketa',
     contact: 'Kontakti',
+    editContact: 'Ndrysho',
     email: 'E-mail',
     phone: 'Telefoni',
     language: 'Gjuha e komunikimit',
@@ -178,6 +180,7 @@ const T = defineDict({
     tagsSaved: 'Tags updated',
     noTags: 'No tags',
     contact: 'Contact',
+    editContact: 'Edit',
     email: 'E-mail',
     phone: 'Phone',
     language: 'Preferred language',
@@ -257,6 +260,7 @@ export function CustomerDrawer({
   duplicates = [],
   allTags = [],
   onReviewMerge,
+  onEdit,
 }: {
   customer: CustomerRecord | null | undefined;
   open: boolean;
@@ -267,6 +271,8 @@ export function CustomerDrawer({
   duplicates?: DuplicatePair[];
   allTags?: string[];
   onReviewMerge?: (pair: DuplicatePair) => void;
+  /** Opens the form with the customer's name, contact and address */
+  onEdit?: () => void;
 }) {
   const t = useDict(T, 'admin');
   const tx = useDict(cx, 'admin');
@@ -357,13 +363,13 @@ export function CustomerDrawer({
       title={<span className="text-[15px] font-semibold text-ink">{t('title')}</span>}
       footer={
         <div className="grid grid-cols-3 gap-2">
-          <ContactAction href={telHref(c.phone)} icon={<Phone className="h-4 w-4" />} variant="primary" disabled={!c.phone}>
+          <ContactAction href={telHref(c.phone)} icon={<Phone className="h-4 w-4 shrink-0" />} variant="primary" disabled={!c.phone}>
             <span className="max-[380px]:hidden">{tcr('call')}</span>
           </ContactAction>
-          <ContactAction href={mailHref(c.email, t('mailSubject'))} icon={<Mail className="h-4 w-4" />} disabled={!c.email}>
+          <ContactAction href={mailHref(c.email, t('mailSubject'))} icon={<Mail className="h-4 w-4 shrink-0" />} disabled={!c.email}>
             <span className="max-[380px]:hidden">E-mail</span>
           </ContactAction>
-          <ContactAction href={waHref(c.phone)} external icon={<MessageCircle className="h-4 w-4" />} disabled={!c.phone}>
+          <ContactAction href={waHref(c.phone)} external icon={<MessageCircle className="h-4 w-4 shrink-0" />} disabled={!c.phone}>
             <span className="max-[380px]:hidden">WhatsApp</span>
           </ContactAction>
         </div>
@@ -515,7 +521,17 @@ export function CustomerDrawer({
 
         {/* Contact + addresses */}
         <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
-          <Section title={t('contact')}>
+          <Section
+            title={t('contact')}
+            aside={
+              canEdit &&
+              onEdit && (
+                <button type="button" onClick={onEdit} className="text-[12.5px] font-semibold text-ink-soft hover:text-ink hover:underline">
+                  {t('editContact')}
+                </button>
+              )
+            }
+          >
             <div className={cn(box, 'divide-y divide-line/70')}>
               <Row icon={<Mail className="h-4 w-4" />} label={t('email')}>
                 {c.emails.length ? (

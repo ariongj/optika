@@ -1407,7 +1407,7 @@ export function buildReturns(now: Date, orders: Order[]): { returns: ReturnReque
             ...o,
             refunds: [{ id: 'rf-1001', at: at(54), amount, lineIds: [String(o.items.indexOf(line))], note: 'RT-1001', by: 'st-arta' }],
             payment: { ...o.payment, status: 'paid', refunded: amount },
-            timeline: [...o.timeline, { at: at(54), status: 'payment', note: `Rimbursim ${amount.toFixed(2)} € (RT-1001)`, by: 'admin' }],
+            timeline: [...o.timeline, { at: at(54), status: 'payment', kind: 'refund', amount, note: 'RT-1001', by: 'admin' }],
           }
         : o,
     );

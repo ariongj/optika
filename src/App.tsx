@@ -187,7 +187,8 @@ function Root() {
       <Suspense fallback={<Loader />}>
         <Outlet />
       </Suspense>
-      <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      {/* CMS: top centre, clear of the buttons at the foot of drawers and dialogs (phones: also of their close button) */}
+      <Toaster position={admin ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : undefined} mobileOffset={admin ? { top: 72 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </>
   );
 }

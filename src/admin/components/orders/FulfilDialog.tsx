@@ -7,6 +7,7 @@ import { Thumb } from '@/admin/components/kit';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
+import { unsentLines } from '@/lib/orders';
 import type { Order } from '@/lib/types';
 import { CARRIERS, localizeLine, qtyLabel, type CarrierKey } from './helpers';
 import { Check, SelectInput, TextInput } from './ui';
@@ -27,6 +28,7 @@ const T = defineDict({
     donePartial: 'Delimična isporuka evidentirana za {n}',
     partialNote: 'Delimična isporuka: {items}',
     noneSelected: 'Izaberite bar jednu stavku',
+    alreadySent: 'Već poslato: {items}',
   },
   sq: {
     title: 'Përgatit dërgesën',
@@ -42,6 +44,7 @@ const T = defineDict({
     donePartial: 'Dërgesa e pjesshme u regjistrua për {n}',
     partialNote: 'Dërgesë e pjesshme: {items}',
     noneSelected: 'Zgjidhni të paktën një artikull',
+    alreadySent: 'Tashmë të dërguara: {items}',
   },
   en: {
     title: 'Prepare shipment',
@@ -57,10 +60,11 @@ const T = defineDict({
     donePartial: 'Partial shipment recorded for {n}',
     partialNote: 'Partial shipment: {items}',
     noneSelected: 'Select at least one item',
+    alreadySent: 'Already sent: {items}',
   },
 });
 
-/** "Përgatit dërgesën" — ships the order (fulfillOrder) with carrier + tracking; fewer lines → partial shipment. */
+/** "Përgatit dërgesën" — records one parcel (fulfillOrder) with carrier + tracking; lines left over → partial shipment. */
 export function FulfilDialog({ order, open, onClose }: { order: Order; open: boolean; onClose: () => void }) {
   const t = useDict(T, 'admin');
   const to = useDict(od, 'admin');
@@ -74,20 +78,28 @@ export function FulfilDialog({ order, open, onClose }: { order: Order; open: boo
   const [carrier, setCarrier] = useState<CarrierKey>('own');
   const [tracking, setTracking] = useState('');
 
+  // only what has not been sent yet (an older partial shipment did not record its lines: offer them all)
+  const all = order.items.map((_, i) => i);
+  const unsent = unsentLines(order);
+  const offered = unsent.length ? unsent : all;
+  const sent = all.filter((i) => !offered.includes(i));
+
   useEffect(() => {
     if (!open) return;
-    setLines(new Set(order.items.map((_, i) => i)));
+    setLines(new Set(offered));
     setCarrier(order.delivery.method === 'pickup' ? 'pickup' : order.fulfillment?.carrier && (CARRIERS as readonly string[]).includes(order.fulfillment.carrier) ? (order.fulfillment.carrier as CarrierKey) : 'own');
     setTracking('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, order]);
 
-  const partial = lines.size < order.items.length;
+  const partial = lines.size < offered.length;
   const names = (idx: number[]) => idx.map((i) => localizeLine(order.items[i], products.find((p) => p.id === order.items[i].productId), order.lang, lang).name).join(', ');
 
   const submit = () => {
     if (!lines.size) return toast.error(t('noneSelected'));
-    fulfillOrder(order.id, { carrier, tracking: tracking.trim() || undefined, partial });
-    if (partial) addOrderNote(order.id, t('partialNote', { items: names([...lines].sort((a, b) => a - b)) }));
+    const parcel = [...lines].sort((a, b) => a - b);
+    fulfillOrder(order.id, { carrier, tracking: tracking.trim() || undefined, lines: parcel });
+    if (parcel.length < order.items.length) addOrderNote(order.id, t('partialNote', { items: names(parcel) }));
     toast.success(partial ? t('donePartial', { n: order.number }) : t('done', { n: order.number }));
     onClose();
   };
@@ -114,7 +126,8 @@ export function FulfilDialog({ order, open, onClose }: { order: Order; open: boo
         <div>
           <p className="mb-2 text-[12.5px] font-semibold text-ink-soft">{t('items')}</p>
           <ul className="divide-y divide-line/70 rounded-lg border border-line">
-            {order.items.map((l, i) => {
+            {offered.map((i) => {
+              const l = order.items[i];
               const loc = localizeLine(l, products.find((p) => p.id === l.productId), order.lang, lang);
               const on = lines.has(i);
               return (
@@ -141,6 +154,7 @@ export function FulfilDialog({ order, open, onClose }: { order: Order; open: boo
               );
             })}
           </ul>
+          {sent.length > 0 && <p className="mt-2 text-[12.5px] text-muted">{t('alreadySent', { items: names(sent) })}</p>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectInput label={t('carrier')} value={carrier} onChange={(e) => setCarrier(e.target.value as CarrierKey)}>

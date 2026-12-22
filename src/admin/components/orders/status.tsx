@@ -95,6 +95,7 @@ export function PayBadge({ state, className }: { state: PaymentState; className?
 const FUL: Record<FulfillmentState, [PillTone, Glyph]> = {
   unfulfilled: ['attention', 'ring'],
   partial: ['attention', 'half'],
+  ready: ['outline', 'half'],
   fulfilled: ['neutral', 'dot'],
   delivered: ['neutral', 'check'],
 };

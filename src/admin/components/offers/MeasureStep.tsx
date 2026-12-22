@@ -75,7 +75,7 @@ export function MeasureStep({
       ['revenue_eur', m.revenue],
       ['discount_total_eur', m.discountTotal],
     ];
-    download(`oferta-${offer.slug}.csv`, rows.map((x) => x.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
+    download(`oferta-${offer.slug}.csv`, '﻿' + rows.map((x) => x.map((v) => `"${(typeof v === 'number' ? String(v).replace('.', ',') : v).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv;charset=utf-8');
   };
 
   return (

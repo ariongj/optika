@@ -1,6 +1,6 @@
 // CSV export of the current filter / selection (PDF p.09 "Eksport sipas filtrit dhe lejes").
 // Headers follow the admin language and are understood by the importer, so an export can be re-imported.
-import type { Category, L10n, Lang } from '@/lib/types';
+import type { Category, L10n } from '@/lib/types';
 import { download } from '@/lib/utils';
 import { toCsv } from './csv';
 import type { PdKey } from './dict';
@@ -8,11 +8,12 @@ import { isTracked, pricingOf, variantCount, type ProductX } from './model';
 
 type T = (key: PdKey, vars?: Record<string, string | number>) => string;
 
-export function exportProducts(products: ProductX[], opts: { t: T; l: (v: L10n) => string; lang: Lang; categories: Category[]; withCost: boolean }) {
-  const { t, l, lang, categories, withCost } = opts;
-  // SQ / SR Excel expects ";" and decimal commas; EN gets the classic comma CSV.
-  const delimiter = lang === 'en' ? ',' : ';';
-  const dec = (v: number | null | undefined) => (v == null ? '' : lang === 'en' ? v.toFixed(2) : v.toFixed(2).replace('.', ','));
+// Excel here expects ";" and decimal commas: every CSV of the CMS uses them, whatever the admin language.
+const delimiter = ';';
+
+export function exportProducts(products: ProductX[], opts: { t: T; l: (v: L10n) => string; categories: Category[]; withCost: boolean }) {
+  const { t, l, categories, withCost } = opts;
+  const dec = (v: number | null | undefined) => (v == null ? '' : v.toFixed(2).replace('.', ','));
   const cat = new Map(categories.map((c) => [c.id, c]));
   const status = { active: t('st_active'), draft: t('st_draft'), archived: t('st_archived') };
 
@@ -37,8 +38,7 @@ export function exportProducts(products: ProductX[], opts: { t: T; l: (v: L10n) 
 }
 
 /** Empty template with the importer's column names (admin language). */
-export function downloadTemplate(t: T, lang: Lang) {
-  const delimiter = lang === 'en' ? ',' : ';';
+export function downloadTemplate(t: T) {
   const head = [t('fld_name_sq'), t('fld_name_en'), t('fld_name_me'), t('fld_sku'), t('fld_barcode'), t('fld_category'), t('fld_price'), t('fld_compareAt'), t('fld_cost'), t('fld_stock'), t('fld_vendor'), t('fld_tags'), t('fld_description'), t('fld_image')];
   download('optika-shabllon-produktet.csv', `﻿${toCsv([head], delimiter)}`, 'text/csv;charset=utf-8');
 }

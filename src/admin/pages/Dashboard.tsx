@@ -111,7 +111,7 @@ export default function Dashboard() {
         value={fmtMoney(cur.net)}
         {...compare(cur.net, prev.net, fmtMoney)}
         title={t('net_def')}
-        to={can('analytics') ? `/admin/analitika?period=${period}` : `/admin/narudzbe?period=${period}`}
+        to={can('analytics') ? `/admin/analitika?range=${period}` : `/admin/narudzbe?period=${period}`}
         linkLabel={open}
       />
     ),

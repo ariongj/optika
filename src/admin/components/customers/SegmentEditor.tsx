@@ -36,7 +36,7 @@ export const SEG = defineDict({
     tpl_dormant: 'Neaktivni 60+ dana',
     tpl_big: 'Potrošili 2.000 €+',
     tpl_new: 'Novi ovog meseca',
-    tpl_tag: 'Arhitekti i izvođači',
+    tpl_tag: 'Studenti i porodice',
     explanation: 'Objašnjenje',
     live: 'Poklapanja uživo',
     liveOf: 'od {n} kupaca · {pct}%',
@@ -86,7 +86,7 @@ export const SEG = defineDict({
     tpl_dormant: 'Joaktivë 60+ ditë',
     tpl_big: 'Shpenzuan 2.000 €+',
     tpl_new: 'Të rinj këtë muaj',
-    tpl_tag: 'Arkitektë dhe ndërtues',
+    tpl_tag: 'Studentë dhe familje',
     explanation: 'Shpjegimi',
     live: 'Përputhje live',
     liveOf: 'nga {n} klientë · {pct}%',
@@ -136,7 +136,7 @@ export const SEG = defineDict({
     tpl_dormant: 'Dormant 60+ days',
     tpl_big: 'Spent €2,000+',
     tpl_new: 'New this month',
-    tpl_tag: 'Architects & contractors',
+    tpl_tag: 'Students & families',
     explanation: 'Explanation',
     live: 'Live matches',
     liveOf: 'of {n} customers · {pct}%',
@@ -178,7 +178,7 @@ const TEMPLATES: { id: 'tpl_dormant' | 'tpl_big' | 'tpl_new' | 'tpl_tag'; match:
   { id: 'tpl_dormant', match: 'all', rules: [{ field: 'orders', op: 'gt', value: '0' }, { field: 'lastOrderDays', op: 'gt', value: '60' }] },
   { id: 'tpl_big', match: 'all', rules: [{ field: 'spent', op: 'gt', value: '2000' }] },
   { id: 'tpl_new', match: 'all', rules: [{ field: 'orders', op: 'eq', value: '1' }, { field: 'lastOrderDays', op: 'lt', value: '30' }] },
-  { id: 'tpl_tag', match: 'any', rules: [{ field: 'tag', op: 'eq', value: 'arhitekta' }, { field: 'tag', op: 'eq', value: 'izvođač' }] },
+  { id: 'tpl_tag', match: 'any', rules: [{ field: 'tag', op: 'eq', value: 'student' }, { field: 'tag', op: 'eq', value: 'familje' }] },
 ];
 
 /** Discounts (and their offers) that target a segment. */

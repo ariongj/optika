@@ -1,6 +1,6 @@
 // Analitika — CMS proposal p.38: commercial, operational and campaign reports; date range + comparison + channel +
 // CSV export; every metric documented ("si llogaritet"). Location: Analitika; campaigns also have their own report.
-import { useMemo, type ComponentType } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { CalendarRange, ChevronDown, Download, GitCompareArrows, Info, Store } from 'lucide-react';
@@ -206,11 +206,23 @@ function FilterSelect<T extends string>({ icon: Icon, label, value, options, onC
   );
 }
 
+/** What is being typed stays in the field; the report follows with every complete date (a year typed as "2" or "20" is not one). */
 function DateField({ label, value, max, onChange }: { label: string; value: string; max: string; onChange: (v: string) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
   return (
     <label className="flex h-9 min-w-0 items-center gap-2 rounded-lg border border-line bg-white pl-3 pr-2 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.03)] focus-within:border-ink/40 focus-within:ring-4 focus-within:ring-ink/5">
       <span className="shrink-0 font-semibold text-muted">{label}</span>
-      <input type="date" value={value} max={max} onChange={(e) => e.target.value && onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent font-semibold text-ink outline-none" />
+      <input
+        type="date"
+        value={typed ?? value}
+        max={max}
+        onChange={(e) => {
+          setTyped(e.target.value);
+          if (e.target.value >= '2000') onChange(e.target.value);
+        }}
+        onBlur={() => setTyped(null)}
+        className="min-w-0 flex-1 bg-transparent font-semibold text-ink outline-none"
+      />
     </label>
   );
 }

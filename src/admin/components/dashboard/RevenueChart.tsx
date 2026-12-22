@@ -91,12 +91,20 @@ function Bars({ buckets, step, periodLabel, total }: { buckets: Bucket[]; step: 
 
   const n = buckets.length;
   const max = Math.max(...buckets.map((b) => b.net), 0);
-  const ticks = useMemo(() => niceTicks(max, 4), [max]);
+  // days with more refunds than sales go below the zero line
+  const low = Math.min(...buckets.map((b) => b.net), 0);
+  const ticks = useMemo(() => {
+    const up = niceTicks(max, 4);
+    const step = up[1] - up[0];
+    const down: number[] = [];
+    for (let v = -step; v >= low; v -= step) down.unshift(v);
+    return [...down, ...up];
+  }, [max, low]);
   const top = ticks[ticks.length - 1] || 1;
   const plotW = Math.max(width - GUTTER, 10);
   const slot = plotW / n;
   const barW = Math.max(3, Math.min(24, slot * 0.62));
-  const y = (v: number) => TOP + PLOT_H - (v / top) * PLOT_H;
+  const y = (v: number) => TOP + ((top - v) / (top - low)) * PLOT_H;
   const cx = (i: number) => GUTTER + slot * i + slot / 2;
   const peak = buckets.reduce((m, b, i) => (b.net > buckets[m].net ? i : m), 0);
   const nowIdx = buckets.findIndex((b) => b.current);
@@ -159,13 +167,14 @@ function Bars({ buckets, step, periodLabel, total }: { buckets: Bucket[]; step: 
 
           {/* bars + hit areas */}
           {buckets.map((b, i) => {
-            const h = (b.net / top) * PLOT_H;
+            const h = Math.abs(y(0) - y(b.net));
             const x = cx(i) - barW / 2;
             const on = active === i;
             return (
               <g key={i}>
                 {on && <rect x={GUTTER + slot * i} y={TOP} width={slot} height={PLOT_H} rx={4} fill="rgb(0 0 0 / 0.04)" />}
-                {h > 0 && <path d={barPath(x, y(b.net), barW, h)} fill={on ? '#000000' : active !== null ? '#5f5f5f' : '#1a1a1a'} className="transition-[fill] duration-150" />}
+                {b.net > 0 && <path d={barPath(x, y(b.net), barW, h)} fill={on ? '#000000' : active !== null ? '#5f5f5f' : '#1a1a1a'} className="transition-[fill] duration-150" />}
+                {b.net < 0 && <rect x={x} y={y(0)} width={barW} height={h} fill={on ? '#000000' : '#a3a3a3'} className="transition-[fill] duration-150" />}
                 {!b.future && (
                   <rect x={GUTTER + slot * i} y={0} width={slot} height={TOP + PLOT_H + AXIS} fill="transparent" onMouseEnter={() => setActive(i)} onMouseMove={() => active !== i && setActive(i)} />
                 )}
@@ -203,7 +212,7 @@ function Bars({ buckets, step, periodLabel, total }: { buckets: Bucket[]; step: 
         </svg>
       )}
 
-      {max === 0 && (
+      {max === 0 && low === 0 && (
         <div className="pointer-events-none absolute inset-x-0 top-[34%] text-center" style={{ paddingLeft: GUTTER }}>
           <div className="text-sm font-semibold text-ink">{t('no_sales')}</div>
           <div className="mx-auto mt-1 max-w-xs text-[13px] text-muted">{t('no_sales_text')}</div>
@@ -214,7 +223,7 @@ function Bars({ buckets, step, periodLabel, total }: { buckets: Bucket[]; step: 
       {a && active !== null && (
         <div
           className="pointer-events-none absolute z-10 min-w-[150px] -translate-x-1/2 -translate-y-full rounded-lg border border-black/10 bg-white px-3 py-2.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
-          style={{ left: tipLeft, top: Math.max(y(a.net) - 10, 64) }}
+          style={{ left: tipLeft, top: Math.max(y(Math.max(a.net, 0)) - 10, 64) }}
         >
           <div className="text-[15px] font-bold tabular-nums text-ink">{money(a.net, lang)}</div>
           <div className="mt-0.5 text-[12px] text-muted">{t(`ord_${pluralKey(lang, a.orders)}`, { n: a.orders })}</div>

@@ -90,7 +90,7 @@ export function RecentOrders({ orders, unseen, className }: { orders: Order[]; u
                     <PaymentBadge state={paymentOf(o)} />
                   </Td>
                   <Td>
-                    <FulfillmentBadge state={fulfillmentOf(o)} />
+                    <FulfillmentBadge state={o.status === 'cancelled' ? 'cancelled' : fulfillmentOf(o)} />
                   </Td>
                   <Td className="text-right font-semibold tabular-nums">{money(o.total, lang)}</Td>
                 </Tr>
@@ -119,7 +119,7 @@ export function RecentOrders({ orders, unseen, className }: { orders: Order[]; u
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     <PaymentBadge state={paymentOf(o)} />
-                    <FulfillmentBadge state={fulfillmentOf(o)} />
+                    <FulfillmentBadge state={o.status === 'cancelled' ? 'cancelled' : fulfillmentOf(o)} />
                   </span>
                 </Link>
               </li>

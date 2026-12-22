@@ -12,6 +12,8 @@ import { InquiryCard } from '@/admin/components/crm/InquiryCard';
 import { InquiryDrawer } from '@/admin/components/crm/InquiryDrawer';
 import { matches, useNow } from '@/admin/components/crm/shared';
 import { cx } from '@/admin/components/contacts/i18n';
+import { PERIODS, isPeriod, periodRanges, type Period } from '@/admin/components/dashboard/data';
+import { D } from '@/admin/components/dashboard/i18n';
 import { AssigneeLabel, DueLabel, FilterSelect, KindLabel, StatusLabel, TickBox, useNoPermText } from '@/admin/components/contacts/atoms';
 import { ManualInquiryModal } from '@/admin/components/contacts/ManualInquiryModal';
 import {
@@ -34,6 +36,7 @@ const T = defineDict({
     assignee: 'Odgovorni',
     source: 'Izvor',
     kind: 'Vrsta',
+    period: 'Period',
     everyone: 'Svi',
     allF: 'Sve',
     col_request: 'Upit',
@@ -72,6 +75,7 @@ const T = defineDict({
     assignee: 'Përgjegjësi',
     source: 'Burimi',
     kind: 'Lloji',
+    period: 'Periudha',
     everyone: 'Të gjithë',
     allF: 'Të gjitha',
     col_request: 'Kërkesa',
@@ -110,6 +114,7 @@ const T = defineDict({
     assignee: 'Assignee',
     source: 'Source',
     kind: 'Type',
+    period: 'Period',
     everyone: 'Everyone',
     allF: 'All',
     col_request: 'Request',
@@ -148,6 +153,7 @@ type Row = { q: InquiryX; kind: ContactKind; due: Due | null; dup?: string; staf
 export default function Inquiries() {
   const t = useDict(T, 'admin');
   const tx = useDict(cx, 'admin');
+  const td = useDict(D, 'admin');
   const ta = useDict(adm, 'admin');
   const l = useL('admin');
   const lang = useLang('admin');
@@ -169,7 +175,9 @@ export default function Inquiries() {
   const [who, setWho] = useState<AssigneeF>('all');
   const [source, setSource] = useState<'all' | SourceId>('all');
   const [kind, setKind] = useState<'all' | ContactKind>('all');
-  const [agenda, setAgenda] = useState<AgendaFilter | null>(null);
+  // ?assignee=none and ?period=… come from the overview cards
+  const [agenda, setAgenda] = useState<AgendaFilter | null>(() => (params.get('assignee') === 'none' ? 'unassigned' : null));
+  const [period, setPeriod] = useState<Period | 'all'>(() => (isPeriod(params.get('period')) ? (params.get('period') as Period) : 'all'));
   const [sort, setSort] = useState<'date' | 'due'>('date');
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [manual, setManual] = useState(false);
@@ -198,9 +206,11 @@ export default function Inquiries() {
   );
 
   // everything except the status tab — the tab counts follow the other filters
+  const from = period === 'all' ? '' : periodRanges(period, new Date(now)).current.start.toISOString();
   const base = useMemo(
     () =>
       rows.filter(({ q: x, kind: k, due, product }) => {
+        if (x.createdAt < from) return false;
         if (who === 'none' ? !!x.assignee : who === 'me' ? x.assignee !== me?.id : who !== 'all' && x.assignee !== who) return false;
         if (source !== 'all' && sourceOf(x) !== source) return false;
         if (kind !== 'all' && k !== kind) return false;
@@ -209,7 +219,7 @@ export default function Inquiries() {
         if (agenda === 'overdue' && (!due || new Date(due.at).getTime() >= now)) return false;
         return matches(q, [x.name, x.company, x.phone, x.email, x.city, x.service, x.message, ...(x.tags ?? []), product && l(product.name)]);
       }),
-    [rows, who, me?.id, source, kind, agenda, now, q, l],
+    [rows, who, me?.id, source, kind, agenda, from, now, q, l],
   );
   const counts = useMemo(() => {
     const c = { all: base.length, new: 0, open: 0, closed: 0 };
@@ -222,12 +232,13 @@ export default function Inquiries() {
     return out;
   }, [base, tab, sort]);
 
-  const filtersActive = q.trim() !== '' || who !== 'all' || source !== 'all' || kind !== 'all' || agenda !== null;
+  const filtersActive = q.trim() !== '' || who !== 'all' || source !== 'all' || kind !== 'all' || period !== 'all' || agenda !== null;
   const clearFilters = () => {
     setQ('');
     setWho('all');
     setSource('all');
     setKind('all');
+    setPeriod('all');
     setAgenda(null);
   };
 
@@ -362,9 +373,9 @@ export default function Inquiries() {
         </div>
 
         {/* Toolbar */}
-        <div className="grid gap-2 border-b border-line/70 p-3 sm:grid-cols-3 sm:p-4 xl:flex xl:items-center">
-          <SearchInput value={q} onChange={setQ} placeholder={t('searchPh')} className="sm:col-span-3 xl:flex-1 [&_input]:h-9" />
-          <FilterSelect label={t('assignee')} value={who} onChange={(e) => setWho(e.target.value)} active={who !== 'all'} className="xl:w-auto">
+        <div className="grid gap-2 border-b border-line/70 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4 2xl:flex 2xl:items-center">
+          <SearchInput value={q} onChange={setQ} placeholder={t('searchPh')} className="sm:col-span-2 lg:col-span-4 2xl:flex-1 [&_input]:h-9" />
+          <FilterSelect label={t('assignee')} value={who} onChange={(e) => setWho(e.target.value)} active={who !== 'all'} className="2xl:w-auto">
             <option value="all">{t('everyone')}</option>
             <option value="none">{tx('unassigned')}</option>
             {me && <option value="me">{tx('me')}</option>}
@@ -387,6 +398,14 @@ export default function Inquiries() {
             {KINDS.map((k) => (
               <option key={k} value={k}>
                 {tx(`kind_${k}`)}
+              </option>
+            ))}
+          </FilterSelect>
+          <FilterSelect label={t('period')} value={period} onChange={(e) => setPeriod(e.target.value as Period | 'all')} active={period !== 'all'}>
+            <option value="all">{t('allF')}</option>
+            {PERIODS.map((p) => (
+              <option key={p} value={p}>
+                {td(`p_${p}`)}
               </option>
             ))}
           </FilterSelect>

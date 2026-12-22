@@ -16,7 +16,7 @@ export interface DraftTotals extends Totals {
 
 export function draftTotals(d: DraftOrder, ctx: { products: Product[]; settings: Settings; discounts: Discount[]; collections: Collection[] }): DraftTotals {
   const totals = priceCart(d.items, ctx.products, ctx.settings, {
-    lang: d.lang ?? 'me',
+    lang: d.lang ?? 'sq',
     codes: d.discountCodes,
     discounts: ctx.discounts,
     collections: ctx.collections,
@@ -102,13 +102,17 @@ export function knownCustomers(orders: Order[]): KnownCustomer[] {
   return [...map.values()];
 }
 
-/** What is missing before a draft can be converted / invoiced. */
-export function draftProblems(d: DraftOrder, opts: { needEmail?: boolean } = {}) {
-  const p: ('lines' | 'name' | 'contact' | 'email' | 'city' | 'address')[] = [];
-  if (!d.items.length && !validCustomLines(d).length) p.push('lines');
+/** A custom line with a price but no name: it is neither in the total nor in the order until it gets one. */
+export const isUnnamedLine = (c: DraftOrder['customLines'][number]) => !c.title.trim() && c.price > 0;
+
+/** What is missing before a draft can be converted / marked as sent. */
+export function draftProblems(d: DraftOrder) {
+  const p: ('lines' | 'customName' | 'name' | 'contact' | 'city' | 'address')[] = [];
+  if (d.customLines.some(isUnnamedLine)) p.push('customName');
+  else if (!d.items.length && !validCustomLines(d).length) p.push('lines');
   if (!d.customer.firstName?.trim()) p.push('name');
   if (!d.customer.phone?.trim() && !d.customer.email?.trim()) p.push('contact');
-  if (opts.needEmail && !d.customer.email?.trim()) p.push('email');
+
   if (d.delivery === 'delivery') {
     if (!d.customer.city?.trim()) p.push('city');
     if (!d.customer.address?.trim()) p.push('address');

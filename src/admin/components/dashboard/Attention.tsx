@@ -57,7 +57,7 @@ function useAttentionItems(now: Date): Item[] {
     }
     // 2 · bookings awaiting confirmation
     if (can('appointments')) {
-      const list = pendingBookings(bookings);
+      const list = pendingBookings(bookings, now);
       if (list.length) {
         const b = list[0];
         out.push({
@@ -108,12 +108,12 @@ function useAttentionItems(now: Date): Item[] {
       const pay = pendingPayments(orders);
       if (pay.length) {
         const sum = pay.reduce((s, o) => s + o.total, 0);
-        out.push({ id: 'payments', icon: CreditCard, text: plural('payments', pay.length), detail: t('d_payments', { amount: money(sum, lang, { decimals: false }) }), to: '/admin/narudzbe?payment=pending' });
+        out.push({ id: 'payments', icon: CreditCard, text: plural('payments', pay.length), detail: t('d_payments', { amount: money(sum, lang, { decimals: false }) }), to: '/admin/narudzbe?tab=unpaid' });
       }
       const open = unfulfilledOrders(orders);
       if (open.length) {
         const o = open[0];
-        out.push({ id: 'unfulfilled', icon: Truck, text: plural('unful', open.length), detail: t('d_unful', { n: o.number, ago: timeAgo(o.createdAt, lang) }), to: '/admin/narudzbe?fulfillment=unfulfilled' });
+        out.push({ id: 'unfulfilled', icon: Truck, text: plural('unful', open.length), detail: t('d_unful', { n: o.number, ago: timeAgo(o.createdAt, lang) }), to: '/admin/narudzbe?tab=unfulfilled' });
       }
     }
     // 7 · returns waiting
@@ -121,7 +121,7 @@ function useAttentionItems(now: Date): Item[] {
       const list = openReturns(returns);
       if (list.length) {
         const r = list[0];
-        out.push({ id: 'returns', icon: Undo2, text: plural('returns', list.length), detail: t('d_returns', { n: r.number, amount: money(r.refundAmount, lang) }), to: '/admin/povrati?status=requested' });
+        out.push({ id: 'returns', icon: Undo2, text: plural('returns', list.length), detail: t('d_returns', { n: r.number, amount: money(r.refundAmount, lang) }), to: '/admin/povrati?status=open' });
       }
     }
     return out;

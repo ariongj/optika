@@ -9,9 +9,10 @@
 //   + Shipping  (fees paid, after shipping discounts)
 //   = Total sales            VAT = Total × rate / (100 + rate)
 //
-//   Order value (= Dashboard revenue) = Gross − Discounts + Shipping = Σ order.total      AOV = Order value / orders
-import type { Booking, Discount, DiscountKind, Inquiry, Offer, OfferState, Order, Product, PurchaseOrder, ReturnRequest, Unit } from '@/lib/types';
-import { orderLineInstallation, orderLineNet, orderLineUnits, refundedOf, fulfillmentOf, paymentOf } from '@/lib/orders';
+//   Order value = Gross − Discounts + Shipping = Σ order.total      AOV = Order value / orders
+import type { Booking, Discount, DiscountKind, Inquiry, Offer, OfferState, Order, OrderStatus, Product, PurchaseOrder, ReturnRequest, Unit } from '@/lib/types';
+import { isOpenReturn, orderLineInstallation, orderLineNet, orderLineUnits, refundedOf, fulfillmentOf, paymentOf } from '@/lib/orders';
+import { isArchived } from '@/admin/components/orders/helpers';
 import { customerKeyOf } from '@/lib/crm';
 import { discountState } from '@/lib/discounts';
 import { offerState } from '@/lib/offers';
@@ -170,7 +171,7 @@ export interface Sales {
   shippingDiscounts: number;
   total: number;
   vat: number;
-  /** Σ order.total — what the Overview calls revenue */
+  /** Σ order.total */
   orderValue: number;
   aov: number;
   customers: number;
@@ -532,7 +533,7 @@ export interface Ops {
   incoming: { po: PurchaseOrder; units: number }[];
   incomingUnits: number;
   unfulfilled: Order[];
-  unfulfilledBy: { new: number; confirmed: number; processing: number };
+  unfulfilledBy: Partial<Record<OrderStatus, number>>;
   pendingPayments: Order[];
   pendingAmount: number;
   unassigned: Inquiry[];
@@ -559,10 +560,11 @@ export function operations(
     .sort((a, b) => (a.po.expectedAt ?? '').localeCompare(b.po.expectedAt ?? ''));
 
   const newest = (a: { createdAt: string }, b: { createdAt: string }) => b.createdAt.localeCompare(a.createdAt);
-  const live = orders.filter(counts);
-  const unfulfilled = live.filter((o) => fulfillmentOf(o) === 'unfulfilled' && (o.status === 'new' || o.status === 'confirmed' || o.status === 'processing')).sort(newest);
-  const unfulfilledBy = { new: 0, confirmed: 0, processing: 0 };
-  for (const o of unfulfilled) if (o.status in unfulfilledBy) unfulfilledBy[o.status as keyof typeof unfulfilledBy]++;
+  // the same orders as the "unfulfilled" and "unpaid" tabs of the orders list
+  const live = orders.filter((o) => counts(o) && !isArchived(o));
+  const unfulfilled = live.filter((o) => ['unfulfilled', 'partial'].includes(fulfillmentOf(o))).sort(newest);
+  const unfulfilledBy: Ops['unfulfilledBy'] = {};
+  for (const o of unfulfilled) unfulfilledBy[o.status] = (unfulfilledBy[o.status] ?? 0) + 1;
   const pendingPayments = live.filter((o) => ['pending', 'authorized', 'failed'].includes(paymentOf(o))).sort(newest);
 
   const horizon = now.getTime() + EXPIRY_DAYS * DAY;
@@ -584,9 +586,9 @@ export function operations(
     pendingPayments,
     pendingAmount: r2(pendingPayments.reduce((s, o) => s + o.total - refundedOf(o), 0)),
     unassigned: inquiries.filter((q) => q.status !== 'done' && !q.assignee).sort(newest),
-    pendingBookings: bookings.filter((b) => b.status === 'pending').sort((a, b) => a.start.localeCompare(b.start)),
+    pendingBookings: bookings.filter((b) => b.status === 'pending' && new Date(b.start).getTime() + b.durationMin * 60000 > now.getTime()).sort((a, b) => a.start.localeCompare(b.start)),
     expiring: [...expOffers, ...expDiscounts].sort((a, b) => a.endsAt.localeCompare(b.endsAt)),
-    openReturns: returns.filter((x) => x.status === 'requested' || x.status === 'approved').sort(newest),
+    openReturns: returns.filter(isOpenReturn).sort(newest),
     movements7: movements.filter((m) => new Date(m.at).getTime() >= weekAgo).length,
   };
 }
