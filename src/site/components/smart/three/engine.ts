@@ -1,5 +1,6 @@
 // Live engine: owns the canvas, render loop (on demand), visibility / tab pausing, pointer + touch rotation with
 // inertia, eased explode / highlight transitions and throttled part projection. Loaded lazily by SmartGlasses3D.
+import { keepSpare, takeSpare } from './spare';
 import { createStage, DEFAULT_FRAMING, type Stage, type StagePose } from './stage';
 import { SMART_PARTS, type SmartBackground, type SmartColorway, type SmartFraming, type SmartPart, type SmartPartPoints, type SmartShape, type SmartVariant } from './types';
 
@@ -36,54 +37,14 @@ export interface SmartEngine {
 const damp = (cur: number, target: number, speed: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-speed * dt));
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
-/* ------------------------------------------------------------------ */
-/* One spare renderer                                                  */
-/* ------------------------------------------------------------------ */
-// The page shows the 3D in several places one after another (hero → scroll story → comparison). A new renderer costs
-// a WebGL context, the studio environment and every shader — a few hundred ms on a phone, felt as a jolt mid-scroll —
-// so a stage leaving the screen keeps its canvas and renderer here for the next one instead of destroying them. At most
-// one, freed after a minute unused.
-interface Spare {
-  canvas: HTMLCanvasElement;
-  stage: Stage;
-  key: string;
-  timer: number;
-}
-let spare: Spare | null = null;
-const SPARE_MS = 60_000;
-
-function takeSpare(key: string): Spare | null {
-  const s = spare;
-  if (!s || s.key !== key) return null;
-  spare = null;
-  window.clearTimeout(s.timer);
-  if (s.stage.renderer.getContext().isContextLost()) {
-    s.stage.dispose();
-    return null;
-  }
-  return s;
-}
-
-function keepSpare(canvas: HTMLCanvasElement, stage: Stage, key: string) {
-  if (spare) spare.stage.dispose();
-  canvas.remove();
-  const s: Spare = { canvas, stage, key, timer: 0 };
-  s.timer = window.setTimeout(() => {
-    if (spare !== s) return;
-    spare = null;
-    s.stage.dispose();
-  }, SPARE_MS);
-  spare = s;
-}
-
 export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: EngineCallbacks): SmartEngine {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const small = Math.min(window.screen.width, window.screen.height) < 820;
   const dprCap = coarse && small ? 1.5 : 2;
   // phones: lighter geometry (rings / sides / triangles × 0.65) — the model builds much faster, no visible difference
   const stageOpts = { antialias: true, shadowRes: coarse ? 256 : 512, detail: coarse && small ? 0.65 : 1 };
-  const spareKey = JSON.stringify(stageOpts);
-  const reused = takeSpare(spareKey);
+  const spareKey = `smart ${JSON.stringify(stageOpts)}`;
+  const reused = takeSpare<Stage>(spareKey);
 
   const canvas = reused?.canvas ?? document.createElement('canvas');
   if (!reused) {
