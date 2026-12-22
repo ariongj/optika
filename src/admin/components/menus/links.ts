@@ -6,7 +6,7 @@ import { offerState } from '@/lib/offers';
 import { isOnSale } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
 import { bySlug } from '@/lib/utils';
-import { saleMap } from '@/lib/onSale';
+import { anyOnSale, runningSaleRules, type SaleMap } from '@/lib/onSale';
 import { contentState, type PageX } from '@/admin/components/editorial/meta';
 
 export interface LinkSources {
@@ -48,14 +48,23 @@ export const isSaleHref = (to: string) => /^\/produktet\/?\?akcija=1$/.test(to.t
 /** Any product listing narrowed to marked-down products ("/produktet?akcija=1&…", "/produktet/<category>?akcija=1"). */
 const SALE_FILTER = /^\/produktet(?:\/[^?#]*)?\?(?:[^#]*&)?akcija=1(?:[&#]|$)/;
 
+/** Something is on sale: a product's own sale price or a running automatic discount. */
+const saleRuns = (src: LinkSources, now: number) => anyOnSale(src.products.filter(inShop), src.discounts ?? [], src.collections, now);
+
 /**
- * Where an "Ofertat" link leads right now: the marked-down products, else the live campaign page (offers discount at
- * the till, so their products carry no sale price); null while nothing is on offer — the link is then not shown.
+ * Where an "Ofertat" link leads right now: the products on sale. When all of the sale is one automatic discount with a live
+ * campaign page of its own, that page (it explains the offer); with several the page would show only one of them. With
+ * nothing on sale the live campaign (a code, "buy X get Y"); null while nothing is on offer — the link is then not shown.
  */
-export function saleHref(src: Pick<LinkSources, 'products' | 'offers'>, now = Date.now()): string | null {
-  if (src.products.some((p) => inShop(p) && isOnSale(p))) return SALE_PATH;
-  const live = src.offers.find((o) => offerState(o, now) === 'active');
-  return live ? `/oferta/${live.slug}` : null;
+export function saleHref(src: LinkSources, now = Date.now()): string | null {
+  const live = src.offers.filter((o) => offerState(o, now) === 'active');
+  let page: Offer | undefined = live[0];
+  if (saleRuns(src, now)) {
+    const rules = runningSaleRules(src.discounts ?? [], now);
+    page = rules.length === 1 && !src.products.some((p) => inShop(p) && isOnSale(p)) ? live.find((o) => o.discountId === rules[0].id) : undefined;
+    if (!page) return SALE_PATH;
+  }
+  return page ? `/oferta/${page.slug}` : null;
 }
 
 /** Validate a free URL target: in-app path ("/kontakt", "/produktet?akcija=1", "#rezervo") or http(s)/mailto/tel. */
@@ -109,7 +118,7 @@ export function resolveLink(item: Pick<MenuItem, 'type' | 'target'>, src: LinkSo
         return to ? { to, external: false, live: true } : { to: key, external: false, live: false, issue: 'empty' };
       }
       // a filtered sale listing keeps its filters; with nothing on sale it would be an empty page
-      if (SALE_FILTER.test(key.trim()) && !saleMap(src.products.filter(inShop), src.discounts ?? [], src.collections, now).size) return { to: key, external: false, live: false, issue: 'empty' };
+      if (SALE_FILTER.test(key.trim()) && !saleRuns(src, now)) return { to: key, external: false, live: false, issue: 'empty' };
       return { to: key, external: EXTERNAL.test(key), live: true };
     }
   }
@@ -156,6 +165,24 @@ export const isVisual = (n: NavNode) => !!n.entity?.image && (n.type === 'catego
 
 /** Sale / campaign links get the accent treatment. */
 export const isPromo = (n: Pick<NavNode, 'type' | 'to'>) => n.type === 'offer' || /[?&]akcija=1/.test(n.to) || n.to.startsWith('/oferta/');
+
+/**
+ * The figure in large on the tile of a sale / campaign link: the badge of the offer it opens, or the saving on the listing
+ * it opens. Null when there is none, also when the listing has more filters (its highest saving is not known here).
+ */
+export function promoFigure(to: string, src: Pick<LinkSources, 'offers' | 'products' | 'categories'>, onSale: SaleMap): L10n | null {
+  const offer = /^\/oferta\/([^/?#]+)/.exec(to)?.[1];
+  if (offer) return src.offers.find((o) => o.slug === offer)?.badge ?? null;
+  if (!SALE_FILTER.test(to)) return null;
+  const { pathname, searchParams } = new URL(to, 'http://x');
+  if ([...searchParams.keys()].some((k) => k !== 'akcija' && k !== 'sort')) return null;
+  const slug = pathname.split('/')[2];
+  const cat = bySlug(src.categories, slug);
+  const pcts = src.products.filter((p) => !slug || p.categoryId === cat?.id).flatMap((p) => onSale.get(p.id)?.pct ?? []);
+  if (!pcts.length) return null;
+  const max = `−${Math.max(...pcts)}%`;
+  return Math.min(...pcts) === Math.max(...pcts) ? { me: max, sq: max, en: max } : { me: `Do ${max}`, sq: `Deri ${max}`, en: `Up to ${max}` };
+}
 
 /* ------------------------------------------------------------------ */
 /* Where an entity is linked from (pages list, page editor…)           */

@@ -18,7 +18,7 @@ import { useUi } from '@/store/ui';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { useActiveProducts, useCategories, usePlacements, useSettings } from '@/store/hooks';
 import { inWideHeader, isPromo, type NavNode } from '@/admin/components/menus/links';
-import { useNavMenu, useSaleHref } from '@/admin/components/menus/useNav';
+import { useNavMenu, usePromoFigure, useSaleHref } from '@/admin/components/menus/useNav';
 import type { L10n } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { SiteLogo } from './SiteLogo';
@@ -301,7 +301,9 @@ const SPAN: Record<number, string> = { 2: 'col-span-2', 3: 'col-span-3', 6: 'col
 
 function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void; dark: boolean }) {
   const t = useDict(site);
+  const l = useL();
   const promo = item.children.find((c) => isPromo(c));
+  const figure = l(usePromoFigure(promo?.to));
   const tiles = item.children.filter((c) => c !== promo);
   // every link has a picture (Products: categories, frame finder, lens guide) → a photo grid
   const photos = tiles.length > 0 && tiles.every((c) => !!c.image);
@@ -366,7 +368,7 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
             <div className="relative flex h-full min-h-[180px] flex-col justify-end p-5 text-white">
               <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{promo.label}</span>
-              <span className="mt-1 font-display text-2xl font-bold leading-tight">{promo.type === 'offer' ? promo.sub ?? '' : '−20%'}</span>
+              {figure && <span className="mt-1 font-display text-2xl font-bold leading-tight">{figure}</span>}
               <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                 {t('seeAll')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>

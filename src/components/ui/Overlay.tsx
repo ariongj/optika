@@ -59,7 +59,7 @@ function onWindowKey(e: KeyboardEvent) {
   if (e.defaultPrevented || (e.key !== 'Escape' && e.key !== 'Tab') || document.querySelector('body > [role="menu"]')) return;
   const { panel, close } = layers[layers.length - 1];
   const at = document.activeElement;
-  // a dialog of another kind that lies over the window (search, command palette) looks after itself
+  // a dialog of another kind that lies over the window (command palette) looks after itself
   const dialog = at?.closest('[role="dialog"]');
   if (dialog && !layers.some((x) => x.panel === dialog)) return;
   if (e.key === 'Escape') return close();
@@ -74,7 +74,7 @@ function onWindowKey(e: KeyboardEvent) {
  * (see Guard), Escape closes the window on top, and on closing the focus returns to where it was. Only opening and closing
  * move the focus: a window that renders again while someone types leaves the caret alone.
  */
-function useWindowKeys(open: boolean, onClose: () => void) {
+export function useWindowKeys(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const now = useRef({ open, onClose });
   useLayoutEffect(() => {
@@ -102,7 +102,7 @@ function useWindowKeys(open: boolean, onClose: () => void) {
 }
 
 /** Stands before and after a window: Tab that reaches it goes round to the other end instead of into the page behind. */
-function Guard({ panel, after = false }: { panel: RefObject<HTMLDivElement | null>; after?: boolean }) {
+export function Guard({ panel, after = false }: { panel: RefObject<HTMLDivElement | null>; after?: boolean }) {
   return (
     <span
       tabIndex={0}
