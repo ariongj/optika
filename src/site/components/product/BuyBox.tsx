@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react';
+import { useState } from 'react';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
 import { AnimatePresence, motion } from '@/lib/motion';
@@ -29,7 +29,6 @@ export function BuyBox({
   onAdd,
   onQuote,
   onBook,
-  ctaRef,
 }: {
   cfg: Configurator;
   category?: Category;
@@ -37,7 +36,6 @@ export function BuyBox({
   onQuote: () => void;
   /** Opens the eye-exam booking modal */
   onBook: () => void;
-  ctaRef?: Ref<HTMLDivElement>;
 }) {
   const t = useDict(PD);
   const l = useL();
@@ -86,16 +84,16 @@ export function BuyBox({
       <div className="my-7 h-px bg-line" />
 
       {priceOnRequest(p) ? (
-        <SmartPanel cfg={cfg} onRequest={onQuote} ctaRef={ctaRef} />
+        <SmartPanel cfg={cfg} onRequest={onQuote} />
       ) : p.quoteOnly ? (
-        <QuotePanel cfg={cfg} onQuote={onQuote} ctaRef={ctaRef} />
+        <QuotePanel cfg={cfg} onQuote={onQuote} />
       ) : (
         <div className="space-y-6">
           <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} />
           <RxNote cfg={cfg} onBook={onBook} />
           <QuantityPicker cfg={cfg} />
           {cfg.canInstall && <CareCard cfg={cfg} />}
-          <Summary cfg={cfg} onAdd={onAdd} ctaRef={ctaRef} />
+          <Summary cfg={cfg} onAdd={onAdd} />
         </div>
       )}
 
@@ -308,7 +306,7 @@ function CareCard({ cfg }: { cfg: Configurator }) {
 }
 
 /* ------------------------------------------------------------------ */
-function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void; ctaRef?: Ref<HTMLDivElement> }) {
+function Summary({ cfg, onAdd }: { cfg: Configurator; onAdd: () => void }) {
   const t = useDict(PD);
   const lang = useLang();
   const p = cfg.product;
@@ -344,7 +342,7 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
         </div>
         <div className="shrink-0 text-right text-[30px] font-bold leading-none tracking-tight tabular-nums sm:text-[34px]">{eur(total, lang, cfg.total)}</div>
       </div>
-      <div ref={ctaRef} className="mt-5 flex gap-2.5">
+      <div className="mt-5 flex gap-2.5">
         <button
           type="button"
           onClick={add}
@@ -409,7 +407,7 @@ export function WishButton({ productId, tone = 'dark', className }: { productId:
 }
 
 /* ------------------------------------------------------------------ */
-function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () => void; ctaRef?: Ref<HTMLDivElement> }) {
+function QuotePanel({ cfg, onQuote }: { cfg: Configurator; onQuote: () => void }) {
   const t = useDict(PD);
   const lang = useLang();
   const settings = useSettings();
@@ -429,7 +427,7 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
             </li>
           ))}
         </ol>
-        <div ref={ctaRef} className="mt-6 flex gap-2.5">
+        <div className="mt-6 flex gap-2.5">
           <button
             type="button"
             onClick={onQuote}
@@ -449,7 +447,7 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
 
 /* ------------------------------------------------------------------ */
 /** Smart glasses (no online price): options as a preference, then "request availability" + "book a try-on". */
-function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: () => void; ctaRef?: Ref<HTMLDivElement> }) {
+function SmartPanel({ cfg, onRequest }: { cfg: Configurator; onRequest: () => void }) {
   const t = useDict(PD);
   const p = cfg.product;
   const steps = [t('sg_step1'), t('sg_step2'), t('sg_step3')];
@@ -467,7 +465,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
             </li>
           ))}
         </ol>
-        <div ref={ctaRef} className="mt-6 flex gap-2.5">
+        <div className="mt-6 flex gap-2.5">
           <button
             type="button"
             onClick={onRequest}

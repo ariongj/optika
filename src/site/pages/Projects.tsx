@@ -231,7 +231,7 @@ export default function Projects() {
         <>
           <h2 className="sr-only">{t('showing', { n: list.length, total: all.length })}</h2>
           {/* Filter bar */}
-          <div className="sticky top-[76px] z-30 border-b border-line bg-paper/90 backdrop-blur-xl">
+          <div className="sticky top-(--head) z-30 border-b border-line bg-paper/90 backdrop-blur-xl">
             <div className="container-x flex items-center gap-4 py-3">
               <div role="group" aria-label={t('filter')} className="no-scrollbar -mx-4 flex flex-1 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 <button type="button" aria-pressed={!active} onClick={() => setSel(null)} className={chip(!active)}>

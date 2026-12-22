@@ -3,6 +3,7 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { ArrowRight, Compass, Percent, RotateCcw, SearchX } from 'lucide-react';
 import { ProductCard } from '@/site/components/ProductCard';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useGround } from '@/site/look/ground';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Overlay';
 import { EmptyState } from '@/components/ui/misc';
@@ -204,6 +205,8 @@ function ShopView({ slug }: { slug?: string }) {
     });
 
   /* --------------------------- Not found ---------------------------- */
+  // (the address belongs to a page with a dark opening: this one has none)
+  useGround(slug && !category ? 'light' : undefined, { under: false });
   if (slug && !category) {
     return (
       <div className="container-x py-24">
@@ -246,7 +249,7 @@ function ShopView({ slug }: { slug?: string }) {
         <div className="lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12 xl:gap-14">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block" aria-label={t('filters')}>
-            <div className="sticky top-[96px] -mr-4 max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
+            <div className="sticky top-[calc(var(--head)+20px)] -mr-4 max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('filters')}</h2>
                 {nActive > 0 && (
@@ -261,7 +264,7 @@ function ShopView({ slug }: { slug?: string }) {
 
           <div className="min-w-0">
             {/* Mobile: sticky filter + sort bar */}
-            <div className="sticky top-[76px] z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+            <div className="sticky top-(--head) z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
               <FilterButton count={nActive} onClick={() => setDrawer(true)} />
               <SortSelect value={sort} onChange={setSort} compact className="flex-1" />
             </div>

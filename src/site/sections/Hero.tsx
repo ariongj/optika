@@ -94,7 +94,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       className={cn(
         'hero-exit relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
         // (inset: under a solid header, see SiteLayout)
-        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-36px)]',
+        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-var(--head)-60px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-var(--line))]',
       )}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

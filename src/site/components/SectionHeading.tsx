@@ -76,8 +76,8 @@ export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: 
     return (
       <section className="relative isolate overflow-hidden bg-ink">
         <Img src={image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-ink/20" />
-        <div className="container-x pb-14 pt-16 sm:pb-20 sm:pt-24">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/45" />
+        <div className="container-x pb-14 pt-[calc(var(--head)+20px)] sm:pb-20 sm:pt-[calc(var(--head)+40px)]">
           {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
           {eyebrow && <div className="eyebrow mb-3 mt-8 eyebrow-dark">{eyebrow}</div>}
           <h1 className={cn('display max-w-3xl text-[42px] leading-[1.02] text-white sm:text-6xl', !eyebrow && 'mt-8')}>

@@ -16,8 +16,8 @@ import { ANATOMY, EXPLAINED, type AnatomyKey } from './texts';
 import { STAGE_COLOR, STATIONS, at, bestProgress, stationRange, type AnatomyPoints, type Station } from './timeline';
 import './anatomy.css';
 
-/** The header stays on screen and takes this much off the top (also in anatomy.css). */
-const HEAD = 77;
+/** The header stays on screen and takes this much off the top. */
+const head = () => (window.matchMedia('(min-width: 1024px)').matches ? 76 : 60);
 /** Scrolling, in screens, during which the closed pair stands still: the headline is read, the buttons at the end are used. */
 const LEAD = 0.2;
 const TAIL = 0.3;
@@ -85,7 +85,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
 
   /** How far the page has to be scrolled for a moment of the story, and back. */
   const span = useCallback(() => {
-    const top = track.current!.getBoundingClientRect().top - HEAD;
+    const top = track.current!.getBoundingClientRect().top - head();
     const h = screen.current!.offsetHeight;
     const long = track.current!.offsetHeight - h;
     return { top, lead: LEAD * h, run: Math.max(1, long - (LEAD + TAIL) * h), tail: TAIL * h, w: screen.current!.offsetWidth, h };
@@ -200,7 +200,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
     const el = end.current;
     if (!el) return;
     // straight there: gliding would play the whole story in fast motion
-    window.scrollBy({ top: el.getBoundingClientRect().top - HEAD, behavior: 'instant' });
+    window.scrollBy({ top: el.getBoundingClientRect().bottom - head(), behavior: 'instant' });
     el.focus({ preventScroll: true });
   };
 
@@ -269,7 +269,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
           </div>
         </div>
       </div>
-      <div ref={end} tabIndex={-1} className="outline-none" />
+      <div ref={end} tabIndex={-1} className="anat-end outline-none" />
     </>
   );
 }

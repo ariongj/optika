@@ -37,10 +37,11 @@ export const usePageGround = create<{ page: PageGround | null }>(() => ({ page: 
 
 /**
  * Said by an opening, or by a page that builds its own: `useGround('dark')`. `under: false` for a page whose first section
- * starts below the header.
+ * starts below the header. Without a ground it says nothing, and the table decides.
  */
-export function useGround(ground: Ground, { under = true }: { under?: boolean } = {}) {
+export function useGround(ground: Ground | undefined, { under = true }: { under?: boolean } = {}) {
   useLayoutEffect(() => {
+    if (!ground) return;
     const mine: PageGround = { ground, under };
     usePageGround.setState({ page: mine });
     return () => {

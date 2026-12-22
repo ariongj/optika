@@ -53,10 +53,10 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
 
   return (
     <section className="relative isolate overflow-hidden bg-ink">
-      <Img src={category.image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
+      <Img src={category.image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_24%]" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
-      <div className="container-x flex min-h-[400px] flex-col pb-10 pt-7 sm:min-h-[460px] sm:pb-14 sm:pt-9">
+      <div className="container-x flex min-h-[460px] flex-col pb-10 pt-[calc(var(--head)+16px)] sm:min-h-[530px] sm:pb-14 sm:pt-[calc(var(--head)+24px)]">
         <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <div className="mt-auto pt-14 animate-fade-up">
           <div className="eyebrow eyebrow-dark">{l(category.tagline)}</div>
@@ -114,7 +114,7 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
     <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 45% 70% at 78% 50%, rgb(255 255 255 / 0.09), transparent 75%)' }} />
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10 opacity-40 mix-blend-overlay" />
-      <div className="container-x grid items-center gap-8 pb-10 pt-7 sm:pb-12 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] lg:gap-14">
+      <div className="container-x grid items-center gap-8 pb-10 pt-[calc(var(--head)+16px)] sm:pb-12 sm:pt-[calc(var(--head)+24px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] lg:gap-14">
         <div className="min-w-0 animate-fade-up">
           <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
           <div className="mt-8 inline-flex items-center gap-2.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-[#d4af37] sm:mt-10">

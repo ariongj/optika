@@ -318,7 +318,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
           </StepCard>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-[100px]">
+        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--head)+24px)]">
           <div className="hidden lg:block">
             <SummaryCard service={service} day={service ? day?.date : undefined} start={slot?.start} />
           </div>

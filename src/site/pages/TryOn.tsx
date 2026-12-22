@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { ArrowRight, Box, CalendarCheck, LockKeyhole, UserRoundCheck } from 'lucide-react';
 import { Accent, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDockOver } from '@/site/look/dock';
 import { useDict } from '@/i18n';
 import { TRY } from '@/site/tryon/dict';
 import { TRY_STEPS } from '@/site/tryon/parts';
@@ -16,6 +18,8 @@ import { TryOnStudio } from '@/site/tryon/TryOnStudio';
 export default function TryOn() {
   const t = useDict(TRY);
   usePageTitle(t('crumb'));
+  const studio = useRef<HTMLElement>(null);
+  useDockOver(studio);
 
   return (
     <>
@@ -47,7 +51,7 @@ export default function TryOn() {
         </div>
       </section>
 
-      <section className="sm:pb-6 lg:pb-28">
+      <section ref={studio} className="sm:pb-6 lg:pb-28">
         <div className="container-x">
           <TryOnStudio />
         </div>

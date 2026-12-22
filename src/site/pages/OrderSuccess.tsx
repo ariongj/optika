@@ -552,7 +552,7 @@ function Success({ order }: { order: Order }) {
         </div>
 
         {/* Summary */}
-        <aside className="lg:sticky lg:top-[100px]">
+        <aside className="lg:sticky lg:top-[calc(var(--head)+24px)]">
           <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
             <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
               <h2 className="text-[15px] font-bold text-ink">

@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowDown, ArrowRight, FlaskConical, Phone, Ruler, ShieldCheck } from 'lucide-react';
 import type { Post, Product } from '@/lib/types';
@@ -11,6 +11,7 @@ import { CtaBand } from '@/site/components/company/Blocks';
 import { scrollToId, telHref } from '@/site/components/company/data';
 import { isLensPackage } from '@/site/components/product/optical';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDockOver } from '@/site/look/dock';
 import { FaqAnswer } from '@/site/components/booking/price';
 import { LensChooser } from '@/site/components/guides/LensChooser';
 import { LensSimulator } from '@/site/components/guides/simulator/LensSimulator';
@@ -174,6 +175,8 @@ export default function LensGuide() {
   // the sliders up top set this as they are dragged: the chooser's answer doesn't hold them up
   const chooserStrength = useDeferredValue(strength);
   usePageTitle(t('title'));
+  const simulator = useRef<HTMLElement>(null);
+  useDockOver(simulator);
   // the chooser sits below the simulator: a link that pre-answers it should land on it
   const toChooser = !!(params.get('per') || params.get('fuqia'));
   useEffect(() => {
@@ -183,7 +186,7 @@ export default function LensGuide() {
   return (
     <>
       {/* 01 — the simulator opens the page: it is what people came to see, so the engine starts right away */}
-      <section id="simulatori" className="scroll-mt-24 bg-ink pb-16 pt-6 text-paper sm:pb-20 sm:pt-8">
+      <section id="simulatori" ref={simulator} className="scroll-mt-24 bg-ink pb-16 pt-[calc(var(--head)+12px)] text-paper sm:pb-20 sm:pt-[calc(var(--head)+20px)]">
         <div className="container-x">
           <Breadcrumbs items={[{ label: t('title') }]} tone="light" />
           <h1 className="display mt-3 max-w-4xl text-[32px] leading-[1.06] text-white sm:text-[44px]">

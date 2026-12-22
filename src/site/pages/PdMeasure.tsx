@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { ArrowRight, CalendarCheck, LockKeyhole, Ruler, UserRoundCheck } from 'lucide-react';
 import { Accent, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDockOver } from '@/site/look/dock';
 import { useDict } from '@/i18n';
 import { PD } from '@/site/pd/dict';
 import { PdStudio } from '@/site/pd/PdStudio';
@@ -21,6 +23,8 @@ const STEPS = [
 export default function PdMeasure() {
   const t = useDict(PD);
   usePageTitle(t('crumb'));
+  const studio = useRef<HTMLElement>(null);
+  useDockOver(studio);
 
   return (
     <>
@@ -52,7 +56,7 @@ export default function PdMeasure() {
         </div>
       </section>
 
-      <section className="pb-10 sm:pb-14 lg:pb-28">
+      <section ref={studio} className="pb-10 sm:pb-14 lg:pb-28">
         <div className="container-x">
           <PdStudio />
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { useDb } from '@/store/db';
 import { toast } from 'sonner';
@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Overlay';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock } from '@/site/look/dock';
 import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
@@ -21,7 +22,6 @@ import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { Gallery } from '@/site/components/product/Gallery';
 import { BuyBox } from '@/site/components/product/BuyBox';
 import { DetailTabs } from '@/site/components/product/DetailTabs';
-import { StickyBar } from '@/site/components/product/StickyBar';
 import { openBooking } from '@/site/components/utility/Booking';
 import { ProductRail } from '@/site/components/product/ProductRail';
 import { useCartFull } from '@/site/components/product/useCartFull';
@@ -90,8 +90,6 @@ function ProductView({ product }: { product: Product }) {
   const tc = useDict(common);
   const cfg = useConfigurator(product);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const sticky = useStickyVisibility(ctaRef);
 
   // Remember the visit once per product (recentlyViewed shown below + on other pages)
   const [recentAtMount] = useState(recentIds);
@@ -119,6 +117,12 @@ function ProductView({ product }: { product: Product }) {
   const opts = optionsLabel(product, cfg.options, lang);
   // Smart glasses (no online price): an availability request tagged for the CMS inbox instead of a price quote.
   const onReq = priceOnRequest(product);
+  // the gold button of the black bar on phones: the next step for this product
+  useDock(
+    onReq || product.quoteOnly
+      ? { label: t(onReq ? 'sg_requestShort' : 'requestQuote'), aria: onReq ? t('sg_request') : undefined, onClick: () => setQuoteOpen(true) }
+      : { label: t(cfg.notSold ? 'optOff' : 'addToCart'), onClick: add, disabled: cfg.notSold },
+  );
   const quoteMessage = onReq
     ? t('sg_msg', { name: l(product.name), opts: opts ? ` · ${opts}` : '' })
     : t('quoteMsg', { name: l(product.name), opts: opts ? ` (${opts})` : '' });
@@ -131,12 +135,12 @@ function ProductView({ product }: { product: Product }) {
         {/* minmax(0,1fr): a label that can't wrap must never make the single phone column wider than the screen */}
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
           <div className="lg:col-span-7">
-            <div className="lg:sticky lg:top-[100px]">
+            <div className="lg:sticky lg:top-[calc(var(--head)+24px)]">
               <Gallery images={product.images} alt={l(product.name)} />
             </div>
           </div>
           <div className="lg:col-span-5">
-            <BuyBox cfg={cfg} category={category} onAdd={add} onQuote={() => setQuoteOpen(true)} onBook={() => openBooking('exam')} ctaRef={ctaRef} />
+            <BuyBox cfg={cfg} category={category} onAdd={add} onQuote={() => setQuoteOpen(true)} onBook={() => openBooking('exam')} />
           </div>
         </div>
       </div>
@@ -159,8 +163,6 @@ function ProductView({ product }: { product: Product }) {
         }
       />
       <ProductRail className="mt-20 sm:mt-28" eyebrow={t('recentEyebrow')} title={t('recentTitle')} products={recent} />
-
-      <StickyBar cfg={cfg} visible={sticky} onAdd={add} onQuote={() => setQuoteOpen(true)} />
 
       <Modal
         open={quoteOpen}
@@ -194,47 +196,4 @@ function ProductView({ product }: { product: Product }) {
       </Modal>
     </div>
   );
-}
-
-/**
- * Sticky bar visibility: on phones whenever the main CTA is off-screen,
- * on desktop only once the shopper has scrolled past it. Hidden while the
- * site footer is on screen so it never covers it.
- */
-function useStickyVisibility(ref: RefObject<HTMLDivElement | null>) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const footer = document.querySelector('footer');
-    let cta: IntersectionObserverEntry | null = null;
-    let footerVisible = false;
-    const apply = () => {
-      if (!cta) return;
-      const off = !cta.isIntersecting && (!mq.matches || cta.boundingClientRect.top < 0);
-      setShow(off && !footerVisible);
-    };
-    // the sticky header (76px) hides whatever scrolls under it
-    const io = new IntersectionObserver(
-      ([e]) => {
-        cta = e;
-        apply();
-      },
-      { rootMargin: '-76px 0px 0px 0px' },
-    );
-    const fo = new IntersectionObserver(([e]) => {
-      footerVisible = e.isIntersecting;
-      apply();
-    });
-    io.observe(el);
-    if (footer) fo.observe(footer);
-    mq.addEventListener('change', apply);
-    return () => {
-      io.disconnect();
-      fo.disconnect();
-      mq.removeEventListener('change', apply);
-    };
-  }, [ref]);
-  return show;
 }

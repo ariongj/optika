@@ -1,8 +1,18 @@
 /* The exploded pair on the home page (AnatomyStory.tsx). The stage is a size container: the scene chooses its portrait shots
-   from the shape of the stage, so the text does too, not from the shape of the window (the header takes 77 px of it). */
+   from the shape of the stage, so the text does too, not from the shape of the window (the header takes --head of it, and on
+   phones and tablets the black bar floats over the foot of the screen: the stage ends above it, on the same black). */
 .anat {
-  --head: 77px;
+  --foot: 0px;
   scroll-margin-top: var(--head);
+}
+@media (max-width: 1023.98px) {
+  .anat {
+    --foot: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
+  }
+}
+/* what follows the story comes up from below the bar */
+.anat-end {
+  height: var(--foot);
 }
 /* the pinned screen included: 7 screens on wide ones, 6 on tall ones */
 .anat-track {
@@ -19,8 +29,8 @@
 .anat-stage {
   position: sticky;
   top: var(--head);
-  height: calc(100vh - var(--head));
-  height: calc(100svh - var(--head));
+  height: calc(100vh - var(--head) - var(--foot));
+  height: calc(100svh - var(--head) - var(--foot));
   overflow: hidden;
   isolation: isolate;
   container: anat / size;

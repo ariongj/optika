@@ -152,7 +152,7 @@ export default function OrderTracking() {
       <PageHero eyebrow={t('eyebrow')} title={t('title')} subtitle={t('lead')} crumbs={[{ label: t('crumb') }]} />
 
       <section className="container-x grid grid-cols-1 items-start gap-6 py-10 sm:py-14 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <form onSubmit={submit} noValidate aria-busy={checking} className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-[100px]">
+        <form onSubmit={submit} noValidate aria-busy={checking} className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-[calc(var(--head)+24px)]">
           <h2 className="display text-[28px] leading-tight text-ink">{t('formTitle')}</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{t('formText')}</p>
           <div className="mt-6 space-y-4">

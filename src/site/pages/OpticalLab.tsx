@@ -38,7 +38,7 @@ export default function OpticalLab() {
         <Img src="/images/s/lab-polish.webp" eager alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/90 to-ink/55" />
         <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
-        <div className="container-x grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-24 lg:pt-20">
+        <div className="container-x grid items-center gap-12 pb-16 pt-[calc(var(--head)+20px)] sm:pt-[calc(var(--head)+36px)] lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-24">
           <div className="animate-fade-up">
             <Breadcrumbs tone="light" items={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Optical Lab' }]} />
             <DivisionLockup tone="light" division={t('eyebrow')} className="mb-6 mt-10" />

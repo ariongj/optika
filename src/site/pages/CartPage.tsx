@@ -15,6 +15,8 @@ import { money } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { CartLine, FreeShippingBar } from '@/site/layout/CartDrawer';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock } from '@/site/look/dock';
+import { LK } from '@/site/look/texts';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { ProductCard } from '@/site/components/ProductCard';
 import { CheckoutSteps, CouponBox, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
@@ -120,6 +122,8 @@ export default function CartPage() {
   usePageTitle(t('pageTitle'));
 
   const empty = totals.lines.length === 0;
+  const tk = useDict(LK);
+  useDock(empty ? undefined : { label: `${tk('next')} · ${money(totals.total, lang)}`, aria: t('toCheckout'), to: '/pagesa' });
   const recos = useMemo(() => {
     const inCart = new Set(cart.map((c) => c.productId));
     const cats = [...new Set(totals.lines.map((l) => l.product.categoryId))];
@@ -217,7 +221,7 @@ export default function CartPage() {
               </section>
 
               {/* Summary */}
-              <aside className="lg:sticky lg:top-[100px]">
+              <aside className="lg:sticky lg:top-[calc(var(--head)+24px)]">
                 <div className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-7">
                   <h2 className="text-lg font-bold text-ink">{t('summary')}</h2>
                   <CouponBox totals={totals} className="mt-5" />

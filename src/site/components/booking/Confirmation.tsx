@@ -151,7 +151,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
           </Link>}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-[100px]">
+        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--head)+24px)]">
           <section className="rounded-3xl bg-sand/70 p-6 ring-1 ring-inset ring-line sm:p-7">
             <h2 className="display text-[26px] leading-tight text-ink">
               <Accent text={t('bringTitle')} />
