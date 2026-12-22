@@ -6,7 +6,8 @@ import { Accent, Img } from '@/components/ui/misc';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
-import { basePrice, discountPct, isOnSale, priceOnRequest } from '@/lib/pricing';
+import { basePrice, priceOnRequest } from '@/lib/pricing';
+import { maxSalePct, type SaleMap } from '@/lib/onSale';
 import { money, perUnit } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { BASE, href } from '@/lib/paths';
@@ -35,7 +36,7 @@ export function shopHref(slug: string | null, params: URLSearchParams, patch: Re
 const shellSrc = typeof document === 'undefined' ? null : (document.querySelector('#root > .sh-hero.sh-cat img')?.getAttribute('src') ?? null);
 const shellPhoto = shellSrc ? (shellSrc.startsWith(BASE) ? shellSrc : href(shellSrc)) : null;
 
-export function CategoryBanner({ category, products, sale }: { category: Category; products: Product[]; sale: boolean }) {
+export function CategoryBanner({ category, products, sale, onSale }: { category: Category; products: Product[]; sale: boolean; onSale: SaleMap }) {
   const t = useDict(T);
   const ts = useDict(site);
   const l = useL();
@@ -44,7 +45,7 @@ export function CategoryBanner({ category, products, sale }: { category: Categor
   const care = products.some((p) => p.installation?.available);
   const lab = products.length > 0 && products.every(isLensPackage);
   const rx = !lab && products.some(rxReady);
-  const maxPct = Math.max(0, ...products.map(discountPct));
+  const maxPct = maxSalePct(products, onSale);
   const pill = 'inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur-md';
 
   // Smart glasses (rendered category picture, sold on request): the dark launch-style banner.
@@ -163,14 +164,15 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
 /* ------------------------------------------------------------------ */
 /* Calm header for the all-products / sale view                        */
 /* ------------------------------------------------------------------ */
-export function AllHeader({ products, categories, sale, params }: { products: Product[]; categories: Category[]; sale: boolean; params: URLSearchParams }) {
+export function AllHeader({ products, categories, sale, onSale, params }: { products: Product[]; categories: Category[]; sale: boolean; onSale: SaleMap; params: URLSearchParams }) {
   const t = useDict(T);
   const ts = useDict(site);
   const l = useL();
   const lang = useLang();
-  const onSale = useMemo(() => products.filter(isOnSale), [products]);
-  const maxPct = Math.max(0, ...products.map(discountPct));
-  const shown = sale ? onSale : products;
+  const reduced = useMemo(() => products.filter((p) => onSale.has(p.id)), [products, onSale]);
+  const maxPct = maxSalePct(reduced, onSale);
+  const inBag = reduced.some((p) => onSale.get(p.id)!.cart > 0);
+  const shown = sale ? reduced : products;
 
   return (
     <section className="relative overflow-hidden border-b border-line bg-paper">
@@ -183,7 +185,7 @@ export function AllHeader({ products, categories, sale, params }: { products: Pr
             <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
               <Accent text={sale ? t('saleTitle') : t('allTitle')} />
             </h1>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{sale ? (maxPct > 0 ? t('saleSubtitle', { pct: maxPct }) : t('saleSubtitleNone')) : t('allSubtitle')}</p>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{sale ? (maxPct > 0 ? t(inBag ? 'saleSubtitleBag' : 'saleSubtitle', { pct: maxPct }) : t('saleSubtitleNone')) : t('allSubtitle')}</p>
           </div>
           {sale ? (
             maxPct > 0 && (
@@ -199,7 +201,7 @@ export function AllHeader({ products, categories, sale, params }: { products: Pr
               {[
                 [products.length, t('statProducts')],
                 [categories.length, t('statCategories')],
-                [onSale.length, t('statSale')],
+                [reduced.length, t('statSale')],
               ]
                 // "0 on sale" is not worth a headline
                 .filter(([v]) => (v as number) > 0)
@@ -251,6 +253,7 @@ export function CategoryChips({
   products,
   active,
   sale,
+  onSale,
   params,
   onToggleSale,
 }: {
@@ -258,14 +261,15 @@ export function CategoryChips({
   products: Product[];
   active: string | null;
   sale: boolean;
+  onSale: SaleMap;
   params: URLSearchParams;
   onToggleSale: () => void;
 }) {
   const t = useDict(T);
   const ts = useDict(site);
   const l = useL();
-  const counted = sale ? products.filter(isOnSale) : products;
-  const saleN = products.filter((p) => isOnSale(p) && (!active || p.categoryId === active)).length;
+  const counted = sale ? products.filter((p) => onSale.has(p.id)) : products;
+  const saleN = products.filter((p) => onSale.has(p.id) && (!active || p.categoryId === active)).length;
   // phones: bring the active chip into view (horizontal only — never scroll the page)
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -306,22 +310,27 @@ export function CategoryChips({
               </Link>
             );
           })}
-          <span className="mx-1 h-6 w-px shrink-0 bg-line" aria-hidden />
-          <button
-            type="button"
-            onClick={onToggleSale}
-            aria-pressed={sale}
-            className={cn(
-              'inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-bold transition-all duration-200',
-              sale
-                ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-12px_rgb(17 17 17/0.6)]'
-                : 'border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-400 hover:bg-brand-100',
-            )}
-          >
-            <Percent className="h-4 w-4" />
-            {ts('sale')}
-            <span className={cn('text-[12px] font-semibold tabular-nums', sale ? 'text-white/70' : 'text-brand-600/70')}>{saleN}</span>
-          </button>
+          {/* no such choice while nothing here is on sale */}
+          {(saleN > 0 || sale) && (
+            <>
+              <span className="mx-1 h-6 w-px shrink-0 bg-line" aria-hidden />
+              <button
+                type="button"
+                onClick={onToggleSale}
+                aria-pressed={sale}
+                className={cn(
+                  'inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-bold transition-all duration-200',
+                  sale
+                    ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-12px_rgb(17 17 17/0.6)]'
+                    : 'border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-400 hover:bg-brand-100',
+                )}
+              >
+                <Percent className="h-4 w-4" />
+                {ts('sale')}
+                <span className={cn('text-[12px] font-semibold tabular-nums', sale ? 'text-white/70' : 'text-brand-600/70')}>{saleN}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

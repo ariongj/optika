@@ -9,6 +9,7 @@ import { site } from '@/i18n/site';
 import { SE } from './i18n';
 import { useDb } from '@/store/db';
 import { confirmDialog } from '@/admin/components/kit';
+import type { PlacementX } from '@/lib/focal';
 
 export const KINDS: PlacementKind[] = ['slide', 'banner', 'announcement'];
 
@@ -30,13 +31,18 @@ export const POSITION_PATH: Record<PlacementPosition, string> = {
 /* ------------------------------------------------------------------ */
 /* Focal point (crop centre) — stored next to the image                */
 /* ------------------------------------------------------------------ */
-export type Focal = { x: number; y: number };
-/**
- * The shared Placement type has no focal point yet; the editor stores `focal` / `focalMobile` (0–100 %) on the
- * placement object. The storefront can use them as `object-position: x% y%` (see objectPos).
- */
-export type PlacementX = Placement & { focal?: Focal; focalMobile?: Focal };
-export const objectPos = (f?: Focal) => `${Math.round(f?.x ?? 50)}% ${Math.round(f?.y ?? 50)}%`;
+// (in lib: the storefront crops with it too, and must not load this file's CMS texts)
+export { objectPos, type Focal, type PlacementX } from '@/lib/focal';
+
+/* ------------------------------------------------------------------ */
+/* What keeps a placement from being shown (key of the editor's message) */
+/* ------------------------------------------------------------------ */
+export function placementProblem(p: Placement): 'needTitle' | 'needImage' | 'dateInvalid' | null {
+  if (!p.title.me.trim() && !p.title.sq.trim() && !p.title.en.trim()) return 'needTitle';
+  if (p.kind !== 'announcement' && p.status === 'active' && !p.image) return 'needImage';
+  if (p.startsAt && p.endsAt && new Date(p.endsAt) <= new Date(p.startsAt)) return 'dateInvalid';
+  return null;
+}
 
 /* ------------------------------------------------------------------ */
 /* Schedule                                                            */

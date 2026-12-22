@@ -17,9 +17,9 @@ import { maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
 
 const C = defineDict({
-  me: { rxReady: 'Moguće sa dioptrijom', labDays: 'Laboratorija: {days} dana', request: 'Proverite dostupnost', tryIn: 'Besplatna proba u optici' },
-  sq: { rxReady: 'Gati për dioptri', labDays: 'Laboratori: {days} ditë', request: 'Kërko disponueshmërinë', tryIn: 'Provë falas në optikë' },
-  en: { rxReady: 'Prescription-ready', labDays: 'Lab time: {days} days', request: 'Request availability', tryIn: 'Free try-on in store' },
+  me: { inBag: '−{pct}% u korpi', rxReady: 'Moguće sa dioptrijom', labDays: 'Laboratorija: {days} dana', request: 'Proverite dostupnost', tryIn: 'Besplatna proba u optici' },
+  sq: { inBag: '−{pct}% në shportë', rxReady: 'Gati për dioptri', labDays: 'Laboratori: {days} ditë', request: 'Kërko disponueshmërinë', tryIn: 'Provë falas në optikë' },
+  en: { inBag: '−{pct}% in your bag', rxReady: 'Prescription-ready', labDays: 'Lab time: {days} days', request: 'Request availability', tryIn: 'Free try-on in store' },
 });
 
 export function ProductBadges({ product, className }: { product: Product; className?: string }) {
@@ -35,7 +35,8 @@ export function ProductBadges({ product, className }: { product: Product; classN
   );
 }
 
-export function ProductCard({ product, className, priority }: { product: Product; className?: string; priority?: boolean }) {
+/** `inBag`: % an automatic discount takes off in the bag, for lists of products on sale (the shown price is before it). */
+export function ProductCard({ product, className, priority, inBag }: { product: Product; className?: string; priority?: boolean; inBag?: number }) {
   const t = useDict(site);
   const tp = useDict(C);
   const l = useL();
@@ -113,6 +114,7 @@ export function ProductCard({ product, className, priority }: { product: Product
         <div className="mt-auto pt-2.5">
           {product.quoteOnly && !onReq && <div className="mb-0.5 text-[12px] font-medium text-brand-700">{t('quoteOnly')}</div>}
           <Price product={product} size="sm" />
+          {!!inBag && <div className="mt-0.5 text-[12.5px] font-semibold text-brand-700">{tp('inBag', { pct: inBag })}</div>}
           {onReq && (
             <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
               <CalendarCheck className="h-3 w-3" />

@@ -36,6 +36,8 @@ import { DensityToggle, FilterButton, FilterPills, SortSelect, type Pill } from 
 import { HelpBand } from '@/site/components/shop/HelpBand';
 import { useHistoryState } from '@/site/components/utility/useHistoryState';
 import { SALE_PATH } from '@/admin/components/menus/links';
+import { useOnSale } from '@/store/sale';
+import { Banners } from '@/site/sections/Banners';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 
 const PAGE = 24;
@@ -65,6 +67,7 @@ function ShopView({ slug }: { slug?: string }) {
   const shapeLabel = useShapeLabel();
   const categories = useCategories();
   const products = useActiveProducts();
+  const onSale = useOnSale();
   const [params, setParams] = useSearchParams();
 
   const category = slug ? categories.find((c) => c.slug === slug) : undefined;
@@ -137,7 +140,7 @@ function ShopView({ slug }: { slug?: string }) {
 
   /* ---------------------------- Derived ----------------------------- */
   const scope = useMemo(() => (category ? products.filter((p) => p.categoryId === category.id) : products), [products, category]);
-  const ctx: MatchCtx = useMemo(() => ({ sale, colors: new Map(scope.map((p) => [p.id, productColors(p)])) }), [scope, sale]);
+  const ctx: MatchCtx = useMemo(() => ({ sale, onSale, colors: new Map(scope.map((p) => [p.id, productColors(p)])) }), [scope, sale, onSale]);
   const results = useMemo(() => sortProducts(scope.filter((p) => passes(p, filters, ctx)), sort, l, lang), [scope, filters, ctx, sort, l, lang]);
   const facets = useMemo(() => computeFacets(scope, filters, ctx, categories), [scope, filters, ctx, categories]);
   const nActive = activeCount(filters, sale);
@@ -226,8 +229,10 @@ function ShopView({ slug }: { slug?: string }) {
 
   return (
     <>
-      {category ? <CategoryBanner category={category} products={scope} sale={sale} /> : <AllHeader products={products} categories={categories} sale={sale} params={params} />}
-      <CategoryChips categories={categories} products={products} active={category?.id ?? null} sale={sale} params={params} onToggleSale={() => setSale(!sale)} />
+      {category ? <CategoryBanner category={category} products={scope} sale={sale} onSale={onSale} /> : <AllHeader products={products} categories={categories} sale={sale} onSale={onSale} params={params} />}
+      <CategoryChips categories={categories} products={products} active={category?.id ?? null} sale={sale} onSale={onSale} params={params} onToggleSale={() => setSale(!sale)} />
+
+      {!category && <Banners position="catalog" className="pt-5 lg:pt-8" />}
 
       <section className="container-x pt-6 lg:pt-10">
         <div className="lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12 xl:gap-14">
@@ -277,7 +282,7 @@ function ShopView({ slug }: { slug?: string }) {
                 >
                   {shown.map((p, i) => (
                     <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i % PAGE, 11) * 45}ms` }}>
-                      <ProductCard product={p} priority={i < 8} />
+                      <ProductCard product={p} priority={i < 8} inBag={sale ? onSale.get(p.id)?.cart : undefined} />
                     </div>
                   ))}
                 </div>
@@ -305,7 +310,7 @@ function ShopView({ slug }: { slug?: string }) {
                       {t('allInCategory')}
                     </Button>
                     {/* the site-wide sale list, when it has anything (it is this very page without a category) */}
-                    {slug && saleTo === SALE_PATH && (
+                    {slug && onSale.size > 0 && (
                       <ButtonLink to={shopHref(null, params, { akcija: '1' })} variant="soft">
                         {t('allOnSale')}
                       </ButtonLink>

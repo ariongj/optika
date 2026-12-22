@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState, type ComponentType } from 'react';
 import { Link } from '@/lib/router-links';
-import { toast } from 'sonner';
 import {
   ArrowRight, ArrowUpRight, Award, BadgeCheck, BadgePercent, CalendarCheck, Check, ChevronLeft, ChevronRight, Clock, Copy,
   CreditCard, Eye, FlaskConical, Gem, Gift, Glasses, HeartHandshake, Home as HomeIcon, Layers, Leaf, MapPin, MessageCircle,
@@ -14,6 +13,7 @@ import { InstagramIcon } from '@/components/brand/Social';
 import { SectionHeading } from '@/site/components/SectionHeading';
 import { ProductCard } from '@/site/components/ProductCard';
 import { MeasureForm } from '@/site/components/MeasureForm';
+import { copyCode } from '@/site/components/offers/parts';
 import { BOOK_ID, CtaLink } from '@/site/components/utility/Booking';
 import { pluralOne } from '@/site/components/utility/shared';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
@@ -21,7 +21,8 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
 import { useActiveProducts, useCategories, useSettings } from '@/store/hooks';
-import { isOnSale } from '@/lib/pricing';
+import { useOnSale } from '@/store/sale';
+import type { SaleMap } from '@/lib/onSale';
 import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { RenderChip, isRender } from '@/site/components/smart/render';
@@ -37,6 +38,7 @@ const H = defineDict({
     endsIn: 'Akcija ističe za',
     useCode: 'Kod za dodatni popust',
     copied: 'Kod je kopiran',
+    copyFailed: 'Kopiranje nije uspelo — upišite kod sami',
     allProducts: 'Svi proizvodi',
     productsOne: '{n} proizvod',
     productsMany: '{n} proizvoda',
@@ -66,6 +68,7 @@ const H = defineDict({
     endsIn: 'Oferta përfundon për',
     useCode: 'Kodi për zbritje shtesë',
     copied: 'Kodi u kopjua',
+    copyFailed: 'Kopjimi nuk funksionoi — shkruajeni kodin vetë',
     allProducts: 'Të gjitha produktet',
     productsOne: '{n} produkt',
     productsMany: '{n} produkte',
@@ -95,6 +98,7 @@ const H = defineDict({
     endsIn: 'Sale ends in',
     useCode: 'Code for an extra discount',
     copied: 'Code copied',
+    copyFailed: 'Copying did not work — please type the code in',
     allProducts: 'All products',
     productsOne: '{n} product',
     productsMany: '{n} products',
@@ -131,17 +135,31 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 /** Discount badge for the promo block, taken from its own copy ("… deri −20% …"); none when the copy has no percentage. */
 const percentIn = (...texts: string[]) => texts.join(' ').match(/[−–-]\s?\d{1,2}\s?%/)?.[0]?.replace(/^[–-]/, '−').replace(/\s/g, '') ?? '';
 
+/**
+ * Twelfths of the row for each item: up to four in a row, and never an empty place at the end (5 → 3 + 2, 7 → 4 + 3).
+ */
+function trustSpans(n: number): string[] {
+  const out: string[] = [];
+  while (out.length < n) {
+    const left = n - out.length;
+    const row = left === 5 || left === 6 ? 3 : Math.min(4, left);
+    for (let k = 0; k < row; k++) out.push(['', 'lg:col-span-12', 'lg:col-span-6', 'lg:col-span-4', 'lg:col-span-3'][row]);
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
 export function TrustSection({ data, overlap }: { data: DataOf<'trust'>; overlap: boolean }) {
   const l = useL();
+  const spans = trustSpans(data.items.length);
   return (
     <section className={cn('relative z-10', overlap ? '-mt-[64px]' : 'pt-14')}>
       <div className="container-x">
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(17,17,17,0.45)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(17,17,17,0.45)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-12">
           {data.items.map((it, i) => {
             const Icon = ICONS[it.icon] ?? Sparkles;
             return (
-              <div key={i} className="flex items-start gap-4 bg-white px-5 py-5 sm:px-6 sm:py-6">
+              <div key={i} className={cn('flex items-start gap-4 bg-white px-5 py-5 sm:px-6 sm:py-6 sm:max-lg:odd:last:col-span-2', spans[i])}>
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand text-ink">
                   <Icon className="h-5 w-5" />
                 </span>
@@ -216,10 +234,10 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
 /* ------------------------------------------------------------------ */
 type FeatMode = DataOf<'featured'>['mode'];
 
-function pickProducts(products: Product[], mode: FeatMode, ids: string[]) {
+function pickProducts(products: Product[], mode: FeatMode, ids: string[], onSale: SaleMap) {
   switch (mode) {
     case 'sale':
-      return products.filter(isOnSale).sort((a, b) => b.sold - a.sold);
+      return products.filter((p) => onSale.has(p.id)).sort((a, b) => b.sold - a.sold);
     case 'new':
       return [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     case 'manual':
@@ -254,9 +272,12 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
   const l = useL();
   const h = useDict(H);
   const products = useActiveProducts();
-  const [mode, setMode] = useState<FeatMode>(data.mode);
-  const tabs: FeatMode[] = data.mode === 'manual' ? ['manual', 'bestsellers', 'sale', 'new'] : ['bestsellers', 'sale', 'new'];
-  const list = useMemo(() => pickProducts(products, mode, data.productIds).slice(0, 10), [products, mode, data.productIds]);
+  const onSale = useOnSale();
+  const [chosen, setMode] = useState<FeatMode>(data.mode);
+  // with nothing on sale there is no such tab
+  const mode: FeatMode = chosen === 'sale' && !onSale.size ? 'bestsellers' : chosen;
+  const tabs = (data.mode === 'manual' ? ['manual', 'bestsellers', 'sale', 'new'] : ['bestsellers', 'sale', 'new']).filter((m) => m !== 'sale' || onSale.size > 0) as FeatMode[];
+  const list = useMemo(() => pickProducts(products, mode, data.productIds, onSale).slice(0, 10), [products, mode, data.productIds, onSale]);
   return (
     <section className="pb-24 sm:pb-28">
       <div className="container-x">
@@ -292,7 +313,7 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
         <Scroller className="mt-8 lg:mt-24">
           {list.map((p, i) => (
             <div key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-72px)/4)]">
-              <ProductCard product={p} priority={i < 4} />
+              <ProductCard product={p} priority={i < 4} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
             </div>
           ))}
         </Scroller>
@@ -313,6 +334,8 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
     [cd.minutes, h('minutes')],
     [cd.seconds, h('seconds')],
   ];
+  // the offer is over: the block goes with it, also on a page that is open at that moment
+  if (data.endsAt && cd.done) return null;
   return (
     <section className="pb-24 sm:pb-28">
       <div className="container-x">
@@ -333,27 +356,29 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
                 <Accent text={l(data.title)} accentClassName="text-brand-400!" />
               </h2>
               <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-paper/70">{l(data.text)}</p>
-              <div className="mt-8">
-                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{h('endsIn')}</div>
-                <div className="mt-3 flex gap-2 sm:gap-3">
-                  {cells.map(([v, label]) => (
-                    <div key={label} className="w-[68px] rounded-2xl bg-white/[0.07] py-3 text-center ring-1 ring-white/10 sm:w-20">
-                      <div className="display text-3xl tabular-nums text-white sm:text-4xl">{String(v).padStart(2, '0')}</div>
-                      <div className="mt-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{label}</div>
-                    </div>
-                  ))}
+              {data.endsAt && (
+                <div className="mt-8">
+                  <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{h('endsIn')}</div>
+                  <div className="mt-3 flex gap-2 sm:gap-3">
+                    {cells.map(([v, label]) => (
+                      <div key={label} className="w-[68px] rounded-2xl bg-white/[0.07] py-3 text-center ring-1 ring-white/10 sm:w-20">
+                        <div className="display text-3xl tabular-nums text-white sm:text-4xl">{String(v).padStart(2, '0')}</div>
+                        <div className="mt-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45">{label}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <CtaLink to={data.cta.href} variant="light" size="lg" iconRight={<ArrowRight className="h-4 w-4" />} className="max-[359px]:px-5">
-                  {l(data.cta.label)}
-                </CtaLink>
+                {l(data.cta.label) && data.cta.href && (
+                  <CtaLink to={data.cta.href} variant="light" size="lg" iconRight={<ArrowRight className="h-4 w-4" />} className="max-[359px]:px-5">
+                    {l(data.cta.label)}
+                  </CtaLink>
+                )}
                 {data.code && (
                   <button
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(data.code);
-                      toast.success(h('copied'), { description: data.code });
-                    }}
+                    type="button"
+                    onClick={() => void copyCode(data.code, { copied: h('copied'), failed: h('copyFailed') })}
                     className="group inline-flex h-13 max-w-full items-center gap-3 rounded-full border border-dashed border-white/35 px-4 text-left text-white transition hover:border-white min-[360px]:px-5"
                     title={h('useCode')}
                   >
@@ -702,7 +727,7 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
                 <ul className="mt-6 space-y-2.5">
                   {[h('benefit1'), h('benefit2'), h('benefit3')].map((b) => (
                     <li key={b} className="flex items-center gap-3 text-[15px] font-medium text-white">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-brand-400">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                       {b}

@@ -20,12 +20,15 @@ export function searchProducts(products: Product[], categories: Category[], quer
     const cat = categories.find((c) => c.id === p.categoryId);
     // every language's name counts ("dielli" on the English site, "sunglasses" on the Albanian one)
     const name = fold(`${p.name[lang]} ${p.name.sq} ${p.name.en} ${p.name.me}`);
+    // names typed as one word ("rayban", "tomford")
+    const joined = name.replace(/[^\p{L}\p{N}]/gu, '');
     const hay = fold(`${name} ${p.short[lang]} ${p.sku} ${cat ? `${cat.name.sq} ${cat.name.en} ${cat.name.me}` : ''}`);
     let score = 0;
     let all = true;
     for (const term of terms) {
       if (name.includes(term)) score += name.startsWith(term) ? 6 : 4;
       else if (hay.includes(term)) score += 1.5;
+      else if (term.length > 4 && joined.includes(term.replace(/[^\p{L}\p{N}]/gu, '') || term)) score += 4;
       else all = false;
     }
     if (all && score > 0) scored.push({ p, score: score + Math.log10(p.sold + 10) * 0.3 });

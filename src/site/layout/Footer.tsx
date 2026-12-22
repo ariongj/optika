@@ -2,7 +2,7 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, ChevronDown, Clock, Mail, MapPin, Phone, ArrowUp, ScanFace } from 'lucide-react';
 import { toast } from 'sonner';
-import { Logo } from '@/components/brand/Logo';
+import { SiteLogo } from './SiteLogo';
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from '@/components/brand/Social';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -68,7 +68,11 @@ export function Footer({ dark = false }: { dark?: boolean }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!/^\S+@\S+\.\S+$/.test(email)) return;
+              // the browser itself accepts an address without a dot (ana@gmail)
+              if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+                toast.error(t('f_invalidEmail'));
+                return;
+              }
               if (BACKEND) {
                 // The sign-up goes to the shop's server together with the words shown above the field and on the
                 // button — kept as the record of what the visitor agreed to. "Subscribed" only once it is saved.
@@ -109,8 +113,8 @@ export function Footer({ dark = false }: { dark?: boolean }) {
         {/* Columns */}
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2.4fr)_minmax(0,2.4fr)_minmax(0,3.2fr)]">
           <div>
-            <Logo tone="light" className="h-10" />
-            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-paper/60">{t('footerAbout')}</p>
+            <SiteLogo tone="light" className="h-10" />
+            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-paper/60">{l(settings.about) || t('footerAbout')}</p>
             <div className="mt-5">
               <div className="text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/40">{f('group')}</div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">

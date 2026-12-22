@@ -208,7 +208,10 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
     background: var(--color-brand-400);
   }
   .display {
-    @apply font-display font-bold tracking-[-0.035em];
+    @apply font-display;
+    /* Online Store → Theme → fonts sets these two (SiteLayout) */
+    font-weight: var(--heading-weight, 700);
+    letter-spacing: var(--heading-tracking, -0.035em);
   }
   .card {
     @apply rounded-2xl border border-line bg-white;

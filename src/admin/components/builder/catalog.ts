@@ -15,7 +15,7 @@ export interface SectionSchema {
 }
 
 export const SCHEMA: Record<HomeSectionType, SectionSchema> = {
-  hero: { max: 1, maxItems: 8, fields: ['slides', 'image', 'title', 'subtitle', 'primaryCta', 'secondaryCta', 'autoplay'] },
+  hero: { max: 1, fields: ['slides'] },
   trust: { max: 1, maxItems: 8, fields: ['items', 'icon', 'title', 'text'] },
   categories: { max: 1, fields: ['eyebrow', 'title', 'subtitle'] },
   featured: { max: 3, fields: ['eyebrow', 'title', 'mode', 'picked'] },

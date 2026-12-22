@@ -58,17 +58,8 @@ export function validateSection(s: HomeSection, ctx: ValidateCtx): Issue[] {
   const maxItems = SCHEMA[s.type].maxItems;
 
   switch (s.type) {
-    case 'hero': {
-      if (!s.data.slides.length) out.push({ level: 'error', key: 'v_noSlides' });
-      checkMax(s.data.slides.length, maxItems, 'slides', out);
-      s.data.slides.forEach((sl, i) => {
-        if (!sl.image) out.push({ level: 'error', key: 'v_slideImage', vars: { n: i + 1 } });
-        if (!filled(sl.title)) out.push({ level: 'error', key: 'v_slideTitle', vars: { n: i + 1 } });
-        checkCta(sl.primary, out);
-        checkCta(sl.secondary, out);
-      });
+    case 'hero': // its slides are kept, and checked, in Slideshow & banners
       break;
-    }
     case 'trust': {
       if (!s.data.items.length) out.push({ level: 'error', key: 'v_emptyList', vars: { list: 'items' } });
       checkMax(s.data.items.length, maxItems, 'items', out);

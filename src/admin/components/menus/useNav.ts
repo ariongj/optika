@@ -8,7 +8,7 @@ import { liveTree, saleHref, type LinkSources, type NavNode } from './links';
 
 /** The lists a menu link can point to (stable reference while they don't change). */
 export function useLinkSources(): LinkSources {
-  return useDb(useShallow((s) => ({ pages: s.pages, products: s.products, collections: s.collections, categories: s.categories, offers: s.offers })));
+  return useDb(useShallow((s) => ({ pages: s.pages, products: s.products, collections: s.collections, categories: s.categories, offers: s.offers, discounts: s.discounts })));
 }
 
 /** Where "Ofertat" leads now (sale listing or the live campaign); null while nothing is on offer. */

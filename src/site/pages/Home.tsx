@@ -1,9 +1,10 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import type { HomeSection } from '@/lib/types';
 import { useDb } from '@/store/db';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { HeroSection } from '@/site/sections/Hero';
+import { Banners, HomeOffers } from '@/site/sections/Banners';
 import { scrollMotion } from '@/lib/utils';
 import {
   BlogSection, CategoriesSection, CtaSection, FaqSection, FeaturedSection, InstagramSection, ProcessSection,
@@ -13,7 +14,7 @@ import {
 function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode {
   switch (s.type) {
     case 'hero':
-      return <HeroSection slides={s.data.slides} autoplay={s.data.autoplay} />;
+      return <HeroSection fallback={s.data.slides} />;
     case 'trust':
       return <TrustSection data={s.data} overlap={prev?.type === 'hero'} />;
     case 'categories':
@@ -45,6 +46,16 @@ function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode
   }
 }
 
+/** The section after which something the CMS places on the page goes: the last one of the first kind the page has. */
+function placeAfter(sections: HomeSection[], kinds: HomeSection['type'][]) {
+  const types = sections.map((s) => s.type);
+  for (const k of kinds) {
+    const i = types.lastIndexOf(k);
+    if (i >= 0) return i;
+  }
+  return sections.length - 1;
+}
+
 export default function Home() {
   const live = useDb((s) => s.home);
   const draft = useDb((s) => s.homeDraft);
@@ -54,6 +65,8 @@ export default function Home() {
   const home = preview ? (draft ?? live) : live;
   usePageTitle(undefined);
   const enabled = useMemo(() => home.filter((s) => s.enabled), [home]);
+  const bannersAt = placeAfter(enabled, ['categories', 'trust', 'hero']);
+  const offersAt = placeAfter(enabled, ['promo', 'featured', 'categories', 'trust', 'hero']);
 
   // CMS live preview: the homepage builder posts { type: '<app>:scrollTo', id } into this iframe (any app prefix)
   useEffect(() => {
@@ -72,9 +85,13 @@ export default function Home() {
   return (
     <>
       {enabled.map((s, i) => (
-        <div key={s.id} data-section={s.id} className="scroll-mt-24">
-          {renderSection(s, enabled[i - 1])}
-        </div>
+        <Fragment key={s.id}>
+          <div data-section={s.id} className="scroll-mt-24">
+            {renderSection(s, enabled[i - 1])}
+          </div>
+          {i === bannersAt && <Banners position="home-banner" className="pb-24 sm:pb-28" />}
+          {i === offersAt && <HomeOffers />}
+        </Fragment>
       ))}
     </>
   );

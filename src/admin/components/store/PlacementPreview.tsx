@@ -10,6 +10,7 @@ import { site } from '@/i18n/site';
 import { Accent } from '@/components/ui/misc';
 import { buttonClass } from '@/components/ui/Button';
 import { Logo } from '@/components/brand/Logo';
+import { Shade } from '@/site/sections/Shade';
 import { cn } from '@/lib/utils';
 import { FONT_PAIRS, storefrontVars, type FontPair } from './theme';
 import { objectPos, type PlacementX } from './placements';
@@ -134,22 +135,6 @@ function Media({ p, device, kenburns }: { p: PlacementX; device: Device; kenburn
   );
 }
 
-/** Overlay: the hero's gradients plus the slide's own overlay strength (0–80 %). */
-function Overlay({ p }: { p: PlacementX }) {
-  const a = Math.max(0, Math.min(80, p.overlay)) / 100;
-  return (
-    <>
-      <div className="absolute inset-0" style={{ background: `rgb(17 17 17 / ${a})` }} />
-      {p.textAlign === 'left' ? (
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/55 via-ink/15 to-transparent" />
-      ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(17_17_17/0.35),transparent_70%)]" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-ink/20" />
-    </>
-  );
-}
-
 function SlideBody({ p, device, lang, font, index, count, placeholders }: { p: PlacementX; device: Device; lang: Lang; font: FontPair; index: number; count: number; placeholders: { title: string; cta: string } }) {
   const mobile = device === 'mobile';
   const center = p.textAlign === 'center';
@@ -160,7 +145,7 @@ function SlideBody({ p, device, lang, font, index, count, placeholders }: { p: P
   return (
     <section className="relative isolate h-full w-full overflow-hidden bg-ink font-sans">
       <Media p={p} device={device} kenburns />
-      <Overlay p={p} />
+      <Shade overlay={p.overlay} center={center} />
       {/* faux header (transparent over the hero) */}
       <div className={cn('absolute inset-x-0 top-0 flex items-center justify-between', mobile ? 'h-16 px-4' : 'h-20 px-8')}>
         <Logo tone="light" className={mobile ? 'h-6!' : 'h-8!'} />
@@ -171,7 +156,7 @@ function SlideBody({ p, device, lang, font, index, count, placeholders }: { p: P
         )}
         <span className="h-9 w-9 rounded-full border border-white/30" />
       </div>
-      <div className={cn('absolute inset-0 flex flex-col justify-end', mobile ? 'px-4 pb-28 pt-24' : 'px-8 pb-36 pt-32', center && 'items-center text-center')}>
+      <div className={cn('absolute inset-0 flex flex-col justify-end', mobile ? 'px-4 pb-28 pt-24' : center && count > 1 ? 'px-8 pb-48 pt-32' : 'px-8 pb-36 pt-32', center && 'items-center text-center')}>
         <div className={cn(mobile ? 'max-w-full' : 'max-w-3xl', center && 'flex flex-col items-center')}>
           {T(p.eyebrow, lang) && (
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur-md">
@@ -237,7 +222,7 @@ function BannerBody({ p, device, lang, font, placeholders }: { p: PlacementX; de
     <div className={cn('h-full w-full bg-paper font-sans', mobile ? 'px-4 py-6' : 'px-8 py-10')}>
       <div className="relative isolate h-full overflow-hidden rounded-3xl bg-ink">
         <Media p={p} device={device} />
-        <Overlay p={p} />
+        <Shade overlay={p.overlay} center={center} />
         <div className={cn('absolute inset-0 flex flex-col justify-end', mobile ? 'p-6' : 'p-12', center && 'items-center text-center')}>
           {T(p.eyebrow, lang) && <span className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-brand-400">{T(p.eyebrow, lang)}</span>}
           <h2 className={cn('display mt-2 text-white', mobile ? 'text-[34px] leading-[1.02]' : 'max-w-2xl text-[56px] leading-[1.02]', !title && 'opacity-50')} style={FONT_PAIRS[font].heading}>
@@ -245,7 +230,7 @@ function BannerBody({ p, device, lang, font, placeholders }: { p: PlacementX; de
           </h2>
           {T(p.subtitle, lang) && <p className={cn('mt-3 max-w-lg text-white/85', mobile ? 'text-[15px]' : 'text-[17px]')}>{T(p.subtitle, lang)}</p>}
           {p.cta.href && (
-            <span className={cn(buttonClass({ size: mobile ? 'md' : 'lg', variant: 'light' }), 'mt-6')}>
+            <span className={cn(buttonClass({ size: mobile ? 'md' : 'lg', variant: 'light' }), 'mt-6', !center && 'self-start')}>
               {T(p.cta.label, lang) || placeholders.cta}
               <ArrowRight className="h-4 w-4" />
             </span>

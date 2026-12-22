@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { CalendarClock, Ticket } from 'lucide-react';
-import type { HeroSlide, HomeSection, HomeSectionType, L10n } from '@/lib/types';
+import { CalendarClock, ChevronRight, Ticket } from 'lucide-react';
+import { Link } from 'react-router';
+import type { HomeSection, HomeSectionType, L10n } from '@/lib/types';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { GalleryField, ImageField } from '@/admin/components/media';
 import { emptyL10n, useDict, useL } from '@/i18n';
-import { cn, thumb, uid } from '@/lib/utils';
+import { usePlacements } from '@/store/hooks';
+import { cn, thumb } from '@/lib/utils';
 import { B } from './i18n';
-import { CtaFields, Group, IconPicker, ListEditor, SourceNote, TextField, TitleField, ToggleSwitch, isoToLocalInput, localInputToIso } from './fields';
+import { CtaFields, Group, IconPicker, ListEditor, SourceNote, TextField, TitleField, isoToLocalInput, localInputToIso } from './fields';
 import { FeaturedModePicker } from './ProductPicker';
 import { stripStars, trustIcon } from './meta';
 
@@ -18,7 +20,7 @@ type SetData<T extends HomeSectionType> = (data: DataOf<T>, opts?: ChangeOpts) =
 export function SectionForm({ section, onChange }: { section: HomeSection; onChange: (s: HomeSection, opts?: ChangeOpts) => void }) {
   switch (section.type) {
     case 'hero':
-      return <HeroForm data={section.data} set={(data) => onChange({ ...section, data })} />;
+      return <HeroForm data={section.data} />;
     case 'trust':
       return <TrustForm data={section.data} set={(data) => onChange({ ...section, data })} />;
     case 'categories':
@@ -66,57 +68,32 @@ function NoteFor({ type }: { type: 'categories' | 'projects' | 'blog' }) {
 }
 
 /* ------------------------------------------------------------------ */
-function HeroForm({ data, set }: { data: DataOf<'hero'>; set: SetData<'hero'> }) {
+/** The slides live in "Slideshow & banners"; here they are only listed. The section's own ones are shown while none runs. */
+function HeroForm({ data }: { data: DataOf<'hero'> }) {
   const t = useDict(B, 'admin');
   const l = useL('admin');
-  const newSlide = (): HeroSlide => {
-    const first = data.slides[0];
-    return {
-      id: uid('s'),
-      image: first?.image ?? '/images/hero/optical.webp',
-      eyebrow: emptyL10n(),
-      title: { me: B.me.newSlideTitle, sq: B.sq.newSlideTitle, en: B.en.newSlideTitle },
-      subtitle: emptyL10n(),
-      primary: first ? structuredClone(first.primary) : { label: emptyL10n(), href: '/produktet' },
-      secondary: first ? structuredClone(first.secondary) : { label: emptyL10n(), href: '/kontakt' },
-    };
-  };
+  const live = usePlacements('home-hero');
+  const slides = live.length ? live : data.slides;
   return (
     <Stack>
-      <Group title={t('grpSettings')}>
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-white px-3.5 py-3">
-          <div className="min-w-0">
-            <div className="text-[13.5px] font-semibold text-ink">{t('autoplay')}</div>
-            <div className="text-xs text-muted">{t('autoplayHint')}</div>
-          </div>
-          <ToggleSwitch checked={data.autoplay} onChange={(autoplay) => set({ ...data, autoplay })} label={t('autoplay')} />
-        </div>
-      </Group>
-      <Group title={t('slides')}>
-        <ListEditor
-          items={data.slides}
-          onChange={(slides) => set({ ...data, slides })}
-          min={1}
-          max={8}
-          defaultOpen={0}
-          addLabel={t('addSlide')}
-          newItem={newSlide}
-          thumb={(s) => <ImgThumb src={s.image} />}
-          title={(s, i) => stripStars(l(s.title)) || t('slide', { n: i + 1 })}
-          subtitle={(s, i) => [t('slide', { n: i + 1 }), l(s.eyebrow)].filter(Boolean).join(' · ')}
-          render={(s, up) => (
-            <>
-              <ImageField label={t('image')} value={s.image} onChange={(image) => up({ image })} aspect="aspect-[16/8]" />
-              <L10nInput label={t('eyebrow')} value={s.eyebrow} onChange={(eyebrow) => up({ eyebrow })} />
-              <TitleField value={s.title} onChange={(title) => up({ title })} />
-              <L10nInput label={t('subtitle')} value={s.subtitle} onChange={(subtitle) => up({ subtitle })} multiline rows={3} />
-              <CtaFields title={t('primaryCta')} value={s.primary} onChange={(primary) => up({ primary })} />
-              <CtaFields title={t('secondaryCta')} value={s.secondary} onChange={(secondary) => up({ secondary })} />
-            </>
-          )}
-        />
-      </Group>
       <SourceNote text={t('heroSlidesNote')} to="/admin/prodavnica/slajdovi" linkLabel={t('openSlides')} />
+      <Group title={t('slides')}>
+        {!live.length && <p className="text-[13px] leading-relaxed text-amber-900">{t('heroNoneLive')}</p>}
+        <ul className="space-y-2">
+          {slides.map((s, i) => (
+            <li key={s.id}>
+              <Link to={live.length ? `/admin/prodavnica/slajdovi/${s.id}` : '/admin/prodavnica/slajdovi'} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5 transition-colors hover:border-ink/30">
+                <ImgThumb src={s.image} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13.5px] font-semibold text-ink">{stripStars(l(s.title)) || t('slide', { n: i + 1 })}</span>
+                  <span className="block truncate text-xs text-muted">{[t('slide', { n: i + 1 }), l(s.eyebrow)].filter(Boolean).join(' · ')}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Group>
     </Stack>
   );
 }

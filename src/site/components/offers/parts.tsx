@@ -38,6 +38,16 @@ export function Countdown({ to, tone = 'light', className }: { to: string; tone?
 }
 
 /* ------------------------------------------------------------------ */
+/** Copies a discount code. Says "copied" only when the browser really did it: some refuse, then the visitor types it. */
+export async function copyCode(code: string, say: { copied: string; failed: string }) {
+  try {
+    await navigator.clipboard.writeText(code);
+    toast.success(say.copied, { description: code });
+  } catch {
+    toast.error(say.failed, { description: code });
+  }
+}
+
 /** Discount code: copy (toast) + "apply in the cart" (adds it to the shopper's codes). */
 export function CodeBox({ code, className }: { code: string; className?: string }) {
   const t = useOT();
@@ -46,10 +56,6 @@ export function CodeBox({ code, className }: { code: string; className?: string 
   const setCartOpen = useUi((s) => s.setCartOpen);
   const applied = codes.includes(normalizeCode(code));
 
-  const copy = () => {
-    void navigator.clipboard?.writeText(code).catch(() => undefined);
-    toast.success(t('copied'), { description: code });
-  };
   const apply = () => {
     addCode(code);
     toast.success(t('applied'), { description: code, action: { label: t('openCart'), onClick: () => setCartOpen(true) } });
@@ -59,7 +65,7 @@ export function CodeBox({ code, className }: { code: string; className?: string 
     <div className={cn('flex flex-col gap-2.5 sm:flex-row sm:items-center', className)}>
       <button
         type="button"
-        onClick={copy}
+        onClick={() => void copyCode(code, { copied: t('copied'), failed: t('copyFailed') })}
         title={t('copy')}
         className="group inline-flex h-12 items-center justify-between gap-4 rounded-full border border-dashed border-ink/30 bg-white px-5 text-left transition-colors hover:border-ink"
       >

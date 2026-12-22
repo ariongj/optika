@@ -27,7 +27,7 @@ import { FieldLabel, Notice, Segmented, SelectBox, StatePill, Tip, ctl } from '@
 import { MediaSlot } from '@/admin/components/store/MediaSlot';
 import { PlacementPreview, type Device } from '@/admin/components/store/PlacementPreview';
 import {
-  KIND_POSITIONS, KINDS, blankPlacement, fromLocalInput, rangeLabel, resolveHref, toLocalInput, useLeaveGuard, type LinkCtx, type PlacementX,
+  KIND_POSITIONS, KINDS, blankPlacement, fromLocalInput, placementProblem, rangeLabel, resolveHref, toLocalInput, useLeaveGuard, type LinkCtx, type PlacementX,
 } from '@/admin/components/store/placements';
 import { readTheme } from '@/admin/components/store/theme';
 
@@ -145,9 +145,10 @@ function Editor({ base, isNew }: { base: PlacementX; isNew: boolean }) {
   const lockedLive = !canPublish && base.status === 'active' && !isNew;
 
   const save = () => {
-    if (titleMissing || imageMissing || datesBad) {
+    const problem = placementProblem(draft);
+    if (problem) {
       setShowErrors(true);
-      toast.error(titleMissing ? t('needTitle') : imageMissing ? t('needImage') : t('dateInvalid'));
+      toast.error(t(problem));
       return;
     }
     let next: PlacementX = { ...draft, name: draft.name.trim() || plain(lt(draft.title, 'sq')).slice(0, 60) };

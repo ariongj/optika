@@ -1,31 +1,62 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '@/lib/router-links';
-import { AnimatePresence, motion } from '@/lib/motion';
+import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, ScanFace } from 'lucide-react';
-import type { HeroSlide } from '@/lib/types';
+import type { HeroSlide, L10n } from '@/lib/types';
+import { objectPos, type Focal, type PlacementX } from '@/lib/focal';
+import { readTheme } from '@/admin/components/store/theme';
 import { Accent } from '@/components/ui/misc';
 import { CtaLink, isBookingHref } from '@/site/components/utility/Booking';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
+import { usePlacements, useSettings } from '@/store/hooks';
 import { cn } from '@/lib/utils';
+import { Shade } from './Shade';
 
-const DURATION = 7000;
+/** What a slide from "Slideshow & banners" has on top of the home page builder's own ones. */
+interface Slide extends HeroSlide {
+  alt?: L10n;
+  imageMobile?: string;
+  focal?: Focal;
+  focalMobile?: Focal;
+  center?: boolean;
+  overlay?: number;
+}
+
+const NONE: L10n = { me: '', sq: '', en: '' };
+const slideOf = (p: PlacementX): Slide => ({
+  id: p.id, eyebrow: p.eyebrow, title: p.title, subtitle: p.subtitle, primary: p.cta, secondary: p.secondary ?? { label: NONE, href: '' },
+  image: p.image, alt: p.alt, imageMobile: p.imageMobile, focal: p.focal, focalMobile: p.focalMobile, center: p.textAlign === 'center', overlay: p.overlay,
+});
+const moved = (f?: Focal) => !!f && (f.x !== 50 || f.y !== 50);
 
 const isTryOnHref = (href: string) => href.trim().split(/[?#]/)[0] === '/provo-virtualisht';
 
 /** Bundled hero photos have a 2:3 portrait crop for phones (`<name>-m.webp`); uploaded images don't. */
 const portraitOf = (src: string) => (/\/images\/hero\/[^/]+\.webp$/.test(src) && !src.endsWith('-m.webp') ? src.replace(/\.webp$/, '-m.webp') : null);
 
-export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autoplay: boolean }) {
+/**
+ * The home page's slideshow: the running slides of "Slideshow & banners" (CMS), with its settings. `fallback`: the slides
+ * stored with the home page itself, shown only while none of those is running.
+ */
+export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
+  const live = usePlacements('home-hero') as PlacementX[];
+  const slides = useMemo<Slide[]>(() => (live.length ? live.map(slideOf) : fallback), [live, fallback]);
+  const { layout, controls, ...ss } = readTheme(useSettings()).slideshow;
+  const reduce = useReducedMotion();
+  const autoplay = ss.autoplay && !reduce;
+  const duration = Math.max(3, Number(ss.interval) || 7) * 1000;
   const l = useL();
   const t = useDict(site);
   const tc = useDict(common);
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
+  // someone is working in it with the keyboard
+  const [focus, setFocus] = useState(false);
   // scrolled past the hero: stop the slideshow (and its animations) instead of running it unseen
   const [offscreen, setOffscreen] = useState(false);
-  const paused = hover || offscreen;
+  const paused = hover || focus || offscreen;
   const ref = useRef<HTMLElement>(null);
   const count = slides.length;
   const go = useCallback((n: number) => setI(((n % count) + count) % count), [count]);
@@ -51,13 +82,21 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
 
   if (!count) return null;
   const s = slides[Math.min(i, count - 1)];
+  const clock: CSSProperties = { animation: `heroprogress ${duration}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' };
 
   return (
     <section
       ref={ref}
-      className="relative isolate h-[calc(100svh-36px)] min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]"
+      data-layout={layout}
+      className={cn(
+        'relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
+        // (inset: under a solid header, see SiteLayout)
+        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-36px)]',
+      )}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setFocus(true)}
+      onBlur={() => setFocus(false)}
       onTouchStart={(e) => {
         touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }}
@@ -72,61 +111,70 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
     >
       {/* Images */}
       {slides.map((sl, k) => {
-        const portrait = portraitOf(sl.image);
+        const portrait = sl.imageMobile || (moved(sl.focal) || moved(sl.focalMobile) ? null : portraitOf(sl.image));
+        const at = { '--at': objectPos(sl.focal), '--at-m': objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
         return (
           <div key={sl.id} className={cn('absolute inset-0 -z-20 transition-opacity duration-[1400ms] ease-out', k === i ? 'opacity-100' : 'opacity-0')} aria-hidden={k !== i}>
-            {seen.has(k) && (
+            {seen.has(k) && sl.image && (
               <picture>
                 {portrait && <source media="(max-width: 767px)" srcSet={portrait} />}
                 <img
                   src={sl.image}
-                  alt=""
+                  alt={k === i && sl.alt ? l(sl.alt) : ''}
                   fetchPriority={k === 0 ? 'high' : 'low'}
                   decoding={k === 0 ? 'sync' : 'async'}
-                  className={cn('h-full w-full object-cover will-change-transform', k === i ? 'animate-[kenburns_9s_ease-out_both]' : '')}
-                  style={offscreen ? { animationPlayState: 'paused' } : undefined}
+                  className={cn('h-full w-full object-cover will-change-transform [object-position:var(--at-m)] md:[object-position:var(--at)]', k === i && !reduce ? 'animate-[kenburns_9s_ease-out_both]' : '')}
+                  style={offscreen ? { ...at, animationPlayState: 'paused' } : at}
                 />
               </picture>
             )}
+            {seen.has(k) && <Shade overlay={sl.overlay} center={sl.center} />}
           </div>
         );
       })}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/40 to-ink/5" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
 
-      <div className="container-x flex h-full flex-col justify-end pb-36 pt-28 sm:pt-32">
+      {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
+      <div className={cn('container-x flex h-full flex-col justify-end pt-28 sm:pt-32', count < 2 || !controls ? 'pb-24 sm:pb-28' : cn('pb-36 sm:pb-48', !s.center && layout !== 'layered' && 'lg:pb-36'), s.center && 'items-center text-center')}>
         {/* initial={false}: the first slide's copy is on screen immediately (fast first paint); later slides animate in. */}
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={s.id} initial="hidden" animate="show" exit="exit" className="max-w-3xl">
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-              {l(s.eyebrow)}
-            </motion.div>
+          <motion.div
+            key={s.id}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+            className={cn('max-w-3xl', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
+          >
+            {l(s.eyebrow) && (
+              <motion.div
+                variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
+                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
+                {l(s.eyebrow)}
+              </motion.div>
+            )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
-              className="display text-shadow-soft text-[46px] leading-[0.98] text-white sm:text-7xl lg:text-[92px]"
+              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[92px]')}
             >
               <Accent text={l(s.title)} accentClassName="text-brand-400!" />
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className="mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 sm:text-lg"
+              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden sm:text-lg', s.center && 'mx-auto')}
             >
               {l(s.subtitle)}
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.42 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className="mt-9 flex flex-wrap gap-3"
+              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden', s.center && 'justify-center')}
             >
-              {l(s.primary.label) && (
+              {l(s.primary.label) && s.primary.href && (
                 <CtaLink to={s.primary.href} size="lg" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>
                   {l(s.primary.label)}
                 </CtaLink>
               )}
-              {l(s.secondary.label) && (
+              {l(s.secondary.label) && s.secondary.href && (
                 <CtaLink to={s.secondary.href} size="lg" variant="outlineLight" icon={isBookingHref(s.secondary.href) ? <Eye className="h-4 w-4" /> : isTryOnHref(s.secondary.href) ? <ScanFace className="h-4 w-4" /> : undefined}>
                   {l(s.secondary.label)}
                 </CtaLink>
@@ -136,8 +184,11 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
         </AnimatePresence>
       </div>
 
+      {/* without the indicators something else has to count the seconds */}
+      {count > 1 && !controls && autoplay && <span key={s.id} aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" style={clock} onAnimationEnd={() => go(i + 1)} />}
+
       {/* Controls */}
-      {count > 1 && (
+      {count > 1 && controls && (
         <div className="absolute bottom-[86px] right-0 w-full sm:bottom-32">
           <div className="container-x flex items-center justify-start gap-5 sm:justify-end">
             <span className="font-mono text-[12px] tabular-nums text-white/80">
@@ -151,7 +202,7 @@ export function HeroSection({ slides, autoplay }: { slides: HeroSlide[]; autopla
                       className="absolute inset-0 origin-left rounded-full bg-white"
                       style={
                         k === i && autoplay
-                          ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }
+                          ? clock
                           : { transform: `scaleX(${k <= i ? 1 : 0})` }
                       }
                       onAnimationEnd={k === i && autoplay ? () => go(i + 1) : undefined}

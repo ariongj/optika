@@ -67,10 +67,7 @@ export const stripStars = (s: string) => s.replace(/\*/g, '');
 export function sectionSummary(s: HomeSection, l: (v: L10n) => string, t: (k: BKey, v?: Record<string, string | number>) => string): { line: string; meta: string } {
   switch (s.type) {
     case 'hero':
-      return {
-        line: stripStars(l(s.data.slides[0]?.title ?? { me: '', sq: '', en: '' })),
-        meta: t('count_slides', { n: s.data.slides.length }),
-      };
+      return { line: t('heroSource'), meta: '' };
     case 'trust':
       return { line: s.data.items.map((i) => l(i.title)).join(' · '), meta: t('count_items', { n: s.data.items.length }) };
     case 'featured':
