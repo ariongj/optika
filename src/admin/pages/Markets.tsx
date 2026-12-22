@@ -4,9 +4,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
-import { Coins, Globe, Languages, Lock, Plus, Store, Trash2, Truck, Boxes, X } from 'lucide-react';
+import { Coins, Globe, Languages, Lock, Plus, Store, Trash2, TriangleAlert, Truck, Boxes, X } from 'lucide-react';
 import { Card, PageHeader, SaveBar, confirmDialog } from '@/admin/components/kit';
 import { L10nInput } from '@/admin/components/L10nInput';
+import { useUnsavedGuard } from '@/admin/components/editorial/hooks';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Select } from '@/components/ui/Field';
 import { DecimalInput } from '@/admin/components/DecimalInput';
@@ -25,6 +26,9 @@ const T = defineDict({
     all: 'Sva tržišta',
     desc: 'Države i regioni, status, valuta, jezici, domen, katalog i pravila dostave. Podrazumevana konfiguracija + izmene po tržištu.',
     add: 'Dodaj tržište',
+    notLive: 'Tržišta još nisu povezana sa prodavnicom',
+    notLiveText: 'Ono što ovde sačuvate ostaje samo na ovoj stranici: dostava, cene, jezici i katalog u prodavnici se ne menjaju. Cene i rokovi dostave unose se u Konfiguraciji.',
+    toShipping: 'Otvori podešavanja dostave',
     readOnly: 'Samo pregled',
     readOnlyText: 'Vaša uloga može da pregleda tržišta, ali ne i da ih menja.',
     channels: 'Kanali prodaje',
@@ -91,7 +95,7 @@ const T = defineDict({
     catalogField: 'Katalog na tržištu',
     cat_all: 'Ceo katalog',
     cat_stock: 'Samo proizvodi na stanju (bez sočiva po receptu)',
-    discountsNote: 'Aktivni popusti važe za tržišta koja su im dodeljena kroz publiku. U demo verziji svi popusti važe za Kosovo.',
+    discountsNote: 'Popusti važe za celu prodavnicu, isto na svakom tržištu.',
     saved: 'Tržište je sačuvano',
     added: 'Dodato je novo tržište (nacrt)',
     newMarket: 'Novo tržište',
@@ -110,6 +114,9 @@ const T = defineDict({
     all: 'Të gjitha tregjet',
     desc: 'Shtete/rajone, status, valutë, gjuhë, domen, katalog dhe rregulla dërgese. Konfigurim default dhe overrides për çdo treg.',
     add: 'Shto treg',
+    notLive: 'Tregjet nuk janë ende të lidhura me dyqanin',
+    notLiveText: 'Ajo që ruani këtu mbetet vetëm në këtë faqe: dërgesa, çmimet, gjuhët dhe katalogu i dyqanit nuk ndryshojnë. Tarifat dhe afatet e dërgesës vendosen te Konfigurimet.',
+    toShipping: 'Hap konfigurimet e dërgesës',
     readOnly: 'Vetëm shikim',
     readOnlyText: 'Roli juaj mund t’i shikojë tregjet, por jo t’i ndryshojë.',
     channels: 'Kanale shitjeje',
@@ -176,7 +183,7 @@ const T = defineDict({
     catalogField: 'Katalogu në treg',
     cat_all: 'I gjithë katalogu',
     cat_stock: 'Vetëm produktet në stok (pa lente me recetë)',
-    discountsNote: 'Zbritjet aktive vlejnë për tregjet që u caktohen përmes audiencës. Në demo të gjitha zbritjet vlejnë për Kosovën.',
+    discountsNote: 'Zbritjet vlejnë për gjithë dyqanin, njësoj në çdo treg.',
     saved: 'Tregu u ruajt',
     added: 'U shtua një treg i ri (draft)',
     newMarket: 'Treg i ri',
@@ -195,6 +202,9 @@ const T = defineDict({
     all: 'All markets',
     desc: 'Countries/regions, status, currency, languages, domain, catalogue and shipping rules. Default configuration plus per-market overrides.',
     add: 'Add market',
+    notLive: 'Markets are not connected to the shop yet',
+    notLiveText: 'What you save here stays on this page: delivery, prices, languages and the catalogue of the shop do not change. Delivery fees and times are set in Settings.',
+    toShipping: 'Open the shipping settings',
     readOnly: 'View only',
     readOnlyText: 'Your role can view markets but not change them.',
     channels: 'Sales channels',
@@ -261,7 +271,7 @@ const T = defineDict({
     catalogField: 'Catalogue in market',
     cat_all: 'Whole catalogue',
     cat_stock: 'In-stock products only (no prescription lenses)',
-    discountsNote: 'Active discounts apply to the markets assigned through their audience. In the demo every discount applies to Kosovo.',
+    discountsNote: 'Discounts apply to the whole shop, the same in every market.',
     saved: 'Market saved',
     added: 'A new market was added (draft)',
     newMarket: 'New market',
@@ -304,6 +314,7 @@ export default function Markets() {
   const [draft, setDraft] = useState<MarketX | null>(null);
   const current = draft && draft.id === selected?.id ? draft : selected;
   const dirty = !!draft && !!selected && draft.id === selected.id && !same(draft, selected);
+  useUnsavedGuard(dirty);
 
   const patch = (p: Partial<MarketX>) => current && setDraft({ ...current, ...p });
 
@@ -322,9 +333,10 @@ export default function Markets() {
     return list.length ? list : products.filter((p) => p.status === 'active').slice(0, 3);
   }, [products]);
 
+  /** Another market, picked or new, replaces the edited one: ask first. */
+  const mayDrop = async () => !dirty || (await confirmDialog({ title: t('switchTitle'), text: t('switchText'), confirmLabel: t('discardYes'), danger: false }));
   const select = async (id: string) => {
-    if (id === selected?.id) return;
-    if (dirty && !(await confirmDialog({ title: t('switchTitle'), text: t('switchText'), confirmLabel: t('discardYes'), danger: false }))) return;
+    if (id === selected?.id || !(await mayDrop())) return;
     setDraft(null);
     setSelId(id);
   };
@@ -339,7 +351,8 @@ export default function Markets() {
     toast.success(t('saved'));
   };
 
-  const add = () => {
+  const add = async () => {
+    if (!(await mayDrop())) return;
     const m: MarketX = { id: uid('mk'), name: { me: 'Novo tržište', sq: 'Treg i ri', en: 'New market' }, countries: [], currency: 'EUR', languages: ['sq', 'en'], status: 'draft', domain: '', defaultLang: 'sq', fxRate: 1, rounding: 'none', shipping: { mode: 'flat', fee: 0, days: '' }, catalog: 'stock' };
     updateSettings({ markets: [...settings.markets, m] });
     setDraft(null);
@@ -377,6 +390,21 @@ export default function Markets() {
           )
         }
       />
+
+      <Callout
+        icon={TriangleAlert}
+        title={t('notLive')}
+        className="border-amber-600/25! bg-amber-50!"
+        action={
+          can('settings', 'view') && (
+            <Link to="/admin/konfiguracija/dergesat" className="text-[13px] font-semibold text-ink underline-offset-2 hover:underline">
+              {t('toShipping')} →
+            </Link>
+          )
+        }
+      >
+        {t('notLiveText')}
+      </Callout>
 
       <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-muted">
         <StatusMark state="on">
@@ -582,7 +610,7 @@ export default function Markets() {
               </div>
             </Card>
 
-            <div className="grid gap-4 sm:gap-5 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-2">
               <Card
                 title={
                   <span className="flex items-center gap-2">

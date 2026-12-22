@@ -115,11 +115,12 @@ export default function Categories() {
   const [flash, setFlash] = useState<string | null>(null);
 
   const counts = useMemo(() => {
-    const m = new Map<string, { active: number; draft: number }>();
+    const m = new Map<string, { active: number; draft: number; all: number }>();
     for (const p of products) {
-      const c = m.get(p.categoryId) ?? { active: 0, draft: 0 };
+      const c = m.get(p.categoryId) ?? { active: 0, draft: 0, all: 0 };
       if (p.status === 'active') c.active++;
-      else c.draft++;
+      else if (p.status === 'draft') c.draft++;
+      c.all++; // archived ones too: they keep the category from being deleted
       m.set(p.categoryId, c);
     }
     return m;
@@ -148,7 +149,7 @@ export default function Categories() {
   };
 
   const remove = async (c: Category) => {
-    const n = (counts.get(c.id)?.active ?? 0) + (counts.get(c.id)?.draft ?? 0);
+    const n = counts.get(c.id)?.all ?? 0;
     if (n > 0) {
       toast.error(t('deleteBlocked', { name: l(c.name), n }), { description: t('deleteBlockedHint') });
       return;
@@ -197,7 +198,7 @@ export default function Categories() {
             </div>
             <ul>
               {cats.map((c, i) => {
-                const n = counts.get(c.id) ?? { active: 0, draft: 0 };
+                const n = counts.get(c.id) ?? { active: 0, draft: 0, all: 0 };
                 const first = i === 0;
                 const last = i === cats.length - 1;
                 return (
@@ -230,8 +231,8 @@ export default function Categories() {
                         {c.image && <img src={thumb(c.image)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                       </button>
                       <div className="min-w-0">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <button type="button" onClick={() => openEditor(c)} className="truncate text-[15px] font-bold text-ink transition-colors hover:text-brand-700">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <button type="button" onClick={() => openEditor(c)} className="text-left text-[15px] font-bold text-ink transition-colors hover:text-brand-700">
                             {l(c.name)}
                           </button>
                           <a
@@ -252,7 +253,7 @@ export default function Categories() {
                     {/* Products + actions (mobile: second row under the name) */}
                     <div className="flex w-full items-center gap-2 pl-[84px] md:contents">
                       <div className="min-w-0 flex-1 text-[13px] md:w-[104px] md:flex-none md:shrink-0">
-                        {n.active + n.draft === 0 ? (
+                        {n.all === 0 ? (
                           <span className="text-muted">{t('noProducts')}</span>
                         ) : (
                           <>
@@ -303,7 +304,7 @@ function HomePreview({ cats, flash }: { cats: Category[]; flash: string | null }
               {c.image && <img src={thumb(c.image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
               <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
               <span className="absolute left-1.5 top-1.5 rounded-full bg-white/20 px-1.5 text-[9px] font-bold tracking-[0.14em] text-white backdrop-blur-md">{String(i + 1).padStart(2, '0')}</span>
-              <span className="absolute inset-x-2 bottom-1.5 block truncate font-display text-[13px] leading-tight text-white sm:text-lg xl:text-[13px]">{l(c.name)}</span>
+              <span className="absolute inset-x-2 bottom-1.5 line-clamp-2 break-words font-display text-[13px] leading-tight text-white sm:text-lg xl:text-[11.5px]">{l(c.name)}</span>
             </div>
           </motion.div>
         ))}

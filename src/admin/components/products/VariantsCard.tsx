@@ -213,6 +213,9 @@ function VariantTable({
     return group.values.map((gv) => ({ key: gv.id, label: l(gv.label) || '—', items: variants.filter((v) => v.values[group.id] === gv.id) })).filter((g) => g.items.length);
   }, [group, variants, l]);
   const rest = group ? options.filter((o) => o.id !== group.id) : options;
+  // the row names only what tells the variants apart: an option with one value (a frame in one colour) is the same in all of them
+  const differ = rest.filter((o) => o.values.length > 1);
+  const shownOptions = differ.length ? differ : rest.length ? rest : options;
 
   const selectedIds = [...sel].filter((id) => variants.some((v) => v.id === id));
 
@@ -273,9 +276,9 @@ function VariantTable({
       <div className="flex items-center gap-3 border-b border-line/70 px-3 py-2 text-[12px] font-semibold text-muted max-sm:hidden">
         <TickBox checked={allOn} indeterminate={someOn} onChange={() => setSel(allOn ? new Set() : new Set(variants.map((v) => v.id)))} label={t('v_selectAll')} />
         <span className="min-w-0 flex-1">{t('v_variant')}</span>
-        <span className="w-[84px] text-right">{t('v_price')}</span>
-        <span className="w-[188px]">{t('v_sku')}</span>
-        <span className="w-[104px]">{t('v_available')}</span>
+        <span className="w-[76px] text-right">{t('v_price')}</span>
+        <span className="w-[160px] 2xl:w-[188px]">{t('v_sku')}</span>
+        <span className="w-[88px]">{t('v_available')}</span>
         <span className="w-8" />
       </div>
 
@@ -323,14 +326,16 @@ function VariantTable({
                   return (
                     <div key={v.id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:flex-nowrap', group && 'sm:pl-6', !v.enabled && 'bg-canvas/40', on && 'bg-ink/[0.03]')}>
                       <TickBox checked={on} onChange={(x) => toggleSel([v.id], x)} label={variantLabel(options, v.values, l)} />
-                      <div className={cn('flex min-w-0 flex-1 items-center gap-2', !v.enabled && 'opacity-55')}>
+                      <div className={cn('flex min-w-0 flex-1 items-center gap-2', !v.enabled && 'opacity-55')} title={variantLabel(options, v.values, l)}>
                         {swatch && <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-inset ring-ink/15" style={{ background: swatch }} />}
-                        <span className="truncate text-[13px] font-medium text-ink">{variantLabel(rest.length ? rest : options, v.values, l) || variantLabel(options, v.values, l)}</span>
-                        {!v.enabled && <span className="shrink-0 rounded bg-ink/[0.06] px-1.5 py-px text-[10.5px] font-semibold text-muted">{t('v_disabled')}</span>}
+                        <span className="min-w-0 break-words text-[13px] font-medium leading-snug text-ink">
+                          {variantLabel(shownOptions, v.values, l) || variantLabel(options, v.values, l)}
+                          {!v.enabled && <span className="ml-1.5 inline-block whitespace-nowrap rounded bg-ink/[0.06] px-1.5 py-px text-[10.5px] font-semibold text-muted">{t('v_disabled')}</span>}
+                        </span>
                       </div>
-                      <span className={cn('w-[84px] text-right text-[13px] tabular-nums text-ink-soft max-sm:ml-auto', !v.enabled && 'opacity-55')}>{money(variantPrice(product, v.values), lang)}</span>
-                      <div className="flex basis-full items-start gap-2 pl-[30px] max-sm:order-last sm:contents">
-                        <div className="min-w-0 flex-1 sm:w-[188px] sm:flex-none">
+                      <span className={cn('w-[76px] shrink-0 text-right text-[13px] tabular-nums text-ink-soft max-sm:ml-auto', !v.enabled && 'opacity-55')}>{money(variantPrice(product, v.values), lang)}</span>
+                      <div className="flex min-w-0 basis-full items-start gap-2 pl-[30px] max-sm:order-last sm:contents">
+                        <div className="min-w-0 flex-1 sm:w-[160px] sm:flex-none 2xl:w-[188px]">
                           <TextInput
                             size="sm"
                             mono
@@ -347,7 +352,7 @@ function VariantTable({
                             </span>
                           )}
                         </div>
-                        <div className="w-[104px] shrink-0">
+                        <div className="w-[72px] shrink-0 sm:w-[88px]">
                           {tracked ? (
                             <NumInput size="sm" integer value={v.stock} disabled={!v.enabled} onChange={(n) => patch([v.id], (x) => ({ ...x, stock: Math.min(MAX_TRACKED, n ?? 0) }))} placeholder="0" aria-label={`${t('v_available')} ${variantLabel(options, v.values, l)}`} className={cn(v.enabled && v.stock <= 0 && 'text-red-700')} />
                           ) : (

@@ -44,7 +44,7 @@ function PurchaseOrderList() {
     setParams(
       (prev) => {
         const n = new URLSearchParams(prev);
-        if (!v || v === 'all') n.delete(k);
+        if (!v || (v === 'all' && k !== 'q')) n.delete(k);
         else n.set(k, v);
         return n;
       },

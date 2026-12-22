@@ -64,17 +64,17 @@ export function TestCart({ draft, discount, mode, participating, data }: { draft
         <div>
           <ul className="divide-y divide-line/70">
             {totals.lines.map((line) => (
-              <li key={line.item.key} className="flex items-center gap-3 px-5 py-2.5">
+              <li key={line.item.key} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-2.5 sm:flex-nowrap">
                 <Thumb src={line.product.images[0]} className="h-9 w-9" />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.5rem)]">
                   <div className="truncate text-[13.5px] font-medium text-ink">{l(line.product.name)}</div>
                   <div className="text-[12px] text-muted tabular-nums">
                     {money(line.unitPrice, lang)} × {line.units}
                     {line.product.unit === 'm2' ? ' m²' : ''}
                   </div>
                 </div>
-                <QtyStepper value={line.item.qty} onChange={(v) => setQty(line.item.key, v)} size="sm" min={1} max={99} />
-                <div className="w-24 shrink-0 text-right tabular-nums">
+                <QtyStepper value={line.item.qty} onChange={(v) => setQty(line.item.key, v)} size="sm" min={1} max={99} className="max-sm:ml-12" />
+                <div className="ml-auto w-24 shrink-0 text-right tabular-nums">
                   {line.discount > 0 && <div className="text-[11.5px] text-muted line-through">{money(line.lineTotal, lang)}</div>}
                   <div className="text-[13.5px] font-semibold text-ink">{money(line.lineTotal - line.discount, lang)}</div>
                 </div>

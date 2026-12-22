@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { BadgePercent, Copy, Download, Pause, Pencil, Play, Plus, Shapes, Ticket, Trash2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
-import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Tr, confirmDialog } from '@/admin/components/kit';
+import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Tr, actionTd, actionTh, confirmDialog } from '@/admin/components/kit';
 import { dd } from '@/admin/components/discounts/i18n';
 import { useDiscountText } from '@/admin/components/discounts/text';
 import { KIND_ICON, KINDS, copyToClipboard, daysUntil, discountsCsv, fmtDate, generateCode, isKind } from '@/admin/components/discounts/meta';
@@ -60,7 +60,7 @@ export default function Discounts() {
       (prev) => {
         const n = new URLSearchParams(prev);
         for (const [k, v] of Object.entries(patch)) {
-          if (v === null || v === '' || v === 'all') n.delete(k);
+          if (v === null || v === '' || (v === 'all' && k !== 'q')) n.delete(k);
           else n.set(k, v);
         }
         return n;
@@ -191,7 +191,7 @@ export default function Discounts() {
           {d.method === 'code' ? <span className="font-mono tracking-wide">{normalizeCode(d.code) || '—'}</span> : d.title}
         </Link>
         <div className="mt-0.5 max-w-[300px] truncate text-[12.5px] text-muted">{d.method === 'code' ? d.title : l(d.publicTitle) || t('autoNoCode')}</div>
-        {offer && <div className="mt-1 inline-flex max-w-[300px] items-center gap-1 truncate rounded-md bg-canvas px-1.5 py-px text-[11.5px] font-medium text-ink-soft ring-1 ring-inset ring-line">{t('linkedOffer', { name: l(offer.name) })}</div>}
+        {offer && <div className="mt-1 block w-fit max-w-[min(300px,100%)] truncate rounded-md bg-canvas px-1.5 py-px text-[11.5px] font-medium text-ink-soft ring-1 ring-inset ring-line">{t('linkedOffer', { name: l(offer.name) })}</div>}
       </div>
     );
   };
@@ -321,27 +321,27 @@ export default function Discounts() {
             <Table className="hidden md:block">
               <thead>
                 <tr>
-                  <Th>{t('col_title')}</Th>
+                  <Th className="w-[34%]">{t('col_title')}</Th>
                   <Th>{t('col_type')}</Th>
-                  <Th className="max-lg:hidden">{t('col_method')}</Th>
+                  <Th className="max-[1400px]:hidden">{t('col_method')}</Th>
                   <Th>{t('col_status')}</Th>
                   <Th>{t('col_uses')}</Th>
                   <Th className="max-xl:hidden">{t('col_period')}</Th>
-                  <Th className="w-12" />
+                  <Th className={cn(actionTh, 'w-12')} />
                 </tr>
               </thead>
               <tbody>
                 {list.map((r) => {
                   const hint = stateHint(r);
                   return (
-                    <Tr key={r.d.id} onClick={() => open(r.d)}>
-                      <Td>
+                    <Tr key={r.d.id} onClick={() => open(r.d)} className="group">
+                      <Td className="max-w-[200px]">
                         {titleCell(r.d)}
                       </Td>
                       <Td>
                         {kindCell(r.d)}
                       </Td>
-                      <Td className="max-lg:hidden">
+                      <Td className="max-[1400px]:hidden">
                         {methodCell(r.d)}
                       </Td>
                       <Td>
@@ -352,7 +352,7 @@ export default function Discounts() {
                         {usesCell(r.d)}
                       </Td>
                       <Td className="whitespace-nowrap text-[13px] text-ink-soft max-xl:hidden">{x.periodRange(r.d)}</Td>
-                      <Td className="w-12 text-right" onClick={stop}>
+                      <Td className={cn(actionTd, 'w-12 text-right')} onClick={stop}>
                         <RowMenu items={menuFor(r)} label={t('moreActions')} />
                       </Td>
                     </Tr>

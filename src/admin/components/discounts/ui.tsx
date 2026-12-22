@@ -116,7 +116,7 @@ export function SelectField({ label, hint, error, wrapClassName, className, id, 
 /* ------------------------------------------------------------------ */
 export function Segmented<T extends string>({ value, onChange, options, className, size = 'md', ariaLabel }: { value: T; onChange: (v: T) => void; options: { id: T; label: ReactNode; disabled?: boolean; title?: string }[]; className?: string; size?: 'sm' | 'md'; ariaLabel?: string }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cn('inline-flex rounded-lg bg-canvas p-0.5 ring-1 ring-inset ring-line', className)}>
+    <div role="radiogroup" aria-label={ariaLabel} className={cn('inline-flex max-w-full flex-wrap rounded-lg bg-canvas p-0.5 ring-1 ring-inset ring-line', className)}>
       {options.map((o) => {
         const on = o.id === value;
         return (

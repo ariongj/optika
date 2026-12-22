@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { ArrowUpDown, Ban, Boxes, Download, History, Lock, MapPin, PackageSearch, Plus, SlidersHorizontal, TriangleAlert, Truck, Wallet } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
-import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Thumb, Tr } from '@/admin/components/kit';
+import { Card, FilterPills, PageHeader, SearchInput, Table, Td, Th, Thumb, Tr, actionTd, actionTh } from '@/admin/components/kit';
 import { inv } from '@/admin/components/inventory/dict';
 import { useInventoryRows, type InvRow } from '@/admin/components/inventory/useInventory';
 import { LOW_STOCK, isOpenPo, stockUnit, toCsv, variantCount } from '@/admin/components/inventory/helpers';
@@ -76,7 +76,8 @@ export default function Inventory() {
         (prev) => {
           const n = new URLSearchParams(prev);
           for (const [k, v] of Object.entries(patch)) {
-            if (v === null || v === '' || v === 'all' || (k === 'sort' && v === 'name')) n.delete(k);
+            // 'all' is the empty filter, but not a search word and not the drawer with all movements (?mv=all)
+            if (v === null || v === '' || (v === 'all' && k !== 'q' && k !== 'mv') || (k === 'sort' && v === 'name')) n.delete(k);
             else n.set(k, v);
           }
           return n;
@@ -289,16 +290,16 @@ export default function Inventory() {
               <thead>
                 <tr>
                   <Th>{t('col_product')}</Th>
-                  <Th className="px-3! max-lg:hidden">{t('col_sku')}</Th>
+                  <Th className="px-3! max-[1500px]:hidden">{t('col_sku')}</Th>
                   <HintTh hint={t('hint_onHand')}>{t('col_onHand')}</HintTh>
                   <HintTh hint={t('hint_committed')}>{t('col_committed')}</HintTh>
-                  <HintTh hint={t('hint_unavailable')} className="max-lg:hidden">
+                  <HintTh hint={t('hint_unavailable')} className="max-xl:hidden">
                     {t('col_unavailable')}
                   </HintTh>
                   <HintTh hint={t('hint_available')}>{t('col_available')}</HintTh>
                   <HintTh hint={t('hint_incoming')}>{t('col_incoming')}</HintTh>
-                  <Th className="max-xl:hidden">{t('col_location')}</Th>
-                  <Th className="w-[1%]" />
+                  <Th className="max-[1400px]:hidden">{t('col_location')}</Th>
+                  <Th className={cn(actionTh, 'w-[1%]')} />
                 </tr>
               </thead>
               <tbody>
@@ -313,8 +314,8 @@ export default function Inventory() {
                             <div className="line-clamp-2 font-semibold leading-snug text-ink" title={l(r.p.name)}>
                               {l(r.p.name)}
                             </div>
-                            <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
-                              <span className="font-mono lg:hidden">{r.p.sku} ·</span>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted">
+                              <span className="whitespace-nowrap font-mono min-[1500px]:hidden">{r.p.sku} ·</span>
                               {sub(r).map((b, i) => (
                                 <span key={i} className="flex items-center gap-1.5">
                                   {i > 0 && <span className="text-ink/20">·</span>}
@@ -325,7 +326,7 @@ export default function Inventory() {
                           </div>
                         </div>
                       </Td>
-                      <Td className="whitespace-nowrap px-3! font-mono text-[12.5px] text-ink-soft max-lg:hidden">{r.p.sku}</Td>
+                      <Td className="whitespace-nowrap px-3! font-mono text-[12.5px] text-ink-soft max-[1500px]:hidden">{r.p.sku}</Td>
                       {r.lv.tracked ? (
                         <>
                           <Td className="px-3! text-right">
@@ -334,7 +335,7 @@ export default function Inventory() {
                           <Td className="px-3! text-right">
                             <Qty n={r.lv.committed} muted />
                           </Td>
-                          <Td className="px-3! text-right max-lg:hidden">
+                          <Td className="px-3! text-right max-xl:hidden">
                             {r.lv.unavailable > 0 ? (
                               <span className="inline-flex items-center gap-1 font-medium tabular-nums">
                                 <Lock className="h-3 w-3 text-muted" />
@@ -355,7 +356,7 @@ export default function Inventory() {
                         <>
                           <Td className="px-3! text-right text-muted/60">—</Td>
                           <Td className="px-3! text-right text-muted/60">—</Td>
-                          <Td className="px-3! text-right text-muted/60 max-lg:hidden">—</Td>
+                          <Td className="px-3! text-right text-muted/60 max-xl:hidden">—</Td>
                           <Td className="px-3! text-right">
                             <StockStateTag state="untracked" />
                           </Td>
@@ -370,7 +371,7 @@ export default function Inventory() {
                           <span className="text-muted/60">—</span>
                         )}
                       </Td>
-                      <Td className="whitespace-nowrap text-[13px] text-ink-soft max-xl:hidden">
+                      <Td className="whitespace-nowrap text-[13px] text-ink-soft max-[1400px]:hidden">
                         {r.locationId ? (
                           <span className="inline-flex items-center gap-1.5">
                             <MapPin className="h-3.5 w-3.5 text-muted" />
@@ -380,7 +381,7 @@ export default function Inventory() {
                           <span className="text-muted/60">—</span>
                         )}
                       </Td>
-                      <Td className="whitespace-nowrap pl-2! text-right" onClick={(e) => e.stopPropagation()}>
+                      <Td className={cn(actionTd, 'whitespace-nowrap pl-2! text-right')} onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           {adjustBtn(r)}
                           <IconBtn label={t('history')} onClick={() => openHistory(r.p.id)}>

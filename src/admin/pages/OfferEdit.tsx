@@ -453,7 +453,7 @@ function Editor({ id }: { id: string }) {
           )}
 
           {/* step navigation */}
-          <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             {step > 1 ? (
               <Button variant="outline" shape="rounded" size="sm" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => goStep((step - 1) as Step)}>
                 {t('prev')}: {titles[step - 2].title}
@@ -462,7 +462,7 @@ function Editor({ id }: { id: string }) {
               <span />
             )}
             {step < 3 && (
-              <Button variant="dark" shape="rounded" size="sm" iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => goStep((step + 1) as Step)}>
+              <Button variant="dark" shape="rounded" size="sm" className="ml-auto" iconRight={<ArrowRight className="h-4 w-4" />} onClick={() => goStep((step + 1) as Step)}>
                 {t('next')}: {titles[step].title}
               </Button>
             )}
