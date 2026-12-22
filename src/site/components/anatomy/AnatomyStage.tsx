@@ -119,7 +119,7 @@ export default function AnatomyStage({
   }, []);
   useImperativeHandle(ref, () => ({ setProgress: move }), [move]);
   useEffect(() => move(progress), [progress, move]);
-  useEffect(() => engine.current?.set(props.current), [shiftX, shiftY, zoom, lively, onPoints]);
+  useEffect(() => engine.current?.set({ ...props.current, progress: at.current }), [shiftX, shiftY, zoom, lively, onPoints]);
 
   // near the screen? Leaving it also clears a failure: the next visit may try again
   useEffect(() => {
@@ -142,15 +142,27 @@ export default function AnatomyStage({
     if (!run || !el) return;
     let gone = false;
     let made: AnatomyEngine | null = null;
-    const slow = setTimeout(() => setLate(true), 1800);
+    // waiting counts only while the visitor looks at the stage: off screen nothing is drawn, however ready it is
+    const since = performance.now();
+    let slow = 0;
+    const watch = new IntersectionObserver((entries) => {
+      window.clearTimeout(slow);
+      if (entries[entries.length - 1].isIntersecting) slow = window.setTimeout(() => setLate(true), Math.max(400, 1800 - (performance.now() - since)));
+    });
+    watch.observe(el);
+    const enough = () => {
+      watch.disconnect();
+      window.clearTimeout(slow);
+    };
     import('./three/engine')
       .then(({ createAnatomyEngine, NoStage }) => {
         if (gone) return;
         try {
-          made = createAnatomyEngine(el, props.current, {
+          // (the page may have been scrolled on since the last render)
+          made = createAnatomyEngine(el, { ...props.current, progress: at.current }, {
             onFirstFrame: () => {
               if (gone) return;
-              clearTimeout(slow);
+              enough();
               setReady(true);
               cbs.current.onReady?.();
             },
@@ -172,7 +184,7 @@ export default function AnatomyStage({
       });
     return () => {
       gone = true;
-      clearTimeout(slow);
+      enough();
       made?.dispose();
       engine.current = null;
       setReady(false);

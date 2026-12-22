@@ -55,12 +55,17 @@ function usePeek() {
     window.clearTimeout(hold.current);
     setBy(null);
   };
+  /** the mouse is gone, but the keyboard may still be in the card: its button stays in sight */
+  const leave = (e: PointerEvent) => {
+    window.clearTimeout(hold.current);
+    setBy(e.currentTarget.querySelector(':focus-visible') ? 'key' : null);
+  };
   return {
     by,
     wanted,
     on: {
       onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && show('mouse'),
-      onPointerLeave: hide,
+      onPointerLeave: leave,
       onPointerCancel: hide,
       onPointerUp: (e: PointerEvent) => e.pointerType !== 'mouse' && hide(),
       onPointerDown: (e: PointerEvent) => {

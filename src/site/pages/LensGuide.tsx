@@ -64,7 +64,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       </section>
 
       {/* 04 — coatings */}
-      <section className="below-fold border-y border-line bg-white/50 py-20 sm:py-28">
+      <section id="shtresat" className="below-fold scroll-mt-24 border-y border-line bg-white/50 py-20 sm:py-28">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('coatEyebrow')} title={t('coatTitle')} subtitle={t('coatText')} />

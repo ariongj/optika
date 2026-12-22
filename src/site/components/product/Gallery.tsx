@@ -43,7 +43,15 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
     if (i !== index && i >= 0 && i < list.length) setIndex(i);
   };
 
+  // The zoom starts when the mouse is really moved over the photo. (Someone who opened the page from a card has it resting there.)
+  const entered = useRef<{ x: number; y: number } | null>(null);
+  const zoomEnd = (e: MouseEvent<HTMLElement>) => {
+    entered.current = null;
+    delete e.currentTarget.dataset.zoom;
+  };
   const zoomMove = (e: MouseEvent<HTMLElement>) => {
+    const from = (entered.current ??= { x: e.clientX, y: e.clientY });
+    if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8) e.currentTarget.dataset.zoom = '';
     const box = e.currentTarget.getBoundingClientRect();
     const inner = e.currentTarget.firstElementChild as HTMLElement | null;
     if (inner) inner.style.transformOrigin = `${((e.clientX - box.left) / box.width) * 100}% ${((e.clientY - box.top) / box.height) * 100}%`;
@@ -62,10 +70,11 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
                 setLightbox(true);
               }}
               onMouseMove={zoomMove}
+              onMouseLeave={zoomEnd}
               aria-label={t('zoom')}
               className="group/slide relative h-full w-full shrink-0 snap-center overflow-hidden lg:cursor-zoom-in"
             >
-              <div className="relative h-full w-full transition-transform duration-500 ease-out lg:group-hover/slide:scale-[1.35]">
+              <div className="relative h-full w-full transition-transform duration-500 ease-out lg:group-data-[zoom]/slide:scale-[1.35]">
                 {i === 0 && carried && <img src={carried} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />}
                 {/* the first photo is what the page opens on: fetched first, and decoded before it is shown so it never blinks */}
                 {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} className="relative h-full w-full object-cover" />}

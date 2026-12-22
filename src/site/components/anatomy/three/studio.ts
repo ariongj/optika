@@ -41,6 +41,7 @@ export function createStudio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTa
   box(9, 2.2, [1, -7, 5], [1, 0.82, 0.5], 0.9, 0.3); // warm light from the floor
   box(8, 10, [-10.5, 4, 0.6], white, 1.9, 0.08, 0.45); // broad and soft from the side: volume on black acetate
   box(16, 9, [2, 3.5, 11], white, 0.36, 0.12, 0.4); // a large dim one behind the camera: flat gold and black get a gradient
+  box(12, 0.8, [0, 5, 11], white, 1.6, 0.5, 0.3); // a narrow one above it: a fine line of light on front and lenses seen straight on
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(s, 0.012);
   pmrem.dispose();

@@ -19,23 +19,27 @@ import './anatomy.css';
 /** The header stays on screen and takes this much off the top (also in anatomy.css). */
 const HEAD = 77;
 /** Scrolling, in screens, during which the closed pair stands still: the headline is read, the buttons at the end are used. */
-const LEAD = 0.4;
+const LEAD = 0.2;
 const TAIL = 0.3;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
+/** Screens too small for the pinned version (a strongly zoomed page, a very low window): its texts would be cut off there. */
+const SMALL = '(max-height: 300px), (max-width: 300px), (orientation: portrait) and (max-height: 480px)';
+const canPin = () => anatomyCanRun() && !window.matchMedia(SMALL).matches;
+
 /** When each station speaks. The gaps between them belong to the picture (above all the one before the burst's own words). */
 const SAYS: Record<Station, [from: number, to: number]> = {
   whole: [0, at('whole', 0.8)],
-  burst: [at('burst', 0.42), at('frame', 0.04)],
-  frame: [at('frame', 0.14), at('hinge', 0.02)],
-  hinge: [at('hinge', 0.12), at('pads', 0.02)],
-  pads: [at('pads', 0.14), at('lens', 0.02)],
-  lens: [at('lens', 0.18), at('hard', 0)],
+  burst: [at('burst', 0.58), at('frame', 0.04)],
+  frame: [at('frame', 0.3), at('hinge', 0.02)],
+  hinge: [at('hinge', 0.24), at('pads', 0.02)],
+  pads: [at('pads', 0.36), at('lens', 0.02)],
+  lens: [at('lens', 0.26), at('hard', 0)],
   hard: [at('hard', 0.09), at('antireflex', 0)],
   antireflex: [at('antireflex', 0.05), at('water', 0)],
-  water: [at('water', 0.08), at('centre', 0.02)],
-  centre: [at('centre', 0.16), at('close', 0.02)],
+  water: [at('water', 0.08), at('water', 0.86)],
+  centre: [at('centre', 0.32), at('close', 0.02)],
   close: [at('close', 0.3), 2],
 };
 const speaking = (p: number): Station | null => STATIONS.find(({ id }) => p >= SAYS[id][0] && p < SAYS[id][1])?.id ?? null;
@@ -44,22 +48,25 @@ const SIDE = new Set<Station | null>(['hinge', 'pads']);
 
 export function AnatomySection({ data }: { data: AnatomyData }) {
   // decided once, before the first paint: the two versions have different heights
-  const [live, setLive] = useState(anatomyCanRun);
+  const [live, setLive] = useState(canPin);
+  /** the visitor's own text size does not fit the pinned version */
+  const [crowded, setCrowded] = useState(false);
+  const onCrowded = useCallback(() => setCrowded(true), []);
   useEffect(() => {
-    const q = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setLive(anatomyCanRun());
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
+    const on = () => setLive(canPin());
+    const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));
+    all.forEach((q) => q.addEventListener('change', on));
+    return () => all.forEach((q) => q.removeEventListener('change', on));
   }, []);
   const id = useId();
   return (
-    <section id="anatomia" aria-labelledby={id} className="anat on-dark mb-24 text-white sm:mb-28" style={{ backgroundColor: STAGE_COLOR }}>
-      {live ? <Story data={data} titleId={id} /> : <AnatomyStills data={data} titleId={id} />}
+    <section id="anatomia" aria-labelledby={id} className="anat on-dark mb-8 text-white lg:mb-14" style={{ backgroundColor: STAGE_COLOR }}>
+      {live && !crowded ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
     </section>
   );
 }
 
-function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
+function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: string; onCrowded: () => void }) {
   const t = useDict(ANATOMY);
   const l = useL();
   const track = useRef<HTMLDivElement>(null);
@@ -79,8 +86,28 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     const top = track.current!.getBoundingClientRect().top - HEAD;
     const h = screen.current!.offsetHeight;
     const long = track.current!.offsetHeight - h;
-    return { top, lead: LEAD * h, run: Math.max(1, long - (LEAD + TAIL) * h) };
+    return { top, lead: LEAD * h, run: Math.max(1, long - (LEAD + TAIL) * h), tail: TAIL * h, w: screen.current!.offsetWidth, h };
   }, []);
+
+  // every text must fit its place; with a much larger text size it would be cut off, and the version in pictures flows freely
+  useLayoutEffect(() => {
+    const check = () => {
+      const box = screen.current;
+      const tight = [...(box?.querySelectorAll<HTMLElement>('.anat-say') ?? [])].some((el) => {
+        const last = el.lastElementChild as HTMLElement;
+        const end = last.offsetTop + last.offsetHeight;
+        // it reaches the chapter line at the foot, or grows far out of its place (which is centred on wide screens)
+        return el.offsetTop + end > box!.clientHeight - 26 || end - (el.firstElementChild as HTMLElement).offsetTop > el.clientHeight + 30;
+      });
+      if (tight) onCrowded();
+    };
+    check();
+    let gone = false;
+    void document.fonts?.ready.then(() => !gone && check());
+    return () => {
+      gone = true;
+    };
+  }, [onCrowded, t]);
 
   // who speaks and how full the line is are set on the elements themselves: scrolling causes no React render
   useLayoutEffect(() => {
@@ -88,16 +115,30 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     const say = (next: Station | null) => {
       now.current = next;
       for (const el of screen.current!.querySelectorAll<HTMLElement>('[data-at]')) el.toggleAttribute('data-on', el.dataset.at === next);
-      fade.current?.toggleAttribute('data-on', SIDE.has(next));
+      fade.current?.toggleAttribute('data-side', SIDE.has(next));
+      fade.current?.toggleAttribute('data-say', next !== null);
       skipper.current?.toggleAttribute('data-off', next === 'close');
     };
     const segments = [...(line.current?.children ?? [])] as HTMLElement[];
     const filled: number[] = [];
+    /** the place in the pinned part (−1..0 the lead, 0..1 the story, 1..2 the tail; null: not pinned) and the stage it was read on */
+    let place: number | null = null;
+    let size = '';
     const update = () => {
       raf = 0;
       if (!track.current || !screen.current) return;
-      const { top, lead, run } = span();
-      const p = clamp01((-top - lead) / run);
+      let s = span();
+      if (size && size !== `${s.w} ${s.h}` && place !== null) {
+        // the phone was turned or the window changed: the same moment of the story, not the same number of pixels
+        const y = place < 0 ? (place + 1) * s.lead : place <= 1 ? s.lead + place * s.run : s.lead + s.run + (place - 1) * s.tail;
+        window.scrollBy({ top: s.top + y, behavior: 'instant' });
+        s = span();
+      }
+      const { top, lead, run, tail } = s;
+      const y = -top;
+      size = `${s.w} ${s.h}`;
+      place = y < 0 || y > lead + run + tail ? null : y < lead ? y / lead - 1 : y <= lead + run ? (y - lead) / run : 1 + (y - lead - run) / tail;
+      const p = clamp01((y - lead) / run);
       stage.current?.setProgress(p);
       const next = speaking(p);
       if (next !== now.current) say(next);
@@ -134,9 +175,20 @@ function Story({ data, titleId }: { data: AnatomyData; titleId: string }) {
     };
   }, [span]);
 
+  /** what had the focus when the visitor went to another tab or window: on the way back the browser reports it as focused anew */
+  const left = useRef<Element | null>(null);
+  useEffect(() => {
+    const away = () => (left.current = document.activeElement);
+    window.addEventListener('blur', away);
+    return () => window.removeEventListener('blur', away);
+  }, []);
   /** All sentences are always in the page, but only one is seen: a link reached with the keyboard brings its station along. */
   const onFocus = (e: FocusEvent) => {
-    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-at]')?.dataset.at as Station | undefined;
+    const el = e.target as HTMLElement;
+    const back = left.current === el;
+    left.current = null;
+    if (back || !el.matches(':focus-visible')) return;
+    const id = el.closest<HTMLElement>('[data-at]')?.dataset.at as Station | undefined;
     if (!id || id === now.current) return;
     const { top, lead, run } = span();
     window.scrollBy({ top: top + lead + bestProgress(id) * run, behavior: 'instant' });
