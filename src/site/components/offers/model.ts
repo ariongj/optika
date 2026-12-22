@@ -7,6 +7,7 @@ import { useUi } from '@/store/ui';
 import { offerState } from '@/lib/offers';
 import { collectionProducts } from '@/lib/collections';
 import { inShop } from '@/lib/inventory';
+import { useNowAt } from '@/lib/useNowAt';
 import { discountState, discountValueLabel } from '@/lib/discounts';
 import { date, money } from '@/lib/format';
 import { OFFER_STATS } from '@/lib/launch';
@@ -39,19 +40,21 @@ export function useOfferLanding(slug: string | undefined): OfferLanding {
   const authed = useUi((s) => s.adminAuthed);
   const [params] = useSearchParams();
   const wantsPreview = params.get('preview') === '1';
+  // an open page changes by itself when the offer (or its discount) starts or ends
+  const now = useNowAt([...offers, ...discounts].flatMap((x) => [x.startsAt, x.endsAt]));
 
   return useMemo(() => {
     const offer = offers.find((o) => o.slug === slug);
-    const state = offer ? offerState(offer) : null;
+    const state = offer ? offerState(offer, now) : null;
     const preview = !!offer && state !== 'active' && wantsPreview && authed;
     const visible = !!offer && (state === 'active' || preview);
     // a paused / expired rule gives no discount, so the page must not promise one (the rule is the source of truth)
     const linked = offer?.discountId ? discounts.find((d) => d.id === offer.discountId) : undefined;
     // (a preview shows the rule as prepared, unless it has already expired)
-    const ls = linked ? discountState(linked) : null;
+    const ls = linked ? discountState(linked, now) : null;
     const discount = linked && (ls === 'active' || (preview && ls !== 'expired')) ? linked : undefined;
     const live = products.filter(inShop);
-    const others = offers.filter((o) => o.id !== offer?.id && offerState(o) === 'active');
+    const others = offers.filter((o) => o.id !== offer?.id && offerState(o, now) === 'active');
 
     // participating products: the offer's collection + hand-picked products, else what the discount targets
     const picked = new Map<string, Product>();
@@ -80,13 +83,13 @@ export function useOfferLanding(slug: string | undefined): OfferLanding {
       scope,
       others,
     };
-  }, [offers, discounts, collections, products, slug, wantsPreview, authed]);
+  }, [offers, discounts, collections, products, slug, wantsPreview, authed, now]);
 }
 
 /** "Buy X, get Y": the product the discount is on, when it is a single one — it goes into the bag as a product of its own. */
 export function discountedProduct(d: Discount | undefined, products: Product[]): Product | undefined {
   const b = d?.kind === 'bxgy' ? d.bxgy : undefined;
-  return b?.getScope === 'products' && b.getIds.length === 1 ? products.find((p) => p.id === b.getIds[0] && p.status === 'active') : undefined;
+  return b?.getScope === 'products' && b.getIds.length === 1 ? products.find((p) => p.id === b.getIds[0] && inShop(p)) : undefined;
 }
 
 /** "−15%", "−25,00 €", "free shipping", "a free item" — the big number of the offer. */

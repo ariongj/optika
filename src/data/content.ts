@@ -477,9 +477,9 @@ export function buildHome(now = new Date()): HomeSection[] {
           {
             q: T('Kako da zakažem pregled vida i koliko košta?', 'Si e rezervoj kontrollin e syve dhe sa kushton?', 'How do I book an eye exam, and what does it cost?'),
             a: T(
-              'Pregledi se rade po terminu. {kontrolli} Izaberite dan i vreme na [Zakažite termin](/rezervo) ili pozovite +383 43 777 667 (i WhatsApp). Termin vam potvrđujemo telefonom.',
-              'Kontrollet bëhen me termin. {kontrolli} Zgjidhni ditën dhe orën te [Rezervo termin](/rezervo) ose telefononi në +383 43 777 667 (edhe WhatsApp). Terminin jua konfirmojmë me telefon.',
-              'Eye exams are by appointment. {kontrolli} Pick a day and time at [Book an appointment](/rezervo) or call +383 43 777 667 (WhatsApp too). We confirm your appointment by phone.',
+              'Pregledi se rade po terminu. {kontrolli} Izaberite dan i vreme na [Zakažite termin](/rezervo) ili pozovite +383 43 777 667 (i WhatsApp).',
+              'Kontrollet bëhen me termin. {kontrolli} Zgjidhni ditën dhe orën te [Rezervo termin](/rezervo) ose telefononi në +383 43 777 667 (edhe WhatsApp).',
+              'Eye exams are by appointment. {kontrolli} Pick a day and time at [Book an appointment](/rezervo) or call +383 43 777 667 (WhatsApp too).',
             ),
           },
         ],

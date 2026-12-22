@@ -225,7 +225,7 @@ export const PD = defineDict({
     installation: 'Kujdes+',
     addToCart: 'Shto në shportë',
     optOff: 'Nuk disponohet',
-    comboOff: 'Ky kombinim nuk disponohet. Zgjidh një opsion tjetër.',
+    comboOff: 'Ky kombinim nuk disponohet. Zgjidhni një opsion tjetër.',
     addedShort: 'U shtua në shportë',
     viewCart: 'Shiko shportën',
     wishAdd: 'Shto te të preferuarat',

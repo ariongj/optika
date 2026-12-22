@@ -24,13 +24,16 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
   const code = discount?.method === 'code' ? discount.code : undefined;
   const v = value ?? '';
 
-  // "buy X, get Y": Y must be in the bag as its own product, so a step of its own leads straight to it
+  // "buy X, get Y": Y must be in the bag as its own product, so a step of its own leads straight to it (without a link when
+  // Y is not a single product, or not sold online)
   const extra = discountedProduct(discount, products);
   const withLenses = extra && isLensPackage(extra);
   const first = withLenses ? { t: t('b1_t'), x: t('b1_x') } : { t: t('a1_t'), x: wholeRange && code ? t('c1_x') : t('a1_x') };
   const second = extra
     ? { t: t(withLenses ? 'b2_t' : 'b2_tOther'), x: t(withLenses ? 'b2_x' : 'b2_xOther'), link: { to: `/produkt/${extra.slug}`, label: l(extra.name) } }
-    : null;
+    : discount?.kind === 'bxgy'
+      ? { t: t('b2_tOther'), x: t('b2_xOther') }
+      : null;
 
   const steps: { t: string; x: string; link?: { to: string; label: string } }[] = !discount
     ? [

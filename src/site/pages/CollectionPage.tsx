@@ -16,7 +16,7 @@ import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
-import { useCollection } from '@/store/hooks';
+import { useCollection, useDiscountsNow } from '@/store/hooks';
 import { collectionProducts, sortProducts } from '@/lib/collections';
 import { basePrice, discountPct } from '@/lib/pricing';
 import { discountState } from '@/lib/discounts';
@@ -64,9 +64,10 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   const care = products.some((p) => p.installation?.available);
   // an automatic product discount on this collection (e.g. "Fund sezoni — syze dielli −20%") is applied in the cart — say so up front
   const discounts = useDb((s) => s.discounts);
+  const now = useDiscountsNow(discounts);
   const auto = useMemo(
-    () => discounts.find((d) => d.kind === 'products' && d.method === 'auto' && d.audience.type === 'all' && d.appliesTo.scope === 'collections' && d.appliesTo.ids.includes(collection.id) && discountState(d) === 'active'),
-    [discounts, collection.id],
+    () => discounts.find((d) => d.kind === 'products' && d.method === 'auto' && d.audience.type === 'all' && d.appliesTo.scope === 'collections' && d.appliesTo.ids.includes(collection.id) && discountState(d, now) === 'active'),
+    [discounts, collection.id, now],
   );
   const pill = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink-soft ring-1 ring-inset ring-line';
 

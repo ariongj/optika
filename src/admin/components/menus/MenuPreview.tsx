@@ -10,6 +10,7 @@ import { usePlacements, useSettings } from '@/store/hooks';
 import type { Menu, MenuItem } from '@/lib/types';
 import { cn, thumb } from '@/lib/utils';
 import { inWideHeader, isPromo, liveTree, resolveLink, type LinkSources, type NavNode } from './links';
+import { usePromoFigure } from './useNav';
 import { mn } from './dict';
 import { storeVars } from './ui';
 
@@ -89,6 +90,7 @@ function DesktopPreview({ nodes }: { nodes: NavNode[] }) {
   const [open, setOpen] = useState<string | null>(() => nodes.find((n) => n.children.length)?.id ?? null);
   const cur = nodes.find((n) => n.id === open && n.children.length);
   const promo = cur?.children.find((c) => isPromo(c));
+  const figure = l(usePromoFigure(promo?.to));
   const tiles = cur ? cur.children.filter((c) => c !== promo) : [];
   const announcement = bar[0]?.title ?? settings.announcements[0];
 
@@ -135,7 +137,7 @@ function DesktopPreview({ nodes }: { nodes: NavNode[] }) {
               <div className="absolute inset-0 bg-gradient-to-r from-ink/85 to-transparent" />
               <div className="relative flex h-full flex-col justify-center px-3 text-white">
                 <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-400">{l(promo.label)}</span>
-                <span className="font-display text-[17px] leading-tight">{promo.type === 'offer' ? l(promo.entity?.subtitle) : '−20%'}</span>
+                {figure && <span className="font-display text-[17px] leading-tight">{figure}</span>}
                 <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold">
                   {t('seeAll')} <ArrowRight className="h-3 w-3" />
                 </span>

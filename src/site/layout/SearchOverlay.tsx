@@ -5,7 +5,7 @@ import { Link } from '@/lib/router-links';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
-import { useLockBody } from '@/components/ui/Overlay';
+import { Guard, useLockBody, useWindowKeys } from '@/components/ui/Overlay';
 import { Price } from '@/site/components/Price';
 import { useDict, useL, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -35,19 +35,18 @@ export function SearchOverlay() {
   useEffect(() => {
     if (open) {
       setQ('');
-      setTimeout(() => input.current?.focus(), 60);
-      const fn = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+      const later = setTimeout(() => input.current?.focus(), 60);
       // the browser's Back changes the page behind: the search must not stay on top of it
       const back = () => setOpen(false);
-      window.addEventListener('keydown', fn);
       window.addEventListener('popstate', back);
       return () => {
-        window.removeEventListener('keydown', fn);
+        clearTimeout(later);
         window.removeEventListener('popstate', back);
       };
     }
   }, [open, setOpen]);
   useLockBody(open);
+  const panel = useWindowKeys(open, () => setOpen(false));
 
   // nor after any other move to another page
   const { pathname } = useLocation();
@@ -73,10 +72,16 @@ export function SearchOverlay() {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[85]" role="dialog" aria-modal="true" aria-label={t('searchPlaceholder')}>
+        <div className="fixed inset-0 z-[85]">
           <motion.div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <Guard panel={panel} />
           <motion.div
-            className="relative max-h-[88vh] overflow-y-auto bg-paper shadow-2xl"
+            ref={panel}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('searchPlaceholder')}
+            className="relative max-h-[88vh] overflow-y-auto bg-paper shadow-2xl outline-none"
             initial={{ y: '-100%' }}
             animate={{ y: 0 }}
             exit={{ y: '-100%' }}
@@ -164,6 +169,7 @@ export function SearchOverlay() {
               )}
             </div>
           </motion.div>
+          <Guard panel={panel} after />
         </div>
       )}
     </AnimatePresence>,

@@ -242,9 +242,11 @@ function pickProducts(products: Product[], mode: FeatMode, ids: string[], onSale
       return products.filter((p) => onSale.has(p.id)).sort((a, b) => b.sold - a.sold);
     case 'new':
       return [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    case 'manual':
-      // the hand-picked products, then the ones marked "featured" (those without a price have their own page and spotlight)
-      return [...new Set([...ids.map((id) => products.find((p) => p.id === id)), ...products.filter((p) => p.featured && !priceOnRequest(p))])].filter(Boolean) as Product[];
+    case 'manual': {
+      // the hand-picked products; without any, the ones marked "featured" (those without a price have their own page and spotlight)
+      const chosen = ids.map((id) => products.find((p) => p.id === id)).filter((p) => p !== undefined);
+      return chosen.length ? chosen : products.filter((p) => p.featured && !priceOnRequest(p));
+    }
     default:
       return [...products].sort((a, b) => b.sold - a.sold);
   }
