@@ -63,12 +63,12 @@ export default function OnlineStore() {
   useUnsavedGuard(dirty);
   const setTheme = (patch: Partial<StoreTheme>) => setForm((f) => ({ ...f, theme: { ...f.theme, ...patch } }));
   const [hex, setHex] = useState(form.brandColor);
-  // a colour saved by somebody else shows in the text field too
+  const hexBad = !isHex(hex.trim().replace(/^#?/, '#'));
+  // a colour saved by somebody else shows in the text field too, unless a code is being typed there
   useFollowStored(saved, form, (f) => {
-    if (f.brandColor !== form.brandColor) setHex(f.brandColor);
+    if (f.brandColor !== form.brandColor && !hexBad) setHex(f.brandColor);
     setForm(f);
   });
-  const hexBad = !isHex(hex.trim().replace(/^#?/, '#'));
   const pickColor = (v: string) => {
     setHex(normHex(v));
     setForm((f) => ({ ...f, brandColor: normHex(v) }));

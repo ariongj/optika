@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Overlay';
+import { resolveKey } from '@/admin/components/customers/model';
 import { useCustomerStore } from '@/admin/components/customers/store';
 import { defineDict, useDict } from '@/i18n';
 import { common } from '@/i18n/common';
@@ -128,14 +129,15 @@ export function OrderContactDialog({ order, open, onClose }: { order: Order; ope
     updateOrder(order.id, { customer, timeline: [...order.timeline, { at: new Date().toISOString(), status: 'note', note, by: 'admin' }] });
     logAudit({ action: 'update', object: 'order', objectId: order.id, detail: `${order.number}: ${changes.join(', ')}` });
     // the profile (tags, notes, consent) is kept by e-mail or phone: when this was the customer's only order, it moves along
-    const from = customerKeyOf(order);
-    const to = customerKeyOf({ customer });
     const crm = useCustomerStore.getState();
-    const alone = !useDb.getState().orders.some((o) => o.id !== order.id && customerKeyOf(o) === from) && !crm.manual.some((m) => m.key === from) && !crm.merges[from];
-    if (from !== to && alone && can('customers', 'edit')) {
+    const own = (key: string) => resolveKey(key, crm.merges); // an earlier e-mail or phone leads to the profile as well
+    const from = own(customerKeyOf(order));
+    const to = own(customerKeyOf({ customer }));
+    const alone = !useDb.getState().orders.some((o) => o.id !== order.id && own(customerKeyOf(o)) === from) && !crm.manual.some((m) => own(m.key) === from);
+    if (customerKeyOf(order) !== customerKeyOf({ customer }) && alone && can('customers', 'edit')) {
       // details corrected in the profile move along too, with what was changed here (same date: a newer order still counts more)
-      const known = crm.profiles[to]?.contact ? undefined : crm.profiles[from]?.contact;
-      crm.merge(to, from);
+      const known = from !== to && crm.profiles[to]?.contact ? undefined : crm.profiles[from]?.contact;
+      if (from !== to) crm.merge(to, from);
       if (known) crm.setContact(to, { ...known, ...Object.fromEntries(changes.map((k) => [k, customer[k]])) });
     }
     toast.success(t('saved'));

@@ -548,7 +548,7 @@ export function operations(
   now: Date,
 ): Ops {
   const { products, orders, purchaseOrders, inquiries, bookings, offers, discounts, returns, movements } = input;
-  const stocked = products.filter((p) => p.status === 'active' && !p.quoteOnly && isTracked(p));
+  const stocked = products.filter((p) => p.status === 'active' && isTracked(p));
   const available = (p: Product) => p.stock - (p.unavailable ?? 0);
   const outOfStock = stocked.filter((p) => available(p) <= 0).sort((a, b) => a.sku.localeCompare(b.sku));
   const lowStock = stocked.filter((p) => available(p) > 0 && available(p) <= LOW_STOCK).sort((a, b) => available(a) - available(b) || a.sku.localeCompare(b.sku));

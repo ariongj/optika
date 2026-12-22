@@ -129,13 +129,18 @@ function ontoStored(opened: Form, edited: ProductX): ProductX {
   const raw = useDb.getState().products.find((p) => p.id === edited.id) as ProductX | undefined;
   if (!raw) return edited;
   const was = compose(opened);
+  let before = was;
   const current = formFrom(raw, []);
   if (isTracked(raw) && isTracked(was) && JSON.stringify([raw.options, raw.variants]) === JSON.stringify([opened.p.options, opened.p.variants])) {
     // only the stock moved since, by orders: those pieces come off the variants that were not counted here, as far as they go
+    // (options changed here: off the new combinations, which took over the pieces of the old ones)
+    const list = was.variants && edited.variants ? syncVariants(edited.options, was.variants, edited.sku) : [];
     const counted = (v: Variant) => edited.variants?.find((x) => x.key === v.key && (x.stock !== v.stock || x.enabled !== v.enabled));
-    const rest = opened.variants.filter((v) => !counted(v));
-    const moved = new Map(reconcileVariants(rest, stockOf(rest) + raw.stock - was.stock).map((v) => [v.key, v]));
-    current.variants = reconcileVariants(opened.variants.map((v) => moved.get(v.key) ?? v), raw.stock);
+    const rest = list.filter((v) => !counted(v));
+    const sold = was.stock - raw.stock;
+    const moved = new Map(reconcileVariants(rest, stockOf(rest) - sold).map((v) => [v.key, v]));
+    current.variants = reconcileVariants(list.map((v) => moved.get(v.key) ?? v), stockOf(list) - sold);
+    if (was.variants) before = { ...was, variants: list };
   }
   const now = { ...compose(current), stock: raw.stock };
   // variants made up by a form have ids of their own: the same combination is the same variant
@@ -143,8 +148,13 @@ function ontoStored(opened: Form, edited: ProductX): ProductX {
   // counted per variant, the stock follows from the merged variants and is not compared itself
   const perVariant = [was, edited, now].every((p) => isTracked(p) && !!p.variants) && !!now.variants?.some((v) => v.enabled);
   const line = (p: ProductX): ProductX => ({ ...p, stock: perVariant ? 0 : p.stock, variants: p.variants?.map((v) => ({ ...v, id: ids.get(v.key) ?? v.id })) });
-  const next = mergeEdits(line(was), line(edited), line(now));
-  return perVariant ? { ...next, stock: Math.min(MAX_TRACKED, stockOf(next.variants ?? [])) } : next;
+  const next = mergeEdits(line(before), line(edited), line(now));
+  if (perVariant) next.stock = Math.min(MAX_TRACKED, stockOf(next.variants ?? []));
+  // what the form only filled in, or made add up, is not stored as long as nobody touched it here: a colleague may be counting it right now
+  const same = (k: keyof ProductX) => JSON.stringify(edited[k] ?? {}) === JSON.stringify(was[k] ?? {});
+  for (const k of Object.keys(next) as (keyof ProductX)[]) if (raw[k] === undefined && k !== 'variants' && same(k)) delete next[k];
+  if (same('variants') && isTracked(raw) === isTracked(edited)) next.variants = raw.variants;
+  return next;
 }
 
 type Errors = Partial<Record<'name' | 'price' | 'category' | 'image' | 'sku' | 'variants', string>>;
