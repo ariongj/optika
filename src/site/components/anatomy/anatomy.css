@@ -26,6 +26,38 @@
   container: anat / size;
 }
 
+/* on paper: the texts one after another, dark on white, without the stage */
+@media print {
+  .anat {
+    background: #fff !important;
+  }
+  .anat * {
+    color: #000 !important;
+  }
+  .anat-track,
+  .anat-stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+    container: none;
+  }
+  .anat-stage > :not(.anat-say, ol) {
+    display: none !important;
+  }
+  .anat .anat-say,
+  .anat .anat-say[data-at] {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: 640px;
+    margin: 0 24px 22px;
+    text-align: left;
+    opacity: 1;
+    transform: none;
+    break-inside: avoid;
+  }
+}
+
 /* ---------------------------------------------------------------- the text */
 .anat-say {
   position: absolute;
@@ -147,7 +179,7 @@
   background: linear-gradient(to right, #0a0a0a 0, rgb(10 10 10 / 0.9) 24%, rgb(10 10 10 / 0) 42%);
   transition: opacity 0.5s ease-out;
 }
-.anat-fade[data-on] {
+.anat-fade[data-side] {
   opacity: 1;
 }
 
@@ -368,8 +400,12 @@
     font-size: clamp(14px, 2.3cqw, 18px);
   }
   .anat-fade {
+    opacity: 0;
+    background: linear-gradient(to bottom, rgb(10 10 10 / 0) 54%, rgb(10 10 10 / 0.8) 61%, #0a0a0a 66%);
+  }
+  /* only under a sentence: without one the picture has the whole screen */
+  .anat-fade[data-say] {
     opacity: 1;
-    background: linear-gradient(to bottom, rgb(10 10 10 / 0) 48%, rgb(10 10 10 / 0.86) 58%, #0a0a0a 64%);
   }
   .anat-foot {
     right: 138px;
@@ -406,8 +442,8 @@
     right: 6cqw;
   }
 }
-/* small phones, and phones held sideways */
-@container anat (orientation: portrait) and (max-height: 580px) {
+/* phones with the browser's own bars on screen, small phones, and phones held sideways */
+@container anat (orientation: portrait) and (max-height: 640px) {
   .anat-say,
   .anat-say[data-at] {
     top: 57cqh;
@@ -421,6 +457,10 @@
   }
   .anat-say[data-at] h3 {
     font-size: 20px;
+  }
+  .anat-say[data-at='burst'] h3,
+  .anat-say[data-at='close'] h3 {
+    font-size: 24px;
   }
   .anat-say[data-at] .anat-p {
     margin-top: 6px;
@@ -441,6 +481,31 @@
   }
 }
 @container anat (orientation: portrait) and (max-height: 520px) {
+  .anat-say,
+  .anat-say[data-at] {
+    top: 54cqh;
+    bottom: 44px;
+  }
+  .anat-say[data-at='burst'] {
+    top: 62cqh;
+  }
+  .anat-kick {
+    margin-bottom: 3px;
+  }
+  .anat-say[data-at] h3 {
+    line-height: 1.15;
+  }
+  .anat-say[data-at] .anat-p {
+    margin-top: 4px;
+    line-height: 1.36;
+  }
+  .anat-more {
+    margin-top: 0;
+    padding-block: 4px;
+  }
+  .anat-say[data-at='close'] h3 {
+    font-size: 21px;
+  }
   .anat-say[data-at='close'] .anat-p {
     display: none;
   }
@@ -475,6 +540,15 @@
   .anat-say[data-at='burst'] {
     top: 60cqh;
     bottom: 44px;
+  }
+  .anat-say[data-at='burst'] {
+    top: 57cqh;
+  }
+  .anat-say[data-at='burst'] h3 {
+    font-size: 23px;
+  }
+  .anat-say[data-at='burst'] .anat-p {
+    margin-top: 5px;
   }
   .anat-say[data-at='whole'] .anat-p {
     max-width: none;

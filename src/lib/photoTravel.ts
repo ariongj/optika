@@ -67,6 +67,11 @@ export function depart(from: string, to: string) {
     name(pressed, PHOTO);
   } else if (a && inView(gallery())) {
     journey = { slug: a, to: 'card', src: '' };
+    // it leaves at its own size, not zoomed in under the mouse
+    for (const slide of gallery()!.querySelectorAll<HTMLElement>('[data-zoom]')) {
+      if (slide.firstElementChild) (slide.firstElementChild as HTMLElement).style.transition = 'none';
+      delete slide.dataset.zoom;
+    }
     name(gallery(), PHOTO);
   } else return;
   // the header stays above the photo that passes it

@@ -60,6 +60,7 @@ function camera(shots: Shot[], places: AnatomyModel['places']) {
     size: curve((s) => Math.log(s.size)), // a zoom feels even when it multiplies
     sx: curve((s) => s.x ?? 0),
     sy: curve((s) => s.y ?? 0),
+    fit: curve((s) => s.fit ?? 0.5),
     glow: curve((s) => s.glow ?? 1),
   };
 }
@@ -150,7 +151,7 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
     const p = at('burst', 0.3);
     pivot.rotation.set(s.pitch(p), s.yaw(p), 0);
     const q = pivot.quaternion.clone().invert();
-    model!.setBurstView({ toCamera: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), reach: width >= height ? 1 : 2.6, spread: width >= height ? 1 : 0.8 });
+    model!.setBurstView({ toCamera: new THREE.Vector3(0, 0, 1).applyQuaternion(q), right: new THREE.Vector3(1, 0, 0).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), reach: width >= height ? 1 : 2.6, spread: width >= height ? 1 : 0.8, tall: width < height });
   };
   const current = () => (width >= height ? wide! : tall!);
 
@@ -195,7 +196,7 @@ export function createAnatomyStage(canvas: HTMLCanvasElement, opts: { detail?: n
       // mm from top to bottom. Wide shots are drawn for 16:9, tall ones for a phone: other formats see a little more
       let size = Math.exp(s.size(p)) / view.zoom;
       if (width >= height) size *= Math.max(1, 1.7 / aspect); // a squarer screen needs its left side for the text all the same
-      else size = (size * Math.max(1, aspect / (view.centre ? 0.62 : 0.5))) / aspect; // (a short phone needs its lower part for the text)
+      else size = (size * Math.max(1, aspect / (view.centre ? 0.62 : s.fit(p)))) / aspect; // (a short phone needs its lower part for the text)
       const d = ((size / 2) * MM) / TAN;
       pivot.rotation.set(s.pitch(p) + pose.leanY, s.yaw(p) + pose.leanX, s.roll(p));
       model.root.position.set(-s.x(p) * MM, -s.y(p) * MM, -s.z(p) * MM);

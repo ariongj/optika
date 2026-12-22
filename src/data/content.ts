@@ -233,6 +233,24 @@ export function buildHome(now = new Date()): HomeSection[] {
       },
     },
     {
+      id: 'promo',
+      type: 'promo',
+      enabled: true,
+      data: {
+        eyebrow: T('Kraj sezone', 'Fund sezoni', 'End of season'),
+        title: T('Naočare za sunce *−20%*', 'Syze dielli *−20%*', 'Sunglasses *−20%*'),
+        text: T(
+          'Letnji modeli po cenama za kraj sezone — popust se automatski obračunava u korpi. Uz kod MIFTARI10 dodatnih 10% za porudžbine od 100 €.',
+          'Modelet e verës me çmime fundsezoni — zbritja llogaritet automatikisht në shportë. Me kodin MIFTARI10 përfitoni edhe 10% shtesë për porosi nga 100 €.',
+          'Summer styles at end-of-season prices — the discount is applied automatically in the cart. Use code MIFTARI10 for an extra 10% off orders from €100.',
+        ),
+        image: '/images/misc/promo.webp',
+        cta: { label: T('Pogledajte naočare za sunce', 'Shikoni syzet e diellit', 'Shop sunglasses'), href: '/produktet/syze-dielli' },
+        endsAt,
+        code: 'MIFTARI10',
+      },
+    },
+    {
       id: 'spotlight-smart',
       type: 'spotlight',
       enabled: true,
@@ -252,24 +270,6 @@ export function buildHome(now = new Date()): HomeSection[] {
         ],
         primary: { label: T('Upoznajte pametne naočare', 'Njihuni me syzet inteligjente', 'Discover smart glasses'), href: '/syze-inteligjente' },
         secondary: { label: T('Zakažite probu', 'Rezervo një provë', 'Book a try-on'), href: '/rezervo?sherbimi=sv-smart' },
-      },
-    },
-    {
-      id: 'promo',
-      type: 'promo',
-      enabled: true,
-      data: {
-        eyebrow: T('Kraj sezone', 'Fund sezoni', 'End of season'),
-        title: T('Naočare za sunce *−20%*', 'Syze dielli *−20%*', 'Sunglasses *−20%*'),
-        text: T(
-          'Letnji modeli po cenama za kraj sezone — popust se automatski obračunava u korpi. Uz kod MIFTARI10 dodatnih 10% za porudžbine od 100 €.',
-          'Modelet e verës me çmime fundsezoni — zbritja llogaritet automatikisht në shportë. Me kodin MIFTARI10 përfitoni edhe 10% shtesë për porosi nga 100 €.',
-          'Summer styles at end-of-season prices — the discount is applied automatically in the cart. Use code MIFTARI10 for an extra 10% off orders from €100.',
-        ),
-        image: '/images/misc/promo.webp',
-        cta: { label: T('Pogledajte naočare za sunce', 'Shikoni syzet e diellit', 'Shop sunglasses'), href: '/produktet/syze-dielli' },
-        endsAt,
-        code: 'MIFTARI10',
       },
     },
     {

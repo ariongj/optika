@@ -19,7 +19,7 @@ export type Station =
 
 /** Order and length. The unit is "screens of scrolling" as designed; only the proportions matter. */
 export const STATIONS: { id: Station; length: number }[] = [
-  { id: 'whole', length: 0.45 },
+  { id: 'whole', length: 0.3 },
   { id: 'burst', length: 1.25 },
   { id: 'frame', length: 0.95 },
   { id: 'hinge', length: 1.0 },
@@ -148,8 +148,8 @@ export const APART: Record<Cluster, Keys> = {
   hingeR: [[at('close', 0.06), 1], [at('close', 0.46), 0]],
   templeL: [[at('frame', 0.7), 1], [at('hinge', 0.3), 0], [at('pads', 0), 0], [at('pads', 0.4), 1], [at('close', 0.02), 1], [at('close', 0.42), 0]],
   templeR: [[at('close', 0.02), 1], [at('close', 0.42), 0]],
-  padR: [[at('hinge', 0.7), 1], [at('pads', 0.25), 0]],
-  padL: [[at('hinge', 0.7), 1], [at('pads', 0.25), 0]],
+  padR: [[at('hinge', 0.7), 1], [at('pads', 0.14), 0]],
+  padL: [[at('hinge', 0.7), 1], [at('pads', 0.14), 0]],
 };
 
 /**
@@ -171,15 +171,15 @@ export const BLAST: Record<Cluster, [number, number]> = {
 
 /** How brightly each group is lit: 1 = full, near 0 = it recedes into the dark while another part speaks. */
 export const LIT: Record<Cluster, Keys> = {
-  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.72], [at('pads', 0.2), 0.44], [at('pads', 0.85), 0.44], [at('lens', 0.24), 0], [at('water', 0.85), 0], [at('centre', 0.35), 0.8], [at('close', 0), 0.8], [at('close', 0.35), 1]],
+  front: [[at('frame', 0.9), 1], [at('hinge', 0.25), 0.72], [at('pads', 0.12), 0.4], [at('pads', 0.36), 0.13], [at('pads', 0.85), 0.13], [at('lens', 0.24), 0], [at('water', 0.92), 0], [at('centre', 0.35), 0.8], [at('close', 0), 0.8], [at('close', 0.35), 1]],
   lensR: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('pads', 0.62), 0], [at('pads', 0.95), 1]],
-  lensL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('water', 0.8), 0], [at('centre', 0.35), 1]],
-  hingeL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('frame', 0.8), 0], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
+  lensL: [[at('burst', 0.95), 1], [at('frame', 0.3), 0], [at('water', 0.9), 0], [at('centre', 0.35), 1]],
+  hingeL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('frame', 0.8), 0], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.07), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
   hingeR: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
-  templeL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('frame', 0.8), 0], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.3), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
+  templeL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('frame', 0.8), 0], [at('hinge', 0.15), 1], [at('pads', 0), 1], [at('pads', 0.07), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
   templeR: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('centre', 0.95), 0], [at('close', 0.22), 1]],
-  padR: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('hinge', 0.85), 0], [at('pads', 0.2), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
-  padL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('hinge', 0.85), 0], [at('pads', 0.2), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
+  padR: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('hinge', 0.85), 0], [at('pads', 0.1), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
+  padL: [[at('burst', 0.95), 1], [at('frame', 0.35), 0], [at('hinge', 0.85), 0], [at('pads', 0.1), 1], [at('pads', 0.95), 1], [at('lens', 0.25), 0], [at('centre', 0.1), 0], [at('centre', 0.5), 0.35], [at('close', 0), 0.35], [at('close', 0.3), 1]],
 };
 
 /** Everything that is not a part flying away and coming back. */

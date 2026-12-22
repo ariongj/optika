@@ -57,6 +57,8 @@ interface Flight {
   near?: number;
   /** … and across the screen (right, up) */
   across?: [number, number];
+  /** the same two on a phone, for a part that passes the viewer there as closely as on a wide screen (mm, `reach` included) */
+  tall?: { near: number; across: [number, number] };
   /** whole turns around its own y on the way */
   spins?: number;
   /** 0..0.6: starts later than its group */
@@ -80,6 +82,7 @@ export interface BurstView {
   reach: number;
   /** how far the parts spread (1 = as in the landscape view; less on a narrow screen, so they can be shown larger) */
   spread: number;
+  tall: boolean;
 }
 
 export interface AnatomyModel {
@@ -224,8 +227,8 @@ export function* buildAnatomy(): Generator<void, AnatomyModel, void> {
   yield;
   const lensPieces: Record<'R' | 'L', THREE.Group> = {} as never;
   const flights: Record<'R' | 'L', Flight> = {
-    R: { to: v3(4, -10, 52), turn: [0.05, 0.2, -0.05], close: 16, near: 60, across: [8, 3] },
-    L: { to: v3(-10, 15, 34), turn: [-0.08, -0.16, 0.08], near: 30, across: [-6, 6], delay: 0.04 },
+    R: { to: v3(4, -10, 52), turn: [0.05, 0.2, -0.05], close: 16, near: 60, across: [8, 3], tall: { near: 415, across: [4.5, -5] } },
+    L: { to: v3(-10, 15, 34), turn: [-0.08, -0.16, 0.08], near: 30, across: [-6, 6], delay: 0.04, tall: { near: 90, across: [9, 2] } },
   };
   const lensMats: Record<'R' | 'L', { face: ReturnType<typeof glass>; edge: ReturnType<typeof glass> }> = {} as never;
   for (const k of ['R', 'L'] as const) {
@@ -656,7 +659,7 @@ export function* buildAnatomy(): Generator<void, AnatomyModel, void> {
   const root = new THREE.Group();
   root.add(model);
   model.scale.setScalar(MM);
-  const view: BurstView = { toCamera: v3(0, 0, 1), right: v3(1, 0, 0), up: v3(0, 1, 0), reach: 1, spread: 1 };
+  const view: BurstView = { toCamera: v3(0, 0, 1), right: v3(1, 0, 0), up: v3(0, 1, 0), reach: 1, spread: 1, tall: false };
   const wp = v3(0, 0, 0);
   const m4 = new THREE.Matrix4();
   const floatAt = lensAt.clone().add(FLOAT);
@@ -689,12 +692,14 @@ export function* buildAnatomy(): Generator<void, AnatomyModel, void> {
       const e = apart(cluster, p, d);
       const arc = Math.sin(Math.PI * Math.pow(e, 0.85)) * swing;
       const breathe = life * e;
+      const own = view.tall ? f.tall : undefined;
+      const across = own?.across ?? f.across;
       obj.position
         .copy(home)
         .addScaledVector(f.to, e * view.spread)
-        .addScaledVector(view.toCamera, arc * (f.near ?? 0) * view.reach + e * (f.close ?? 0))
-        .addScaledVector(view.right, arc * (f.across?.[0] ?? 0))
-        .addScaledVector(view.up, arc * (f.across?.[1] ?? 0) + breathe * 0.9 * Math.sin(time * 0.9 + phase));
+        .addScaledVector(view.toCamera, arc * (own?.near ?? (f.near ?? 0) * view.reach) + e * (f.close ?? 0))
+        .addScaledVector(view.right, arc * (across?.[0] ?? 0))
+        .addScaledVector(view.up, arc * (across?.[1] ?? 0) + breathe * 0.9 * Math.sin(time * 0.9 + phase));
       const t = f.turn ?? flat;
       obj.rotation.set(t[0] * e + breathe * 0.012 * Math.sin(time * 0.7 + phase * 2), t[1] * e + (f.spins ?? 0) * TAU * e * (p <= burstEnd ? 1 : 0), t[2] * e + breathe * 0.012 * Math.cos(time * 0.8 + phase));
     }
@@ -880,6 +885,7 @@ export function* buildAnatomy(): Generator<void, AnatomyModel, void> {
       view.up.copy(v.up);
       view.reach = v.reach;
       view.spread = v.spread;
+      view.tall = v.tall;
     },
     points,
     redrawText: rx.draw,

@@ -126,10 +126,11 @@ function Redirect({ to }: { to: string }) {
 
 /**
  * Every full page load starts as history key "default", so keying by it restored the previous page's scroll position onto a
- * different page opened in the same tab. Fresh loads are keyed by their path instead (a reload still comes back to where you
- * were); in-app navigations keep their unique keys (back/forward).
+ * different page opened in the same tab. Fresh loads are keyed by their address instead (a reload still comes back to where you
+ * were), anchor included: a link to /#rezervo leads to the booking form, wherever the home page was left before. In-app
+ * navigations keep their unique keys (back/forward).
  */
-const scrollKey = (location: { key: string; pathname: string }) => (location.key === 'default' ? location.pathname : location.key);
+const scrollKey = (location: { key: string; pathname: string; hash: string }) => (location.key === 'default' ? location.pathname + location.hash : location.key);
 
 /** A position kept from before a reload. (Within a visit the router keeps them in memory, where this can't see them.) */
 function hasSavedScroll(key: string) {

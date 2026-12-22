@@ -18,7 +18,7 @@ const MAX = 58 * 1024;
 const WIDE = { width: 1600, height: 1000 };
 const TALL = { width: 780, height: 975 };
 /** the portrait pictures have the text below them, not on them: the pair sits in the middle and larger than on the live stage */
-const TALL_ZOOM = { whole: 1.26, burst: 1.16, frame: 1.26, hinge: 1.12, pads: 1.2, centre: 1.27, close: 1.26 };
+const TALL_ZOOM = { whole: 1.3, burst: 1.2, frame: 1.26, hinge: 1.12, pads: 1.2, centre: 1.27, close: 1.3 };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, '..', 'public', 'images', 'anatomy');
