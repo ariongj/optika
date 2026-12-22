@@ -19,6 +19,7 @@ import { setStoreZone } from '@/admin/components/appointments/dates';
 import { setFallbackLang } from '@/i18n';
 import type { Lang } from '@/lib/types';
 import { isPageReady, lazyRetry, Pages as StorePages } from '@/site/pages/lazy';
+import { arrive, depart, watchCards } from '@/lib/photoTravel';
 const {
   home: Home, shop: Shop, product: ProductPage, cart: CartPage, checkout: Checkout, orderSuccess: OrderSuccess, services: Services, projects: Projects,
   about: About, contact: Contact, blog: Blog, post: PostPage, cmsPage: CmsPageView, search: SearchPage, wishlist: Wishlist,
@@ -158,6 +159,14 @@ function DrawPageOnReturn() {
   return null;
 }
 
+/** The end of a product photo's way from its card to the product page or back (lib/photoTravel.ts). Rendered after ScrollRestoration: the new page must be at its scroll position. */
+function PhotoArrives() {
+  const { pathname, key } = useLocation();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per entry in the history
+  useLayoutEffect(() => arrive(pathname), [key]);
+  return null;
+}
+
 function Root() {
   const brand = useDb((s) => s.settings.brandColor);
   // opening hours and booking times are on the shop's clock, whatever the visitor's time zone
@@ -185,6 +194,7 @@ function Root() {
     <>
       <DrawPageOnReturn />
       <ScrollRestoration getKey={scrollKey} />
+      <PhotoArrives />
       <NavProgress />
       <Suspense fallback={<Loader />}>
         <Outlet />
@@ -337,7 +347,8 @@ const router = createBrowserRouter([
 /**
  * A soft cross-fade between storefront pages, where it can be had without risk: only Chromium, the engine it has been
  * tried on (iOS Safari gets the plain swap); only to a page whose code is here, because the browser holds the screen still
- * while the next page renders; and not within a page or in the CMS. See ::view-transition in app.css.
+ * while the next page renders; and not within a page or in the CMS. See ::view-transition in app.css. A product opened
+ * from its card takes its photo along (lib/photoTravel.ts).
  */
 function fadesTo(to: To | null) {
   const path = (typeof to === 'string' ? to : to?.pathname ?? '').split(/[?#]/)[0].replace(/(.)\/$/, '$1');
@@ -348,6 +359,20 @@ if ('startViewTransition' in document && 'userAgentData' in navigator && !matchM
   const navigate = router.navigate;
   router.navigate = ((to: To | number | null, opts?: RouterNavigateOptions) =>
     typeof to === 'number' ? navigate(to) : navigate(to, fadesTo(to) ? { ...opts, viewTransition: true } : opts)) as typeof router.navigate;
+  watchCards();
+  // told just before the page changes, and with it the cross-fade starts. Going back cross-fades like going there did; the
+  // router then names the two places the other way round, hence `here`. Around the page's own subscription and not as one
+  // beside it: the router keeps what happens before the first subscription (a reload's return to its scroll position) for
+  // whoever comes first, and that has to be the page.
+  let here = router.state.location.pathname;
+  const subscribe = router.subscribe;
+  router.subscribe = (fn) =>
+    subscribe((state, opts) => {
+      const from = here;
+      here = state.location.pathname;
+      if (opts.viewTransitionOpts && from !== here) depart(from, here);
+      fn(state, opts);
+    });
 }
 
 export default function App() {

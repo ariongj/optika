@@ -859,7 +859,7 @@ export const useDb = create<DbStore>()(
       // From version 15 on the data is kept and brought up to date (store/upgrade.ts). Anything older → fresh demo data.
       migrate: (persisted, version) => {
         const old = persisted as DbStore | undefined;
-        return version >= 15 && version < DB_VERSION && old?.settings ? upgradeDb(old) : (createSeed() as unknown as DbStore);
+        return version >= 15 && version < DB_VERSION && old?.settings ? upgradeDb(old, version) : (createSeed() as unknown as DbStore);
       },
     },
   ),

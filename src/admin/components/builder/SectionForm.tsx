@@ -47,6 +47,8 @@ export function SectionForm({ section, onChange }: { section: HomeSection; onCha
       return <CtaForm data={section.data} set={(data) => onChange({ ...section, data })} />;
     case 'spotlight':
       return <SpotlightForm data={section.data} set={(data) => onChange({ ...section, data })} />;
+    case 'anatomy':
+      return <AnatomyForm data={section.data} set={(data) => onChange({ ...section, data })} />;
     default:
       return null;
   }
@@ -400,6 +402,26 @@ function SpotlightForm({ data, set }: { data: DataOf<'spotlight'>; set: SetData<
       <Group title={t('grpButton')}>
         <CtaFields title={t('primaryCta')} value={data.primary} onChange={(primary) => set({ ...data, primary })} />
         <CtaFields title={t('secondaryCta')} value={data.secondary} onChange={(secondary) => set({ ...data, secondary })} />
+      </Group>
+    </Stack>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+function AnatomyForm({ data, set }: { data: DataOf<'anatomy'>; set: SetData<'anatomy'> }) {
+  const t = useDict(B, 'admin');
+  return (
+    <Stack>
+      <SourceNote text={t('src_anatomy')} />
+      <Group title={t('grpHeading')}>
+        <L10nInput label={t('eyebrow')} value={data.eyebrow} onChange={(eyebrow) => set({ ...data, eyebrow })} />
+        <TitleField value={data.title} onChange={(title) => set({ ...data, title })} multiline />
+        <L10nInput label={t('text')} value={data.text} onChange={(text) => set({ ...data, text })} multiline rows={3} />
+      </Group>
+      <Group title={t('grpButton')}>
+        <CtaFields title={t('primaryCta')} value={data.primary} onChange={(primary) => set({ ...data, primary })} />
+        <CtaFields title={t('secondaryCta')} value={data.secondary} onChange={(secondary) => set({ ...data, secondary })} />
+        <CtaFields title={t('tertiaryCta')} value={data.tertiary} onChange={(tertiary) => set({ ...data, tertiary })} />
       </Group>
     </Stack>
   );

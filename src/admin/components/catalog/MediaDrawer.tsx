@@ -90,6 +90,7 @@ export const MEDIA_T = defineDict({
     sec_blog: 'Saveti',
     sec_cta: 'Poziv na akciju',
     sec_spotlight: 'Istaknuto',
+    sec_anatomy: 'Anatomija naočara',
   },
   sq: {
     details: 'Detajet e skedarit',
@@ -160,6 +161,7 @@ export const MEDIA_T = defineDict({
     sec_blog: 'Këshillat',
     sec_cta: 'Thirrje për veprim',
     sec_spotlight: 'Në fokus',
+    sec_anatomy: 'Anatomia e syzeve',
   },
   en: {
     details: 'File details',
@@ -230,6 +232,7 @@ export const MEDIA_T = defineDict({
     sec_blog: 'Advice',
     sec_cta: 'Call to action',
     sec_spotlight: 'Spotlight',
+    sec_anatomy: 'Anatomy of the glasses',
   },
 });
 

@@ -4,6 +4,7 @@
    storefront imports (booking dates/rules, menu links) contain no classes. */
 @source not "./admin";
 @import "./styles/app.css";
+@import "./site/sections/home.css";
 
 /* Online Store → Theme → spacing (SiteLayout sets data-density): the room inside and between a page's sections. The step
    behind the spacing classes changes on the section itself only; what is in it keeps the usual one. */

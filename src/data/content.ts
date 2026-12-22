@@ -196,6 +196,23 @@ export function buildHome(now = new Date()): HomeSection[] {
       },
     },
     {
+      id: 'anatomia',
+      type: 'anatomy',
+      enabled: true,
+      data: {
+        eyebrow: T('Anatomija jednih naočara', 'Anatomia e syzeve', 'Anatomy of a pair of glasses'),
+        title: T('Jedan par naočara, *deo po deo*.', 'Një palë syze, *pjesë për pjesë*.', 'One pair of glasses, *part by part*.'),
+        text: T(
+          'Rastavljamo ga pred vama da vidite čemu služi svaki deo — i šta zapravo plaćate.',
+          'E zbërthejmë para jush, që të shihni çfarë bën secila pjesë — dhe për çfarë paguani.',
+          'We take it apart in front of you, so you can see what each part does — and what you are paying for.',
+        ),
+        primary: { label: T('Pogledajte okvire', 'Shikoni syzet optike', 'Shop optical frames'), href: '/produktet/syze-optike' },
+        secondary: { label: T('Probajte virtuelno', 'Provoni virtualisht', 'Try them on virtually'), href: '/provo-virtualisht' },
+        tertiary: { label: T('Zakažite pregled', 'Rezervo kontrollin', 'Book an eye exam'), href: BOOK },
+      },
+    },
+    {
       id: 'featured',
       type: 'featured',
       enabled: true,

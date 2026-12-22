@@ -1,5 +1,6 @@
-// Saved demo data from before 2026-12-22 (versions 15–17) → version 18. Texts change only where they still read as delivered,
-// so whatever the shop has written itself stays.
+// Saved demo data of earlier versions, step by step up to the present one. A step runs once, on data older than itself, so
+// whatever the shop has written itself stays: texts change only where they still read as delivered (15–17 → 18), and a
+// new section that the shop then removes does not come back (→ 19).
 import { buildPlacements } from '@/data/cms';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { DEFAULT_BRAND } from '@/lib/color';
@@ -55,7 +56,7 @@ const isOf = <K extends HomeSection['type']>(type: K) => (s: HomeSection): s is 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const empty = (): L10n => ({ me: '', sq: '', en: '' });
 
-export function upgradeDb(old: DbStore): DbStore {
+function to18(old: DbStore): DbStore {
   const seed = createSeed();
   const faq = seed.home.find(isOf('faq'))?.data.items.at(-1);
   const seedSlides = seed.home.find(isOf('hero'))?.data.slides ?? [];
@@ -116,7 +117,6 @@ export function upgradeDb(old: DbStore): DbStore {
 
   return {
     ...old,
-    version: DB_VERSION,
     settings,
     home: home(old.home),
     homeDraft: home(old.homeDraft) ?? null,
@@ -132,4 +132,24 @@ export function upgradeDb(old: DbStore): DbStore {
     // the old editor copied the internal name into an empty public title
     discounts: (old.discounts ?? []).map((d: Discount) => (d.publicTitle && [d.publicTitle.me, d.publicTitle.sq, d.publicTitle.en].every((x) => x === d.title) ? { ...d, publicTitle: empty() } : d)),
   };
+}
+
+/** The home page gets its story of the glasses that come apart, where a new shop has it: after the collections. */
+function to19(old: DbStore): DbStore {
+  const story = createSeed().home.find(isOf('anatomy'));
+  const add = <T extends HomeSection[] | null | undefined>(list: T): T => {
+    if (!list || !story || list.some(isOf('anatomy'))) return list;
+    const types = list.map((s) => s.type);
+    const i = (['categories', 'trust', 'hero'] as const).map((k) => types.lastIndexOf(k)).find((x) => x >= 0) ?? list.length - 1;
+    return [...list.slice(0, i + 1), story, ...list.slice(i + 1)] as T;
+  };
+  // (earlier versions of the page in its history stay what they were)
+  return { ...old, home: add(old.home), homeDraft: add(old.homeDraft) ?? null };
+}
+
+export function upgradeDb(old: DbStore, from = old.version ?? 15): DbStore {
+  let db = old;
+  if (from < 18) db = to18(db);
+  if (from < 19) db = to19(db);
+  return { ...db, version: DB_VERSION };
 }

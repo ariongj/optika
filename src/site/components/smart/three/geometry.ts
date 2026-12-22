@@ -394,6 +394,215 @@ export function roundedRect(w: number, h: number, r: number, seg = 8): V2[] {
   return pts;
 }
 
+/* ------------------------------------------------------------------ */
+/* Slab: rounded acetate plate with holes                              */
+/* ------------------------------------------------------------------ */
+export function subdivide(tris: [V2, V2, V2][], maxLen: number) {
+  const out: [V2, V2, V2][] = [];
+  const stack = tris.slice();
+  while (stack.length) {
+    const [a, b, c] = stack.pop()!;
+    const ab = a.distanceTo(b);
+    const bc = b.distanceTo(c);
+    const ca = c.distanceTo(a);
+    const m = Math.max(ab, bc, ca);
+    if (m <= maxLen) {
+      out.push([a, b, c]);
+      continue;
+    }
+    if (m === ab) {
+      const d = a.clone().lerp(b, 0.5);
+      stack.push([a, d, c], [d, b, c]);
+    } else if (m === bc) {
+      const d = b.clone().lerp(c, 0.5);
+      stack.push([a, b, d], [a, d, c]);
+    } else {
+      const d = c.clone().lerp(a, 0.5);
+      stack.push([a, b, d], [d, b, c]);
+    }
+  }
+  return out;
+}
+
+/** Runs a stepwise build (see buildGlassesModel in model.ts) to the end. */
+export function finish<T>(steps: Generator<void, T, void>): T {
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/**
+ * Plate between z = 0 (front cap) and z = −depth with a pill-profile edge of radius r on every loop. The edge
+ * grows outwards from the outline and into the holes by r. Bent by `bend` (x offset `ox`).
+ */
+export function slab(outline: V2[], holes: V2[][], depth: number, r: number, rt: number, bend: Bend | null, uvScale: number, ox = 0, seg = 8) {
+  return finish(slabSteps(outline, holes, depth, r, rt, bend, uvScale, ox, seg));
+}
+
+/** The slab in steps (triangulate, subdivide, caps, edges, bend) — the front frame is the biggest single piece. */
+export function* slabSteps(outline: V2[], holes: V2[][], depth: number, r: number, rt: number, bend: Bend | null, uvScale: number, ox = 0, seg = 8): Generator<void, THREE.BufferGeometry, void> {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  let base = 0;
+
+  // caps
+  const contour = outline.slice();
+  const holePts = holes.map((h) => h.slice());
+  const all = contour.concat(...holePts);
+  const faces = THREE.ShapeUtils.triangulateShape(contour, holePts);
+  yield;
+  const tris = subdivide(
+    faces.map((f) => [all[f[0]], all[f[1]], all[f[2]]] as [V2, V2, V2]),
+    2.6 / Math.sqrt(DETAIL), // fewer, larger triangles at lower detail (phones)
+  );
+  for (const side of [1, -1]) {
+    const z = side > 0 ? 0 : -depth;
+    for (const t of tris) {
+      const ccw = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[2].x - t[0].x) * (t[1].y - t[0].y) > 0;
+      const order = ccw === side > 0 ? [0, 1, 2] : [0, 2, 1];
+      for (const k of order) {
+        pos.push(t[k].x, t[k].y, z);
+        nor.push(0, 0, side);
+        uv.push((t[k].x + ox) / uvScale, t[k].y / uvScale);
+      }
+      idx.push(base, base + 1, base + 2);
+      base += 3;
+    }
+  }
+  yield;
+
+  // pill edges
+  const prof: { off: number; z: number; no: number; nz: number }[] = [];
+  for (let k = 0; k <= seg; k += 1) {
+    const f = (k / seg) * (Math.PI / 2);
+    const nl = Math.hypot(rt * Math.sin(f), r * Math.cos(f));
+    prof.push({ off: r * Math.sin(f), z: -rt * (1 - Math.cos(f)), no: (rt * Math.sin(f)) / nl, nz: (r * Math.cos(f)) / nl });
+  }
+  for (let k = 0; k <= seg; k += 1) {
+    const f = Math.PI / 2 + (k / seg) * (Math.PI / 2);
+    const nl = Math.hypot(rt * Math.sin(f), r * Math.cos(f));
+    prof.push({ off: r * Math.sin(f), z: -(depth - rt) + rt * Math.cos(f), no: (rt * Math.sin(f)) / nl, nz: (r * Math.cos(f)) / nl });
+  }
+  const loops: { pts: V2[]; normals: V2[] }[] = [{ pts: contour, normals: outwardNormals(contour) }];
+  holePts.forEach((h) => loops.push({ pts: h, normals: outwardNormals(h).map((n) => n.clone().negate()) }));
+  for (const loop of loops) {
+    const n = loop.pts.length;
+    const start = base;
+    let along = 0;
+    for (let i = 0; i < n; i += 1) {
+      if (i > 0) along += loop.pts[i].distanceTo(loop.pts[i - 1]);
+      for (const p of prof) {
+        const q = loop.pts[i];
+        const nn = loop.normals[i];
+        pos.push(q.x + nn.x * p.off, q.y + nn.y * p.off, p.z);
+        nor.push(nn.x * p.no, nn.y * p.no, p.nz);
+        uv.push(along / uvScale, p.z / uvScale);
+      }
+    }
+    const rows = prof.length;
+    const quad: number[] = [];
+    for (let i = 0; i < n; i += 1) {
+      const i2 = (i + 1) % n;
+      for (let k = 0; k < rows - 1; k += 1) {
+        const a = start + i * rows + k;
+        const b = start + i2 * rows + k;
+        const c = start + i2 * rows + k + 1;
+        const d = start + i * rows + k + 1;
+        quad.push(a, b, c, a, c, d);
+      }
+    }
+    // winding: face normal must agree with the vertex normal
+    const ia = quad[0];
+    const ib = quad[1];
+    const ic = quad[2];
+    const pa = v3(pos[ia * 3], pos[ia * 3 + 1], pos[ia * 3 + 2]);
+    const pb = v3(pos[ib * 3], pos[ib * 3 + 1], pos[ib * 3 + 2]);
+    const pc = v3(pos[ic * 3], pos[ic * 3 + 1], pos[ic * 3 + 2]);
+    const fn = new THREE.Vector3().crossVectors(pb.sub(pa), pc.sub(pa));
+    const vn = v3(nor[ia * 3], nor[ia * 3 + 1], nor[ia * 3 + 2]);
+    if (fn.dot(vn) < 0) for (let q = 0; q < quad.length; q += 3) idx.push(quad[q], quad[q + 2], quad[q + 1]);
+    else idx.push(...quad);
+    base += n * rows;
+  }
+  yield;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  if (bend) bendGeometry(geo, bend, ox);
+  else {
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+  }
+  return geo;
+}
+
+/* ------------------------------------------------------------------ */
+/* Front outline (two rims + bridge)                                    */
+/* ------------------------------------------------------------------ */
+export function stitchFront(O: V2[], cx: number, spec: { H: number; apexFrac: number; topLift: number }) {
+  // O: material outline around the right lens, in front coordinates; make it clockwise
+  const ring = signedArea(O) > 0 ? O.slice().reverse() : O.slice();
+  const nasal = (p: V2) => p.x < cx;
+  const iTop = support(ring, v2(-0.12, 1).normalize(), nasal);
+  const iBot = support(ring, v2(-1, 0.32).normalize(), nasal);
+  const n = ring.length;
+  const tangent = (i: number) => ring[(i + 1) % n].clone().sub(ring[(i - 1 + n) % n]).normalize();
+  const arc: V2[] = [];
+  for (let i = iTop; ; i = (i + 1) % n) {
+    arc.push(ring[i]);
+    if (i === iBot) break;
+  }
+  const J = ring[iTop];
+  const Jb = ring[iBot];
+  const topY = Math.max(...ring.map((p) => p.y));
+  const T = v2(0, Math.max(J.y, topY - 1.2) + spec.topLift);
+  const A = v2(0, spec.apexFrac * (spec.H / 2));
+  const tTop = tangent(iTop);
+  const tBot = tangent(iBot);
+  const k1 = J.x * 0.5;
+  const top = cubic(T, v2(k1, T.y), J.clone().addScaledVector(tTop, -k1), J, 24);
+  const k3 = Math.max(2, (A.y - Jb.y) * 0.55);
+  const arch = cubic(Jb, Jb.clone().addScaledVector(tBot, k3), v2(Jb.x * 0.55, A.y), A, 28);
+  const right = top.slice(0, -1).concat(arc, arch.slice(1));
+  // no dips along the brow: from the bridge out to the highest point of the wing the top edge only rises
+  let apex = 0;
+  right.forEach((p, i) => {
+    if (p.y > right[apex].y) apex = i;
+  });
+  for (let i = 1; i <= apex; i += 1) right[i] = v2(right[i].x, Math.max(right[i].y, right[i - 1].y - 0.02 * (right[i].x - right[i - 1].x)));
+  const left = right
+    .slice(1, -1)
+    .map((p) => v2(-p.x, p.y))
+    .reverse();
+  return smoothClosed(resampleClosed(right.concat(left), 900), 6);
+}
+
+/** Turns an object so its +z follows a normal. */
+export function orientTo(obj: THREE.Object3D, normal: THREE.Vector3) {
+  obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal.clone().normalize());
+}
+
+/** Smooth interpolation through [u, value] keys (temple width / height along its length). */
+export function keyed(keys: [number, number][]) {
+  return (u: number) => {
+    if (u <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i += 1) {
+      if (u <= keys[i][0]) {
+        const [u0, a] = keys[i - 1];
+        const [u1, b] = keys[i];
+        return a + (b - a) * smooth((u - u0) / (u1 - u0));
+      }
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+
 /** Frees every geometry / material / texture below an object. */
 export function disposeTree(object: THREE.Object3D) {
   const textures = new Set<THREE.Texture>();

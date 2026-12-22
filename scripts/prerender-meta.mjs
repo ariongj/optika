@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { anatomyNoscript } from './anatomy-noscript.mjs';
 
 const DIST = process.env.OUT_DIR || 'dist';
 // Server-backed build (VITE_BACKEND=1): prices and stock are edited in the CMS after this build, so the static pages
@@ -27,11 +28,15 @@ const tmp = path.join('node_modules', '.optika-seed');
 await build({
   logLevel: 'warn',
   publicDir: false,
-  build: { ssr: true, rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts'] }, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false },
+  build: {
+    ssr: true, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false,
+    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/components/anatomy/texts.ts'] },
+  },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
 const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
 const { offerState } = await import(pathToFileURL(path.resolve(tmp, 'offers.js')).href);
+const anatomyTexts = await import(pathToFileURL(path.resolve(tmp, 'texts.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
 
@@ -260,6 +265,10 @@ function ogImage(img) {
   return og && fs.existsSync(path.join(DIST, og)) ? abs(og) : abs(rel);
 }
 
+// the home page's exploded pair of glasses, for a browser without JavaScript
+const anatomy = db.home.find((h) => h.enabled && h.type === 'anatomy');
+const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: BASE }) : '';
+
 /* ---- write shells ---- */
 function render(route, m, shellFor = route) {
   const url = abs(route ? `${route}/` : '');
@@ -298,7 +307,7 @@ function render(route, m, shellFor = route) {
     .replace(/\s*<meta name="robots"[^>]*>/, '')
     .replace('body{margin:0;background:#fafafa}', SHELL_CSS)
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>${shellFor === '' ? homeNoscript : ''}`);
 }
 
 /*
@@ -358,6 +367,34 @@ const SHELL_CSS = [
   '@media(min-width:1280px){.sh-b{display:block;flex:none;width:166px;margin-left:8px}.sh-pg{gap:64px}}',
   '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
 ].join('');
+/*
+ * The homepage without JavaScript: what the first slide says, over its photo, then the services, the address and the phone,
+ * all from the shop's own data. Browsers that run the app never build this. In Albanian: the page can't read a choice.
+ */
+function withoutScript() {
+  const t = (v) => esc(typeof v === 'string' ? v : (v?.sq ?? '')).trim();
+  const rich = (v) => t(v).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  const slide = firstSlide ?? hero?.data.slides?.[0];
+  const s = db.settings;
+  const services = db.home.find((h) => h.enabled && h.type === 'services')?.data;
+  const tel = (n) => String(n).replace(/[^+\d]/g, '');
+  const css = [
+    '.sh-load{display:none}',
+    '.sh-n,.sh-n *{box-sizing:border-box;margin:0}.sh-n{font:400 16px/1.6 "Montserrat Variable",system-ui,sans-serif;color:#111111}.sh-n em{font-style:normal;color:#a67c00}',
+    '.sh-n a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:600;text-decoration:none;background:#111111;color:#fafafa}',
+    '.sh-n1{position:absolute;inset:36px 0 auto;height:calc(100svh - 36px);min-height:600px;max-height:1000px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:20px;width:100%;max-width:1320px;margin:0 auto!important;padding:0 16px 56px;color:#fff}.sh-n1 em{color:#d4af37}',
+    '.sh-n1 h1{font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-.03em;font-weight:600}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
+    '.sh-n2{display:grid;gap:40px;max-width:1320px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.02em;font-weight:600}',
+    '.sh-n2 ul{list-style:none;padding:0;margin-top:20px}.sh-n2 li{padding:14px 0;border-top:1px solid #e5e5e5}.sh-n2 p{margin:12px 0}',
+    '@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
+  ].join('');
+  return (
+    `<noscript><style>${css}</style><div class="sh-n"><div class="sh-n1">${slide ? `<h1>${rich(slide.title)}</h1><p>${rich(slide.text ?? slide.subtitle)}</p>` : ''}<a href="tel:${tel(s.phone)}">${t(s.phone)}</a></div><div class="sh-n2">` +
+    (services ? `<div><h2>${rich(services.title)}</h2><ul>${services.items.map((i) => `<li><b>${t(i.title)}</b><br>${t(i.text)}</li>`).join('')}</ul></div>` : '') +
+    `<div><h2>${esc(brand)}</h2><p>${[t(s.address), t(s.city)].filter(Boolean).join(', ')}<br>${t(s.hours)}<br>${t(s.email)}</p><p>Dyqani online ka nevojë për JavaScript. Na telefononi ose na vizitoni në optikë.</p></div></div></div></noscript>`
+  );
+}
+
 function appShell(route) {
   const bar = '<div class="sh-load" aria-hidden="true"></div><div class="sh-bar"></div>';
   const header = (over) =>
@@ -397,7 +434,8 @@ function appShell(route) {
     `${bar}${header(true)}<div aria-hidden="true" style="position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#111111">` +
     `<picture>${portrait}<img src="${src}" alt="" fetchpriority="high" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>` +
     '<div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></div>' +
-    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></div></div>'
+    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></div></div>' +
+    withoutScript()
   );
 }
 

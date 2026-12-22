@@ -132,6 +132,13 @@ export function validateSection(s: HomeSection, ctx: ValidateCtx): Issue[] {
       if (!s.data.image) out.push({ level: 'warning', key: 'v_imageMissing' });
       break;
     }
+    case 'anatomy': {
+      checkTitle(s.data.title, out);
+      const buttons = [s.data.primary, s.data.secondary, s.data.tertiary];
+      if (!buttons.some((b) => b?.href.trim())) out.push({ level: 'warning', key: 'v_noButtons' });
+      buttons.forEach((b) => checkCta(b, out));
+      break;
+    }
     case 'spotlight': {
       checkTitle(s.data.title, out);
       if (!s.data.image) out.push({ level: 'error', key: 'v_imageMissing' });

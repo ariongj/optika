@@ -28,6 +28,7 @@ export const SECTION_META: Record<HomeSectionType, { icon: IconC; tone: string }
   blog: { icon: BookOpen, tone: ICON_TILE },
   cta: { icon: CalendarCheck, tone: ICON_TILE },
   spotlight: { icon: Sparkles, tone: ICON_TILE },
+  anatomy: { icon: Glasses, tone: ICON_TILE },
 };
 
 /** Icons the storefront trust bar knows how to render (see site/sections/HomeSections ICONS). */
