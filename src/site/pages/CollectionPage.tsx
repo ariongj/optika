@@ -5,7 +5,7 @@ import { useSaleHref } from '@/admin/components/menus/useNav';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Wall } from '@/site/look/Wall';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { HelpBand } from '@/site/components/shop/HelpBand';
 import { CT, accentTitle, countLabel } from '@/site/components/collections/dict';
@@ -168,10 +168,10 @@ function CollectionView({ collection, products, preview }: { collection: Collect
       </section>
 
       {/* ------------------------------ products ------------------------------ */}
-      <section id="proizvodi" className="container-x scroll-mt-24 pt-10 sm:pt-14">
+      <section id="proizvodi" className="scroll-mt-24 pt-10 sm:pt-14">
         {products.length === 0 ? (
           <EmptyState
-            className="rounded-3xl border border-dashed border-line bg-white/50"
+            className="container-x rounded-3xl border border-dashed border-line bg-white/50"
             icon={<LayoutGrid className="h-6 w-6" />}
             title={t('emptyTitle')}
             text={t('emptyText')}
@@ -184,7 +184,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
         ) : (
           <>
             <h2 className="sr-only">{countLabel(t, lang, products.length)}</h2>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <div className="container-x flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
               <p className="text-[15px] text-muted" aria-live="polite">
                 <span className="font-bold text-ink">{countLabel(t, lang, products.length)}</span>
               </p>
@@ -215,13 +215,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted" />
               </label>
             </div>
-            <div key={sort} className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:mt-8 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4 xl:gap-x-5">
-              {list.map((p, i) => (
-                <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
-                  <ProductCard product={p} priority={i < 8} />
-                </div>
-              ))}
-            </div>
+            <Wall products={list} eager={8} large={list.length < 13} className="mt-6 lg:mt-8" />
           </>
         )}
       </section>

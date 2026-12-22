@@ -16,7 +16,7 @@ import type { Product } from '@/lib/types';
 import { CartLine, FreeShippingBar } from '@/site/layout/CartDrawer';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Wall } from '@/site/look/Wall';
 import { CheckoutSteps, CouponBox, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
 
 const T = defineDict({
@@ -249,11 +249,7 @@ export default function CartPage() {
               </Link>
             }
           />
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-            {recos.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <Wall products={recos} eager={0} bleed className="mt-10 md:grid-cols-4" />
         </section>
       )}
     </div>

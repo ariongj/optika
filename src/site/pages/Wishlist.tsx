@@ -8,7 +8,8 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Tile } from '@/site/look/Tile';
+import { Wall } from '@/site/look/Wall';
 import { ProductGrid } from '@/site/components/utility/ProductGrid';
 import { CtaBand } from '@/site/components/utility/CtaBand';
 import { diverseBestsellers, pluralOne } from '@/site/components/utility/shared';
@@ -20,23 +21,23 @@ import type { Product } from '@/lib/types';
 /** When a heart is toggled off, the other cards glide into place. The one page that needs Motion's layout animation (see lib/motion.ts). */
 function GlidingGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-14">
+    <Wall bleed>
       <AnimatePresence mode="popLayout" initial={false}>
         {products.map((p, i) => (
           <motion.div
             key={p.id}
             layout="position"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="flex"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="min-w-0"
           >
-            <ProductCard product={p} priority={i < 4} className="w-full" />
+            <Tile product={p} priority={i < 4} />
           </motion.div>
         ))}
       </AnimatePresence>
-    </div>
+    </Wall>
   );
 }
 

@@ -1,0 +1,241 @@
+/* The product list of the new look: Wall.tsx and Tile.tsx. Comes along with whatever page shows a product. In the
+   components layer, so that a page can still change a tile with its own classes. */
+@layer components {
+  .lk-wall {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .lk-wall[data-large] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* inside a .container-x (16 px of room on phones, 24 from 640, 32 from 1024): out to the edges again */
+  .lk-wall[data-bleed] {
+    margin-inline: -16px;
+  }
+  /* a full-width band between the tiles */
+  .lk-wall-band {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 640px) {
+    .lk-wall[data-large] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lk-wall[data-bleed] {
+      margin-inline: -24px;
+    }
+  }
+  @media (min-width: 768px) {
+    .lk-wall {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-wall {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .lk-wall[data-large] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lk-wall[data-bleed] {
+      margin-inline: 0;
+    }
+  }
+  @media (min-width: 1440px) {
+    .lk-wall[data-wide='5']:not([data-large]) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .lk-wall[data-wide='6']:not([data-large]) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* ---- one tile ---- */
+  .lk-tile {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+  .lk-tile-photo {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--lk-paper);
+  }
+  .lk-tile-open {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--lk-paper);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-tile-open:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .lk-tile-heart {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    /* no disc behind it: white inside a dark line, so that it is seen on pale and on dark photos */
+    color: var(--lk-ink);
+  }
+  .lk-tile-heart svg {
+    width: 21px;
+    height: 21px;
+    fill: rgb(255 255 255 / 0.92);
+    stroke-width: 1.75;
+    transition: scale var(--lk-fast) var(--lk-ease);
+  }
+  .lk-tile-heart:focus-visible {
+    outline-offset: -4px;
+  }
+  .lk-tile-heart[aria-pressed='true'] svg {
+    fill: var(--lk-gold);
+  }
+  .lk-tile-heart:active svg {
+    scale: 0.85;
+  }
+  @media (hover: hover) {
+    .lk-tile-heart:hover svg {
+      scale: 1.14;
+    }
+  }
+
+  /* for the mouse and the keyboard, on screens with room for it */
+  .lk-tile-quick {
+    position: absolute;
+    inset: auto 10px 10px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--lk-fast) var(--lk-ease);
+  }
+  .lk-tile-quick > * {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--lk-ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .lk-tile-quick svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .lk-tile[data-peek='mouse'] .lk-tile-quick,
+  .lk-tile[data-peek='key'] .lk-tile-quick {
+    pointer-events: auto;
+    opacity: 1;
+  }
+  @media (max-width: 767px) {
+    .lk-tile-quick {
+      display: none;
+    }
+  }
+
+  .lk-tile-text {
+    position: relative;
+    flex: 1;
+    padding: 10px 10px 18px 0;
+  }
+  .lk-wall .lk-tile-text {
+    padding: 10px 12px 22px;
+  }
+  .lk-tile-text h3 {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .lk-tile-text h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .lk-tile-text h3 a:focus-visible {
+    outline: none;
+  }
+  .lk-tile-text h3 a:focus-visible::after {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: -2px;
+  }
+  .lk-tile-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    margin-top: 1px;
+  }
+  @media (min-width: 1024px) {
+    .lk-tile-text h3 {
+      font-size: 15px;
+    }
+    .lk-wall .lk-tile-text {
+      padding: 12px 14px 28px;
+    }
+  }
+  .lk-tile[data-large] .lk-tile-text h3 {
+    font-size: 18px;
+  }
+
+  /* "−20%", "New": words, no pills */
+  .lk-words {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    color: var(--lk-quiet);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .lk-words [data-gold] {
+    color: var(--lk-gold-text);
+    font-weight: 700;
+  }
+
+  .lk-wall[data-ground='dark'] {
+    color: #fff;
+  }
+  .lk-wall[data-ground='dark'] .lk-words {
+    color: var(--lk-quiet-dark);
+  }
+  .lk-wall[data-ground='dark'] .lk-words [data-gold] {
+    color: var(--lk-gold);
+  }
+}
+
+/* the price's own classes give way here */
+.lk-tile-facts > div:first-child > span {
+  letter-spacing: -0.01em;
+}
+@media (min-width: 1024px) {
+  .lk-tile-facts > div:first-child > .font-bold {
+    font-size: 16px;
+  }
+}
+.lk-tile[data-large] .lk-tile-facts > div:first-child > .font-bold {
+  font-size: 20px;
+}
+.lk-wall[data-ground='dark'] .lk-tile-facts > div:first-child > :is(.text-ink, .text-brand-700) {
+  color: #fff;
+}
+.lk-wall[data-ground='dark'] .lk-tile-facts > div:first-child > .text-muted {
+  color: var(--lk-quiet-dark);
+}

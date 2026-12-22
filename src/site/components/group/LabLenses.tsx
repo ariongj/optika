@@ -3,7 +3,7 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, Timer } from 'lucide-react';
 import { Accent, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Wall } from '@/site/look/Wall';
 import { SectionHeading } from '@/site/components/SectionHeading';
 import { LENS_CATEGORY, labDays } from '@/site/components/product/optical';
 import { LB } from '@/site/components/group/labDict';
@@ -49,13 +49,7 @@ export function LabLenses() {
             }
           />
         </Reveal>
-        <div className="mt-12 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-6 xl:gap-x-5">
-          {lenses.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 6) * 70} className="h-full">
-              <ProductCard product={p} className="h-full" />
-            </Reveal>
-          ))}
-        </div>
+        <Wall products={lenses} eager={0} bleed className="mt-12 lg:grid-cols-3" />
 
         {/* Lead times */}
         <Reveal>

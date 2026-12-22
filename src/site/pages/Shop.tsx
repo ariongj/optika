@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { ArrowRight, Compass, Percent, RotateCcw, SearchX } from 'lucide-react';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Wall } from '@/site/look/Wall';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Overlay';
@@ -284,16 +284,7 @@ function ShopView({ slug }: { slug?: string }) {
               <>
                 {/* outline: page h1 → this h2 → the product-card h3s (the sidebar's h2 is desktop-only) */}
                 <h2 className="sr-only">{countLabel(t, lang, results.length)}</h2>
-                <div
-                  key={`${sort}-${density}`}
-                  className={cn('mt-6 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:mt-7 lg:gap-x-6 lg:gap-y-12', density === 4 && 'xl:grid-cols-4 xl:gap-x-5')}
-                >
-                  {shown.map((p, i) => (
-                    <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i % PAGE, 11) * 45}ms` }}>
-                      <ProductCard product={p} priority={i < 8} inBag={sale ? onSale.get(p.id)?.cart : undefined} />
-                    </div>
-                  ))}
-                </div>
+                <Wall products={shown} eager={8} inBag={sale ? (p) => onSale.get(p.id)?.cart : undefined} bleed className={cn('mt-6 lg:mt-7 lg:grid-cols-3', density === 4 && 'xl:grid-cols-4')} />
                 {results.length > shown.length && (
                   <div className="mt-14 flex flex-col items-center">
                     <p className="text-[13px] font-medium text-muted">{t('shownOf', { a: shown.length, b: results.length })}</p>

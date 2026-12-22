@@ -302,15 +302,15 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
             <Arrows by={row.by} />
           </div>
         </div>
-        <div ref={row.ref} className={cn(SNAP_ROW, 'mt-5 pb-1 lg:mx-0 lg:mt-9 lg:gap-6 lg:px-0')}>
+        <div ref={row.ref} className={cn(SNAP_ROW, 'mt-5 gap-0.5! pb-1 lg:mx-0 lg:mt-9 lg:px-0')}>
           {list.map((p) => (
-            <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-72px)/4)]">
+            <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-6px)/4)]">
               <ProductCard product={p} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
             </div>
           ))}
           {/* the end of the row leads on */}
-          <Link to="/produktet" className="group/all flex aspect-[4/5] w-[44%] shrink-0 snap-start flex-col justify-between self-start rounded-2xl bg-ink p-5 text-white sm:w-[30%] lg:w-[calc((100%-72px)/4)] lg:p-7">
-            <span className="display text-[24px] leading-[1.05] lg:text-[34px]">{h('allProducts')}</span>
+          <Link to="/produktet" className="group/all flex aspect-[3/2] w-[58%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-4 text-white sm:w-[38%] sm:p-5 lg:w-[calc((100%-6px)/4)]">
+            <span className="display text-[22px] leading-[1.05] lg:text-[28px]">{h('allProducts')}</span>
             <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-[background-color,color,translate] duration-300 group-hover/all:translate-x-1.5 group-hover/all:bg-brand-600 group-hover/all:text-on-brand">
               <ArrowRight className="h-5 w-5" />
             </span>
