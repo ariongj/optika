@@ -1,0 +1,395 @@
+/* Buttons and fields of the shop. The parts in components/ui carry neutral names (`btn`, `field-in`, …); here they get
+   their look, and only inside `.look`, which the storefront sets (on <html>, so that windows opened above the page have
+   it too) and the CMS never does. Not in a layer: these rules win over the utilities in components/ui; what a page adds
+   with `!` still wins over them.
+
+   On a black ground put `data-ground="dark"` around them, on a white part inside it `data-ground="light"`. */
+.look,
+.look [data-ground='light'],
+[data-ground='dark'] .look [data-ground='light'] {
+  --f-ink: var(--lk-ink);
+  --f-text: var(--lk-quiet);
+  --f-line: rgb(13 13 13 / 0.56);
+  --f-error: var(--lk-error);
+  --f-gold: var(--lk-gold);
+  --f-on: var(--lk-white);
+}
+.look [data-ground='dark'],
+[data-ground='dark'] .look {
+  --f-ink: var(--lk-white);
+  --f-text: var(--lk-quiet-dark);
+  --f-line: rgb(255 255 255 / 0.6);
+  --f-error: #ff9d94;
+  --f-on: var(--lk-ink);
+}
+
+/* ---- buttons: 56 px on phones, 52 on computers ----
+   Whatever stands inside `data-keep` keeps the buttons it was built with (the lens simulator). */
+.look .btn:not([data-keep] *) {
+  max-width: 100%;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  transition:
+    background-color var(--lk-fast) linear,
+    color var(--lk-fast) linear,
+    box-shadow var(--lk-fast) linear;
+
+  &:is(.btn-md, .btn-lg) {
+    height: auto;
+    min-height: var(--lk-btn);
+    padding-block: 8px;
+    padding-inline: 28px;
+    font-size: 16px;
+  }
+  &:is(.btn-xs, .btn-sm) {
+    height: auto;
+    min-height: 44px;
+    padding-block: 6px;
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+  &:is(.btn-icon, .btn-iconSm) {
+    width: 48px;
+    height: 48px;
+  }
+
+  &.btn-primary {
+    background: var(--lk-gold);
+    color: var(--lk-night);
+  }
+  &.btn-dark {
+    background: var(--lk-ink);
+    color: #fff;
+  }
+  &.btn-light {
+    background: #fff;
+    color: var(--lk-ink);
+  }
+  &.btn-soft {
+    background: var(--lk-grey);
+    color: var(--lk-ink);
+  }
+  &.btn-danger {
+    background: var(--lk-error);
+    color: #fff;
+  }
+  /* the line lies inside, so that a button with a line is exactly as large as a filled one */
+  &.btn-outline {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--f-ink);
+    color: var(--f-ink);
+  }
+  &.btn-outlineLight {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px #fff;
+    color: #fff;
+  }
+  &.btn-ghost {
+    background: transparent;
+    color: var(--f-ink);
+  }
+
+  @media (hover: hover) {
+    &.btn-primary:hover {
+      background: color-mix(in srgb, var(--lk-gold) 78%, #fff);
+    }
+    &.btn-dark:hover {
+      background: #333;
+    }
+    &.btn-light:hover {
+      background: var(--lk-grey);
+    }
+    &.btn-soft:hover {
+      background: #dcdcdc;
+    }
+    &.btn-outline:hover {
+      background: var(--f-ink);
+      color: var(--f-on);
+    }
+    &.btn-outlineLight:hover {
+      background: #fff;
+      color: var(--lk-ink);
+    }
+    &.btn-ghost:hover {
+      background: color-mix(in srgb, var(--f-ink) 8%, transparent);
+    }
+  }
+
+  &:disabled:has(.animate-spin) {
+    opacity: 1;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--f-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* ---- round choices: aria-pressed, aria-checked or aria-current say which one is on ---- */
+.look .lk-chip {
+  display: inline-flex;
+  min-height: 48px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--f-line);
+  color: var(--f-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    background-color var(--lk-fast) linear,
+    color var(--lk-fast) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.look .lk-chip:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])) {
+  background: var(--f-ink);
+  color: var(--f-on);
+}
+@media (hover: hover) {
+  .look .lk-chip:hover {
+    box-shadow: inset 0 0 0 2px var(--f-ink);
+  }
+}
+.look .lk-chip:focus-visible {
+  outline: 3px solid var(--f-ink);
+  outline-offset: 2px;
+}
+
+/* ---- fields: a label, large words, one line ---- */
+.look .field-label {
+  margin-bottom: 0;
+  color: var(--f-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.look .field-label > span {
+  color: inherit;
+}
+.look .field-box {
+  position: relative;
+}
+.look .field-box > .field-in {
+  display: block;
+  height: var(--lk-field);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--f-line);
+  color: var(--f-ink);
+  font-size: 18px;
+  font-weight: 500;
+  transition: box-shadow var(--lk-fast) linear;
+}
+.look .field-box > textarea.field-in {
+  height: auto;
+  min-height: 108px;
+  padding-block: 14px 12px;
+  line-height: 1.5;
+}
+.look .field-box > .field-in::placeholder {
+  color: var(--f-text);
+  font-weight: 400;
+  opacity: 1;
+}
+.look .field-box > input.field-in[type='date'] {
+  min-width: 0;
+  text-align: left;
+}
+.look .field-box > .field-lead + .field-in {
+  padding-left: 34px;
+}
+.look .field-box > .field-lead {
+  left: 0;
+  color: var(--f-ink);
+}
+.look .field-box > .field-in:has(+ .field-trail),
+.look .field-box > select.field-in {
+  padding-right: 40px;
+}
+.look .field-box > .field-trail {
+  right: 0;
+  color: var(--f-text);
+  font-size: 16px;
+}
+.look .field-box > .field-chev {
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  color: var(--f-ink);
+}
+.look .field-box > select.field-in option {
+  background: #fff;
+  color: var(--lk-ink);
+}
+.look [data-ground='dark'] .field-in,
+[data-ground='dark'] .look .field-in {
+  color-scheme: dark;
+}
+@media (hover: hover) {
+  .look .field-box > .field-in:hover:not(:disabled) {
+    box-shadow: inset 0 -2px 0 var(--f-ink);
+  }
+}
+/* the active one: a dark line, and under it the gold one growing from the left */
+.look .field-box > .field-in:focus {
+  box-shadow: inset 0 -2px 0 var(--f-ink);
+  outline: none;
+}
+.look .field-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--f-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--lk-fast) var(--lk-ease);
+  pointer-events: none;
+}
+.look .field-box:focus-within::after {
+  transform: none;
+}
+.look .field-box > .field-in[aria-invalid='true'] {
+  box-shadow: inset 0 -2px 0 var(--f-error);
+}
+.look .field-box > .field-in:disabled {
+  opacity: 0.55;
+}
+.look .field-box > .field-in:autofill {
+  -webkit-text-fill-color: var(--f-ink);
+  caret-color: var(--f-ink);
+  /* the browser's own coloured ground never arrives */
+  transition: background-color 99999s;
+}
+.look .field-hint {
+  margin-top: 10px;
+  color: var(--f-text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.look .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--f-error);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.look .field-error::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v6M12 16.6v.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.look .lk-form-text {
+  color: inherit;
+  font-size: var(--lk-body);
+  line-height: 1.55;
+}
+
+/* ---- tick, switch, choice ---- */
+.look .check {
+  min-height: 44px;
+  gap: 14px;
+  padding-block: 8px;
+}
+.look .check .check-box {
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  border-width: 2px;
+  border-color: var(--f-line);
+  border-radius: 6px;
+}
+.look .check > input:checked + .check-box {
+  border-color: var(--f-ink);
+  background: var(--f-ink);
+  color: var(--f-on);
+}
+.look .check > input:focus-visible + .check-box {
+  outline: 3px solid var(--f-ink);
+  outline-offset: 3px;
+}
+.look .check .check-box svg {
+  width: 18px;
+  height: 18px;
+}
+.look .check > span:last-child {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.look .check > span:last-child > span {
+  color: var(--f-ink);
+  font-size: inherit;
+}
+.look .check > span:last-child > span + span {
+  color: var(--f-text);
+  font-size: 15px;
+}
+.look .switch {
+  min-height: 44px;
+}
+.look .switch > span {
+  color: var(--f-ink);
+  font-size: 16px;
+}
+.look .radio-card {
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--lk-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.look .radio-card > span:first-child {
+  width: 28px;
+  height: 28px;
+  margin-top: 0;
+}
+.look .radio-card[aria-pressed='false'] > span:first-child {
+  border-color: var(--f-line);
+}
+.look .radio-card > span:first-child > span {
+  width: 14px;
+  height: 14px;
+}
+.look .radio-card .text-\[15px\] {
+  font-size: 18px;
+  font-weight: 700;
+}
+.look .radio-card .text-\[13px\] {
+  font-size: 15px;
+}
+.look .radio-card > span:last-child:not(:nth-child(2)):not(.flex-1) {
+  font-size: 16px;
+}
+.look .radio-card:focus-visible {
+  outline: 3px solid var(--f-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look :is(.btn, .lk-chip, .field-in, .field-box::after) {
+    transition: none;
+  }
+}

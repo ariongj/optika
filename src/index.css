@@ -5,6 +5,9 @@
 @source not "./admin";
 @import "./styles/app.css";
 @import "./site/sections/home.css";
+/* The shop's buttons and fields. Every rule hangs on `.look` (set by the storefront only), so the CMS stays as it is. */
+@import "./site/look/tokens.css";
+@import "./site/look/controls.css";
 
 /* Online Store → Theme → spacing (SiteLayout sets data-density): the room inside and between a page's sections. The step
    behind the spacing classes changes on the section itself only; what is in it keeps the usual one. */

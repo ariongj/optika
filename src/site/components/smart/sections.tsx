@@ -415,7 +415,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                   </button>
                 ))}
               </div>
-              <div className="sg-form mt-6 border-t border-white/[0.08] pt-6">
+              <div data-ground="dark" className="mt-6 border-t border-white/[0.08] pt-6 text-white">
                 <MeasureForm
                   type="contact"
                   productId={product?.id}
