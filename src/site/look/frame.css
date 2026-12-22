@@ -415,6 +415,38 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
     font-size: 15px;
   }
 }
+/* ---- From page to page (where the browser has view transitions and App.tsx starts one; elsewhere pages simply change): the
+   frame stands still, and the new page comes up over the old one into its place ---- */
+.lk-head {
+  view-transition-name: site-header;
+}
+.lk-dock[data-dock] {
+  view-transition-name: site-dock;
+}
+/* (under an open menu or drawer they are not to be seen: there the picture of the page is the layer itself) */
+body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
+  view-transition-name: none;
+}
+:root::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root::view-transition-new(root) {
+  animation: lk-page-in 0.45s var(--lk-ease) both;
+  mix-blend-mode: normal;
+}
+:root::view-transition-group(site-header),
+:root::view-transition-group(site-dock) {
+  z-index: 1;
+  animation-duration: 0.2s;
+}
+@keyframes lk-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
 @media print {
   .lk-dock,
   .lk-line {

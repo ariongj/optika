@@ -62,7 +62,7 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   }, []);
   const id = useId();
   return (
-    <section id="anatomia" aria-labelledby={id} className="anat on-dark mb-8 text-white lg:mb-14" style={{ backgroundColor: STAGE_COLOR }}>
+    <section id="anatomia" aria-labelledby={id} className="anat on-dark text-white" style={{ backgroundColor: STAGE_COLOR }}>
       {live && crowded !== texts ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
     </section>
   );

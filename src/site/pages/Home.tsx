@@ -6,7 +6,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { HeroSection } from '@/site/sections/Hero';
 import { Banners, HomeOffers } from '@/site/sections/Banners';
 import { AnatomySection } from '@/site/components/anatomy/AnatomyStory';
-import { SEC } from '@/site/sections/parts';
+import { ROOM } from '@/site/look/SectionHead';
 import { cn, scrollToSection } from '@/lib/utils';
 import {
   BlogSection, CategoriesSection, CtaSection, FaqSection, FeaturedSection, InstagramSection, ProcessSection,
@@ -36,12 +36,12 @@ function useRestInIdleTime() {
   }, []);
 }
 
-function renderSection(s: HomeSection, prev: HomeSection | undefined): ReactNode {
+function renderSection(s: HomeSection): ReactNode {
   switch (s.type) {
     case 'hero':
       return <HeroSection fallback={s.data.slides} />;
     case 'trust':
-      return <TrustSection data={s.data} overlap={prev?.type === 'hero'} />;
+      return <TrustSection data={s.data} />;
     case 'categories':
       return <CategoriesSection data={s.data} />;
     case 'featured':
@@ -116,9 +116,9 @@ export default function Home() {
       {enabled.map((s, i) => (
         <Fragment key={s.id}>
           <div data-section={s.id} className={cn('scroll-mt-24', i > 2 && CAN_WAIT.has(s.type) && 'below-fold')}>
-            {renderSection(s, enabled[i - 1])}
+            {renderSection(s)}
           </div>
-          {i === bannersAt && <Banners position="home-banner" className={SEC} />}
+          {i === bannersAt && <Banners position="home-banner" className={ROOM} />}
           {i === offersAt && <HomeOffers />}
         </Fragment>
       ))}

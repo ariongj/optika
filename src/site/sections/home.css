@@ -57,13 +57,43 @@
   }
 }
 
-.hero-frame {
-  display: none;
+/* The words of the slideshow: fitted by their longest word and by the height of the screen (a phone with the browser's bars
+   on it is short), one weight, their accent in gold */
+.hero-words {
+  font-family: var(--font-sans);
+  font-size: min(84px, 8.4svh, calc((100vw - 32px) / (var(--n, 8) * 0.62)));
+  font-weight: var(--heading-weight, 800);
+  letter-spacing: var(--heading-tracking, -0.04em);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.hero-words em {
+  font-style: normal;
+  color: var(--lk-gold);
+}
+.hero-words-card {
+  font-size: min(56px, 8svh, calc((100vw - 90px) / (var(--n, 8) * 0.62)));
+}
+@media (min-width: 768px) {
+  .hero-words {
+    font-size: min(120px, 10svh, 11vw);
+  }
+  .hero-words-card {
+    font-size: 64px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-words {
+    font-size: clamp(76px, min(8.8vw, 14.4svh), 172px);
+  }
+  .hero-words-card {
+    font-size: 72px;
+  }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* ---- Hero: leaving, the full-width picture draws in to a rounded card and falls behind a little ---- */
+    /* ---- Hero: leaving, the picture falls behind a little ---- */
     .hero-exit {
       view-timeline: --hero block;
     }
@@ -72,29 +102,6 @@
       animation-timeline: --hero;
       animation-range: exit 0% exit 100%;
     }
-    /* The card is a page-coloured frame around the picture. It starts scaled up so far that its opening is larger than
-       the hero, and shrinks to its real size: only a transform moves, nothing is laid out or repainted. */
-    .hero-exit:not([data-layout='inset']) > .hero-frame {
-      --side: 12px;
-      --round: 28px;
-      position: absolute;
-      z-index: 1;
-      inset: -60px;
-      display: block;
-      border: calc(60px + var(--side)) solid var(--color-paper);
-      border-radius: calc(60px + var(--side) + var(--round));
-      pointer-events: none;
-      animation: hero-frame linear both;
-      animation-timeline: --hero;
-      animation-range: exit 0% exit 42%;
-    }
-    @media (min-width: 1024px) {
-      .hero-exit:not([data-layout='inset']) > .hero-frame {
-        --side: 24px;
-        --round: 40px;
-      }
-    }
-
     /* ---- Depth: a picture moves a little less than its frame ---- */
     .depth {
       view-timeline: --depth block;
@@ -133,14 +140,6 @@
 @keyframes hero-pics {
   to {
     transform: translateY(16%);
-  }
-}
-@keyframes hero-frame {
-  from {
-    transform: scale(1.17);
-  }
-  to {
-    transform: scale(1);
   }
 }
 @keyframes depth {

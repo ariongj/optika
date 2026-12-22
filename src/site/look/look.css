@@ -13,6 +13,8 @@
   /* the height of the header, and of the announcement line above it (0 where the CMS announces nothing) */
   --head: 60px;
   --line: 32px;
+  /* where the content of a page begins at the sides (see .lk-wrap), for rows that run to the edge themselves */
+  --lk-edge: max(var(--lk-gutter), calc((100vw - 1680px) / 2));
   /* where messages come up: above the black bar */
   --toast-bottom: calc(var(--lk-dock) + 24px + env(safe-area-inset-bottom));
 }

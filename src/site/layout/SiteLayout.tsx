@@ -223,7 +223,7 @@ export function SiteLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <Footer bare={checkout} flush={darkPage || !!said} />
+      <Footer bare={checkout} flush={darkPage || isHome || !!said} />
       <Dock />
       <SiteMenu />
       <Suspense fallback={null}>

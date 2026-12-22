@@ -5,7 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Eye, ScanFace } from 'lucide-rea
 import type { HeroSlide, L10n } from '@/lib/types';
 import { objectPos, type Focal, type PlacementX } from '@/lib/focal';
 import { readTheme } from '@/admin/components/store/theme';
-import { Accent } from '@/components/ui/misc';
+import { accented, longestWord } from '@/site/look/Title';
 import { CtaLink, isBookingHref } from '@/site/components/utility/Booking';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -92,7 +92,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       ref={ref}
       data-layout={layout}
       className={cn(
-        'hero-exit relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
+        'hero-exit relative isolate min-h-[560px] max-h-[1100px] overflow-hidden bg-ink sm:min-h-[640px]',
         // (inset: under a solid header, see SiteLayout)
         layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-var(--head)-60px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-var(--line))]',
       )}
@@ -112,7 +112,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(i + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Images. They fall behind a little, and the frame closes in around them, as the visitor scrolls on (home.css). */}
+      {/* Images. They fall behind a little as the visitor scrolls on (home.css). */}
       <div className="hero-pics absolute inset-0 -z-20">
       {slides.map((sl, k) => {
         const portrait = sl.imageMobile || (moved(sl.focal) || moved(sl.focalMobile) ? null : portraitOf(sl.image));
@@ -137,10 +137,9 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
         );
       })}
       </div>
-      <div aria-hidden className="hero-frame" />
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
-      <div className={cn('container-x flex h-full flex-col justify-end pt-28 sm:pt-32', count < 2 || !controls ? 'pb-24 sm:pb-28' : cn('pb-36 sm:pb-48', !s.center && layout !== 'layered' && 'lg:pb-36'), s.center && 'items-center text-center')}>
+      <div className={cn('lk-wrap flex h-full flex-col justify-end pt-[calc(var(--head)+12px)]', count < 2 || !controls ? 'pb-28 lg:pb-16' : cn('pb-[148px] lg:pb-28', !s.center && layout !== 'layered' && 'lg:pb-16'), s.center && 'items-center text-center')}>
         {/* initial={false}: the first slide's copy is on screen immediately (fast first paint); later slides animate in. */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -148,40 +147,33 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             initial="hidden"
             animate="show"
             exit="exit"
-            className={cn('max-w-3xl lg:max-w-[min(56vw,1000px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
+            className={cn('max-w-3xl lg:max-w-[min(66vw,1240px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
           >
-            {l(s.eyebrow) && (
-              <motion.div
-                variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
-                {l(s.eyebrow)}
-              </motion.div>
-            )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
-              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
+              className={cn('hero-words text-shadow-soft text-white', layout === 'layered' && 'hero-words-card')}
+              style={{ '--n': longestWord(l(s.title)) } as CSSProperties}
             >
-              <Accent text={l(s.title)} accentClassName="text-brand-400!" />
+              {accented(l(s.title))}
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden sm:text-lg', s.center && 'mx-auto')}
+              className={cn('mt-5 max-w-[42ch] text-[17px] leading-normal text-white/90 empty:hidden sm:text-[20px] lg:mt-7 lg:text-[22px]', s.center && 'mx-auto')}
             >
+              {l(s.eyebrow) && <b className="text-white">{l(s.subtitle) ? l(s.eyebrow).replace(/[.:]?\s*$/, '. ') : l(s.eyebrow)}</b>}
               {l(s.subtitle)}
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.42 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden', s.center && 'justify-center')}
+              className={cn('mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden sm:mt-9', s.center && 'justify-center')}
             >
               {l(s.primary.label) && s.primary.href && (
-                <CtaLink to={s.primary.href} size="lg" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>
+                <CtaLink to={s.primary.href} size="lg" className="max-lg:bg-white! max-lg:text-ink!" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>
                   {l(s.primary.label)}
                 </CtaLink>
               )}
               {l(s.secondary.label) && s.secondary.href && (
-                <CtaLink to={s.secondary.href} size="lg" variant="outlineLight" icon={isBookingHref(s.secondary.href) ? <Eye className="h-4 w-4" /> : isTryOnHref(s.secondary.href) ? <ScanFace className="h-4 w-4" /> : undefined}>
+                <CtaLink to={s.secondary.href} size="lg" variant="ghost" className="lk-more px-0! text-white! hover:bg-transparent!" icon={isBookingHref(s.secondary.href) ? <Eye className="h-4 w-4" /> : isTryOnHref(s.secondary.href) ? <ScanFace className="h-4 w-4" /> : undefined}>
                   {l(s.secondary.label)}
                 </CtaLink>
               )}
@@ -195,9 +187,9 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
 
       {/* Controls */}
       {count > 1 && controls && (
-        <div className="absolute bottom-[86px] right-0 w-full sm:bottom-32">
-          <div className="container-x flex items-center justify-start gap-5 sm:justify-end">
-            <span className="font-mono text-[12px] tabular-nums text-white/80">
+        <div className="absolute bottom-[92px] right-0 w-full lg:bottom-14">
+          <div className="lk-wrap flex items-center justify-start gap-5 lg:justify-end">
+            <span className="text-[15px] font-semibold tabular-nums text-white/85">
               <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
             </span>
             <div className="flex gap-1">

@@ -111,7 +111,7 @@ function ContactCard({ icon: Icon, label, hint, href, external, children }: { ic
         </span>
         <div className={cn('flex min-w-0 flex-1 flex-col sm:mt-7 sm:pr-0', href && 'pr-6')}>
           <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
-          <div className="mt-1.5 break-words text-[17px] font-semibold leading-snug text-ink sm:mt-2 sm:text-[19px]">{children}</div>
+          <div className="mt-1.5 [overflow-wrap:anywhere] text-[17px] font-semibold leading-snug text-ink sm:mt-2 sm:text-[19px]">{children}</div>
           {hint && <div className={cn('mt-auto pt-2.5 text-[13.5px] leading-snug text-muted sm:pt-4', href && 'transition-colors group-hover:text-ink')}>{hint}</div>}
         </div>
       </div>

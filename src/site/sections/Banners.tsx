@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { PlacementPosition } from '@/lib/types';
 import { objectPos, type PlacementX } from '@/lib/focal';
-import { Accent } from '@/components/ui/misc';
 import { OfferCard } from '@/site/components/offers/parts';
 import { CtaLink } from '@/site/components/utility/Booking';
 import { defineDict, useDict, useL } from '@/i18n';
@@ -13,7 +12,9 @@ import { usePlacements } from '@/store/hooks';
 import { offerState } from '@/lib/offers';
 import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
-import { HomeHeading, SEC, SNAP_ROW } from './parts';
+import { Lead, ROOM, SectionHead } from '@/site/look/SectionHead';
+import { Title } from '@/site/look/Title';
+import { SNAP_ROW } from './parts';
 import { Shade } from './Shade';
 
 const T = defineDict({
@@ -39,16 +40,13 @@ function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; cl
   const l = useL();
   const center = p.textAlign === 'center';
   return (
-    <div data-placement={p.id} className={cn('group relative isolate flex flex-col justify-end overflow-hidden rounded-3xl bg-ink p-6 sm:p-8', !small && 'lg:p-12', center && 'items-center text-center', className)}>
+    <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark group relative isolate flex flex-col justify-end overflow-hidden px-4 py-8 md:p-8', !small && 'lg:px-(--lk-edge) lg:py-16', center && 'items-center text-center', className)}>
       <div className="absolute inset-0 -z-10">
         <PlacementPhoto p={p} className="transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
         <Shade overlay={p.overlay} center={center} />
       </div>
-      {l(p.eyebrow) && <div className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand-400">{l(p.eyebrow)}</div>}
-      <h2 className={cn('display text-shadow-soft mt-2 text-[28px] leading-[1.05] text-white sm:text-[34px]', small ? 'max-w-md' : 'max-w-2xl lg:text-[56px]')}>
-        <Accent text={l(p.title)} accentClassName="text-brand-400!" />
-      </h2>
-      {l(p.subtitle) && <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-white/85 sm:text-[15.5px]">{l(p.subtitle)}</p>}
+      <Title text={l(p.title)} className={cn('text-shadow-soft', small ? 'max-w-lg [--max:36px]! lg:[--max:52px]!' : 'max-w-5xl')} />
+      <Lead label={l(p.eyebrow)} text={l(p.subtitle)} className="mt-3 lg:mt-4" />
       {l(p.cta.label) && p.cta.href && (
         <CtaLink to={p.cta.href} variant="light" size="md" iconRight={<ArrowRight className="h-4 w-4" />} className={cn('mt-5', center ? 'self-center' : 'self-start')}>
           {l(p.cta.label)}
@@ -66,14 +64,14 @@ export function Banners({ position, className }: { position: Extract<PlacementPo
   const home = position === 'home-banner';
   return (
     <section className={className}>
-      <div className="container-x">
-        <div className={one ? '' : 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:px-0'}>
+      <div>
+        <div className={one ? '' : 'no-scrollbar flex snap-x snap-mandatory gap-0.5 overflow-x-auto md:grid md:grid-cols-2'}>
           {list.map((p) => (
             <BannerCard
               key={p.id}
               p={p}
               small={!one}
-              className={cn(home ? 'min-h-[320px] lg:min-h-[400px]' : 'min-h-[230px] lg:min-h-[270px]', !one && 'w-[86%] shrink-0 snap-start md:w-auto md:odd:last:col-span-2')}
+              className={cn(home ? 'min-h-[380px] lg:min-h-[min(72svh,680px)]' : 'min-h-[230px] lg:min-h-[300px]', !one && 'w-[86%] shrink-0 snap-start md:w-auto md:odd:last:col-span-2')}
             />
           ))}
         </div>
@@ -90,9 +88,9 @@ export function HomeOffers() {
   const list = offers.filter((o) => o.placements.includes('home-block') && offerState(o, now) === 'active');
   if (!list.length) return null;
   return (
-    <section data-home-offers className={SEC}>
-      <div className="container-x">
-        <HomeHeading eyebrow={t('eyebrow')} title={t('title')} />
+    <section data-home-offers className={cn('lk-ground', ROOM)} data-ground="white">
+      <div className="lk-wrap">
+        <SectionHead label={t('eyebrow')} title={t('title')} />
         <div className={cn('mt-6 lg:mt-10', list.length > 1 && cn(SNAP_ROW, 'md:mx-0 md:grid md:snap-none md:grid-cols-2 md:overflow-visible md:px-0 lg:gap-5'), list.length > 2 && 'lg:grid-cols-3')}>
           {list.map((o) => (
             <div key={o.id} className={cn('grid', list.length > 1 && 'w-[84%] shrink-0 snap-start md:w-auto')}>

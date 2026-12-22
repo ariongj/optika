@@ -165,6 +165,9 @@
   font-size: clamp(30px, 4.5cqw, 84px);
   line-height: 1.02;
 }
+.anat-say[data-at='whole'] h2 {
+  font-size: clamp(30px, min(5.8cqw, 10.5cqh), 104px);
+}
 .anat-say:is([data-at='whole'], [data-at='burst'], [data-at='close']) .anat-p {
   max-width: 600px;
   text-wrap: balance;
@@ -420,7 +423,7 @@
   .anat-foot {
     right: 138px;
     bottom: 36px;
-    left: 72px;
+    left: 20px;
   }
   .anat-skip {
     right: 16px;
@@ -440,12 +443,8 @@
   .anat-say[data-at] {
     left: 6cqw;
   }
-  .anat-say[data-at] {
-    bottom: 96px;
-  }
   .anat-foot {
-    right: 6cqw;
-    bottom: 78px;
+    right: calc(6cqw + 128px);
     left: 6cqw;
   }
   .anat-skip {
@@ -462,6 +461,9 @@
   .anat-say[data-at='close'] h3,
   .anat-say[data-at='burst'] h3 {
     font-size: clamp(27px, min(8.2cqw, 4.5cqh), 60px);
+  }
+  .anat-say[data-at='whole'] h2 {
+    font-size: clamp(27px, min(10.6cqw, 5.7cqh), 64px);
   }
   .anat-say[data-at] .anat-p {
     font-size: clamp(14px, min(3.85cqw, 2.2cqh), 20px);

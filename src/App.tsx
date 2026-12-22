@@ -333,12 +333,13 @@ const router = createBrowserRouter([
 /**
  * A soft cross-fade between storefront pages, where it can be had without risk: only Chromium, the engine it has been
  * tried on (iOS Safari gets the plain swap); only to a page whose code is here, because the browser holds the screen still
- * while the next page renders; and not within a page or in the CMS. See ::view-transition in app.css. A product opened
+ * while the next page renders; and not within a page, in the CMS or out of an open layer (menu, bag, search: it goes away
+ * over the new page by itself, and would be in both pictures). See ::view-transition in app.css. A product opened
  * from its card takes its photo along (lib/photoTravel.ts).
  */
 function fadesTo(to: To | null) {
   const path = (typeof to === 'string' ? to : to?.pathname ?? '').split(/[?#]/)[0].replace(/(.)\/$/, '$1');
-  if (!path.startsWith('/') || path.startsWith('/admin')) return false;
+  if (!path.startsWith('/') || path.startsWith('/admin') || document.body.style.overflow === 'hidden') return false;
   return path !== router.state.location.pathname.replace(/(.)\/$/, '$1') && isPageReady(path);
 }
 if ('startViewTransition' in document && 'userAgentData' in navigator && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

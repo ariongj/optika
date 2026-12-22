@@ -329,6 +329,64 @@
   }
 
   /* ---- The second action: an underlined word with an arrow ---- */
+  /* ---- The head of a section ---- */
+  .lk-sh {
+    display: grid;
+    gap: 12px;
+  }
+  .lk-sh-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 40px;
+  }
+  .lk-sh-lead {
+    max-width: 54ch;
+    font-size: var(--lk-body);
+    line-height: 1.5;
+    color: var(--lk-quiet);
+    text-wrap: pretty;
+  }
+  .lk-sh-lead b {
+    font-weight: 700;
+    color: var(--lk-ink);
+  }
+  .lk-ground[data-ground='dark'] .lk-sh-lead {
+    color: var(--lk-quiet-dark);
+  }
+  .lk-ground[data-ground='dark'] .lk-sh-lead b {
+    color: var(--lk-white);
+  }
+  .lk-sh-go {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-left: auto;
+  }
+  .lk-sh-row > .lk-sh-go:only-child {
+    margin-left: 0;
+  }
+  @media (max-width: 767.98px) {
+    .lk-sh-go {
+      margin-left: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-sh {
+      gap: 22px;
+    }
+    .lk-sh-lead {
+      font-size: 20px;
+    }
+  }
+
+  /* ---- A row that is swiped, from edge to edge; its first card stands where the text of the page begins ---- */
+  .lk-swipe {
+    padding-inline: var(--lk-edge);
+    scroll-padding-inline: var(--lk-edge);
+  }
+
   .lk-more {
     display: inline-flex;
     align-items: center;
