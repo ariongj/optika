@@ -57,6 +57,21 @@
     min-width: 0;
     flex-direction: column;
   }
+  /* names of one and of two lines side by side: the prices still stand on one line */
+  @supports (grid-template-rows: subgrid) {
+    .lk-wall > .lk-tile {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .lk-wall > .lk-tile > .lk-tile-text {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
+  }
   .lk-tile-photo {
     position: relative;
     aspect-ratio: 3 / 2;
@@ -150,24 +165,17 @@
   .lk-tile-text {
     position: relative;
     flex: 1;
-    padding: 10px 10px 18px 0;
+    padding: 13px 10px 18px 0;
   }
   .lk-wall .lk-tile-text {
-    padding: 10px 12px 22px;
+    padding: 13px 12px 22px;
   }
+  /* one line; a long name (they differ in the colour, at the end) may take a second one on a narrow tile */
   .lk-tile-text h3 {
-    overflow: hidden;
     font-size: 14px;
     font-weight: 600;
     line-height: 1.35;
-    text-overflow: ellipsis;
-    text-wrap: nowrap;
-    white-space: nowrap;
-  }
-  .lk-tile-text h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+    text-wrap: wrap;
   }
   .lk-tile-text h3 a:focus-visible {
     outline: none;
@@ -188,7 +196,7 @@
       font-size: 15px;
     }
     .lk-wall .lk-tile-text {
-      padding: 12px 14px 28px;
+      padding: 13px 14px 28px;
     }
   }
   .lk-tile[data-large] .lk-tile-text h3 {

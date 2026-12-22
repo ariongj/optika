@@ -49,6 +49,20 @@ const Words = ({ words, className }: { words: { text: string; gold?: boolean }[]
     </span>
   );
 
+/** "Syze dielli cat-eye · e zezë me shkëlqim": when there is no room for one line, the colour goes to the second as a whole. */
+function Name({ text }: { text: string }) {
+  const cut = text.lastIndexOf(' · ');
+  if (cut < 0) return text;
+  // (the dot stays with the word before it)
+  const last = text.lastIndexOf(' ', cut - 1) + 1;
+  return (
+    <>
+      {text.slice(0, last)}
+      <span className="whitespace-nowrap">{text.slice(last, cut + 2)}</span> <span className="inline-block">{text.slice(cut + 3)}</span>
+    </>
+  );
+}
+
 export function ProductBadges({ product, className }: { product: Product; className?: string }) {
   return <Words words={useWords(product)} className={className} />;
 }
@@ -159,9 +173,9 @@ export function Tile({ product, className, priority, inBag, large, sizes }: { pr
       </div>
       {/* the name's link covers the text below the photo, price included */}
       <div className="lk-tile-text">
-        <h3>
-          <Link to={href} title={l(product.name)}>
-            {l(product.name)}
+        <h3 className="line-clamp-2">
+          <Link to={href} title={l(product.name)} className="after:absolute after:inset-0">
+            <Name text={l(product.name)} />
           </Link>
         </h3>
         <div className="lk-tile-facts">
