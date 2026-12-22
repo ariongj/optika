@@ -1,16 +1,17 @@
 // What the sections of the home page share: their heading, the headline that arrives line by line, numbers that count up
 // once, the row that is swiped on a phone, and the page's spacing. The movement itself is in home.css.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '@/lib/router-links';
+import { Img } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
 import { common } from '@/i18n/common';
 import { cn, scrollMotion } from '@/lib/utils';
 import './home.css';
 
 /** Room above and below a section on the page's own ground (two neighbours add up), and of one with a ground of its own. */
-export const SEC = 'py-9 lg:py-14';
-export const BAND = 'py-12 lg:py-[88px]';
+export const SEC = 'py-8 lg:py-14';
+export const BAND = 'py-10 lg:py-[88px]';
 
 /** A row that is swiped on a phone, running off the screen's edge so that the next card shows there is more. */
 export const SNAP_ROW = 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6';
@@ -130,7 +131,7 @@ export function Count({ value }: { value: string }) {
   useArrival(ref, () => /\d/.test(value) && setRolling(true), { rootMargin: '0px 0px -6% 0px' });
   useEffect(() => {
     if (!rolling) return;
-    const t = window.setTimeout(() => setRolling(false), 1700);
+    const t = window.setTimeout(() => setRolling(false), 1200 + value.length * 80);
     return () => window.clearTimeout(t);
   }, [rolling]);
   if (!rolling) return <span ref={ref}>{value}</span>;
@@ -141,9 +142,9 @@ export function Count({ value }: { value: string }) {
         {[...value].map((c, i) =>
           /\d/.test(c) ? (
             <span key={i} className="reel">
-              {/* the digit itself keeps the width */}
-              <span className="invisible static! animate-none!">{c}</span>
-              <span style={{ animationDelay: `${i * 90}ms` }}>
+              {/* the digit itself keeps the width and the line, so nothing around it moves */}
+              <i className="invisible not-italic">{c}</i>
+              <span style={{ animationDelay: `${i * 80}ms` }}>
                 {Array.from({ length: (Number(c) || 10) + 1 }, (_, n) => (
                   <span key={n}>{n % 10}</span>
                 ))}
@@ -156,6 +157,16 @@ export function Count({ value }: { value: string }) {
       </span>
     </span>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/**
+ * A picture that fills its frame and moves a little inside it as the page (`depth`) or its row (`pan`) goes by; the frame
+ * carries the class of the same name, see home.css. Decoded together with the paint (sync): Chrome decodes large pictures
+ * aside and then does not reliably repaint one that moves with the scroll position, which left its frame empty.
+ */
+export function MovingPicture({ by = 'depth', className, ...props }: ComponentProps<typeof Img> & { by?: 'depth' | 'pan' }) {
+  return <Img decoding="sync" {...props} className={cn('absolute inset-0 h-full w-full object-cover', by === 'pan' ? 'pan-img' : 'depth-img', className)} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -186,11 +197,12 @@ export function HomeHeading({
 }) {
   const light = tone === 'light';
   return (
-    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 lg:gap-x-12', className)}>
-      <div className={cn('eyebrow col-start-1 self-center', light && 'eyebrow-dark')}>{eyebrow}</div>
+    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 lg:grid-rows-[1fr_auto] lg:gap-x-12', className)}>
+      <div className={cn('eyebrow col-start-1 row-start-1 max-lg:self-center', light && 'eyebrow-dark')}>{eyebrow}</div>
       <h2
         className={cn(
-          'display col-span-2 mt-2.5 lg:col-span-1 lg:mt-4',
+          'display col-span-2 col-start-1 row-start-2 mt-2.5 lg:mt-4',
+          !big && 'lg:col-span-1',
           big ? 'text-[46px] leading-[0.98] sm:text-[72px] lg:text-[clamp(88px,8.6vw,136px)] lg:leading-[0.94]' : 'max-w-3xl text-[32px] leading-[1.06] sm:text-[44px] lg:text-[56px] lg:leading-[1.02]',
           light ? 'text-white' : 'text-ink',
         )}
@@ -198,8 +210,8 @@ export function HomeHeading({
         <Lines text={title} accentClassName={light ? 'text-brand-400!' : undefined} />
       </h2>
       {/* beside the headline on a wide screen; on a phone the parts take their own places in the grid */}
-      <div className="contents lg:flex lg:max-w-[400px] lg:flex-col lg:items-start lg:gap-5 lg:pb-1">
-        {subtitle && <p className={cn('col-span-2 mt-3 max-w-xl text-[15px] leading-relaxed sm:text-[16px] lg:mt-0', light ? 'text-paper/75' : 'text-muted')}>{subtitle}</p>}
+      <div className={cn('contents lg:flex lg:gap-5', big ? 'lg:col-span-2 lg:mt-8 lg:items-center' : 'lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[400px] lg:flex-col lg:items-start lg:pb-1.5')}>
+        {subtitle && <p className={cn('col-span-2 mt-3 max-w-xl text-[15px] leading-relaxed sm:text-[16px] lg:mt-0', big && 'lg:mr-auto lg:text-[18px]', light ? 'text-paper/75' : 'text-muted')}>{subtitle}</p>}
         {link && (
           <Link
             to={link.to}
@@ -242,6 +254,3 @@ export function Arrows({ by, tone = 'dark', className }: { by: (dir: number) => 
     </div>
   );
 }
-
-/** How far below its place a tile starts (see .rise in home.css): different for neighbours, so that a row is never one block. */
-export const rise = (px: number) => ({ '--rise': `${px}px` }) as CSSProperties;

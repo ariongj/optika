@@ -28,7 +28,7 @@ import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useNowAt } from '@/lib/useNowAt';
 import { RenderChip, isRender } from '@/site/components/smart/render';
-import { Arrows, BAND, Count, HomeHeading, Lines, rise, SEC, SNAP_ROW, useNear, useRow } from './parts';
+import { Arrows, BAND, Count, HomeHeading, Lines, MovingPicture, SEC, SNAP_ROW, useNear, useRow } from './parts';
 
 type DataOf<T extends HomeSection['type']> = Extract<HomeSection, { type: T }>['data'];
 
@@ -150,7 +150,7 @@ export function TrustSection({ data, overlap }: { data: DataOf<'trust'>; overlap
   const l = useL();
   const spans = trustSpans(data.items.length);
   return (
-    <section className={cn('relative z-10 pb-3 lg:pb-6', overlap ? '-mt-[64px]' : 'pt-9 lg:pt-14')}>
+    <section className={cn('relative z-10 pb-3 lg:pb-6', overlap ? '-mt-[64px]' : 'pt-8 lg:pt-14')}>
       <div className="container-x">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(17,17,17,0.45)] ring-1 ring-line lg:grid-cols-12">
           {data.items.map((it, i) => {
@@ -179,10 +179,10 @@ export function TrustSection({ data, overlap }: { data: DataOf<'trust'>; overlap
  * one large picture, two small ones above each other and a tall one. The tiles stay in their order for the keyboard.
  */
 const MOSAIC = [
-  'row-[1/3] lg:col-start-1 lg:row-[1/3]',
-  'row-[1/2] lg:col-start-2 lg:row-[1/2]',
-  'row-[3/4] lg:col-start-3 lg:row-[1/3]',
-  'row-[2/4] lg:col-start-2 lg:row-[2/3]',
+  'col-start-1 row-[1/2] lg:row-[1/3]',
+  'col-start-2 row-[1/3] lg:row-[1/2]',
+  'col-start-1 row-[2/4] lg:col-start-3 lg:row-[1/3]',
+  'col-start-2 row-[3/4] lg:row-[2/3]',
 ];
 
 export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
@@ -206,13 +206,14 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
             const n = products.filter((p) => p.categoryId === c.id).length;
             // the two large ones on a wide screen
             const large = four && (i === 0 || i === 2);
+            const render = isRender(c.image);
             return (
-              <div key={c.id} className={cn('rise', four ? MOSAIC[i] : 'aspect-[4/5] max-lg:odd:last:col-span-2 max-lg:odd:last:aspect-[16/10]')} style={rise([28, 72, 104, 56][i % 4])}>
+              <div key={c.id} className={four ? MOSAIC[i] : 'aspect-[4/5] max-lg:odd:last:col-span-2 max-lg:odd:last:aspect-[16/10]'}>
                 <Link to={`/produktet/${c.slug}`} className="depth group relative block h-full overflow-hidden rounded-[22px] bg-ink lg:rounded-[28px]">
-                  <Img src={c.image} alt={l(c.name)} className="depth-img absolute inset-0 h-full w-full object-cover object-[50%_30%] duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
+                  <MovingPicture src={c.image} alt={l(c.name)} className={cn('duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]', render ? 'object-[50%_15%] max-lg:animate-none!' : 'object-[50%_35%]')} />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-45% to-transparent to-80%" />
                   {/* rendered picture (smart glasses) → an honest "3D render" chip */}
-                  {isRender(c.image) && <RenderChip tone="dark" className="absolute left-3.5 top-3.5 lg:left-5 lg:top-5" />}
+                  {render && <RenderChip tone="dark" className="absolute left-3 top-3 lg:left-4 lg:top-4" />}
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-5 lg:p-6">
                     <div>
                       <h3 className={cn('display leading-none text-white', large ? 'text-[25px] sm:text-[34px] lg:text-[46px]' : 'text-[25px] sm:text-[34px]')}>{l(c.name)}</h3>
@@ -300,9 +301,9 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
           </div>
         </div>
         <div ref={row.ref} className={cn(SNAP_ROW, 'mt-5 pb-1 lg:mx-0 lg:mt-9 lg:gap-6 lg:px-0')}>
-          {list.map((p, i) => (
+          {list.map((p) => (
             <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-72px)/4)]">
-              <ProductCard product={p} priority={i < 4} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
+              <ProductCard product={p} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
             </div>
           ))}
           {/* the end of the row leads on */}
@@ -364,9 +365,9 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
   return (
     <section className={SEC}>
       {/* the picture runs off the right edge of a wide screen */}
-      <div className="grid items-center gap-y-6 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-x-14">
+      <div className="grid items-center gap-y-6 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-x-14">
         <div className="depth relative aspect-[16/11] overflow-hidden bg-sand max-lg:mx-4 max-lg:rounded-[22px] sm:max-lg:mx-6 lg:order-2 lg:aspect-auto lg:h-full lg:rounded-l-[40px]">
-          <Img src={data.image} alt="" className="depth-img absolute inset-0 h-full w-full object-cover" />
+          <MovingPicture src={data.image} alt="" className="lg:object-[70%_50%]" />
           {pct && (
             <div className="absolute left-5 top-5 grid h-24 w-24 rotate-[-10deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-2xl sm:h-32 sm:w-32">
               <span className="display text-[32px] leading-none sm:text-[40px]">{pct}</span>
@@ -527,10 +528,10 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
                 <Link to={serviceHref(i)} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className="group flex w-full items-start gap-6 border-b border-line py-[22px] text-left">
                   <span className={cn('mt-2.5 w-8 font-mono text-[13px] tabular-nums transition-colors', active === i ? 'text-brand-700' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1">
-                    <span className={cn('display block text-[36px] leading-[1.1] transition-colors duration-300', active === i ? 'text-ink' : 'text-ink/60')}>{l(it.title)}</span>
-                    {active === i && <span className="mt-2 block max-w-[46ch] text-[15px] leading-relaxed text-muted">{l(it.text)}</span>}
+                    <span className={cn('display block text-[36px] leading-[1.1] text-ink transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)]', active === i && 'translate-x-2')}>{l(it.title)}</span>
+                    {active === i && <span className="mt-2 block max-w-[46ch] translate-x-2 text-[15px] leading-relaxed text-muted">{l(it.text)}</span>}
                   </span>
-                  <ArrowUpRight className={cn('mt-2 h-7 w-7 transition-[color,rotate] duration-300', active === i ? 'rotate-45 text-brand-700' : 'text-ink/30')} />
+                  <ArrowUpRight className={cn('mt-2 h-7 w-7 transition-[color,rotate] duration-300', active === i ? 'rotate-45 text-brand-700' : 'text-ink/45')} />
                 </Link>
               </li>
             ))}
@@ -569,7 +570,7 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
             to={`/lookbook?p=${encodeURIComponent(p.id)}`}
             className={cn('pan group relative block aspect-[4/5] shrink-0 snap-start overflow-hidden rounded-[22px] bg-ink-soft sm:aspect-auto sm:h-[460px] lg:h-[clamp(520px,76vh,780px)] lg:rounded-[36px]', i % 3 ? 'w-[82%] sm:w-[44%] lg:w-[40%]' : 'w-[82%] sm:w-[78%] lg:w-[80%]')}
           >
-            <Img src={p.image} alt={l(p.title)} className="pan-img absolute inset-0 h-full w-full object-cover object-[50%_28%] duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
+            <MovingPicture by="pan" src={p.image} alt={l(p.title)} className="object-[50%_28%] duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 via-40% to-transparent to-70%" />
             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 lg:p-10">
               <div className="flex flex-wrap gap-1.5">
@@ -598,7 +599,7 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
     <section className={SEC}>
       <div className="grid items-center gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-16">
         <div className="depth relative aspect-[5/4] overflow-hidden bg-sand max-lg:mx-4 max-lg:rounded-[22px] sm:max-lg:mx-6 sm:max-lg:aspect-[2/1] lg:aspect-auto lg:h-[min(88vh,820px)] lg:min-h-[640px] lg:rounded-r-[40px]">
-          <Img src={data.image} alt="" className="depth-img absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
+          <MovingPicture src={data.image} alt="" className="object-[50%_60%]" />
         </div>
         <div className="px-4 sm:px-6 lg:pl-0 lg:pr-[max(2rem,calc(50vw-660px+2rem))]">
           {first && (
@@ -645,16 +646,15 @@ export function BlogSection({ data }: { data: DataOf<'blog'> }) {
           {posts.map((p, i) => {
             const side = three && i > 0;
             return (
-              <Link key={p.id} to={`/keshilla/${p.slug}`} className={cn('group block w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto', side ? 'lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:items-center lg:gap-6' : three && 'lg:row-span-2')}>
-                <div className={cn('aspect-[3/2] overflow-hidden rounded-[22px] bg-sand', side ? 'lg:aspect-[5/4]' : 'lg:aspect-[16/10] lg:rounded-[28px]')}>
+              <Link key={p.id} to={`/keshilla/${p.slug}`} className={cn('group block w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto', side ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-7' : three && 'lg:row-span-2')}>
+                <div className={cn('aspect-[3/2] overflow-hidden rounded-[22px] bg-sand', side ? 'lg:aspect-auto lg:h-full lg:min-h-[230px]' : 'lg:aspect-[16/10] lg:rounded-[28px]')}>
                   <PostCover post={p} small={side} className="h-full w-full object-cover duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
                 </div>
                 <div>
                   <div className={cn('mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-semibold text-muted', side && 'lg:mt-0')}>
                     <span className="rounded-full bg-white px-2.5 py-1 text-ink ring-1 ring-line">{l(p.tag)}</span>
-                    <span>{date(p.publishedAt, lang)}</span>
-                    <span>·</span>
-                    <span>{h('minRead', { n: p.readMinutes })}</span>
+                    <span className="whitespace-nowrap">{date(p.publishedAt, lang)}</span>
+                    <span className="whitespace-nowrap">{h('minRead', { n: p.readMinutes })}</span>
                   </div>
                   <h3 className={cn('display mt-2.5 text-[23px] leading-[1.12] text-ink transition-colors group-hover:text-brand-700', side ? 'lg:text-[25px]' : 'lg:text-[40px]')}>{l(p.title)}</h3>
                   <p className={cn('mt-1.5 line-clamp-2 text-[14.5px] leading-relaxed text-muted', side ? '' : 'lg:mt-3 lg:max-w-[56ch] lg:text-[16px]')}>{l(p.excerpt)}</p>
@@ -710,7 +710,7 @@ export function InstagramSection({ data }: { data: DataOf<'instagram'> }) {
   return (
     <section className={cn('overflow-x-clip', SEC)}>
       <div className="container-x grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-2.5">
-        <a href={url} target="_blank" rel="noreferrer" className="eyebrow col-span-2 inline-flex items-center gap-2 justify-self-start">
+        <a href={url} target="_blank" rel="noreferrer" className="eyebrow col-span-2 -my-3 inline-flex min-h-11 items-center gap-2 justify-self-start">
           <InstagramIcon className="h-4 w-4" /> @{settings.instagram}
         </a>
         <h2 className="display text-[28px] leading-[1.06] sm:text-[44px] lg:text-[56px]">
@@ -743,11 +743,11 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const h = useDict(H);
   const exam = useExamPrice();
   return (
-    <section id={BOOK_ID} className="scroll-mt-28 pb-8 pt-9 lg:pt-14">
+    <section id={BOOK_ID} className="scroll-mt-28 py-8 lg:pt-14">
       <div className="container-x">
         <div className="grid gap-2 rounded-[28px] bg-sand p-2 sm:gap-4 sm:rounded-[36px] sm:p-4 lg:grid-cols-[1fr_1.02fr]">
-          <div className="depth relative min-h-[380px] overflow-hidden rounded-[22px] bg-ink sm:rounded-[28px]">
-            <Img src={data.image} alt="" className="depth-img absolute inset-0 h-full w-full object-cover opacity-75!" />
+          <div className="depth relative min-h-[360px] overflow-hidden rounded-[22px] bg-ink sm:min-h-[380px] sm:rounded-[28px]">
+            <MovingPicture src={data.image} alt="" className="opacity-75!" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
             <div className="relative flex h-full flex-col justify-end p-5 sm:p-10">
               <div className="eyebrow eyebrow-dark">{l(data.eyebrow)}</div>
@@ -783,17 +783,17 @@ export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
     <section className={SEC}>
       <div className="container-x">
         <div className="depth on-dark relative isolate overflow-hidden rounded-[28px] bg-[#0d0d0d] text-white lg:flex lg:min-h-[560px] lg:items-center lg:rounded-[40px]">
-          <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
-            <Img src={data.image} alt="" className="depth-img absolute inset-0 h-full w-full object-cover object-[72%_50%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:bg-gradient-to-r lg:via-[#0d0d0d]/75 lg:via-35% lg:to-70%" />
+          <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[72%]">
+            <MovingPicture src={data.image} alt="" className="object-[72%_50%] lg:object-[100%_50%]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:bg-gradient-to-r lg:to-45%" />
           </div>
           {isRender(data.image) && <RenderChip tone="dark" className="absolute right-4 top-4 lg:right-7 lg:top-7" />}
-          <div className="px-5 pb-6 sm:px-8 sm:pb-8 lg:w-[56%] lg:p-14 xl:pl-16">
+          <div className="px-5 pb-6 sm:px-8 sm:pb-8 lg:w-[50%] lg:py-14 lg:pl-12 lg:pr-0 xl:w-[54%] xl:pl-16">
             <div className="inline-flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
               <span aria-hidden className="h-2 w-2 rounded-full bg-[#d4af37]" />
               {l(data.eyebrow)}
             </div>
-            <h2 className="mt-3 text-[31px] font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-[46px] lg:mt-5 lg:text-[62px]">
+            <h2 className="mt-3 text-[31px] font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-[46px] lg:mt-5 lg:text-[44px] xl:text-[56px]">
               <Lines text={l(data.title)} accentClassName="font-normal text-[#e3c766]" />
             </h2>
             {l(data.text) && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-[16.5px] lg:mt-6">{l(data.text)}</p>}

@@ -5,6 +5,7 @@ import { Img } from '@/components/ui/misc';
 import { Modal } from '@/components/ui/Overlay';
 import { useDict } from '@/i18n';
 import { usePhotoAlt } from '@/store/hooks';
+import { carriedPhoto } from '@/lib/photoTravel';
 import { cn } from '@/lib/utils';
 import { PD } from './dict';
 import { RenderChip, isRender } from '@/site/components/smart/render';
@@ -18,6 +19,8 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
   const altOf = usePhotoAlt();
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  // opened from a card: the card's small photo, there at once, until the large one has arrived over it
+  const [carried] = useState(carriedPhoto);
   const track = useRef<HTMLDivElement>(null);
   const list = images.length ? images : [''];
   const many = list.length > 1;
@@ -49,7 +52,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
   return (
     <div className={cn('flex flex-col gap-3 lg:flex-row-reverse lg:gap-4', className)}>
       <div className="group/gal relative min-w-0 flex-1">
-        <div ref={track} onScroll={onScroll} className="no-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-3xl bg-sand">
+        <div ref={track} data-photo-main onScroll={onScroll} className="no-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-3xl bg-sand">
           {list.map((src, i) => (
             <button
               key={src + i}
@@ -62,9 +65,10 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
               aria-label={t('zoom')}
               className="group/slide relative h-full w-full shrink-0 snap-center overflow-hidden lg:cursor-zoom-in"
             >
-              <div className="h-full w-full transition-transform duration-500 ease-out lg:group-hover/slide:scale-[1.35]">
+              <div className="relative h-full w-full transition-transform duration-500 ease-out lg:group-hover/slide:scale-[1.35]">
+                {i === 0 && carried && <img src={carried} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />}
                 {/* the first photo is what the page opens on: fetched first, and decoded before it is shown so it never blinks */}
-                {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} className="h-full w-full object-cover" />}
+                {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} className="relative h-full w-full object-cover" />}
               </div>
             </button>
           ))}
