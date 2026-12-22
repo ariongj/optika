@@ -103,12 +103,22 @@ export function checkSession(): Promise<StaffUser | null> {
   return checking;
 }
 
+/**
+ * Load the page anew without the browser's "leave this page?" question: whoever signed in now cannot keep what the person
+ * before them typed, and staying would leave the page of the one under the session of the other.
+ */
+let afresh = false;
+function startAfresh() {
+  afresh = true;
+  window.location.reload();
+}
+
 export async function signIn(email: string, password: string, code = ''): Promise<StaffUser> {
   const me = await api<MePayload>('auth/login', { body: { email, password, code } });
   const { ended, user } = useSession.getState();
   if (ended && user?.id !== me.user.id) {
     // somebody else over an open page: it starts afresh, with their data (what the first person typed is not theirs to save)
-    window.location.reload();
+    startAfresh();
     return me.user;
   }
   return signedIn(me);
@@ -199,6 +209,8 @@ export async function signOut(to = 'admin/login'): Promise<void> {
 
 // a 401 from any call (session expired / revoked / signed out in another tab) ends the session here too
 if (typeof window !== 'undefined') {
+  // (registered before any editor's own question: browsers ask the listeners of this event in that order)
+  window.addEventListener('beforeunload', (e) => { if (afresh) e.stopImmediatePropagation(); }, { capture: true });
   window.addEventListener('mv:signed-out', () => {
     if (useSession.getState().status !== 'in') return;
     // an open CMS page may hold text that is not saved yet: it stays, under the sign-in form (auth/BackendGate)

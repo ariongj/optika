@@ -33,24 +33,32 @@ const same = (a: unknown, b: unknown) => a === b || JSON.stringify(plain(a)) ===
  */
 const GROUPS = new Set(['theme', 'ext', 'seo', 'booking', 'payments', 'languages', 'checkout', 'privacy', 'combines', 'customer']);
 const isText = (v: unknown) => isRec(v) && 'sq' in v && 'en' in v;
+/** A group that is not there yet counts as an empty one. */
+const isGroup = (v: unknown): v is Rec | undefined => v === undefined || isRec(v);
+/** Nothing entered: missing, empty, or a text without a word in any language (a form writes those where nothing was). */
+const blank = (v: unknown) => v === undefined || v === null || v === '' || (isText(v) && !Object.values(v as Rec).some(Boolean));
 
 /** Lists of items with an id (or one line per product), or of ids / words: merged entry by entry. */
 const keyOf = (x: unknown) => (isRec(x) ? (x.id ?? x.productId) : x);
 const isKeyed = (v: unknown): v is unknown[] => Array.isArray(v) && v.every((x) => typeof keyOf(x) === 'string') && new Set(v.map(keyOf)).size === v.length;
 
-function merge(opened: unknown, edited: unknown, stored: unknown, key: string, clash: { found: boolean }): unknown {
-  if (same(edited, opened)) return stored; // not touched here
-  if (same(stored, opened) || same(stored, edited)) return edited; // nobody else touched it
-  if (isRec(opened) && isRec(edited) && isRec(stored) && (key === '' || GROUPS.has(key) || isText(edited))) {
+/** `inner`: a field inside such a group. */
+function merge(opened: unknown, edited: unknown, stored: unknown, key: string, clash: { found: boolean }, inner = false): unknown {
+  const eq = (a: unknown, b: unknown) => same(a, b) || (inner && blank(a) && blank(b));
+  if (eq(edited, opened)) return stored; // not touched here
+  if (eq(stored, opened) || eq(stored, edited)) return edited; // nobody else touched it
+  const text = isText(edited) && (stored !== undefined || opened === undefined); // (one the other person took away: mine stays whole)
+  if (isGroup(opened) && isGroup(edited) && isGroup(stored) && (key === '' ? !!opened && !!stored : GROUPS.has(key) || text)) {
     const out: Rec = { ...stored };
-    for (const k of new Set([...Object.keys(opened), ...Object.keys(edited)])) {
-      const v = merge(opened[k], edited[k], stored[k], k, clash);
+    for (const k of new Set([...Object.keys(opened ?? {}), ...Object.keys(edited ?? {})])) {
+      const v = merge(opened?.[k], edited?.[k], stored?.[k], k, clash, key !== '');
       if (v === undefined) delete out[k];
       else out[k] = v;
     }
-    return out;
+    return edited === undefined && !Object.keys(out).length ? undefined : out;
   }
-  if (isKeyed(opened) && isKeyed(edited) && isKeyed(stored)) {
+  // (combinations generated twice for the same product have other ids each time: they are not added up)
+  if (isKeyed(opened) && isKeyed(edited) && isKeyed(stored) && !(key === 'variants' && !opened.length)) {
     const was = new Map(opened.map((x) => [keyOf(x), x]));
     const now = new Map(stored.map((x) => [keyOf(x), x]));
     const mine = new Set(edited.map(keyOf));

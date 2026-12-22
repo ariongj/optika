@@ -11,7 +11,7 @@ import { IconBtn } from '@/admin/components/catalog/shared';
 import { defineDict, useDict, useL } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
-import { useCategories } from '@/store/hooks';
+import { useCan, useCategories } from '@/store/hooks';
 import type { Category } from '@/lib/types';
 import { cn, thumb } from '@/lib/utils';
 import { href } from '@/lib/paths';
@@ -43,6 +43,8 @@ const T = defineDict({
     emptyText: 'Dodajte prvu kategoriju da biste rasporedili proizvode u prodavnici.',
     tipTitle: 'Savet',
     tipText: 'Strelicama menjate redosled — promena je odmah vidljiva na sajtu.',
+    noEdit: 'Vaša uloga ne može da menja kategorije.',
+    noDelete: 'Vaša uloga ne može da briše kategorije.',
   },
   sq: {
     title: 'Kategoritë',
@@ -70,6 +72,8 @@ const T = defineDict({
     emptyText: 'Shtoni kategorinë e parë për të organizuar produktet në dyqan.',
     tipTitle: 'Këshillë',
     tipText: 'Me shigjeta ndryshoni renditjen — ndryshimi shfaqet menjëherë në faqe.',
+    noEdit: 'Roli juaj nuk mund t’i ndryshojë kategoritë.',
+    noDelete: 'Roli juaj nuk mund t’i fshijë kategoritë.',
   },
   en: {
     title: 'Categories',
@@ -97,6 +101,8 @@ const T = defineDict({
     emptyText: 'Add your first category to organise products in the shop.',
     tipTitle: 'Tip',
     tipText: 'Use the arrows to change the order — it updates on the site instantly.',
+    noEdit: 'Your role cannot change categories.',
+    noDelete: 'Your role cannot delete categories.',
   },
 });
 
@@ -107,6 +113,9 @@ export default function Categories() {
   const ta = useDict(adm, 'admin');
   const l = useL('admin');
   const cats = useCategories();
+  const can = useCan();
+  const canEdit = can('products', 'edit');
+  const canDelete = can('products', 'delete');
   const products = useDb((s) => s.products);
   const deleteCategory = useDb((s) => s.deleteCategory);
   const moveCategory = useDb((s) => s.moveCategory);
@@ -133,9 +142,9 @@ export default function Categories() {
   useEffect(() => {
     if (!editParam) return;
     const cat = cats.find((c) => c.id === editParam);
-    if (cat) openEditor(cat);
+    if (cat && canEdit) openEditor(cat);
     setParams({}, { replace: true });
-  }, [editParam, cats, setParams]);
+  }, [editParam, cats, canEdit, setParams]);
 
   useEffect(() => {
     if (!flash) return;
@@ -160,17 +169,21 @@ export default function Categories() {
     toast.success(t('deletedToast'));
   };
 
+  const addButton = (
+    <span title={canEdit ? undefined : t('noEdit')} className="inline-flex">
+      <Button shape="rounded" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => openEditor(null)} disabled={!canEdit}>
+        {t('newCategory')}
+      </Button>
+    </span>
+  );
+
   return (
     <div className="animate-fade-in">
       <PageHeader
         title={t('title')}
         description={t('subtitle')}
         badge={<Badge tone="sand">{cats.length}</Badge>}
-        actions={
-          <Button shape="rounded" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => openEditor(null)}>
-            {t('newCategory')}
-          </Button>
-        }
+        actions={addButton}
       />
 
       {cats.length === 0 ? (
@@ -179,11 +192,7 @@ export default function Categories() {
             icon={<FolderTree className="h-6 w-6" />}
             title={t('emptyTitle')}
             text={t('emptyText')}
-            action={
-              <Button shape="rounded" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => openEditor(null)}>
-                {t('newCategory')}
-              </Button>
-            }
+            action={addButton}
           />
         </Card>
       ) : (
@@ -215,11 +224,11 @@ export default function Categories() {
                     <div className="flex w-[68px] shrink-0 items-center gap-2">
                       <span className="w-6 text-center text-[13px] font-extrabold tabular-nums text-ink-soft">{String(i + 1).padStart(2, '0')}</span>
                       <span className="flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line">
-                        <button type="button" onClick={() => move(c, -1)} disabled={first} title={t('moveUp')} aria-label={t('moveUp')} className="grid h-[22px] w-7 place-items-center text-ink-soft transition hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-25">
+                        <button type="button" onClick={() => move(c, -1)} disabled={first || !canEdit} title={t('moveUp')} aria-label={t('moveUp')} className="grid h-[22px] w-7 place-items-center text-ink-soft transition hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-25">
                           <ChevronUp className="h-3.5 w-3.5" />
                         </button>
                         <span className="h-px bg-line" />
-                        <button type="button" onClick={() => move(c, 1)} disabled={last} title={t('moveDown')} aria-label={t('moveDown')} className="grid h-[22px] w-7 place-items-center text-ink-soft transition hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-25">
+                        <button type="button" onClick={() => move(c, 1)} disabled={last || !canEdit} title={t('moveDown')} aria-label={t('moveDown')} className="grid h-[22px] w-7 place-items-center text-ink-soft transition hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-25">
                           <ChevronDown className="h-3.5 w-3.5" />
                         </button>
                       </span>
@@ -227,12 +236,12 @@ export default function Categories() {
 
                     {/* Image + name + slug */}
                     <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                      <button type="button" onClick={() => openEditor(c)} aria-label={ta('edit')} className="group relative block h-14 w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
+                      <button type="button" onClick={() => openEditor(c)} disabled={!canEdit} aria-label={ta('edit')} className="group relative block h-14 w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
                         {c.image && <img src={thumb(c.image)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
                       </button>
                       <div className="min-w-0">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <button type="button" onClick={() => openEditor(c)} className="text-left text-[15px] font-bold text-ink transition-colors hover:text-brand-700">
+                          <button type="button" onClick={() => openEditor(c)} disabled={!canEdit} className="text-left text-[15px] font-bold text-ink transition-colors enabled:hover:text-brand-700">
                             {l(c.name)}
                           </button>
                           <a
@@ -263,8 +272,8 @@ export default function Categories() {
                         )}
                       </div>
                       <span className="flex w-[72px] shrink-0 justify-end gap-0.5">
-                        <IconBtn icon={<Pencil className="h-4 w-4" />} label={ta('edit')} onClick={() => openEditor(c)} />
-                        <IconBtn icon={<Trash2 className="h-4 w-4" />} label={ta('delete')} danger onClick={() => remove(c)} />
+                        <IconBtn icon={<Pencil className="h-4 w-4" />} label={canEdit ? ta('edit') : t('noEdit')} disabled={!canEdit} onClick={() => openEditor(c)} />
+                        <IconBtn icon={<Trash2 className="h-4 w-4" />} label={canDelete ? ta('delete') : t('noDelete')} danger disabled={!canDelete} onClick={() => remove(c)} />
                       </span>
                     </div>
                   </motion.li>
@@ -273,7 +282,7 @@ export default function Categories() {
             </ul>
           </Card>
 
-          <HomePreview cats={cats} flash={flash} />
+          <HomePreview cats={cats} flash={flash} canEdit={canEdit} />
         </div>
       )}
 
@@ -283,7 +292,7 @@ export default function Categories() {
 }
 
 /** Miniature of the homepage category grid — updates live while reordering. */
-function HomePreview({ cats, flash }: { cats: Category[]; flash: string | null }) {
+function HomePreview({ cats, flash, canEdit }: { cats: Category[]; flash: string | null; canEdit: boolean }) {
   const t = useDict(T, 'admin');
   const l = useL('admin');
   return (
@@ -310,7 +319,8 @@ function HomePreview({ cats, flash }: { cats: Category[]; flash: string | null }
         ))}
       </div>
       <p className="mt-4 rounded-xl bg-canvas/70 p-3 text-xs leading-relaxed text-muted">
-        <span className="font-bold text-ink-soft">{t('tipTitle')}:</span> {t('tipText')}
+        {canEdit && <span className="font-bold text-ink-soft">{t('tipTitle')}: </span>}
+        {canEdit ? t('tipText') : t('noEdit')}
       </p>
     </Card>
   );

@@ -115,7 +115,7 @@ export default function Slides() {
     [ofKind, position, positions, status],
   );
   const visible = groups.reduce((n, g) => n + g.rows.length, 0);
-  const canReorder = canEdit && status === 'all';
+  const canReorder = canEdit && canPublish && status === 'all'; // (the order shows on the site at once, like the settings below)
   const filtersActive = status !== 'all' || (positions.length > 1 && position !== 'all');
 
   /* ---------------- ordering ---------------- */
@@ -512,7 +512,7 @@ export default function Slides() {
         )}
       </Card>
 
-      {kind === 'slide' && <SlideshowSettings disabled={!canEdit} />}
+      {kind === 'slide' && <SlideshowSettings disabled={!canEdit || !canPublish} />}
     </div>
   );
 }

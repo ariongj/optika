@@ -156,6 +156,8 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
   // duplicate / invalid code is shown live; everything else after the first save attempt
   const errors: Errors = showErrors ? allErrors : allErrors.code && normalizeCode(d.code) ? { code: allErrors.code } : {};
   const state = discountState(d);
+  // an active discount changes the prices on the site: not without the right to publish
+  const lockedLive = canEdit && !canPublish && discounts.find((o) => o.id === d.id)?.status === 'active';
   const perf = useMemo(() => perfByDiscount(orders).get(d.id), [orders, d.id]);
   const subjects = useMemo(() => segmentSubjects(orders), [orders]);
   const segCount = (id?: string) => {
@@ -194,7 +196,7 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
   };
 
   const save = () => {
-    if (!canEdit) return;
+    if (!canEdit || lockedLive) return;
     setShowErrors(true);
     if (Object.keys(allErrors).length) {
       toast.error(t('fixErrors'));
@@ -262,7 +264,7 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
         </WithTip>
       )}
       {canEdit && (
-        <Button shape="rounded" size="sm" onClick={save} disabled={!dirty} className="min-w-[88px]">
+        <Button shape="rounded" size="sm" onClick={save} disabled={!dirty || lockedLive} className="min-w-[88px]">
           {ta('save')}
         </Button>
       )}
@@ -303,13 +305,13 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
 
       {(!canEdit || !canPublish) && (
         <Note tone="white" className="mb-4" icon={<ShieldAlert className="h-3.5 w-3.5" />}>
-          <span className="font-semibold text-ink">{!canEdit ? t('readOnly') : t('needsApproval')}</span>
-          {canEdit && <> — {t('noPublishPerm')}</>}
+          <span className="font-semibold text-ink">{!canEdit ? t('readOnly') : lockedLive ? t('lockedLive') : t('needsApproval')}</span>
+          {canEdit && !lockedLive && <> — {t('noPublishPerm')}</>}
         </Note>
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-5">
-        <fieldset disabled={!canEdit} className="min-w-0 space-y-4">
+        <fieldset disabled={!canEdit || lockedLive} className="min-w-0 space-y-4">
           {/* ------------------------------ type + method + identity ------------------------------ */}
           <Card
             title={
@@ -739,7 +741,7 @@ function Editor({ initial, isNew }: { initial: Discount; isNew: boolean }) {
         </aside>
       </div>
 
-      {canEdit && <SaveBar dirty={dirty} onSave={save} onDiscard={discard} />}
+      {canEdit && <SaveBar dirty={dirty && !lockedLive} onSave={save} onDiscard={discard} />}
       <Tester open={testOpen} onClose={() => setTestOpen(false)} draft={d} />
       <TypeChooser open={typeOpen} onClose={() => setTypeOpen(false)} onChoose={changeType} />
     </div>

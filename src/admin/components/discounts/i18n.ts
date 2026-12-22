@@ -99,6 +99,7 @@ export const dd = defineDict({
     backToList: 'Nazad na popuste',
     changeType: 'Promeni vrstu',
     readOnly: 'Samo pregled — vaša uloga ne može menjati popuste.',
+    lockedLive: 'Ovaj popust je uključen: menja ga samo uloga sa dozvolom za objavu. Duplirajte ga da pripremite novu verziju.',
 
     code: 'Kod',
     generate: 'Generiši',
@@ -444,6 +445,7 @@ export const dd = defineDict({
     backToList: 'Kthehu te zbritjet',
     changeType: 'Ndrysho llojin',
     readOnly: 'Vetëm shikim — roli juaj nuk mund të ndryshojë zbritjet.',
+    lockedLive: 'Kjo zbritje është e aktivizuar: e ndryshon vetëm një rol me leje publikimi. Duplikojeni për të përgatitur një version të ri.',
 
     code: 'Kodi',
     generate: 'Gjenero',
@@ -789,6 +791,7 @@ export const dd = defineDict({
     backToList: 'Back to discounts',
     changeType: 'Change type',
     readOnly: 'View only — your role cannot edit discounts.',
+    lockedLive: 'This discount is switched on: only a role with publish permission can change it. Duplicate it to prepare a new version.',
 
     code: 'Code',
     generate: 'Generate',
