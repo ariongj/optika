@@ -11,7 +11,7 @@ import './home.css';
 
 /** Room above and below a section on the page's own ground (two neighbours add up), and of one with a ground of its own. */
 export const SEC = 'py-8 lg:py-14';
-export const BAND = 'py-10 lg:py-[88px]';
+export const BAND = 'py-10 lg:py-22'; // (88 px; on the spacing scale, so that the density chosen in the CMS moves it)
 
 /** A row that is swiped on a phone, running off the screen's edge so that the next card shows there is more. */
 export const SNAP_ROW = 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6';

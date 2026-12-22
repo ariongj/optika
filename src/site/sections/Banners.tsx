@@ -13,7 +13,7 @@ import { usePlacements } from '@/store/hooks';
 import { offerState } from '@/lib/offers';
 import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
-import { HomeHeading, SEC } from './parts';
+import { HomeHeading, SEC, SNAP_ROW } from './parts';
 import { Shade } from './Shade';
 
 const T = defineDict({
@@ -93,9 +93,11 @@ export function HomeOffers() {
     <section data-home-offers className={SEC}>
       <div className="container-x">
         <HomeHeading eyebrow={t('eyebrow')} title={t('title')} />
-        <div className={cn('mt-6 grid gap-4 lg:mt-10 lg:gap-5', list.length > 1 && 'md:grid-cols-2', list.length > 2 && 'lg:grid-cols-3')}>
+        <div className={cn('mt-6 lg:mt-10', list.length > 1 && cn(SNAP_ROW, 'md:mx-0 md:grid md:snap-none md:grid-cols-2 md:overflow-visible md:px-0 lg:gap-5'), list.length > 2 && 'lg:grid-cols-3')}>
           {list.map((o) => (
-            <OfferCard key={o.id} offer={o} wide={list.length === 1} />
+            <div key={o.id} className={cn('grid', list.length > 1 && 'w-[84%] shrink-0 snap-start md:w-auto')}>
+              <OfferCard offer={o} wide={list.length === 1} />
+            </div>
           ))}
         </div>
       </div>
