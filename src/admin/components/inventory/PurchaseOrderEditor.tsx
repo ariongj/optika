@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Table, Td, Th, Thumb, confirmDialog } from '@/admin/components/kit';
 import { useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import type { Product, PurchaseOrder, PurchaseOrderLine } from '@/lib/types';
@@ -74,23 +75,14 @@ export function PurchaseOrderEditor({ id }: { id: string }) {
 
   const [draft, setDraft] = useState<PurchaseOrder | null>(() => saved ?? (isNew ? blank() : null));
   const [prevId, setPrevId] = useState(id);
-  const [prevSaved, setPrevSaved] = useState(saved);
   const [showErrors, setShowErrors] = useState(false);
   const [receiving, setReceiving] = useState(false);
+  // Store changed (receipt, status, a colleague's edit): take it over, keeping unsaved edits.
+  useFollowStored(saved ?? null, draft, setDraft);
   if (id !== prevId) {
     setPrevId(id);
-    setPrevSaved(saved);
     setDraft(saved ?? (isNew ? blank() : null));
     setShowErrors(false);
-  } else if (saved !== prevSaved) {
-    // Store changed (receipt, status): take it over, keeping unsaved edits to editable fields.
-    setPrevSaved(saved);
-    if (saved)
-      setDraft((d) =>
-        !d || same(d, prevSaved)
-          ? saved
-          : { ...d, status: saved.status, lines: d.lines.map((x) => ({ ...x, ...pickProgress(saved.lines.find((s) => s.productId === x.productId)) })) },
-      );
   }
 
   if (!draft) {
@@ -648,8 +640,4 @@ function suggestedQty(p: Product, available: number) {
   if (p.unit === 'm2') return 20;
   if (p.unit === 'm') return 10;
   return Math.max(2, LOW_STOCK * 2 - available);
-}
-
-function pickProgress(l?: PurchaseOrderLine) {
-  return l ? { received: l.received, rejected: l.rejected } : {};
 }

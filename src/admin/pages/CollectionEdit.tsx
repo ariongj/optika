@@ -20,6 +20,7 @@ import { ManualList, PreviewTile, ProductPicker, PublishedLabel } from '@/admin/
 import { adm } from '@/admin/i18n';
 import { useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCategories } from '@/store/hooks';
 import { collectionProducts, inCollection } from '@/lib/collections';
@@ -156,7 +157,7 @@ function Editor({ source }: { source?: Collection }) {
       seo: seo.title || seo.description ? seo : undefined,
       createdAt: form.createdAt || new Date().toISOString(),
     };
-    upsert('collections', next);
+    upsert('collections', mergeStored('collections', original, next));
     const stored = structuredClone(useDb.getState().collections.find((c) => c.id === cid) ?? next);
     setOriginal(stored);
     setForm(stored);

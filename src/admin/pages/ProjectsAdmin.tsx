@@ -15,6 +15,7 @@ import { Modal } from '@/components/ui/Overlay';
 import { EmptyState, Img } from '@/components/ui/misc';
 import { defineDict, useDict, useL, emptyL10n } from '@/i18n';
 import { adm } from '@/admin/i18n';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { allCities } from '@/lib/pricing';
@@ -487,7 +488,7 @@ function ProjectModal({
       toast.error(te('fixErrors'));
       return;
     }
-    onSave({ ...d, location: d.location.trim() });
+    onSave(mergeStored('projects', project, { ...d, location: d.location.trim() }));
   };
 
   return (

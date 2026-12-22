@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useLocation } from 'react-router';
 import { confirmDialog } from '@/admin/components/kit';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDict } from '@/i18n';
 import { ed } from './i18n';
 
@@ -12,6 +13,7 @@ export function useDraft<T>(source: T | undefined, blank: () => T) {
   const [initial] = useState<T>(() => source ?? blank());
   const base = source ?? initial;
   const [draft, setDraft] = useState<T>(base);
+  useFollowStored(base, draft, setDraft);
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(base), [draft, base]);
   const patch = useCallback((p: Partial<T>) => setDraft((d) => ({ ...d, ...p })), []);
   const reset = useCallback(() => setDraft(base), [base]);

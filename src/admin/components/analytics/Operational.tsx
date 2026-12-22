@@ -225,6 +225,8 @@ function OpsCard({
   const allowed = (m: Module | null | undefined) => !m || can(m, 'view');
   const shown = items.slice(0, LIST_N);
   const visibleLinks = links.filter((x) => allowed(x.module ?? module));
+  // a list this role may not open: no names and no count from it either (the server does not send it)
+  if (module ? !allowed(module) : !visibleLinks.length) return null;
   return (
     <section className="flex flex-col rounded-xl border border-line/80 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
       <header className="flex items-start justify-between gap-3 px-5 pt-4">

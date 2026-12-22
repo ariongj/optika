@@ -14,6 +14,7 @@ import { dayMonth, dayName, dayKey, parseDay, toMin } from '@/admin/components/a
 import { rulesPatch, type BookingException, type BookingRules } from '@/admin/components/appointments/rules';
 import { ServiceDot, StaffAvatar, TimeSelect, isLive, useBookingRules, useLocationLabel } from '@/admin/components/appointments/shared';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { money } from '@/lib/format';
@@ -229,12 +230,8 @@ export default function AppointmentServices() {
   const canEdit = can('appointments', 'edit');
 
   const [draft, setDraft] = useState<BookingRules>(() => structuredClone(saved));
-  const [base, setBase] = useState(saved);
-  if (base !== saved) {
-    // settings changed elsewhere (another tab / demo reset) → follow it
-    setBase(saved);
-    setDraft(structuredClone(saved));
-  }
+  // settings changed elsewhere (another tab, a colleague, demo reset) → follow it, keeping unsaved edits
+  useFollowStored(saved, draft, setDraft);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   useUnsavedGuard(dirty);
   const [editing, setEditing] = useState<Service | null>(null);

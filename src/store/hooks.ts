@@ -7,7 +7,9 @@ import { maxOrderQty } from '@/lib/inventory';
 import { activePlacements } from '@/lib/offers';
 import { collectionProducts } from '@/lib/collections';
 import { can, type Action, type Module } from '@/lib/permissions';
-import type { DeliveryMethod, PlacementPosition, Product } from '@/lib/types';
+import { BACKEND } from '@/lib/backend/api';
+import { useSession } from '@/lib/backend/session';
+import type { DeliveryMethod, PlacementPosition, Product, Staff } from '@/lib/types';
 
 export const useSettings = () => useDb((s) => s.settings);
 
@@ -96,12 +98,13 @@ export function useCan() {
 export function useCurrentStaff() {
   const role = useUi((s) => s.adminRole);
   const staff = useDb((s) => s.staff);
-  // server-backed build: the team entry of the signed-in account (set by the session)
-  const staffId = useUi((s) => s.adminStaffId);
-  return useMemo(
-    () => (staffId && staff.find((m) => m.id === staffId)) || (staff.find((m) => m.active && m.role === role) ?? staff.find((m) => m.role === 'owner') ?? null),
-    [staff, role, staffId],
-  );
+  // server-backed build: the team entry of the signed-in account, or the account itself when it has none —
+  // never somebody else who happens to have the same role
+  const account = useSession((s) => (BACKEND ? s.user : null));
+  return useMemo((): Staff | null => {
+    if (account) return staff.find((m) => m.id === account.staffId) ?? { id: account.staffId || account.name, name: account.name, email: account.email, role: account.role, color: '#8a8a8a', active: true };
+    return staff.find((m) => m.active && m.role === role) ?? staff.find((m) => m.role === 'owner') ?? null;
+  }, [staff, role, account]);
 }
 
 export function useCartCount() {

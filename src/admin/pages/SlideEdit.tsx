@@ -16,6 +16,7 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { adm } from '@/admin/i18n';
 import { site } from '@/i18n/site';
 import { LANGS, lt, useDict, useL, useLang } from '@/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useSettings } from '@/store/hooks';
 import { offerState, placementState } from '@/lib/offers';
@@ -104,12 +105,7 @@ function Editor({ base, isNew }: { base: PlacementX; isNew: boolean }) {
   const remove = useDb((s) => s.remove);
 
   const [draft, setDraft] = useState<PlacementX>(base);
-  // follow the stored item when it changes elsewhere (another tab) while nothing is edited here
-  const [prevBase, setPrevBase] = useState(base);
-  if (prevBase !== base) {
-    setPrevBase(base);
-    if (JSON.stringify(draft) === JSON.stringify(prevBase)) setDraft(base);
-  }
+  useFollowStored(base, draft, setDraft);
   const dirty = JSON.stringify(draft) !== JSON.stringify(base);
   const set = (patch: Partial<PlacementX>) => setDraft((d) => ({ ...d, ...patch }));
   const guard = useLeaveGuard(dirty && canEdit, { title: ts('leaveTitle'), text: ts('leaveText'), confirm: ts('leaveConfirm') });

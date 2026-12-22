@@ -283,7 +283,8 @@ export function CustomerDrawer({
   const [note, setNote] = useState('');
   const c = customer;
   const canEdit = can('customers', 'edit');
-  const staffName = (id: string) => staff.find((s) => s.id === id)?.name ?? t('staff');
+  // server-backed build: an account without a team entry signs with its name
+  const staffName = (id: string) => staff.find((s) => s.id === id)?.name ?? (/^(admin$|st[-_])/.test(id) ? t('staff') : id);
   const svcName = (id: string) => l(services.find((s) => s.id === id)?.name) || '—';
 
   const linked = useMemo(() => {
@@ -647,8 +648,8 @@ export function CustomerDrawer({
           )}
         </Section>
 
-        {/* Linked enquiries, bookings, quotes */}
-        <Section title={t('linked')} hint={t('linkedHint')}>
+        {/* Linked enquiries, bookings, quotes (for roles that may open at least one of them) */}
+        {(can('contacts') || can('appointments') || can('quotes')) && <Section title={t('linked')} hint={t('linkedHint')}>
           {linked.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line px-4 py-3 text-[13px] text-muted">{t('noLinked')}</p>
           ) : (
@@ -671,7 +672,7 @@ export function CustomerDrawer({
               ))}
             </ul>
           )}
-        </Section>
+        </Section>}
 
         {/* Merged records */}
         {c.mergedKeys.length > 0 && (

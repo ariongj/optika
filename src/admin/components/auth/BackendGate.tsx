@@ -1,7 +1,9 @@
 // Server-backed build: what stands between a signed-in staff member and the CMS.
 //  - the shop's data could not be fetched → "try again" (never the sample data bundled with the site);
-//  - the server is empty (first run) → the owner chooses what the shop starts with.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+//  - the server is empty (first run) → the owner chooses what the shop starts with;
+//  - the session ended while a page was open → the sign-in form over that page, which keeps what was typed in it.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { DatabaseBackup, PackageCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDict } from '@/i18n';
@@ -9,15 +11,52 @@ import { ApiError } from '@/lib/backend/api';
 import { useBackend } from '@/lib/backend/mode';
 import { signOut, useSession } from '@/lib/backend/session';
 import { cleanStart, readBackup, type ShopImport } from '@/lib/backend/setup';
+import { SignInForm } from '@/admin/pages/StaffLogin';
 import { AuthShell } from './AuthShell';
 import { AU } from './strings';
 
 export default function BackendGate({ children }: { children: ReactNode }) {
   const failed = useBackend((s) => s.failed);
   const ready = useBackend((s) => s.ready);
+  const ended = useSession((s) => s.ended);
   if (failed) return <LoadFailed />;
   if (!ready) return <ShopSetup />;
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {ended && <SignInAgain />}
+    </>
+  );
+}
+
+/** Covers the whole page (open drawers and dialogs too) until the same person has signed in again. */
+function SignInAgain() {
+  const ta = useDict(AU, 'admin');
+  const email = useSession((s) => s.user?.email);
+  const cover = useRef<HTMLDivElement>(null);
+  const [was] = useState(() => document.activeElement as HTMLElement | null); // the field being typed in: back to it
+  useEffect(() => {
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el !== cover.current && !el.inert);
+    behind.forEach((el) => (el.inert = true));
+    // the page behind listens for Esc (closes a drawer), Ctrl+S and the like: nothing there may react now
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.ctrlKey || e.metaKey || !cover.current?.contains(e.target as Node)) e.stopPropagation();
+    };
+    window.addEventListener('keydown', keys, true);
+    return () => {
+      window.removeEventListener('keydown', keys, true);
+      behind.forEach((el) => (el.inert = false));
+      was?.focus?.({ preventScroll: true });
+    };
+  }, [was]);
+  return createPortal(
+    <div ref={cover} role="dialog" aria-modal="true" aria-label={ta('endedTitle')} className="fixed inset-0 z-[200] overflow-y-auto bg-paper">
+      <AuthShell>
+        <SignInForm again={email ?? ''} />
+      </AuthShell>
+    </div>,
+    document.body,
+  );
 }
 
 function LoadFailed() {

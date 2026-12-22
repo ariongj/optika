@@ -13,6 +13,7 @@ import { timeAgo } from '@/lib/format';
 import { ACTIONS, MODULES, ROLES, ROLE_META, can, modulesFor, type Action } from '@/lib/permissions';
 import type { RoleId, Staff } from '@/lib/types';
 import { cn, uid } from '@/lib/utils';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
 import { useUi } from '@/store/ui';
@@ -241,6 +242,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
   const staff = useDb((s) => s.staff);
   const upsert = useDb((s) => s.upsert);
   const isNew = !member;
+  const [opened] = useState(member);
   const [draft, setDraft] = useState<Staff>(() => member ?? { id: uid('st'), name: '', email: '', role: 'orders', color: COLORS[staff.length % COLORS.length], active: true });
   const [tried, setTried] = useState(false);
 
@@ -256,7 +258,7 @@ function StaffModal({ open, member, onClose }: { open: boolean; member: Staff | 
   const save = () => {
     setTried(true);
     if (!valid) return;
-    upsert('staff', { ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: draft.phone?.trim() || undefined });
+    upsert('staff', mergeStored('staff', opened, { ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), phone: draft.phone?.trim() || undefined }));
     toast.success(isNew ? t(BACKEND ? 'memberAddedB' : 'memberAdded', { email: draft.email.trim().toLowerCase() }) : t('memberSaved'));
     onClose();
   };

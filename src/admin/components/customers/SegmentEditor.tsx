@@ -7,6 +7,7 @@ import { Card, PageHeader, SaveBar, confirmDialog } from '@/admin/components/kit
 import { L10nInput } from '@/admin/components/L10nInput';
 import { adm } from '@/admin/i18n';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
 import { matchesSegment } from '@/lib/crm';
@@ -299,10 +300,8 @@ export function SegmentEditor({ id, customers, now }: { id: string; customers: C
   const original = useMemo(() => (isNew ? blankSegment() : stored ? structuredClone(stored) : null), [isNew, stored]);
   const [draft, setDraft] = useState<Segment | null>(original);
   const [tried, setTried] = useState(false);
-  useEffect(() => {
-    setDraft(original);
-    setTried(false);
-  }, [original]);
+  useFollowStored(original, draft, setDraft);
+  useEffect(() => setTried(false), [original]);
 
   const canEdit = can('segments', 'edit');
   const canDelete = can('segments', 'delete');

@@ -104,7 +104,8 @@ function NavProgress() {
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const authed = useUi((s) => s.adminAuthed);
-  if (!authed) return <Navigate to="/admin/login" replace />;
+  const { pathname, search } = useLocation();
+  if (!authed) return <Navigate to="/admin/login" replace state={{ from: pathname + search }} />;
   // server-backed build: not before the shop's data is here (and, on the first run, the shop is set up)
   if (BackendGate) return <BackendGate>{children}</BackendGate>;
   return <>{children}</>;

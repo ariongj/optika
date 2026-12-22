@@ -107,6 +107,20 @@ function mv_public_build(): array
     ];
 }
 
+/** The same copy by collection and id: what staff get of the lists their role has no view of (built once per request). */
+function mv_public_index(): array
+{
+    static $index = null;
+    if ($index !== null) return $index;
+    $index = [];
+    foreach (mv_public_build() as $col => $docs) {
+        if (!isset(mv_collections()[$col])) continue;
+        $index[$col] = [];
+        foreach ((array) $docs as $d) if (is_array($d) && isset($d['id'])) $index[$col][(string) $d['id']] = $d;
+    }
+    return $index;
+}
+
 /** GET public — cached per data revision; browsers revalidate with the ETag (304 when nothing changed). */
 function mv_route_public(): never
 {
@@ -148,13 +162,59 @@ function mv_route_public(): never
 /* Staff snapshot & change feed                                        */
 /* ------------------------------------------------------------------ */
 
-function mv_staff_doc(array $user, string $col, $data)
+/** What a role may read of a document: the whole of it, a reduced copy, or null (see mv_reads). */
+function mv_staff_doc(array $user, string $col, string $id, $data)
 {
-    if ($col === 'products' && is_array($data) && !mv_can((string) $user['role'], 'products', 'viewCost')) return mv_strip_cost($data);
+    $role = (string) $user['role'];
+    if ($col === MV_SINGLE) {
+        // the shared settings, the live homepage and the data version go to everyone; drafts and customer links do not
+        return in_array($id, ['settings', 'home', 'seededAt', 'version'], true) || mv_can($role, mv_singles()[$id] ?? '') ? $data : null;
+    }
+    if (!is_array($data)) return $data;
+    if ($col === 'audit') return mv_can($role, MV_AUDIT_MODULES[$data['object'] ?? ''] ?? 'settings') ? $data : null;
+    $reads = mv_reads($role, $col);
+    if ($reads === 'copy') return $col === 'orders' ? mv_order_copy($role, $data) : (mv_public_index()[$col][$id] ?? null);
+    if ($reads === '') return null;
+    if ($col === 'products' && !mv_can($role, 'products', 'viewCost')) return mv_strip_cost($data);
+    if ($col === 'purchaseOrders' && !mv_can($role, 'purchasing', 'viewCost')) $data['lines'] = array_map('mv_strip_cost', $data['lines'] ?? []);
     return $data;
 }
 
-/** GET admin/snapshot — every document with its revision and list position. */
+/**
+ * An order for roles that may not open orders. Who sees customers gets who ordered, when and for how much; who sees
+ * reports gets the lines and amounts. Never: the customer's note (prescriptions), staff notes, the order's history.
+ */
+function mv_order_copy(string $role, array $o): array
+{
+    $pick = fn($a, array $keys) => array_intersect_key(is_array($a) ? $a : [], array_flip($keys));
+    $c = is_array($o['customer'] ?? null) ? $o['customer'] : [];
+    $lines = array_values(array_filter((array) ($o['items'] ?? []), 'is_array'));
+    $out = $pick($o, ['id', 'number', 'createdAt', 'status', 'lang', 'draftId', 'tags', 'demo', 'subtotal', 'installationTotal', 'discount', 'shipping', 'shippingBeforeDiscount', 'total', 'vat']);
+    $out['delivery'] = $pick($o['delivery'] ?? null, ['method', 'fee']);
+    $out['payment'] = $pick($o['payment'] ?? null, ['method', 'status', 'refunded', 'authorized', 'failed']);
+    $out['refunds'] = array_map(fn($r) => $pick($r, ['id', 'at', 'amount', 'lineIds']), array_values((array) ($o['refunds'] ?? [])));
+    $out['timeline'] = [];
+    $out['seen'] = true;
+    if (mv_can($role, 'analytics')) {
+        $out['items'] = $lines;
+        $out['stockTaken'] = (object) ($o['stockTaken'] ?? []);
+        $out['discounts'] = array_values((array) ($o['discounts'] ?? []));
+        if (isset($o['fulfillment'])) $out['fulfillment'] = $pick($o['fulfillment'], ['shippedAt', 'deliveredAt', 'partial', 'shipments']);
+    } else {
+        // the customer screen counts the lines; what was bought is not its business
+        $out['items'] = array_map(fn($l) => ['productId' => '', 'sku' => '', 'name' => '', 'image' => '', 'unit' => 'kom', 'qty' => 1, 'options' => '', 'unitPrice' => 0, 'installation' => false, 'installationPrice' => 0, 'lineTotal' => 0], $lines);
+    }
+    if (mv_can($role, 'customers')) {
+        $out['customer'] = $pick($c, ['firstName', 'lastName', 'email', 'phone', 'city', 'address', 'company', 'pib', 'marketing']);
+    } else {
+        // reports still tell a returning customer from a new one: the same person gives the same code, nothing more
+        $who = mb_strtolower(trim((string) (($c['email'] ?? '') ?: (($c['phone'] ?? '') ?: trim(($c['firstName'] ?? '') . ' ' . ($c['lastName'] ?? ''))))));
+        $out['customer'] = ['firstName' => '', 'lastName' => '', 'email' => substr(hash_hmac('sha256', $who, mv_secret('order-copy')), 0, 12), 'phone' => '', 'city' => (string) ($c['city'] ?? ''), 'address' => ''];
+    }
+    return $out;
+}
+
+/** GET admin/snapshot — every document the role may read, with its revision and list position. */
 function mv_route_snapshot(array $user): never
 {
     $pdo = mv_db();
@@ -163,14 +223,15 @@ function mv_route_snapshot(array $user): never
     $singles = [];
     $q = $pdo->query('SELECT col, id, data, rev, pos FROM docs WHERE deleted = 0 ORDER BY col, pos, id');
     foreach ($q as $r) {
-        $data = mv_jd((string) $r['data']);
+        $data = mv_staff_doc($user, (string) $r['col'], (string) $r['id'], mv_jd((string) $r['data']));
+        if ($data === null) continue;
         if ($r['col'] === MV_SINGLE) $singles[$r['id']] = [(int) $r['rev'], $data];
-        else $lists[$r['col']][] = [(string) $r['id'], (int) $r['rev'], (float) $r['pos'], mv_staff_doc($user, (string) $r['col'], $data)];
+        else $lists[$r['col']][] = [(string) $r['id'], (int) $r['rev'], (float) $r['pos'], $data];
     }
-    mv_out(['ok' => true, 'rev' => $rev, 'lists' => (object) $lists, 'singles' => (object) $singles]);
+    mv_out(['ok' => true, 'user' => (string) $user['id'], 'rev' => $rev, 'lists' => (object) $lists, 'singles' => (object) $singles]);
 }
 
-/** GET admin/changes?since=N — documents written after revision N (deleted ones flagged). */
+/** GET admin/changes?since=N — documents the role may read, written after revision N (deleted ones flagged). */
 function mv_route_changes(array $user): never
 {
     $since = max(0, (int) ($_GET['since'] ?? 0));
@@ -181,11 +242,16 @@ function mv_route_changes(array $user): never
     if ($more) array_pop($rows);
     $out = [];
     foreach ($rows as $r) {
-        $data = (int) $r['deleted'] ? null : mv_staff_doc($user, (string) $r['col'], mv_jd((string) $r['data']));
-        $out[] = [(string) $r['col'], (string) $r['id'], (int) $r['rev'], (float) $r['pos'], (int) $r['deleted'], $data];
+        $col = (string) $r['col'];
+        $gone = (bool) (int) $r['deleted'];
+        $data = $gone ? null : mv_staff_doc($user, $col, (string) $r['id'], mv_jd((string) $r['data']));
+        $reads = $col === MV_SINGLE ? 'all' : mv_reads((string) $user['role'], $col);
+        // not for this role: left out. A copy that is no longer public is flagged as gone.
+        if ($reads === '' || ($reads === 'all' && $data === null && !$gone)) continue;
+        $out[] = [$col, (string) $r['id'], (int) $r['rev'], (float) $r['pos'], $data === null ? 1 : 0, $data];
     }
     $last = $rows ? (int) end($rows)['rev'] : max($since, mv_rev());
-    mv_out(['ok' => true, 'rev' => $more ? $last : max($last, mv_rev()), 'more' => $more, 'docs' => $out]);
+    mv_out(['ok' => true, 'user' => (string) $user['id'], 'rev' => $more ? $last : max($last, mv_rev()), 'more' => $more, 'docs' => $out]);
 }
 
 /* ------------------------------------------------------------------ */
@@ -194,6 +260,9 @@ function mv_route_changes(array $user): never
 
 /** Arrays whose entries only ever get added (order history, notes): concurrent additions are kept from both sides. */
 const MV_APPEND_KEYS = ['timeline', 'notes', 'history', 'events'];
+
+/** Fields that hold several independent settings (as in src/admin/components/edits.ts), merged one by one; so are the languages of a text. */
+const MV_GROUP_KEYS = ['theme', 'ext', 'seo', 'booking', 'payments', 'languages', 'checkout', 'privacy', 'combines', 'customer'];
 
 /**
  * Three-way merge of top-level fields: what this editor changed wins, what someone else changed meanwhile is kept.
@@ -223,7 +292,12 @@ function mv_merge(?array $base, ?array $mine, ?array $theirs): array
                 $out[$k] = $union;
                 continue;
             }
-            $clash[] = $k;
+            if (is_array($base[$k] ?? null) && is_array($mine[$k] ?? null) && is_array($theirs[$k] ?? null) && (in_array($k, MV_GROUP_KEYS, true) || isset($mine[$k]['sq'], $mine[$k]['en']))) {
+                [$out[$k], $inner] = mv_merge($base[$k], $mine[$k], $theirs[$k]);
+                if ($inner) $clash[] = $k;
+                continue;
+            }
+            if ($k !== 'updatedAt') $clash[] = $k; // the save time differs on every save: no clash of its own
         }
         if (array_key_exists($k, $mine)) $out[$k] = $mine[$k];
         else unset($out[$k]);
@@ -247,8 +321,10 @@ function mv_route_sync(array $user): never
     if (!is_array($ops) || count($ops) > 500) mv_fail(422, 'ops_invalid');
     $role = (string) $user['role'];
     $by = (string) ($user['staff_id'] ?: $user['id']);
+    // the log names the signed-in person: their team entry, else the account's own name (src/store/db.ts actorId)
+    $who = (string) ($user['staff_id'] ?: $user['name']);
     $cols = mv_collections();
-    $results = mv_tx(function () use ($ops, $role, $by, $cols, $user) {
+    $results = mv_tx(function () use ($ops, $role, $by, $who, $cols, $user) {
         $res = [];
         foreach ($ops as $op) {
             $col = is_string($op['col'] ?? null) ? $op['col'] : '';
@@ -277,6 +353,7 @@ function mv_route_sync(array $user): never
                     continue;
                 }
                 $data[$cols[$col]['id']] = $id;
+                $data[$col === 'audit' ? 'actor' : 'by'] = $who;
                 mv_append($col, $data, $by, (int) $cols[$col]['append']);
                 $res[] = ['col' => $col, 'id' => $id, 'status' => 'ok', 'rev' => mv_rev()];
                 continue;
@@ -287,6 +364,8 @@ function mv_route_sync(array $user): never
             if ($cur !== null && $cur['rev'] !== $base) {
                 $prev = is_array($op['prev'] ?? null) ? $op['prev'] : null;
                 if (!$single || $id === 'settings') [$merged, $clash] = mv_merge($prev, is_array($data) ? $data : null, is_array($curData) ? $curData : null);
+                // the other singles (home page and its draft…) are saved whole: say so when somebody else's version goes
+                elseif ($prev !== null && mv_json($curData) !== mv_json($prev) && mv_json($curData) !== mv_json($data)) $clash = [$id];
             }
             // roles that never saw the purchase cost (stripped from their copy) keep it as it is
             if ($col === 'products' && is_array($merged) && is_array($curData) && array_key_exists('cost', $curData) && !mv_can($role, 'products', 'viewCost')) {
@@ -295,14 +374,14 @@ function mv_route_sync(array $user): never
             $problem = $single ? mv_single_problem($role, $id, $curData, $merged) : mv_write_problem($role, $col, is_array($curData) ? $curData : null, is_array($merged) ? $merged : null);
             if ($problem === '' && !$single) $problem = mv_guard_doc($col, $id, is_array($curData) ? $curData : null, is_array($merged) ? $merged : null, $user);
             if ($problem !== '') {
-                $res[] = ['col' => $col, 'id' => $id, 'status' => 'rejected', 'reason' => $problem, 'rev' => $cur['rev'] ?? 0, 'data' => $curData];
+                $res[] = ['col' => $col, 'id' => $id, 'status' => 'rejected', 'reason' => $problem, 'rev' => $cur['rev'] ?? 0, 'data' => mv_staff_doc($user, $col, $id, $curData)];
                 continue;
             }
             if (!$single && is_array($merged)) {
                 $idKey = (string) $cols[$col]['id'];
                 if ($idKey !== '') $merged[$idKey] = $id;
                 if (strlen(mv_json($merged)) > 2 * 1024 * 1024) {
-                    $res[] = ['col' => $col, 'id' => $id, 'status' => 'rejected', 'reason' => 'too_large', 'rev' => $cur['rev'] ?? 0, 'data' => $curData];
+                    $res[] = ['col' => $col, 'id' => $id, 'status' => 'rejected', 'reason' => 'too_large', 'rev' => $cur['rev'] ?? 0, 'data' => mv_staff_doc($user, $col, $id, $curData)];
                     continue;
                 }
             }
@@ -312,11 +391,11 @@ function mv_route_sync(array $user): never
             $rev = mv_put($col, $id, $merged, $by, $single ? 0.0 : $pos);
             if ($col === 'staff') mv_mirror_staff($id, is_array($merged) ? $merged : null, (string) $user['id']);
             // what this editor gets back is their own view of the document (no purchase cost for cost-blind roles)
-            $view = $single ? $merged : mv_staff_doc($user, $col, $merged);
+            $view = mv_staff_doc($user, $col, $id, $merged);
             $differs = $rewritten || mv_json($view) !== mv_json($data);
             $out = ['col' => $col, 'id' => $id, 'status' => $clash || $differs ? 'merged' : 'ok', 'rev' => $rev];
             if ($clash) $out['clash'] = $clash;
-            if ($differs) $out['data'] = $view;
+            if ($clash || $differs) $out['data'] = $view;
             $res[] = $out;
         }
         return $res;

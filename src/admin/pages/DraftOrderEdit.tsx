@@ -15,6 +15,7 @@ import { od } from '@/admin/components/orders/dict';
 import { adm } from '@/admin/i18n';
 import { LANGS, defineDict, useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
+import { mergeEdits } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff } from '@/store/hooks';
 import { allCities, defaultOptions, zoneForCity } from '@/lib/pricing';
@@ -349,11 +350,11 @@ function Editor({ stored }: { stored: DraftOrder | null }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(base);
   const allowNav = useUnsavedGuard(dirty);
 
-  // follow store updates (status change, another tab) while there are no local edits
+  // follow store updates (status change, another tab, a colleague), keeping local edits
   useEffect(() => {
     if (!stored || JSON.stringify(stored) === JSON.stringify(base)) return;
     setBase(stored);
-    if (!dirty) setDraft(stored);
+    setDraft(mergeEdits(base, draft, stored));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored]);
 

@@ -17,6 +17,7 @@ import { L10nInput } from '@/admin/components/L10nInput';
 import { ImageField } from '@/admin/components/media';
 import { adm } from '@/admin/i18n';
 import { LANGS, lt, useDict, useLang } from '@/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useSettings } from '@/store/hooks';
 import { activePlacements } from '@/lib/offers';
@@ -58,11 +59,7 @@ export default function OnlineStore() {
   /* ---------------- form (theme + preferences), saved together ---------------- */
   const saved = useMemo(() => formOf(settings), [settings]);
   const [form, setForm] = useState<Form>(saved);
-  const [prevSaved, setPrevSaved] = useState(saved);
-  if (prevSaved !== saved) {
-    setPrevSaved(saved);
-    if (JSON.stringify(form) === JSON.stringify(prevSaved)) setForm(saved);
-  }
+  useFollowStored(saved, form, setForm);
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
   useUnsavedGuard(dirty);
   const setTheme = (patch: Partial<StoreTheme>) => setForm((f) => ({ ...f, theme: { ...f.theme, ...patch } }));

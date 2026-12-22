@@ -1,13 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { ArrowUpRight, CheckCircle2, FileText, Lock, PackagePlus, Plus, RotateCcw, Send, ShoppingBag, Trash2, X, XCircle } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { ArrowUpRight, CheckCircle2, FileText, Lock, Mail, PackagePlus, Plus, RotateCcw, Send, ShoppingBag, Trash2, X, XCircle } from 'lucide-react';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Thumb, confirmDialog } from '@/admin/components/kit';
 import { L10nInput } from '@/admin/components/L10nInput';
 import { adm } from '@/admin/i18n';
 import { defineDict, lt, useDict, useL, useLang } from '@/i18n';
+import { useFollowStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useCan, useCurrentStaff, useSettings } from '@/store/hooks';
 import { basePrice } from '@/lib/pricing';
@@ -16,6 +17,7 @@ import type { L10n, Quote } from '@/lib/types';
 import { cn, round2, uid } from '@/lib/utils';
 import { cx } from './i18n';
 import { CInput, CSelect, Chip } from './fields';
+import { mailHref } from '@/admin/components/crm/shared';
 import { QuoteStatusPill, StaffAvatar, useNoPermText } from './atoms';
 import { ProductPicker } from './ProductPicker';
 import { daysLeft, draftFromQuote, isoDayFromNow, nextQuoteNumber, quoteOwners, quoteState, quoteTotals } from './model';
@@ -58,12 +60,13 @@ const T = defineDict({
     historyEmpty: 'Istorija se popunjava kad sačuvate ponudu.',
     h_create: 'Kreirana',
     h_update: 'Izmenjena',
-    h_send: 'Poslata klijentu',
+    h_send: 'Označena kao poslata',
     h_status: 'Status',
     h_convert: 'Pretvorena u narudžbu',
     h_delete: 'Obrisana',
-    send: 'Pošalji',
-    resend: 'Pošalji ponovo',
+    send: 'Označi kao poslato',
+    resend: 'Ponovo označi kao poslato',
+    openMail: 'Otvori u e-mailu',
     accept: 'Prihvaćeno',
     decline: 'Odbijeno',
     convert: 'Pretvori u narudžbu',
@@ -71,10 +74,15 @@ const T = defineDict({
     openDraft: 'Otvori nacrt {number}',
     saveFirst: 'Prvo sačuvajte izmene',
     needAccepted: 'Najpre označite ponudu kao prihvaćenu',
-    sendTitle: 'Poslati ponudu {number}?',
-    sendText: 'Verzija {v} ide na {email} sa PDF-om i linkom za prihvatanje.',
-    sentToast: 'Ponuda {number} v{v} je poslata na {email}',
-    noEmail: 'Dodajte e-mail klijenta pre slanja',
+    sendTitle: 'Označiti ponudu {number} kao poslatu?',
+    sendText: 'Program ne šalje ponudu. Označite je kada ste verziju {v} sami poslali klijentu.',
+    sentToast: 'Ponuda {number} v{v} je označena kao poslata',
+    noEmail: 'Prvo upišite i sačuvajte ispravan e-mail klijenta',
+    mailSubject: 'Ponuda {number} — {shop}',
+    mailHello: 'Poštovani/a {name},',
+    mailIntro: 'ovo je naša ponuda {number} (verzija {v}):',
+    mailVat: 'sa PDV-om {rate}%',
+    mailConfirm: 'Ako prihvatate ponudu, odgovorite na ovaj e-mail ili nas pozovite na {phone}.',
     acceptedToast: 'Ponuda je prihvaćena — sada je možete pretvoriti u narudžbu',
     declinedToast: 'Ponuda je označena kao odbijena',
     convertTitle: 'Pretvoriti u narudžbu?',
@@ -137,12 +145,13 @@ const T = defineDict({
     historyEmpty: 'Historiku plotësohet pasi ta ruani ofertën.',
     h_create: 'U krijua',
     h_update: 'U ndryshua',
-    h_send: 'U dërgua te klienti',
+    h_send: 'U shënua si e dërguar',
     h_status: 'Statusi',
     h_convert: 'U konvertua në porosi',
     h_delete: 'U fshi',
-    send: 'Dërgo',
-    resend: 'Dërgo sërish',
+    send: 'Shëno si të dërguar',
+    resend: 'Shëno sërish si të dërguar',
+    openMail: 'Hap në e-mail',
     accept: 'Pranuar',
     decline: 'Refuzuar',
     convert: 'Konverto në porosi',
@@ -150,10 +159,15 @@ const T = defineDict({
     openDraft: 'Hap draftin {number}',
     saveFirst: 'Ruani ndryshimet fillimisht',
     needAccepted: 'Shënojeni ofertën si të pranuar fillimisht',
-    sendTitle: 'Të dërgohet oferta {number}?',
-    sendText: 'Versioni {v} i dërgohet {email} me PDF dhe lidhje për pranim.',
-    sentToast: 'Oferta {number} v{v} u dërgua te {email}',
-    noEmail: 'Shtoni e-mailin e klientit para dërgimit',
+    sendTitle: 'Të shënohet oferta {number} si e dërguar?',
+    sendText: 'Programi nuk e dërgon ofertën. Shënojeni pasi t’ia keni dërguar vetë klientit versionin {v}.',
+    sentToast: 'Oferta {number} v{v} u shënua si e dërguar',
+    noEmail: 'Së pari shkruani dhe ruani një e-mail të saktë të klientit',
+    mailSubject: 'Oferta {number} — {shop}',
+    mailHello: 'Përshëndetje {name},',
+    mailIntro: 'kjo është oferta jonë {number} (versioni {v}):',
+    mailVat: 'me TVSH {rate}%',
+    mailConfirm: 'Nëse e pranoni ofertën, përgjigjuni këtij e-maili ose na telefononi në {phone}.',
     acceptedToast: 'Oferta u pranua — tani mund ta konvertoni në porosi',
     declinedToast: 'Oferta u shënua si e refuzuar',
     convertTitle: 'Të konvertohet në porosi?',
@@ -216,12 +230,13 @@ const T = defineDict({
     historyEmpty: 'History fills in once you save the quote.',
     h_create: 'Created',
     h_update: 'Edited',
-    h_send: 'Sent to the customer',
+    h_send: 'Marked as sent',
     h_status: 'Status',
     h_convert: 'Converted to an order',
     h_delete: 'Deleted',
-    send: 'Send',
-    resend: 'Send again',
+    send: 'Mark as sent',
+    resend: 'Mark as sent again',
+    openMail: 'Open in e-mail',
     accept: 'Accepted',
     decline: 'Declined',
     convert: 'Convert to order',
@@ -229,10 +244,15 @@ const T = defineDict({
     openDraft: 'Open draft {number}',
     saveFirst: 'Save your changes first',
     needAccepted: 'Mark the quote as accepted first',
-    sendTitle: 'Send quote {number}?',
-    sendText: 'Version {v} goes to {email} with a PDF and an acceptance link.',
-    sentToast: 'Quote {number} v{v} sent to {email}',
-    noEmail: "Add the customer's e-mail before sending",
+    sendTitle: 'Mark quote {number} as sent?',
+    sendText: 'The program does not send the quote. Mark it once you have sent version {v} to the customer yourself.',
+    sentToast: 'Quote {number} v{v} is marked as sent',
+    noEmail: "First enter and save a valid customer e-mail",
+    mailSubject: 'Quote {number} — {shop}',
+    mailHello: 'Dear {name},',
+    mailIntro: 'this is our quote {number} (version {v}):',
+    mailVat: 'incl. VAT {rate}%',
+    mailConfirm: 'If you accept the quote, reply to this e-mail or call us at {phone}.',
     acceptedToast: 'Quote accepted — you can now convert it to an order',
     declinedToast: 'Quote marked as declined',
     convertTitle: 'Convert to an order?',
@@ -315,6 +335,7 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
 
   // built once per editor mount (the page keys the editor by id)
   const [draft, setDraft] = useState<Quote>(() => (saved ? structuredClone(saved) : buildBlank()));
+  useFollowStored(saved ?? draft, draft, setDraft);
   const [picker, setPicker] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -400,18 +421,34 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
     setDraft(structuredClone(next));
     return next;
   };
+  /** mailto: with the saved quote as text — opens in the staff member's own mail program. */
+  const mailto = (q: Quote) => {
+    const sum = quoteTotals(q.lines, settings.vatRate);
+    const terms = l(q.terms).trim();
+    const body = [
+      t('mailHello', { name: q.customer.name }),
+      '',
+      t('mailIntro', { number: q.number, v: q.version }),
+      '',
+      ...q.lines.map((x) => `- ${x.qty} × ${x.title}: ${money(round2(x.qty * x.price), lang)}`),
+      `${t('col_total')}: ${money(sum.total, lang)} (${t('mailVat', { rate: settings.vatRate })})`,
+      `${t('validUntil')}: ${date(q.validUntil, lang)}`,
+      ...(terms ? ['', terms] : []),
+      '',
+      t('mailConfirm', { phone: settings.phone }),
+      '',
+      settings.companyName,
+    ];
+    return `${mailHref(q.customer.email.trim(), t('mailSubject', { number: q.number, shop: settings.companyName }))}&body=${encodeURIComponent(body.join('\r\n'))}`;
+  };
+  // nothing here sends e-mails: staff send the quote themselves and record that it went out
   const send = async () => {
     if (!saved) return;
-    const email = saved.customer.email.trim();
-    if (!email || !EMAIL_RE.test(email)) {
-      toast.error(t('noEmail'));
-      return;
-    }
-    const ok = await confirmDialog({ title: t('sendTitle', { number: saved.number }), text: t('sendText', { v: saved.version, email }), confirmLabel: t('send'), danger: false });
+    const ok = await confirmDialog({ title: t('sendTitle', { number: saved.number }), text: t('sendText', { v: saved.version }), confirmLabel: t('send'), danger: false });
     if (!ok) return;
     setStatus('sent');
     db().logAudit({ action: 'send', object: 'quote', objectId: saved.id, detail: `${saved.number} v${saved.version}` });
-    toast.success(t('sentToast', { number: saved.number, v: saved.version, email }));
+    toast.success(t('sentToast', { number: saved.number, v: saved.version }));
   };
   const accept = () => {
     if (!saved) return;
@@ -462,8 +499,14 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
 
   /* ---------------- header actions by state ---------------- */
   const gate = (allowed: boolean, extraBlock?: string) => ({ disabled: !allowed || dirty || !!extraBlock, title: !allowed ? noPerm : dirty ? t('saveFirst') : extraBlock });
+  const canMail = !!saved && EMAIL_RE.test(saved.customer.email.trim());
   const actions: ReactNode = isNew ? null : (
     <>
+      {saved && (state === 'draft' || state === 'sent' || state === 'expired') && (
+        <ActionBtn {...gate(canSend, canMail ? undefined : t('noEmail'))} icon={<Mail className="h-4 w-4" />} href={mailto(saved)}>
+          {t('openMail')}
+        </ActionBtn>
+      )}
       {(state === 'sent' || state === 'expired') && (
         <>
           <ActionBtn {...gate(canEdit)} icon={<XCircle className="h-4 w-4" />} onClick={decline}>
@@ -737,7 +780,14 @@ export function QuoteEditor({ id, inquiryId }: { id: string; inquiryId?: string 
   );
 }
 
-function ActionBtn({ primary, disabled, title, icon, onClick, children }: { primary?: boolean; disabled?: boolean; title?: string; icon: ReactNode; onClick: () => void; children: ReactNode }) {
+function ActionBtn({ primary, disabled, title, icon, onClick, href, children }: { primary?: boolean; disabled?: boolean; title?: string; icon: ReactNode; onClick?: () => void; href?: string; children: ReactNode }) {
+  if (href && !disabled)
+    return (
+      <a href={href} title={title} className={buttonClass({ variant: primary ? 'primary' : 'outline', shape: 'rounded', size: 'sm' })}>
+        {icon}
+        {children}
+      </a>
+    );
   return (
     <span title={title}>
       <Button variant={primary ? 'primary' : 'outline'} shape="rounded" size="sm" icon={icon} disabled={disabled} onClick={onClick}>

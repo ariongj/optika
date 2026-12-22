@@ -4,7 +4,7 @@
 import { create } from 'zustand';
 import type { RoleId } from '@/lib/types';
 import { useUi } from '@/store/ui';
-import { api, ApiError, setCsrf } from './api';
+import { api, ApiError, onStaleToken, setCsrf } from './api';
 
 export interface StaffUser {
   id: string;
@@ -33,9 +33,11 @@ export interface SessionState {
   setup: boolean;
   /** Owner recovery switched on in the hosting file manager */
   recovery: boolean;
+  /** The session ended while a CMS page was open: `user` had been signed in; the page stays, covered by the sign-in form */
+  ended: boolean;
 }
 
-export const useSession = create<SessionState>(() => ({ status: 'unknown', user: null, setup: false, recovery: false }));
+export const useSession = create<SessionState>(() => ({ status: 'unknown', user: null, setup: false, recovery: false, ended: false }));
 
 const HINT = 'mv-staff';
 function hint(on: boolean) {
@@ -58,16 +60,16 @@ export function staffHint(): boolean {
 function signedIn(me: MePayload): StaffUser {
   setCsrf(me.csrf);
   hint(true);
-  useSession.setState({ status: 'in', user: me.user, setup: false, recovery: false });
+  useSession.setState({ status: 'in', user: me.user, setup: false, recovery: false, ended: false });
   // the CMS's role checks and "signed in" switches read these
-  useUi.setState({ adminAuthed: true, adminRole: me.user.role, adminStaffId: me.user.staffId || null });
+  useUi.setState({ adminAuthed: true, adminRole: me.user.role });
   return me.user;
 }
 
 function signedOutState(extra: Partial<SessionState> = {}) {
   setCsrf('');
-  useSession.setState({ status: 'out', user: null, ...extra });
-  useUi.setState({ adminAuthed: false, adminRole: 'owner', adminStaffId: null });
+  useSession.setState({ status: 'out', user: null, ended: false, ...extra });
+  useUi.setState({ adminAuthed: false, adminRole: 'owner' });
 }
 
 let checking: Promise<StaffUser | null> | null = null;
@@ -102,8 +104,39 @@ export function checkSession(): Promise<StaffUser | null> {
 }
 
 export async function signIn(email: string, password: string, code = ''): Promise<StaffUser> {
-  return signedIn(await api<MePayload>('auth/login', { body: { email, password, code } }));
+  const me = await api<MePayload>('auth/login', { body: { email, password, code } });
+  const { ended, user } = useSession.getState();
+  if (ended && user?.id !== me.user.id) {
+    // somebody else over an open page: it starts afresh, with their data (what the first person typed is not theirs to save)
+    window.location.reload();
+    return me.user;
+  }
+  return signedIn(me);
 }
+
+let renewing: Promise<boolean> | null = null;
+
+/**
+ * Who does this browser's session belong to now? The same person (signed in again, here or in another tab): this page
+ * carries on with the new token. Somebody else or nobody: the page is covered by the sign-in form.
+ */
+export function renewSession(): Promise<boolean> {
+  renewing ??= api<MePayload>('auth/me')
+    .then((me) => {
+      if (me.user.id !== useSession.getState().user?.id) {
+        window.dispatchEvent(new CustomEvent('mv:signed-out'));
+        return false;
+      }
+      signedIn(me);
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      renewing = null;
+    });
+  return renewing;
+}
+onStaleToken(renewSession);
 
 /** First owner account, with the code from SETUP-CODE.txt in the private data folder. */
 export async function setupOwner(input: { code: string; name: string; email: string; password: string }): Promise<StaffUser> {
@@ -167,7 +200,11 @@ export async function signOut(to = 'admin/login'): Promise<void> {
 // a 401 from any call (session expired / revoked / signed out in another tab) ends the session here too
 if (typeof window !== 'undefined') {
   window.addEventListener('mv:signed-out', () => {
-    if (useSession.getState().status === 'in') signedOutState();
+    if (useSession.getState().status !== 'in') return;
+    // an open CMS page may hold text that is not saved yet: it stays, under the sign-in form (auth/BackendGate)
+    if (document.documentElement.hasAttribute('data-admin')) useSession.setState({ status: 'out', ended: true });
+    // a preview frame belongs to the CMS page around it, which asks for the sign-in
+    else if (window.parent === window) signedOutState();
   });
 }
 

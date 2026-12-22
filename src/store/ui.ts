@@ -30,8 +30,6 @@ interface UiState {
   adminAuthed: boolean;
   /** Role the demo admin acts as (Roles & permissions, PDF p.42) */
   adminRole: RoleId;
-  /** Server-backed build: the team-list entry of the signed-in account (not stored in the browser) */
-  adminStaffId: string | null;
   cartOpen: boolean;
   searchOpen: boolean;
 
@@ -77,7 +75,6 @@ export const useUi = create<UiState>()(
       recentlyViewed: [],
       adminAuthed: false,
       adminRole: 'owner',
-      adminStaffId: null,
       cartOpen: false,
       searchOpen: false,
 

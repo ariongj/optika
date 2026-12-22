@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/misc';
 import { Card, PageHeader, SaveBar, Thumb } from '@/admin/components/kit';
 import { adm } from '@/admin/i18n';
 import { useDict, useL, useLang } from '@/i18n';
+import { mergeStored } from '@/admin/components/edits';
 import { useDb } from '@/store/db';
 import { useUi } from '@/store/ui';
 import { useCan, useCurrentStaff } from '@/store/hooks';
@@ -184,11 +185,13 @@ function Editor({ id }: { id: string }) {
     }
     if (mode !== 'link' || !next.discountId) delete next.discountId;
     next.placements = slotsFor(linked, homeBlock);
-    upsert('offers', next);
+    const out = mergeStored('offers', base.offer, next);
+    upsert('offers', out);
     // linked content: link / unlink existing placements, create the new ones
     const s = useDb.getState();
     for (const p of s.placements) {
       const want = linkedIds.includes(p.id);
+      if (want === base.linked.includes(p.id)) continue; // not changed here
       if (want && p.offerId !== next.id) upsert('placements', { ...p, offerId: next.id });
       else if (!want && p.offerId === next.id) {
         const copy = { ...p };
@@ -201,14 +204,14 @@ function Editor({ id }: { id: string }) {
     setLinkedIds(ids);
     setCreated([]);
     setCreatedNote(undefined);
-    setDraft(next);
-    setBase({ offer: next, linked: ids, mode });
+    setDraft(out);
+    setBase({ offer: out, linked: ids, mode });
     if (!quiet) toast.success(isNew ? t('createdToast') : t('saved'), { description: l(next.name) });
     if (isNew) {
       allowNav();
       navigate(`/admin/ponude/${next.id}?hapi=${step}`, { replace: true });
     }
-    return next;
+    return out;
   };
   const discard = () => {
     setDraft(base.offer);

@@ -19,6 +19,8 @@ import { safeStorage } from './storage';
 import type { StateStorage } from 'zustand/middleware';
 import { BACKEND } from '@/lib/backend/api';
 import { PUBLIC_KEYS, useBackend } from '@/lib/backend/mode';
+import { useSession } from '@/lib/backend/session';
+import { can } from '@/lib/permissions';
 
 /**
  * Server-backed build: this browser keeps only the public catalogue (for a fast first screen on the next visit), and
@@ -191,8 +193,13 @@ const AUDITED: Partial<Record<CollectionKey, AuditObject>> = {
   purchaseOrders: 'purchaseOrder', drafts: 'draft', returns: 'return', quotes: 'quote', menus: 'menu', bookings: 'booking',
 };
 
-/** Staff id of the person acting in the admin (demo: first active staff member with the current role). */
+/**
+ * Staff id of the person acting in the admin (demo: first active staff member with the current role). Server-backed
+ * build: the signed-in account's team entry, or its name when it has none (the server writes the same into the log).
+ */
 function actorId(s: Pick<Db, 'staff'>): string {
+  const account = BACKEND ? useSession.getState().user : null;
+  if (account) return account.staffId || account.name;
   const role = useUi.getState().adminRole;
   return s.staff.find((m) => m.active && m.role === role)?.id ?? s.staff.find((m) => m.role === 'owner')?.id ?? 'admin';
 }
@@ -595,7 +602,8 @@ export const useDb = create<DbStore>()(
             const normalized: Discount = { ...d, code: d.method === 'code' && d.code ? d.code.trim().replace(/\s+/g, '').toUpperCase() : d.code };
             value = normalized as ItemOf<typeof key>;
             // keep the storefront's "free delivery over X" copy in sync with the automatic shipping rule
-            if (d.kind === 'shipping' && d.method === 'auto' && d.status === 'active' && d.minimum.type === 'amount' && d.audience.type === 'all') {
+            // (a role that may not change settings leaves the copy alone: what is charged and shown comes from the rule itself)
+            if (d.kind === 'shipping' && d.method === 'auto' && d.status === 'active' && d.minimum.type === 'amount' && d.audience.type === 'all' && can(useUi.getState().adminRole, 'settings', 'edit')) {
               settings = { ...s.settings, freeShippingThreshold: d.minimum.value };
             }
           }

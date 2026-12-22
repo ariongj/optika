@@ -103,6 +103,7 @@ function mv_session_start(array $user): array
     mv_db()->prepare('INSERT INTO sessions (id, token_hash, user_id, csrf, created_at, last_seen, expires_at, ip, ua) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([$sid, hash('sha256', $tok), $user['id'], $csrf, $now, $now, $exp, mv_ip(), mv_ua()]);
     mv_set_cookie($tok, $exp);
+    mv_db()->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')->execute([mv_iso($now * 1000), $user['id']]);
     // tidy: expired sessions of everyone
     if (random_int(1, 20) === 1) mv_db()->prepare('DELETE FROM sessions WHERE expires_at < ? OR (revoked = 1 AND last_seen < ?)')->execute([$now, $now - 30 * 86400]);
     return ['sid' => $sid, 'csrf' => $csrf];
@@ -277,7 +278,7 @@ function mv_route_auth(string $path): never
     switch ("$m $path") {
         case 'GET auth/status':
             $setup = mv_setup_needed();
-            if ($setup) mv_code_file('SETUP-CODE.txt', "Miftari Vision CMS — first sign-in.\nOpen the CMS (/admin), choose \"Set up\" and enter this code with your name, e-mail and a new password.\nThe file is deleted once the owner account exists.");
+            if ($setup) mv_code_file('SETUP-CODE.txt', "Miftari Vision CMS — first sign-in.\nOpen the CMS (/admin): the page \"Create the owner account\" opens by itself. Enter this code with your name, e-mail and a new password.\nThe file is deleted once the owner account exists.");
             $rec = !$setup && mv_recovery_armed();
             if ($rec) mv_code_file('RECOVERY-CODE.txt', "Miftari Vision CMS — owner recovery (valid for 1 hour).\nOpen the CMS sign-in page, choose \"Recover owner access\" and enter this code with the owner's e-mail and a new password.\nDelete the RECOVER file when you are done.");
             mv_out(['ok' => true, 'setup' => $setup, 'recovery' => $rec, 'version' => MV_API_VERSION]);
@@ -324,8 +325,8 @@ function mv_route_auth(string $path): never
                 }
                 mv_db()->prepare('UPDATE users SET totp_last = ? WHERE id = ?')->execute([$step, $u['id']]);
             }
-            $set = ['failed = 0', 'locked_until = 0', 'last_login_at = ?'];
-            $args = [mv_iso()];
+            $set = ['failed = 0', 'locked_until = 0'];
+            $args = [];
             if (password_needs_rehash((string) $u['pass_hash'], defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT, defined('PASSWORD_ARGON2ID') ? ['memory_cost' => 19456, 'time_cost' => 2, 'threads' => 1] : ['cost' => 11])) {
                 $set[] = 'pass_hash = ?';
                 $args[] = mv_hash_password($pass);
@@ -373,7 +374,7 @@ function mv_route_auth(string $path): never
             @unlink(mv_data_dir() . '/SETUP-CODE.txt');
             mv_auth_log('setup', $u, '', 'first owner account');
             $s = mv_session_start($u);
-            mv_out(mv_me_payload($u, $s['csrf']));
+            mv_out(mv_me_payload(mv_user((string) $u['id']), $s['csrf']));
 
         case 'POST auth/recover':
             mv_same_origin();
@@ -392,9 +393,8 @@ function mv_route_auth(string $path): never
             @unlink(mv_data_dir() . '/RECOVERY-CODE.txt');
             @unlink(mv_data_dir() . '/RECOVER');
             mv_auth_log('recovered', $u, '', 'owner access recovered with the file code; 2-step sign-in switched off');
-            $u = mv_user((string) $u['id']);
             $s = mv_session_start($u);
-            mv_out(mv_me_payload($u, $s['csrf']));
+            mv_out(mv_me_payload(mv_user((string) $u['id']), $s['csrf']));
 
         case 'POST auth/link-info':
             mv_same_origin();
@@ -423,7 +423,7 @@ function mv_route_auth(string $path): never
             // a new password does not replace the second step: an account with 2-step sign-in signs in the normal way
             if (!empty($u['totp_secret'])) mv_out(['ok' => true, 'signedIn' => false, 'needsCode' => true]);
             $s = mv_session_start($u);
-            mv_out(mv_me_payload($u, $s['csrf']) + ['signedIn' => true]);
+            mv_out(mv_me_payload(mv_user((string) $u['id']), $s['csrf']) + ['signedIn' => true]);
 
         case 'POST auth/totp/begin':
             $u = mv_staff();
