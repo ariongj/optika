@@ -94,14 +94,15 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    /* no disc behind it: white inside a dark line, so that it is seen on pale and on dark photos */
+    /* no disc behind it: an empty heart in a dark line with a white edge, seen on pale and on dark photos */
     color: var(--lk-ink);
   }
   .lk-tile-heart svg {
-    width: 21px;
-    height: 21px;
-    fill: rgb(255 255 255 / 0.92);
-    stroke-width: 1.75;
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
     transition: scale var(--lk-fast) var(--lk-ease);
   }
   .lk-tile-heart:focus-visible {

@@ -42,7 +42,7 @@ export function Footer({ bare = false, flush = false }: { bare?: boolean; flush?
   const line = useOpenLine();
   const ig = (settings.instagram ?? '').trim().replace(/^@/, '');
   const wa = waDigits(settings.whatsapp);
-  // "+383 43 777 667": on a phone the number stands on two lines, broken between two groups of digits
+  // a longer number than "+383 43 777 667" takes a second line on a phone, broken between two groups of digits
   const digits = settings.phone.trim().split(/\s+/);
   const half = Math.ceil(digits.length / 2);
 
