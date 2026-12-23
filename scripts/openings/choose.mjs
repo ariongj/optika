@@ -1,16 +1,17 @@
 // Static first screens of "deciding": /produkt/… (frames, sunglasses, lenses), /lentet, /te-preferuarat (rules: _frame.mjs)
+import { words } from './_frame.mjs';
 
 // product page: the main photo where the gallery draws it (src/site/pages/ProductPage.tsx, product/Gallery.tsx): page
 // padding, one line of breadcrumb (19.5px), the gap, then a 4:5 box; from 1024px the 7-of-12 column, with room on
 // its left for the thumbnail strip (84px + 16px) when the product has more than one photo
 export const css = [
-  '.sh-choose-p{box-sizing:border-box;width:100%;max-width:1488px;margin:0 auto;padding:24px 16px 0}',
+  '.sh-choose-p{box-sizing:border-box;width:100%;max-width:1712px;margin:0 auto;padding:24px 16px 0}',
   '.sh-choose-pg{margin-top:43.5px}',
   '.sh-choose-pm{aspect-ratio:4/5;overflow:hidden;background:#f2f2f2}',
   '.sh-choose-pm img{display:block;width:100%;height:100%;object-fit:cover}',
-  '@media(min-width:640px){.sh-choose-p{padding:32px 24px 0}.sh-choose-pg{margin-top:51.5px}}',
-  '@media(min-width:768px){.sh-choose-p{max-width:1504px;padding:32px 32px 0}}',
-  '@media(min-width:1024px){.sh-choose-p{max-width:1536px;padding:32px 48px 0}.sh-choose-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-choose-pl{grid-column:span 7/span 7}.sh-choose-pt{padding-left:100px}}',
+  '@media(min-width:640px){.sh-choose-p{max-width:1728px;padding:32px 24px 0}.sh-choose-pg{margin-top:51.5px}}',
+  '@media(min-width:768px){.sh-choose-p{max-width:1744px;padding:32px 32px 0}}',
+  '@media(min-width:1024px){.sh-choose-p{max-width:1776px;padding:32px 48px 0}.sh-choose-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-choose-pl{grid-column:span 7/span 7}.sh-choose-pt{padding-left:100px}}',
   '@media(min-width:1280px){.sh-choose-pg{gap:64px}}',
   '.sh-choose-sim{height:max(100svh - 32px,560px);background:#111111}',
 ].join('');
@@ -28,7 +29,7 @@ export const productScreen = (route, ctx) => {
 };
 
 export function html(route, ctx) {
-  if (route === 'te-preferuarat') return ctx.page();
+  if (route === 'te-preferuarat') return words(ctx, 364, 430);
   // the simulator: it has its own controls where the black bar would lie
   if (route === 'lentet') return ctx.page({ ground: 'dark', under: true, bar: false }, '<div class="sh-choose-sim"></div>');
   if (!route.startsWith('produkt/') || ctx.smart(route)) return null;

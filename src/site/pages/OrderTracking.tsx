@@ -9,6 +9,7 @@ import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { PageHero } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock } from '@/site/look/dock';
 import { useCopy } from '@/site/components/checkout/parts';
 import { telHref } from '@/site/components/content/posts';
 import { lookupOrder, upcomingFor } from '@/site/components/booking/tracking';
@@ -146,13 +147,15 @@ export default function OrderTracking() {
   };
 
   const wa = waDigits(settings.whatsapp);
+  const form = useRef<HTMLFormElement>(null);
+  useDock({ label: t('submit'), onClick: () => form.current?.requestSubmit(), disabled: checking });
 
   return (
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('title')} subtitle={t('lead')} crumbs={[{ label: t('crumb') }]} />
 
       <section className="container-x grid grid-cols-1 items-start gap-6 py-10 sm:py-14 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <form onSubmit={submit} noValidate aria-busy={checking} className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-[calc(var(--head)+24px)]">
+        <form ref={form} onSubmit={submit} noValidate aria-busy={checking} className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-[calc(var(--head)+24px)]">
           <h2 className="display text-[28px] leading-tight text-ink">{t('formTitle')}</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{t('formText')}</p>
           <div className="mt-6 space-y-4">

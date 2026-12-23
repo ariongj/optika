@@ -106,7 +106,7 @@
     z-index: -1;
     inset: -88px -100vw -200px;
     pointer-events: none;
-    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.5) 88px, rgb(13 13 13 / 0.56) calc(100% - 200px), rgb(13 13 13 / 0.3));
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.4) 44px, rgb(13 13 13 / 0.7) 86px, rgb(13 13 13 / 0.74) calc(100% - 200px), rgb(13 13 13 / 0.5));
   }
   .lk-scene .lk-opening-words::before {
     inset-block: calc(var(--head) * -1 - 40px) -110px;

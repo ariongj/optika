@@ -18,7 +18,7 @@ import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
 import { optionsLabel, priceOnRequest } from '@/lib/pricing';
 import { inShop } from '@/lib/inventory';
 import { num } from '@/lib/format';
-import { PD } from '@/site/components/product/dict';
+import { PD, eur } from '@/site/components/product/dict';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { Gallery } from '@/site/components/product/Gallery';
 import { BuyBox } from '@/site/components/product/BuyBox';
@@ -124,14 +124,17 @@ function ProductView({ product }: { product: Product }) {
   useDock(
     onReq || product.quoteOnly
       ? { label: t(onReq ? 'sg_requestShort' : 'requestQuote'), aria: onReq ? t('sg_request') : undefined, onClick: () => setQuoteOpen(true) }
-      : { label: t(cfg.notSold ? 'optOff' : 'addToCart'), onClick: add, disabled: cfg.notSold },
+      : cfg.notSold
+        ? { label: t('optOff'), onClick: add, disabled: true }
+        : // with the price of what is chosen: glasses, lenses, extras, pieces
+          { label: `${t('addShort')} · ${eur(cfg.total, lang)}`, aria: `${t('addToCart')} · ${eur(cfg.total, lang)}`, onClick: add },
   );
   const quoteMessage = onReq
     ? t('sg_msg', { name: l(product.name), opts: opts ? ` · ${opts}` : '' })
     : t('quoteMsg', { name: l(product.name), opts: opts ? ` (${opts})` : '' });
 
   return (
-    <div>
+    <div className="lk-past-ink">
       <div className="container-x pt-6 sm:pt-8">
         <Breadcrumbs oneLine items={[...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }]} />
 

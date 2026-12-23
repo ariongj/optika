@@ -169,7 +169,7 @@ export function Header({ ground, under, own }: PageGround & { own: boolean }) {
           <button type="button" className="lk-icon lk-large" onClick={() => setCartOpen(true)} aria-label={t('cart')}>
             <BagMark />
           </button>
-          <Link to="/rezervo" className="lk-word lk-book lk-large">
+          <Link to="/rezervo" className="lk-word lk-book lk-large" aria-current={/^\/rezervo\/?$/.test(pathname) ? 'page' : undefined}>
             <span>{tk('book')}</span>
           </Link>
           <button type="button" className="lk-word lk-menu-open lk-large" aria-haspopup="dialog" onClick={() => showMenu()}>

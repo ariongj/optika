@@ -617,7 +617,7 @@ export default function Checkout() {
   );
 
   return (
-    <div className="pb-4">
+    <div className="lk-past-ink pb-4">
       {/* Checkout bar */}
       <div className="border-b border-line bg-white/55">
         <div className="container-x flex h-[60px] items-center justify-between gap-4">

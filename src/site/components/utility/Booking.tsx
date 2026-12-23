@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { isSaleHref } from '@/admin/components/menus/links';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 import { create } from 'zustand';
+import { scrollMotion } from '@/lib/utils';
 import { Button, ButtonLink, buttonClass, type ButtonSize, type ButtonVariant } from '@/components/ui/Button';
 
 /**
@@ -31,8 +32,11 @@ export const useBooking = create<BookingState>((set) => ({
   hide: () => set({ open: false }),
 }));
 
-/** Open the booking modal from anywhere (event handlers, effects). */
-export const openBooking = (service?: string) => useBooking.getState().show(service);
+/** Open the booking modal from anywhere (event handlers, effects). The booking page is that form already: there it only leads to its beginning. */
+export const openBooking = (service?: string) => {
+  if (/\/rezervo\/?$/.test(window.location.pathname)) window.scrollTo({ top: 0, behavior: scrollMotion() });
+  else useBooking.getState().show(service);
+};
 
 /**
  * Button for a CMS-editable link: booking links open the booking modal, absolute URLs open in a new tab,

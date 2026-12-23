@@ -1,16 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { AlertCircle, CalendarClock, Clock, PhoneCall, ShieldCheck } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { Accent, Badge, Img } from '@/components/ui/misc';
+import { Badge } from '@/components/ui/misc';
 import { useDict, useL, useLang, lt } from '@/i18n';
 import { useDb, type InquiryInput } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import type { Booking, Service } from '@/lib/types';
 import { readRules, slotsForDay } from '@/admin/components/appointments/rules';
 import { dayKey } from '@/admin/components/appointments/dates';
-import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageHero } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock } from '@/site/look/dock';
 import { bookable, dayInfo, daysFrom, firstFree, isFree, resolveService, type Ctx } from '@/site/components/booking/availability';
 import { bk } from '@/site/components/booking/dict';
 import { StepCard, reveal, useNow } from '@/site/components/booking/parts';
@@ -76,6 +77,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
   const [error, setError] = useState('');
   // server-backed build: the server did not take the booking for a reason other than the time (shown at the details form)
   const [sendError, setSendError] = useState('');
+  const step1 = useRef<HTMLElement>(null);
   const step2 = useRef<HTMLElement>(null);
   const step3 = useRef<HTMLElement>(null);
   const step4 = useRef<HTMLElement>(null);
@@ -101,6 +103,15 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
   const heroService = service ?? list.find((s) => s.id === 'sv-kontrolli') ?? list[0];
   const heroNext = useMemo(() => (heroService ? firstFree(heroService, ctx) : undefined), [heroService, ctx]);
   const hours = l(settings.hours).split(/\s*·\s*/)[0] || t('chipHours');
+
+  // the gold button of the black bar on phones: the next open step, and at the end this page's own form
+  useDock(
+    slot
+      ? { label: t('bookAt', { time: slot.label }), aria: `${t('submit')} · ${slot.label}`, onClick: () => step4.current?.querySelector('form')?.requestSubmit() }
+      : service
+        ? { label: t('pickTime'), onClick: () => reveal(anyFree ? step3.current : step2.current) }
+        : { label: t('pickService'), onClick: () => reveal(step1.current) },
+  );
 
   const chooseService = (id: string) => {
     setServiceId(id);
@@ -225,61 +236,16 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     return true;
   };
 
-  const chip = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line';
-
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-line bg-paper">
-        <div className="container-x grid items-center gap-10 pb-10 pt-8 sm:pb-14 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_460px]">
-          <div className="min-w-0">
-            <Breadcrumbs items={[{ label: t('crumb') }]} />
-            <div className="eyebrow mb-3 mt-8">{t('eyebrow')}</div>
-            <h1 className="display max-w-3xl text-[40px] leading-[1.04] text-ink sm:text-[56px]">
-              <Accent text={t('title')} />
-            </h1>
-            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{t(auto ? 'leadAuto' : 'lead')}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <span className={chip}>
-                <Clock className="h-3.5 w-3.5 text-brand-600" />
-                {hours}
-              </span>
-              <span className={chip}>
-                <PhoneCall className="h-3.5 w-3.5 text-brand-600" />
-                {t(auto ? 'chipConfirmAuto' : 'chipConfirm')}
-              </span>
-              <span className={chip}>
-                <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
-                {t('chipCancel', { h: rules.cancelNoticeHours })}
-              </span>
-            </div>
-          </div>
-          <div className="relative hidden lg:block">
-            <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-sand ring-1 ring-line">
-              <Img src="/images/s/pershtatja.webp" eager alt="" className="h-full w-full object-cover" />
-            </div>
-            {heroService && heroNext && (
-              <div className="absolute -bottom-6 -left-6 flex max-w-[300px] items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-[0_24px_50px_-28px_rgba(17,17,17,0.55)] ring-1 ring-line">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
-                  <CalendarClock className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('heroNext')}</span>
-                  <span className="block text-[14.5px] font-semibold text-ink">
-                    {shortDay(heroNext.start, now, lang, t)} · {heroNext.label}
-                  </span>
-                  <span className="block truncate text-[12px] text-muted">{l(heroService.name)}</span>
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <PageHero crumbs={[{ label: t('crumb') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t(auto ? 'leadAuto' : 'lead')}>
+        <p className="lk-past-facts">{[hours, t(auto ? 'chipConfirmAuto' : 'chipConfirm'), t('chipCancel', { h: rules.cancelNoticeHours })].join(' · ')}</p>
+      </PageHero>
 
       {/* Flow */}
       <div className="container-x grid grid-cols-1 items-start gap-5 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
         <div className="min-w-0 space-y-4 sm:space-y-5">
-          <StepCard n={1} title={t('s1')} hint={t('s1Hint')} done={!!service}>
+          <StepCard ref={step1} n={1} title={t('s1')} hint={t('s1Hint')} done={!!service}>
             <ServicePicker services={list} value={serviceId} onChange={chooseService} ctx={ctx} />
           </StepCard>
 
@@ -320,7 +286,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
 
         <aside className="space-y-4 lg:sticky lg:top-[calc(var(--head)+24px)]">
           <div className="hidden lg:block">
-            <SummaryCard service={service} day={service ? day?.date : undefined} start={slot?.start} />
+            <SummaryCard service={service} day={service ? day?.date : undefined} start={slot?.start} next={heroNext && `${shortDay(heroNext.start, now, lang, t)} · ${heroNext.label}`} />
           </div>
           <PhoneCard />
         </aside>

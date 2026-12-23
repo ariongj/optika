@@ -1,17 +1,16 @@
 // Static first screens of "coming to us": /sherbimet, /rezervo, /kontakt, /klinika, /rreth-nesh (rules: _frame.mjs)
-import { photoBox } from './_frame.mjs';
+import { cover, coverPreload, words } from './_frame.mjs';
 
-const MINE = /^(?:sherbimet|rezervo|kontakt|klinika|rreth-nesh)$/;
+// (the pages of this group still have their former build: PageHero in src/site/components/SectionHeading.tsx)
+const COVERS = {
+  sherbimet: { src: '/images/hero/exam.webp', at: '50% 40%' },
+  klinika: { src: '/images/s/klinika.webp', at: '48% 35%' },
+  'rreth-nesh': { src: '/images/hero/family.webp', at: '37% 28.5%', phone: '/images/hero/family-m.webp', atPhone: '20% 28.5%' },
+};
+const WORDS = { kontakt: [612, 545], rezervo: [562, 557] };
 
-// the measured heights of the services opening (PageHero in src/site/components/SectionHeading.tsx)
-export const css = '.sh-visit-srv{height:777px}@media(min-width:330px){.sh-visit-srv{height:734px}}@media(min-width:382px){.sh-visit-srv{height:706px}}@media(min-width:404px){.sh-visit-srv{height:674px}}@media(min-width:446px){.sh-visit-srv{height:631px}}@media(min-width:534px){.sh-visit-srv{height:567px}}@media(min-width:640px){.sh-visit-srv{height:648px}}@media(min-width:692px){.sh-visit-srv{height:616px}}@media(min-width:1024px){.sh-visit-srv{height:628px}}';
+export const css = '';
 
-export function html(route, ctx) {
-  if (!MINE.test(route)) return null;
-  // the photo is the largest thing on the first screen: drawn here, a slow phone shows it seconds before the JavaScript does
-  if (route === 'sherbimet')
-    return ctx.page({ ground: 'dark', under: true }, photoBox(ctx, 'sh-visit-srv', '/images/hero/exam.webp', { style: 'opacity:.55', layers: ['linear-gradient(to top,#111111,rgb(17 17 17/.6),rgb(17 17 17/.45))'] }));
-  return ctx.page();
-}
+export const html = (route, ctx) => (COVERS[route] ? cover(ctx, COVERS[route]) : WORDS[route] ? words(ctx, ...WORDS[route]) : null);
 
-export const preload = (route, ctx) => (route === 'sherbimet' ? ctx.preloadImage('/images/hero/exam.webp') : []);
+export const preload = (route, ctx) => (COVERS[route] ? coverPreload(ctx, COVERS[route]) : []);

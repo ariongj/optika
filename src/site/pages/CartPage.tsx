@@ -139,7 +139,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="pb-4">
+    <div className="lk-past-ink pb-4">
       <div className="container-x pt-8 sm:pt-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <Breadcrumbs items={[{ label: t('pageTitle') }]} />
@@ -186,12 +186,10 @@ export default function CartPage() {
               {/* Lines */}
               <section className="min-w-0">
                 <FreeShippingBar remaining={totals.freeShippingRemaining} threshold={totals.freeShippingThreshold} reason={totals.freeShippingReason} />
-                <div className="mt-4 rounded-3xl bg-white px-4 ring-1 ring-line sm:px-6">
-                  <div className="divide-y divide-line">
-                    {totals.lines.map((line) => (
-                      <CartLine key={line.item.key} line={line} />
-                    ))}
-                  </div>
+                <div className="divide-y divide-line border-b border-line">
+                  {totals.lines.map((line) => (
+                    <CartLine key={line.item.key} line={line} />
+                  ))}
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 px-1 sm:justify-end">
                   <Link to="/produktet" className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink sm:hidden">

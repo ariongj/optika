@@ -9,7 +9,6 @@ import { Img } from '@/components/ui/misc';
 import { useDict, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { money, num } from '@/lib/format';
-import { openBooking } from '@/site/components/utility/Booking';
 import { useDockWish, type DockWish } from '@/site/look/dock';
 import { useMenu } from '@/site/look/menu';
 import { LK } from '@/site/look/texts';
@@ -47,6 +46,9 @@ export function BagMark({ className }: { className?: string }) {
   );
 }
 
+/** The booking page with its calendar of free times: the same as "Rezervo" in the header of a computer. */
+const BOOK = '/rezervo';
+
 /** The gold button: what the page asks for, else the bag with its sum, else a booking. */
 function useGold(): DockWish {
   const wish = useDockWish();
@@ -57,7 +59,7 @@ function useGold(): DockWish {
   return useMemo(() => {
     if (wish) return wish;
     if (cart.lines.length > 0) return { label: `${t('bag')} · ${money(cart.total, lang, { decimals: cart.total % 1 !== 0 })}`, onClick: () => setCartOpen(true) };
-    return { label: t('book'), onClick: () => openBooking() };
+    return { label: t('book'), to: BOOK };
   }, [wish, cart, t, lang, setCartOpen]);
 }
 
@@ -67,12 +69,13 @@ export function DockRow({ inMenu = false }: { inMenu?: boolean }) {
   const tk = useDict(LK);
   const show = useMenu((s) => s.show);
   const hide = useMenu((s) => s.hide);
+  const away = useMenu((s) => s.leave);
   const setCartOpen = useUi((s) => s.setCartOpen);
   const setSearchOpen = useUi((s) => s.setSearchOpen);
   const navigate = useNavigate();
   const page = useGold();
   // over the menu the page's own button (add to bag, continue …) would come out of nowhere: there it is always the booking
-  const gold: DockWish = inMenu ? { label: tk('book'), onClick: () => openBooking() } : page;
+  const gold: DockWish = inMenu ? { label: tk('book'), to: BOOK, onClick: away } : page;
   const leave = (then: () => void) => () => {
     if (inMenu) hide();
     then();
