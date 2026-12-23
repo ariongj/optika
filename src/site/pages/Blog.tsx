@@ -13,7 +13,6 @@ import { postHref, tagKey, telHref, usePublishedPosts } from '@/site/components/
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL } from '@/i18n';
 import { useSettings } from '@/store/hooks';
-import { cn } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -174,8 +173,7 @@ export default function Blog() {
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText')} crumbs={[{ label: t('title') }]}>
         {tags.length > 1 && (
-          <div className="mt-9 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
-            <span className="mr-2 hidden text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:inline">{t('topics')}</span>
+          <div className="mt-2 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
             {[{ key: '', label: t('all'), n: posts.length }, ...tags.map((x) => ({ key: x.key, label: l(x.post.tag), n: x.n }))].map((chip) => (
               <button
                 key={chip.key || 'all'}
@@ -183,13 +181,10 @@ export default function Blog() {
                 role="tab"
                 aria-selected={active === chip.key}
                 onClick={() => select(chip.key)}
-                className={cn(
-                  'inline-flex h-10 items-center gap-2 rounded-full border pl-4 pr-2 text-[13.5px] font-semibold transition-colors',
-                  active === chip.key ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink',
-                )}
+                className="lk-chip"
               >
                 {chip.label}
-                <span className={cn('grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums', active === chip.key ? 'bg-white/15 text-paper' : 'bg-sand text-ink-soft')}>{chip.n}</span>
+                <span className="tabular-nums opacity-75">{chip.n}</span>
               </button>
             ))}
           </div>

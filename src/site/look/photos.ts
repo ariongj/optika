@@ -61,6 +61,12 @@ export const PHOTOS = {
   /** /rreth-nesh, the story */
   craft: wide('/images/lookbook/craft.webp', [0.48, 0.37, 0.3]),
   bench: upright('/images/lookbook/generations-craft.webp', [0.53, 0.53, 0.2]),
+  /** a banner of the catalogue: the upper row of six pairs */
+  sixPairs: wide('/images/misc/sun-collection.webp', [0.5, 0.29, 0.96], [0.5, 0.76, 0.96]),
+  atTheBench: upright('/images/misc/about.webp', [0.515, 0.575, 0.22]),
+  /** the picture of a category: smart glasses, lenses */
+  smart: upright('/images/cat/smart.webp', [0.5, 0.31, 0.8]),
+  lensBand: upright('/images/cat/lente.webp', [0.72, 0.5, 0.56]),
   /** the empty bag: the dark pair, the clear pair */
   stillLife: wide('/images/lookbook/still-life.webp', [0.65, 0.31, 0.39], [0.285, 0.73, 0.43]),
 } satisfies Record<string, PagePhoto>;
@@ -71,10 +77,12 @@ export const PUPILS = [
   { x: 0.782, y: 0.336 },
 ] as const;
 
+/** The table's photo for a picture address, if the glasses in it are known. */
+export const knownPhoto = (src: string): PagePhoto | undefined => Object.values(PHOTOS as Record<string, PagePhoto>).find((p) => p.src === src);
+
 /** The table's photo for a picture address (as chosen in the CMS), or the picture alone, looked at in the upper middle. */
 export function pagePhoto(src: string): PagePhoto {
-  const known = Object.values(PHOTOS as Record<string, PagePhoto>).find((p) => p.src === src);
-  return known ?? { src, ratio: 1.5, eyes: [{ x: 0.5, y: 0.4, w: 0.3 }] };
+  return knownPhoto(src) ?? { src, ratio: 1.5, eyes: [{ x: 0.5, y: 0.4, w: 0.3 }] };
 }
 
 /** `srcSet` and `sizes` for a photo that has its small copy beside it. */

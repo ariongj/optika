@@ -1,0 +1,58 @@
+/* Banners of the CMS that stand side by side (Banners.tsx): the photo is free above, the words stand on their own dark at its
+   foot, in full white and in short lines. */
+@layer components {
+  .lk-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    overflow: hidden;
+    background: #0d0d0d;
+    padding: 150px var(--lk-gutter) 24px;
+  }
+  .lk-banner[data-center] {
+    align-items: center;
+    text-align: center;
+  }
+  .lk-banner > p {
+    max-width: 34ch;
+    margin-top: 10px;
+    color: #fff;
+    font-size: 17px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .lk-banner > :is(a, button) {
+    margin-top: 18px;
+  }
+  /* a wide photo in its whole width (a row of glasses is not cut at its ends); below it the ground goes on */
+  .lk-banner-photo {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    aspect-ratio: 3 / 2;
+    max-height: 100%;
+    width: 100%;
+  }
+  .lk-banner-ink {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #0d0d0d, rgb(13 13 13 / 0.9) 32%, rgb(13 13 13 / 0.78) 48%, rgb(13 13 13 / 0.24) 64%, rgb(13 13 13 / 0) 80%);
+  }
+  @media (min-width: 1024px) {
+    .lk-banner {
+      padding: 190px 32px 32px;
+    }
+    .lk-banner > p {
+      font-size: 18px;
+    }
+  }
+  /* (the photo is taller here: the words stay below its glasses) */
+  @media (min-width: 1536px) {
+    .lk-banner {
+      padding-top: 300px;
+    }
+  }
+}

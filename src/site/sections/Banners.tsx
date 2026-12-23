@@ -12,10 +12,13 @@ import { usePlacements } from '@/store/hooks';
 import { offerState } from '@/lib/offers';
 import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
+import { EyePhoto } from '@/site/look/EyePhoto';
+import { knownPhoto } from '@/site/look/photos';
 import { Lead, ROOM, SectionHead } from '@/site/look/SectionHead';
 import { Title } from '@/site/look/Title';
 import { SNAP_ROW } from '@/site/look/moving';
 import { Shade } from './Shade';
+import './banners.css';
 
 const T = defineDict({
   me: { eyebrow: 'Ponude', title: 'Aktuelne *ponude*' },
@@ -36,16 +39,47 @@ export function PlacementPhoto({ p, className }: { p: PlacementX; className?: st
   );
 }
 
+const moved = (f?: { x: number; y: number }) => !!f && (f.x !== 50 || f.y !== 50);
+
+/** The photo of one of several banners side by side: words at its foot, the glasses (where they are known) above them. */
+function SmallPhoto({ p }: { p: PlacementX }) {
+  const known = !p.imageMobile && !moved(p.focal) && !moved(p.focalMobile) && p.image ? knownPhoto(p.image) : undefined;
+  return (
+    <>
+      {known ? <EyePhoto photo={known} at={[0.5, 0.31]} className="h-full w-full" /> : <PlacementPhoto p={p} />}
+      <div className="lk-banner-ink" />
+    </>
+  );
+}
+
 function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; className?: string }) {
   const l = useL();
   const center = p.textAlign === 'center';
+  if (small)
+    return (
+      <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark lk-banner', className)} data-center={center || undefined}>
+        <div className="lk-banner-photo">
+          <SmallPhoto p={p} />
+        </div>
+        <Title text={l(p.title)} className="[--max:36px]! lg:[--max:52px]!" />
+        <p>
+          {l(p.eyebrow) && <b>{l(p.eyebrow).replace(/[.:]?\s*$/, '. ')}</b>}
+          {l(p.subtitle)}
+        </p>
+        {l(p.cta.label) && p.cta.href && (
+          <CtaLink to={p.cta.href} variant="light" size="md" iconRight={<ArrowRight className="h-4 w-4" />}>
+            {l(p.cta.label)}
+          </CtaLink>
+        )}
+      </div>
+    );
   return (
-    <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark group relative isolate flex flex-col justify-end overflow-hidden px-4 py-8 md:p-8', !small && 'lg:px-(--lk-edge) lg:py-16', center && 'items-center text-center', className)}>
+    <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark group relative isolate flex flex-col justify-end overflow-hidden px-4 py-8 md:p-8 lg:px-(--lk-edge) lg:py-16', center && 'items-center text-center', className)}>
       <div className="absolute inset-0 -z-10">
         <PlacementPhoto p={p} className="transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
         <Shade overlay={p.overlay} center={center} />
       </div>
-      <Title text={l(p.title)} className={cn('text-shadow-soft', small ? 'max-w-lg [--max:36px]! lg:[--max:52px]!' : 'max-w-5xl')} />
+      <Title text={l(p.title)} className="max-w-5xl text-shadow-soft" />
       <Lead label={l(p.eyebrow)} text={l(p.subtitle)} className="mt-3 lg:mt-4" />
       {l(p.cta.label) && p.cta.href && (
         <CtaLink to={p.cta.href} variant="light" size="md" iconRight={<ArrowRight className="h-4 w-4" />} className={cn('mt-5', center ? 'self-center' : 'self-start')}>
@@ -71,7 +105,7 @@ export function Banners({ position, className }: { position: Extract<PlacementPo
               key={p.id}
               p={p}
               small={!one}
-              className={cn(home ? 'min-h-[380px] lg:min-h-[min(72svh,680px)]' : 'min-h-[230px] lg:min-h-[300px]', !one && 'w-[86%] shrink-0 snap-start md:w-auto md:odd:last:col-span-2')}
+              className={cn(home ? 'min-h-[380px] lg:min-h-[min(72svh,680px)]' : one ? 'min-h-[300px] lg:min-h-[340px]' : 'min-h-[380px] lg:min-h-[420px]', !one && 'w-[86%] shrink-0 snap-start md:w-auto md:odd:last:col-span-2')}
             />
           ))}
         </div>

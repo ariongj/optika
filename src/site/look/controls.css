@@ -61,7 +61,7 @@
 
   &.btn-primary {
     background: var(--lk-gold);
-    color: var(--lk-night);
+    color: var(--lk-on-gold);
   }
   &.btn-dark {
     background: var(--lk-ink);
@@ -97,7 +97,7 @@
 
   @media (hover: hover) {
     &.btn-primary:hover {
-      background: color-mix(in srgb, var(--lk-gold) 78%, #fff);
+      background: var(--lk-gold-over);
     }
     &.btn-dark:hover {
       background: #333;
@@ -151,7 +151,7 @@
     color var(--lk-fast) linear;
   -webkit-tap-highlight-color: transparent;
 }
-.look .lk-chip:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])) {
+.look .lk-chip:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]:not([aria-current='false'])) {
   background: var(--f-ink);
   color: var(--f-on);
 }

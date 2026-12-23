@@ -4,6 +4,8 @@ import { Images, MapPin, Maximize2 } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { EmptyState, Img, Reveal } from '@/components/ui/misc';
 import { PageHero } from '@/site/components/SectionHeading';
+import { EyePhoto } from '@/site/look/EyePhoto';
+import { knownPhoto } from '@/site/look/photos';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CtaBand } from '@/site/components/company/Blocks';
 import { ProjectLightbox } from '@/site/components/company/ProjectLightbox';
@@ -101,6 +103,7 @@ function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Siz
   const l = useL();
   const t = useDict(T);
   const big = size === 'big' || size === 'solo';
+  const photo = knownPhoto(p.image);
   return (
     <button
       type="button"
@@ -108,12 +111,17 @@ function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Siz
       className={cn('group relative block w-full overflow-hidden rounded-3xl bg-ink text-left lg:aspect-auto lg:h-full', ASPECT[size])}
     >
       <span className="sr-only">{t('view')}: </span>
-      <Img
-        src={p.image}
-        small={!big}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
-      />
+      {/* turned to the glasses, where their place in the photo is known */}
+      {photo ? (
+        <EyePhoto photo={photo} at={[0.5, 0.4]} className="absolute! inset-0" />
+      ) : (
+        <Img
+          src={p.image}
+          small={!big}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
       <div className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/30" />
 
@@ -212,11 +220,11 @@ export default function Projects() {
         subtitle={head && l(head.subtitle) ? l(head.subtitle) : t('subtitle')}
       >
         {all.length > 0 && (
-          <ul className="mt-10 flex flex-wrap gap-x-12 gap-y-6">
+          <ul className="mt-2 flex flex-wrap gap-x-10 gap-y-4">
             {facts.map((f) => (
-              <li key={f.label} className="border-l-2 border-brand-600 pl-4">
-                <div className="display text-[40px] leading-none text-ink">{f.value}</div>
-                <div className="mt-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{f.label}</div>
+              <li key={f.label}>
+                <div className="text-[32px] font-extrabold leading-none tracking-[-0.03em] text-white">{f.value}</div>
+                <div className="mt-1.5 text-[15px] text-white/80">{f.label}</div>
               </li>
             ))}
           </ul>

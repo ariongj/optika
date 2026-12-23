@@ -74,14 +74,25 @@ export function brandScale(hex: string): Record<string, string> {
 
 export const DEFAULT_BRAND = '#a67c00'; // Miftari Vision gold on light grounds
 
-/** Text on a brand-600 fill: charcoal while it reads at 4.5:1 (the guideline's gold button), otherwise white. */
-export function onBrand(hex: string): string {
+/** How light a colour is (0 black, 1 white), as WCAG measures it. */
+function lightness(hex: string): number {
   const m = hex.replace('#', '');
   const v = m.length === 3 ? m.split('').map((c) => c + c).join('') : m;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return (lum + 0.05) / 0.0556 >= 4.5 ? '#111111' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+
+/** Text on a brand-600 fill: charcoal while it reads at 4.5:1 (the guideline's gold button), otherwise white. */
+export const onBrand = (hex: string): string => ((lightness(hex) + 0.05) / 0.0556 >= 4.5 ? '#111111' : '#ffffff');
+
+/** The same on brand-400, the shade the shop's main buttons stand on; black where neither reads at 4.5:1. */
+const onShade = (hex: string): string => (onBrand(hex) === '#ffffff' && 1.05 / (lightness(hex) + 0.05) < 4.5 ? '#000000' : onBrand(hex));
+
+/** What the text on both shades is, and what brand-400 is mixed with under the mouse (away from its text). */
+const onVars = (scale: Record<string, string>) => {
+  const on400 = onShade(scale[400]);
+  return { '--color-on-brand': onBrand(scale[600]), '--color-on-brand-400': on400, '--color-off-brand-400': on400 === '#ffffff' ? '#000000' : '#ffffff' };
+};
 
 /* ------------------------------------------------------------------ */
 /* CMS v2: the admin is neutral — black, grey, white (proposal p.07).   */
@@ -122,7 +133,7 @@ let brandHex = DEFAULT_BRAND;
 function setScale(scale: Record<string, string>) {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(scale)) root.style.setProperty(`--color-brand-${k}`, v);
-  root.style.setProperty('--color-on-brand', onBrand(scale[600]));
+  for (const [k, v] of Object.entries(onVars(scale))) root.style.setProperty(k, v);
 }
 
 function setThemeColor(color: string) {
@@ -161,5 +172,5 @@ export function setAdminTheme(on: boolean) {
  */
 export function brandVars(hex: string): CSSProperties {
   const scale = brandScale(isHex(hex) ? hex : DEFAULT_BRAND);
-  return { ...Object.fromEntries(Object.entries(scale).map(([k, v]) => [`--color-brand-${k}`, v])), '--color-on-brand': onBrand(scale[600]) } as CSSProperties;
+  return { ...Object.fromEntries(Object.entries(scale).map(([k, v]) => [`--color-brand-${k}`, v])), ...onVars(scale) } as CSSProperties;
 }

@@ -51,7 +51,7 @@ export function SmartProduct({ product }: { product: Product }) {
   const message = t('sg_msg', { name: l(product.name), opts: opts ? ` · ${opts}` : '' });
 
   return (
-    <div>
+    <div className="lk-past-ink">
       <div className="container-x pt-6 sm:pt-8">
         <Breadcrumbs oneLine items={[...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }]} />
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">

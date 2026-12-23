@@ -1,13 +1,13 @@
 // /koleksioni/:slug — public collection page (CMS proposal p.14). Only ACTIVE products of a PUBLISHED collection show;
 // staff can preview an unpublished one with ?preview=1 while logged into the CMS.
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
+import { longestWord } from '@/site/look/Title';
 import { Wall } from '@/site/look/Wall';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
-import { HelpBand } from '@/site/components/shop/HelpBand';
 import { CT, accentTitle, countLabel } from '@/site/components/collections/dict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
@@ -87,14 +87,13 @@ function CollectionView({ collection, products, preview }: { collection: Collect
       )}
 
       {/* ------------------------------ header ------------------------------ */}
-      <section className="relative overflow-hidden border-b border-line bg-paper">
-        <div className="bg-grain pointer-events-none absolute inset-0 opacity-70" />
+      <section className="lk-past-page relative overflow-hidden bg-paper">
         <div className="container-x relative pb-12 pt-7 sm:pb-16 sm:pt-9">
           <Breadcrumbs items={[{ label: ts('nav_products'), to: '/produktet' }, { label: title }]} />
           <div className="mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
             <div className="animate-fade-up">
               <div className="eyebrow">{t('eyebrow')}</div>
-              <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
+              <h1 className="display mt-3 text-ink" style={{ '--n': longestWord(title) } as CSSProperties}>
                 <Accent text={accentTitle(title)} />
               </h1>
               {l(collection.description) && <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-ink-soft sm:text-[19px]">{l(collection.description)}</p>}
@@ -149,19 +148,6 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
               </div>
-              {products.length > 0 && (
-                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(17_17_17/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
-                  <div className="flex -space-x-3">
-                    {products.slice(0, 3).map((p) => (
-                      <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />
-                    ))}
-                  </div>
-                  <div className="leading-tight">
-                    <div className="text-[15px] font-bold tabular-nums text-ink">{products.length}</div>
-                    <div className="text-[12px] text-muted">{t('inCollection')}</div>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -215,13 +201,14 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted" />
               </label>
             </div>
-            <Wall products={list} eager={8} large={list.length < 13} className="mt-6 lg:mt-8" />
+            <div className="container-x">
+              <Wall products={list} eager={8} large={list.length < 13} bleed className="mt-6 lg:mt-8" />
+            </div>
           </>
         )}
       </section>
 
       <OtherCollections current={collection.id} />
-      <HelpBand />
     </>
   );
 }
@@ -336,7 +323,6 @@ function NotFoundCollection({ current }: { current?: string }) {
           <CollectionTiles list={list} />
         </section>
       )}
-      <HelpBand />
     </>
   );
 }

@@ -1,12 +1,14 @@
+import { useRef } from 'react';
 import { Link } from '@/lib/router-links';
-import { ArrowDown, ArrowUpRight, CalendarCheck, Clock, ScanFace, UserRoundCheck } from 'lucide-react';
-import { Accent, Img, Reveal } from '@/components/ui/misc';
+import { ArrowDown, ArrowUpRight, CalendarCheck, ScanFace } from 'lucide-react';
+import { Reveal } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
+import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { CtaBand } from '@/site/components/company/Blocks';
 import { scrollToId } from '@/site/components/company/data';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock, useDockOver } from '@/site/look/dock';
 import { FrameQuiz } from '@/site/components/guides/FrameQuiz';
 import { FaceGlyph, FrameGlyph } from '@/site/components/guides/FinderVisuals';
 import { FF } from '@/site/components/guides/finderDict';
@@ -14,11 +16,7 @@ import { FACES, FACE_GUIDE, SHAPE_NAME } from '@/site/components/guides/finderDa
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 
-const FACTS = [
-  { icon: Clock, key: 'fact1' },
-  { icon: UserRoundCheck, key: 'fact2' },
-  { icon: ScanFace, key: 'fact3' },
-] as const;
+const FACTS = ['fact1', 'fact2', 'fact3'] as const;
 
 /** /gjej-kornizen — frame finder quiz (face shape, style, material, width → top 3 frames). */
 export default function FrameFinder() {
@@ -26,50 +24,24 @@ export default function FrameFinder() {
   const ts = useDict(site);
   const l = useL();
   usePageTitle(t('title'));
+  const quiz = useRef<HTMLDivElement>(null);
+  const start = () => scrollToId('kuizi');
+  // the gold button of the black bar on phones starts the quiz, and steps aside for the quiz's own buttons
+  useDock({ label: t('start'), onClick: start });
+  useDockOver(quiz, false);
 
   return (
     <>
-      {/* Header */}
-      <section className="bg-paper">
-        <div className="container-x pb-8 pt-6 sm:pb-10 sm:pt-8">
-          <Breadcrumbs items={[{ label: t('title') }]} />
-          <div className="mt-6 grid items-center gap-8 sm:mt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-            <div>
-              <div className="eyebrow mb-3">{t('eyebrow')}</div>
-              <h1 className="display max-w-2xl text-[38px] leading-[1.03] text-ink sm:text-[58px]">
-                <Accent text={t('heroTitle')} />
-              </h1>
-              <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:mt-5 sm:text-[17px]">{t('heroText')}</p>
-              <ul className="mt-5 flex flex-wrap gap-2 sm:mt-6">
-                {FACTS.map(({ icon: Icon, key }) => (
-                  <li key={key} className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[12.5px] font-semibold text-ink-soft ring-1 ring-line">
-                    <Icon className="h-3.5 w-3.5 text-brand-600" /> {t(key)}
-                  </li>
-                ))}
-              </ul>
-              <Button size="lg" className="mt-7" onClick={() => scrollToId('kuizi')} iconRight={<ArrowDown className="h-4 w-4" />}>
-                {t('start')}
-              </Button>
-            </div>
-            <div className="relative hidden h-[360px] lg:block" aria-hidden>
-              <div className="absolute right-[34%] top-0 h-[310px] w-[60%] overflow-hidden rounded-[32px] bg-sand-2 shadow-[0_30px_60px_-40px_rgba(17,17,17,0.6)]">
-                <Img src="/images/lookbook/editorial.webp" eager alt="" className="h-full w-full object-cover" />
-              </div>
-              <div className="absolute bottom-0 right-0 h-[260px] w-[44%] overflow-hidden rounded-[28px] bg-sand-2 ring-[6px] ring-paper">
-                <Img src="/images/lookbook/sun-portrait.webp" eager alt="" className="h-full w-full object-cover" />
-              </div>
-              <div className="absolute bottom-10 left-0 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg ring-1 ring-line backdrop-blur">
-                <FrameGlyph shape="round" build="metal" className="h-7 w-[70px] text-ink" />
-                <span className="text-[13px] font-semibold text-ink">{l(FACES[0].label)} · {l(SHAPE_NAME.round)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero image="/images/lookbook/editorial.webp" crumbs={[{ label: t('title') }]} eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText')}>
+        <Button size="lg" className="lk-large justify-self-start" onClick={start} iconRight={<ArrowDown className="h-4 w-4" />}>
+          {t('start')}
+        </Button>
+        <p className="lk-past-facts">{FACTS.map((k) => t(k)).join(' · ')}</p>
+      </PageHero>
 
       {/* Quiz */}
-      <section id="kuizi" className="scroll-mt-24 pb-20 pt-4 sm:pb-28 sm:pt-6">
-        <div className="container-x">
+      <section id="kuizi" className="scroll-mt-24 py-14 sm:py-20">
+        <div ref={quiz} className="container-x">
           <FrameQuiz />
         </div>
       </section>
