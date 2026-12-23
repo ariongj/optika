@@ -80,7 +80,7 @@ export function Facts({ service, auto, cancelHours }: { service?: Service; auto:
           />
         )}
         <Row title={t(auto ? 'chipConfirmAuto' : 'chipConfirm')} note={`${t('chipCancel', { h: cancelHours })}. ${tv('changeByPhone')} ${hours}`}>
-          <p className="-mt-2 flex flex-wrap items-center gap-x-8 pb-4">
+          <p className="-mt-2 flex flex-wrap items-center gap-x-8 pb-2 lg:pb-4">
             <More href={telHref(settings.phone)} arrow={false}>
               {settings.phone}
             </More>

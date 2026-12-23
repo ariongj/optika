@@ -312,15 +312,15 @@
 
   /* ---- the page ---- */
   .lk-visit-book {
-    padding-top: calc(var(--head) + 16px);
+    padding-top: calc(var(--head) + 8px);
   }
   .lk-visit-book-top {
     display: grid;
-    gap: 10px;
-    padding-bottom: 18px;
+    gap: 8px;
+    padding-bottom: 14px;
   }
   .lk-visit-book-day {
-    padding-block: 26px 24px;
+    padding-block: 20px 8px;
     background: var(--lk-paper);
   }
 
@@ -482,6 +482,11 @@
   }
 
   /* the shop's part: side by side on computers */
+  @media (max-width: 1023.98px) {
+    .lk-visit-facts .lk-row:first-child {
+      border-top: 0;
+    }
+  }
   @media (min-width: 1024px) {
     .lk-visit-facts > .lk-rows {
       display: grid;
@@ -654,6 +659,7 @@
   }
   .lk-visit-bigphone {
     display: inline-block;
+    padding-block: 2px;
     margin-top: 12px;
     color: var(--lk-ink);
     font-size: clamp(32px, 9.6vw, 42px);

@@ -119,6 +119,7 @@
   }
   .lk-visit-places {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .lk-visit-places > button {
@@ -151,6 +152,12 @@
     .lk-visit-places > button {
       padding-inline: 8px;
       font-size: 15px;
+    }
+  }
+  @media (max-width: 359.98px) {
+    .lk-visit-places > button {
+      padding-inline: 5px;
+      font-size: 14px;
     }
   }
   @media (hover: hover) {

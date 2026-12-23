@@ -500,6 +500,7 @@
   }
   .lk-visit-ask > a {
     justify-self: start;
+    padding-block: 2px;
     font-size: clamp(30px, 9.2vw, 40px);
     font-weight: 800;
     letter-spacing: -0.04em;

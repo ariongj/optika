@@ -134,9 +134,9 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
             )}
           </div>
         </div>
-        <div className="lk-wrap pb-3 pt-3 lg:pb-10 lg:pt-14">
+        <div className="lk-wrap pb-1 pt-1 lg:pb-10 lg:pt-14">
           <Facts service={service} auto={flow.auto} cancelHours={flow.rules.cancelNoticeHours} />
-          <Crumbs items={[{ label: t('crumb') }]} className="pt-3 lg:pt-6" />
+          <Crumbs items={[{ label: t('crumb') }]} className="lg:pt-6" />
         </div>
       </section>
 
