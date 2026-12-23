@@ -69,13 +69,13 @@ const T = defineDict({
 
 type FaqData = Extract<HomeSection, { type: 'faq' }>;
 
-/** What a message can be about, and the first line it writes into the form. */
+/** What a message can be about, the tag it carries in the inbox of the CMS, and the first line it writes into the form. */
 const TOPICS = [
-  ['aboutFrame', 'firstFrame'],
-  ['aboutLenses', 'firstLenses'],
-  ['aboutRx', 'firstRx'],
-  ['aboutOrder', 'firstOrder'],
-  ['aboutOther', undefined],
+  ['aboutFrame', 'korniza', 'firstFrame'],
+  ['aboutLenses', 'lente', 'firstLenses'],
+  ['aboutRx', 'recete', 'firstRx'],
+  ['aboutOrder', 'porosi', 'firstOrder'],
+  ['aboutOther', 'tjeter', undefined],
 ] as const;
 
 /**
@@ -116,7 +116,7 @@ export default function Contact() {
         <Rows size="l" className="lk-visit-ways">
           <Row title={settings.email} note={`${t('email')} · ${t('emailHint')}`} href={`mailto:${settings.email}`} />
           {settings.phone2 && <Row title={settings.phone2} note={t('phone')} href={telHref(settings.phone2)} />}
-          <Row title={hours} note={[...otherHours, t('hoursHint')].join(' · ')} onClick={() => openBooking('exam')} />
+          <Row title={hours} note={[...otherHours, t('hoursHint')].join(' · ')} />
           {igHandle && <Row title={`@${igHandle}`} note={`Instagram · ${t('socialText')}`} href={`https://www.instagram.com/${igHandle}/`} />}
           {wa && <Row className="lk-visit-chat" title="WhatsApp" note={settings.whatsapp} href={`https://wa.me/${wa}`} />}
           {wa && <Row className="lk-visit-chat" title="Viber" note={settings.whatsapp} href={`viber://chat?number=%2B${wa}`} />}
@@ -214,12 +214,34 @@ function PhoneNumber() {
   );
 }
 
-/** "What is it about?": the answer opens the form and writes the first line of the message. */
+interface Draft {
+  /** The ready-made first line it was given */
+  line: string;
+  text: string;
+  /** The visitor took that line out: from then on every word is his own */
+  own?: boolean;
+  /** It is on its way to the shop: the next topic begins a new message */
+  sent?: boolean;
+}
+
+/** The message under another topic (or in another language): the first line changes, the visitor's words stay. */
+function under(d: Draft, line: string): Draft {
+  if (d.sent || !d.text.trim()) return { line, text: line };
+  const was = d.line.trimEnd();
+  if (d.own || !d.text.startsWith(was)) return { line, text: d.text, own: true };
+  const words = d.text.slice(was.length);
+  return { line, text: line ? line.trimEnd() + (/^\s/.test(words) ? words : `\n${words}`) : words.trimStart() };
+}
+
+/** "What is it about?": the answer opens the form, writes the first line of the message and goes with it to the shop. */
 function Message() {
   const t = useDict(T);
   const tv = useDict(VISIT);
   const [topic, setTopic] = useState(-1);
-  const first = TOPICS[topic]?.[1];
+  const [draft, setDraft] = useState<Draft>({ line: '', text: '' });
+  const [, tag, first] = TOPICS[topic] ?? [];
+  const line = first ? `${tv(first)}\n` : '';
+  if (line !== draft.line) setDraft(under(draft, line));
   return (
     <Band ground="grey" id="mesazhi" className="lk-visit-reach">
       <Title text={tv('aboutWhat')} />
@@ -230,20 +252,20 @@ function Message() {
           </button>
         ))}
       </div>
-      {topic >= 0 && <MessageForm text={t('formText')} first={first ? `${tv(first)}\n` : ''} />}
+      {tag && <MessageForm text={t('formText')} message={draft.text} tag={tag} onType={(text) => setDraft((d) => ({ ...d, text, sent: false }))} onSent={() => setDraft((d) => ({ ...d, sent: true }))} />}
     </Band>
   );
 }
 
-function MessageForm({ text, first }: { text: string; first: string }) {
+function MessageForm({ text, message, tag, onType, onSent }: { text: string; message: string; tag: string; onType: (text: string) => void; onSent: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => reveal(ref.current), []);
   // its own gold button is on screen: the black bar with another one waits
   useDockOver(ref, false);
   return (
-    <div ref={ref} data-ground="white" className="lk-visit-message">
+    <div ref={ref} data-ground="white" className="lk-visit-message" onInput={(e) => e.target instanceof HTMLTextAreaElement && onType(e.target.value)}>
       <p>{text}</p>
-      <MeasureForm type="contact" defaultMessage={first} className="p-0!" />
+      <MeasureForm type="contact" defaultMessage={message} tags={[tag]} onDone={onSent} className="p-0!" />
     </div>
   );
 }
