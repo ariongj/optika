@@ -139,7 +139,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       </div>
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
-      <div className={cn('lk-wrap flex h-full flex-col justify-end pt-[calc(var(--head)+12px)]', count < 2 || !controls ? 'pb-28 lg:pb-16' : cn('pb-[148px] lg:pb-28', !s.center && layout !== 'layered' && 'lg:pb-16'), s.center && 'items-center text-center')}>
+      <div className={cn('hero-room lk-wrap flex h-full flex-col justify-end pt-[calc(var(--head)+12px)]', count < 2 || !controls ? 'pb-28 lg:pb-16' : cn('pb-[148px] lg:pb-28', !s.center && layout !== 'layered' && 'lg:pb-16'), s.center && 'items-center text-center')}>
         {/* initial={false}: the first slide's copy is on screen immediately (fast first paint); later slides animate in. */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -147,25 +147,34 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             initial="hidden"
             animate="show"
             exit="exit"
-            className={cn('max-w-3xl lg:max-w-[min(66vw,1240px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
+            className={cn('relative max-w-3xl lg:max-w-[min(66vw,1240px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
           >
+            {layout !== 'layered' && (
+              <motion.div
+                aria-hidden
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.9 } }, exit: { opacity: 0, transition: { duration: 0.25 } } }}
+                className="hero-ink"
+                data-center={s.center || undefined}
+              />
+            )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
               className={cn('hero-words text-shadow-soft text-white', layout === 'layered' && 'hero-words-card')}
+              data-long={[...l(s.title)].length > 58 ? 2 : [...l(s.title)].length > 34 ? 1 : undefined}
               style={{ '--n': longestWord(l(s.title)) } as CSSProperties}
             >
               {accented(l(s.title))}
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-5 max-w-[42ch] text-[17px] leading-normal text-white/90 empty:hidden sm:text-[20px] lg:mt-7 lg:text-[22px]', s.center && 'mx-auto')}
+              className={cn('hero-lead mt-5 max-w-[42ch] text-[17px] leading-normal text-white/90 empty:hidden sm:text-[20px] lg:mt-7 lg:text-[22px]', s.center && 'mx-auto')}
             >
               {l(s.eyebrow) && <b className="text-white">{l(s.subtitle) ? l(s.eyebrow).replace(/[.:]?\s*$/, '. ') : l(s.eyebrow)}</b>}
               {l(s.subtitle)}
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.42 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden sm:mt-9', s.center && 'justify-center')}
+              className={cn('hero-acts mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 empty:hidden sm:mt-9', s.center && 'justify-center')}
             >
               {l(s.primary.label) && s.primary.href && (
                 <CtaLink to={s.primary.href} size="lg" className="max-lg:bg-white! max-lg:text-ink!" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>

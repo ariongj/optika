@@ -67,12 +67,59 @@
   line-height: 0.98;
   text-wrap: balance;
 }
+/* the dark the words stand on: it belongs to them, so the rest of the photo keeps its light and every photo the CMS is given
+   leaves them readable */
+.hero-ink {
+  position: absolute;
+  z-index: -10;
+  inset: -84px -100vw -220px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0), rgb(10 10 10 / 0.51) 88px, rgb(10 10 10 / 0.55) 44%, rgb(10 10 10 / 0.58) 60%, rgb(10 10 10 / 0.7));
+}
+@media (min-width: 1024px) {
+  .hero-ink {
+    inset: -20svh auto -34svh -14vw;
+    width: 92vw;
+    background: radial-gradient(66% 52% at 34% 50%, rgb(10 10 10 / 0.7), rgb(10 10 10 / 0.65) 66%, rgb(10 10 10 / 0.44) 85%, rgb(10 10 10 / 0));
+  }
+  .hero-ink[data-center] {
+    right: -14vw;
+    width: auto;
+    background: radial-gradient(closest-side, rgb(10 10 10 / 0.72), rgb(10 10 10 / 0.5) 60%, rgb(10 10 10 / 0));
+  }
+}
 .hero-words em {
   font-style: normal;
   color: var(--lk-gold);
 }
 .hero-words-card {
   font-size: min(56px, 8svh, calc((100vw - 90px) / (var(--n, 8) * 0.62)));
+}
+/* a short phone: everything a little closer, so that the words begin below the header; on the smallest the second link stays
+   in the menu */
+@media (max-width: 639.98px) and (max-height: 719.98px) {
+  .hero-words {
+    font-size: min(84px, 7svh, calc((100vw - 32px) / (var(--n, 8) * 0.62)));
+  }
+  .hero-words-card {
+    font-size: min(44px, 6svh, calc((100vw - 90px) / (var(--n, 8) * 0.62)));
+  }
+  .hero-room {
+    padding-bottom: 136px;
+  }
+  .hero-lead {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .hero-acts {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 639.98px) and (max-height: 599.98px) {
+  .hero-acts > :nth-child(2) {
+    display: none;
+  }
 }
 @media (min-width: 768px) {
   .hero-words {
@@ -85,6 +132,13 @@
 @media (min-width: 1024px) {
   .hero-words {
     font-size: clamp(76px, min(8.8vw, 14.4svh), 172px);
+  }
+  /* a longer sentence stays below the header: two or three lines of it, not four */
+  .hero-words[data-long] {
+    font-size: clamp(52px, min(6.3vw, 10.4svh), 124px);
+  }
+  .hero-words[data-long='2'] {
+    font-size: clamp(44px, min(4.6vw, 7.6svh), 92px);
   }
   .hero-words-card {
     font-size: 72px;

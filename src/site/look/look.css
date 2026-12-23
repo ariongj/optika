@@ -50,6 +50,13 @@
 }
 
 /* ---- Rules of the look that reach the pages which still have their former build ---- */
+/* from tablets on their content begins where the header and the footer begin; as wide as ever where there is room */
+@media (min-width: 768px) {
+  .look .container-x {
+    max-width: calc(1256px + 2 * var(--lk-gutter));
+    padding-inline: var(--lk-gutter);
+  }
+}
 /* one weight in a headline: its accent is told apart by the colour on dark grounds, on light ones not at all */
 .look .display em {
   font-weight: inherit !important;

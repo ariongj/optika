@@ -9,7 +9,8 @@ export const css = [
   '.sh-choose-pm{aspect-ratio:4/5;overflow:hidden;border-radius:24px;background:#f2f2f2}',
   '.sh-choose-pm img{display:block;width:100%;height:100%;object-fit:cover}',
   '@media(min-width:640px){.sh-choose-p{padding:32px 24px 0}.sh-choose-pg{margin-top:51.5px}}',
-  '@media(min-width:1024px){.sh-choose-p{padding:32px 32px 0}.sh-choose-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-choose-pl{grid-column:span 7/span 7}.sh-choose-pt{padding-left:100px}}',
+  '@media(min-width:768px){.sh-choose-p{max-width:1320px;padding:32px 32px 0}}',
+  '@media(min-width:1024px){.sh-choose-p{max-width:1352px;padding:32px 48px 0}.sh-choose-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-choose-pl{grid-column:span 7/span 7}.sh-choose-pt{padding-left:100px}}',
   '@media(min-width:1280px){.sh-choose-pg{gap:64px}}',
   '.sh-choose-sim{height:max(100svh - 32px,560px);background:#111111}',
 ].join('');
