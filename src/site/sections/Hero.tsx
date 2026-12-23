@@ -149,14 +149,6 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             exit="exit"
             className={cn('relative max-w-3xl lg:max-w-[min(66vw,1240px)]', layout === 'layered' && 'rounded-[28px] bg-ink/60 p-6 ring-1 ring-white/15 backdrop-blur-md sm:p-10')}
           >
-            {layout !== 'layered' && (
-              <motion.div
-                aria-hidden
-                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.9 } }, exit: { opacity: 0, transition: { duration: 0.25 } } }}
-                className="hero-ink"
-                data-center={s.center || undefined}
-              />
-            )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
               className={cn('hero-words text-shadow-soft text-white', layout === 'layered' && 'hero-words-card')}
@@ -187,6 +179,14 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
                 </CtaLink>
               )}
             </motion.div>
+            {layout !== 'layered' && (
+              <motion.div
+                aria-hidden
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.9 } }, exit: { opacity: 0, transition: { duration: 0.25 } } }}
+                className="hero-ink"
+                data-center={s.center || undefined}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
