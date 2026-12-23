@@ -259,7 +259,7 @@ export const FrameStrip = memo(function FrameStrip({ products, categories, filte
           </button>
         ))}
         {rest > 0 && (
-          <button type="button" onClick={more} aria-label={t('moreFrames', { n: Math.min(30, rest) })} className="lk-try-rest">
+          <button type="button" onClick={more} aria-label={`+${rest}: ${t('moreFrames', { n: Math.min(30, rest) })}`} className="lk-try-rest">
             +{rest}
           </button>
         )}

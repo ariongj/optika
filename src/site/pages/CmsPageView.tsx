@@ -165,7 +165,7 @@ export default function CmsPageView() {
       {preview && <PreviewBar editTo={`/admin/stranice/${page.id}`} />}
       <Words title={title} max={112} crumbs={[{ label: title }]} className="lk-mirror-page" />
 
-      <section data-ground="white" className="lk-ground pb-(--lk-section) pt-3 lg:pt-10">
+      <section data-ground="white" className="lk-ground pb-10 pt-3 lg:pb-(--lk-section) lg:pt-10">
         <div className="lk-wrap">
           <article>
             <Body key={page.id} source={l(page.body)} open={OPEN.has(page.slug)} />
@@ -179,8 +179,8 @@ export default function CmsPageView() {
         </div>
       </section>
 
-      <Band ground="grey">
-        <div className="grid gap-x-[6vw] gap-y-12 lg:grid-cols-2">
+      <Band ground="grey" className="max-lg:py-11!">
+        <div className="grid gap-x-[6vw] gap-y-7 lg:grid-cols-2">
           <div className="grid content-start gap-4">
             <Title text={t('help_title')} />
             <p className="max-w-[46ch]">{t('help_text')}</p>
@@ -198,7 +198,8 @@ export default function CmsPageView() {
               </More>
               <More to="/kontakt">{t('contact')}</More>
             </div>
-            <p className="text-(--lk-quiet)">{l(settings.hours)}</p>
+            {/* (on phones the footer says it again right below) */}
+            <p className="text-(--lk-quiet) max-lg:hidden">{l(settings.hours)}</p>
           </div>
           {others.length > 0 && pages}
         </div>

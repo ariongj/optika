@@ -29,18 +29,18 @@ export default function FrameFinder() {
         <FrameQuiz />
       </section>
 
-      <Band ground="white" wide>
+      <Band ground="white" wide className="max-lg:pb-8! max-lg:pt-10!">
         <div className="lk-wrap">
           <SectionHead title={t('guideTitle')} text={t('guideText')} />
         </div>
-        <ul className="lk-mirror-faces mt-8 lg:mt-14">
+        <ul className="lk-mirror-faces mt-5 lg:mt-14">
           {FACE_GUIDE.map((g) => (
             <FaceShape key={g.face} {...g} />
           ))}
         </ul>
       </Band>
 
-      <Band ground="grey" className="lk-mirror-finder-end">
+      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-6! max-lg:pt-2!">
         <Fold title={t('sizeTitle').replaceAll('*', '')} note="52□18 145" as="h2" size="l">
           <div className="lk-mirror-size">
             <SizeDiagram />
@@ -72,7 +72,7 @@ export default function FrameFinder() {
           <Row title={t('measureCta')} note={ts('bookMeasure')} onClick={() => openBooking('fitting')} />
           <Row title={ts('nav_tryon')} to="/provo-virtualisht" />
         </Rows>
-        <Crumbs items={[{ label: t('title') }]} className="mt-8 pb-0!" />
+        <Crumbs items={[{ label: t('title') }]} className="mt-3 pb-0! lg:mt-8" />
       </Band>
     </>
   );

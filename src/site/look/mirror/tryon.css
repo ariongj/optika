@@ -456,6 +456,13 @@
   .lk-try-chosen h2 > a:focus-visible {
     outline-offset: -2px;
   }
+  /* name and price together are the way to the product: a target as tall as the row */
+  .lk-try-bar .lk-try-chosen > div:first-child {
+    position: relative;
+    display: grid;
+    height: 100%;
+    align-content: center;
+  }
   .lk-try-bar .btn {
     min-height: 48px !important;
     padding-inline: 24px !important;

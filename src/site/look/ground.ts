@@ -28,6 +28,8 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/lookbook$/, DARK],
   [/^\/gjej-kornizen$/, DARK],
   [/^\/provo-virtualisht$/, { ground: 'dark', under: false }],
+  // advice, articles and info pages: white from the top edge (without this the page moved up by the header while loading)
+  [/^\/(?:keshilla|faqe)(?:\/[^/]+)?$/, { ground: 'light', under: true }],
 ];
 
 export const groundOf = (pathname: string): PageGround => {

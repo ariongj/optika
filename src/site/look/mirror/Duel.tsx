@@ -89,10 +89,10 @@ export function Duel({
       </p>
       <div className="lk-mirror-duel-pair" role="group" aria-label={t(`q_${step.key}`)}>
         {pair.map(({ id, product }, i) => (
-          <button key={i} type="button" className="lk-mirror-duel-side" data-side={i + 1} aria-pressed={chosen === id} aria-label={`${i + 1}: ${label(id)}, ${l(product.name)}`} onClick={() => press(id)}>
+          <button key={i} type="button" className="lk-mirror-duel-side" data-side={i + 1} aria-pressed={chosen === id} aria-label={`${i + 1} ${label(id)}, ${l(product.name)}`} onClick={() => press(id)}>
             <Window product={product} eager={at === 0} />
             <span className="lk-mirror-duel-name">
-              <b>{i + 1}</b>
+              <b>{i + 1}</b>{' '}
               <span style={{ '--n': longestWord(label(id)) } as React.CSSProperties}>{label(id)}</span>
             </span>
           </button>

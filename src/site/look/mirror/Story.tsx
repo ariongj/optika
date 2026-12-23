@@ -47,7 +47,8 @@ export function Story({ project: p, first, onOpen, label, children }: { project:
   const ref = useRef<HTMLElement>(null);
   const close = useNear(ref, '60% 0px') || !!first;
   const { photo, known } = storyPhoto(p.image);
-  const title = l(p.title);
+  // a dash stays at the end of its line
+  const title = l(p.title).replace(' — ', '\u00a0— ');
   // two people: both faces belong in the picture (on a phone the whole width of it, see the sheet)
   const pair = photo.eyes.length > 1;
   const shown = pair ? { ...photo, phone: undefined } : photo;

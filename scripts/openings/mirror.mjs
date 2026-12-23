@@ -24,6 +24,7 @@ export const css = [
   // /lookbook: the photo stands still in the window, the section shows what lies behind it
   '.sh-mirror-story{height:max(100svh - 32px,580px)}.sh-mirror-story .sh-mirror-eye{position:absolute;inset:-32px 0 auto;height:100lvh}@media(prefers-reduced-motion:reduce){.sh-mirror-story .sh-mirror-eye{inset:0;height:auto}}',
   '.sh-mirror-story>i{top:auto;height:52%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 55%,rgb(13 13 13/.82))}.sh-mirror-story>i+i{inset:0 0 auto;height:46%;background:linear-gradient(rgb(13 13 13/.78),rgb(13 13 13/.6) 62%,rgb(13 13 13/0))}',
+  '@media(min-width:1024px){.sh-mirror-story{height:max(100svh - 32px,700px)}.sh-mirror-story>i{height:46%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.62) 60%,rgb(13 13 13/.8))}.sh-mirror-story>i+i{right:40%;height:80%;background:radial-gradient(80% 84% at 8% 24%,rgb(13 13 13/.76),rgb(13 13 13/.56) 48%,rgb(13 13 13/0))}}',
 ].join('');
 
 /** The table of photos and their eye points: read from the page's own (photos.ts), so that there is only one. */

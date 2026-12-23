@@ -1492,7 +1492,9 @@ export function TryOnStudio() {
           <div className="lk-try-chosen">
             <div className="min-w-0 flex-1">
               <h2>
-                <Link to={href}>{productName}</Link>
+                <Link to={href} className="after:absolute after:inset-0">
+                  {productName}
+                </Link>
               </h2>
               {prices}
             </div>

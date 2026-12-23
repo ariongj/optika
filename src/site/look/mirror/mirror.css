@@ -186,6 +186,9 @@
     flex-wrap: wrap;
     gap: 0 26px;
   }
+  .lk-mirror-words button {
+    min-width: 44px;
+  }
   .lk-mirror-words > button {
     display: inline-flex;
     min-height: 48px;
@@ -362,7 +365,8 @@
   .lk-mirror-story-photo {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    /* below both shades (::before stands in front of it in the page, so -1 would lay the photo over that one) */
+    z-index: -2;
     visibility: hidden;
   }
   .lk-mirror-story-photo[data-shown] {
@@ -402,6 +406,11 @@
     height: 52%;
     pointer-events: none;
     background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.6) 55%, rgb(13 13 13 / 0.82));
+  }
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-pair]:not([data-first])::after {
+      height: 68%;
+    }
   }
   .lk-mirror-story[data-first]::before {
     content: '';
@@ -479,9 +488,9 @@
       min-height: 700px;
     }
     .lk-mirror-story::after {
-      inset: 20% 30% 0 0;
+      inset: 6% 26% 0 0;
       height: auto;
-      background: radial-gradient(90% 74% at 14% 88%, rgb(13 13 13 / 0.74), rgb(13 13 13 / 0.5) 48%, rgb(13 13 13 / 0));
+      background: radial-gradient(92% 86% at 10% 80%, rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.6) 50%, rgb(13 13 13 / 0));
     }
     .lk-mirror-story[data-first]::before {
       right: 40%;
@@ -498,7 +507,8 @@
       padding-bottom: 56px;
     }
     .lk-mirror-story h3 {
-      max-width: 9ch;
+      /* nine letters wide, or as wide as its longest word */
+      max-width: max(9ch, calc(var(--n) * 0.7em));
       font-size: min(calc(100vw / 12), 15svh, 150px);
     }
     .lk-mirror-story[data-first] h3 {
