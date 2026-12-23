@@ -12,3 +12,17 @@ const SAME = {
 
 /** The other name of a photo, or the same address. */
 export const samePhoto = (src) => src.replace(/(\/images\/)([\w/-]+)(\.webp)$/, (all, a, name, b) => (SAME[name] ? a + SAME[name] + b : all));
+
+const nameOf = (src) => /\/images\/([\w/-]+)\.webp$/.exec(src ?? '')?.[1] ?? '';
+
+/** Still lifes on one pale colour from edge to edge: that colour can go on across the page. */
+const BRIGHT = { 'misc/sun-collection': '#f6ece4' };
+export const brightGround = (src) => BRIGHT[nameOf(src)] ?? null;
+
+/** Portraits whose face is noted in look/photos.ts: words can stand below it. */
+const PEOPLE = /^(?:hero\/(?:family|optical|sun)|lookbook\/(?:editorial|atelier-sun|atelier-optical|sun-portrait|sun-terrace|riviera|optical-portrait|generations)|cat\/(?:dielli|optike))$/;
+export const hasPeople = (src) => PEOPLE.test(nameOf(src));
+
+/** The upright photos of the categories exist lying down too, the same picture with more to both sides: for a band across a computer. */
+const LYING = { 'cat/optike': 'lookbook/optical-portrait', 'cat/dielli': 'lookbook/sun-portrait', 'cat/lente': 'misc/lens' };
+export const lyingPhoto = (src) => (LYING[nameOf(src)] ? src.replace(nameOf(src), LYING[nameOf(src)]) : src);

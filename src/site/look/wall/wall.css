@@ -116,6 +116,7 @@
   /* ==== the line above the wall ==== */
   .lk-wall-bar {
     display: flex;
+    container-type: inline-size;
     min-height: 64px;
     align-items: center;
     gap: 0 18px;
@@ -220,6 +221,9 @@
       gap: 0 32px;
       font-size: 17px;
     }
+  }
+  /* the word before the order only where the line has room for both */
+  @container (min-width: 620px) {
     .lk-wall-sort > span {
       position: static;
       width: auto;
@@ -244,10 +248,23 @@
       box-shadow: inset 0 -3px 0 var(--lk-gold);
     }
   }
-  @media (max-width: 359.98px) {
+  @media (max-width: 479.98px) {
     .lk-wall-bar {
-      gap: 0 12px;
+      gap: 0 clamp(6px, 2.6vw, 12px);
       font-size: 15px;
+    }
+    .lk-wall-sort > select {
+      padding-right: 22px;
+    }
+    .lk-wall-sort > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  /* the smallest phones: every filter is in the bar at the bottom, the order is only here */
+  @media (max-width: 359.98px) {
+    .lk-wall-bar > button {
+      display: none;
     }
   }
 
@@ -255,8 +272,8 @@
   .lk-wall-next {
     display: grid;
     justify-items: center;
-    gap: 10px;
-    padding-block: 12px 8px;
+    gap: 8px;
+    padding-block: 10px 4px;
     font-size: 15px;
     font-weight: 500;
     color: var(--lk-quiet);
@@ -265,6 +282,28 @@
   .lk-wall-next > div {
     display: grid;
     width: min(100%, 480px);
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .lk-wall-next > div {
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+    }
+  }
+
+  /* ==== photos with the edge of the light box or the room behind the pair (studio.js) ==== */
+  /* on the wall: what is above the glasses goes over into the ground they stand on; not while the second photo shows */
+  .lk-wall-busy .lk-tile-open::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 52%;
+    pointer-events: none;
+    background: linear-gradient(#e6dfe1 24%, rgb(230 223 225 / 0.9) 44%, rgb(230 223 225 / 0.5) 68%, rgb(230 223 225 / 0));
+    transition: opacity var(--lk-fast) linear;
+  }
+  .lk-wall-busy[data-peek] .lk-tile-open::after {
+    opacity: 0;
   }
   .lk-wall-none {
     display: grid;
@@ -441,13 +480,11 @@
     position: absolute;
     inset: auto;
   }
+  /* never longer than the window below its word (--room, from Picker.tsx): the choices scroll, the button stays in sight */
   .lk-wall-pick[data-desk] > .lk-wall-pick-panel {
     position: relative;
-    width: 520px;
-    max-height: none;
-  }
-  .lk-wall-pick[data-desk] > .lk-wall-pick-panel[data-size='l'] {
-    width: 760px;
+    width: var(--wide);
+    max-height: var(--room);
   }
   .lk-wall-pick[data-desk] {
     --lk-gutter: 28px;
@@ -458,10 +495,27 @@
     font-size: 36px;
   }
   .lk-wall-pick[data-desk] .lk-wall-shapes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-bottom: 0;
+  }
+  .lk-wall-pick[data-desk] .lk-wall-shape-name {
+    padding: 8px 8px 12px 14px;
   }
   .lk-wall-pick[data-desk] .lk-wall-pick-body {
-    overflow: visible;
+    overflow-x: clip;
+  }
+  .lk-wall-pick[data-desk] > [data-size='w'] > .lk-wall-pick-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-content: start;
+    column-gap: 48px;
+  }
+  .lk-wall-pick[data-desk] > [data-size='w'] .lk-wall-choice {
+    grid-column: 1;
+  }
+  .lk-wall-pick[data-desk] > [data-size='w'] .lk-wall-pick-price {
+    grid-column: 2;
+    grid-row: 1 / span 6;
   }
 
   /* ==== the price: hills, two handles, two sums ==== */
@@ -782,18 +836,20 @@
     }
   }
 
-  /* ==== where else to go ==== */
+  /* ==== where else to go: the kinds as photos from edge to edge ==== */
   .lk-wall-kinds {
     padding-top: 28px;
-  }
-  .lk-wall-kinds .lk-row-in {
-    min-height: 66px;
-    padding-block: 10px;
   }
   .lk-wall-kinds > .lk-title {
     margin-bottom: 16px;
   }
+  .lk-wall-kinds-end {
+    padding-top: 2px;
+  }
   @media (max-width: 1023.98px) {
+    .lk-wall-kinds {
+      padding-top: 14px;
+    }
     .lk-wall-kinds > .lk-title {
       position: absolute;
       width: 1px;
@@ -803,12 +859,101 @@
       clip-path: inset(50%);
     }
   }
+  .lk-wall-kinds-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .lk-wall-kinds-row[data-odd] > :first-child {
+    grid-column: 1 / -1;
+  }
+  .lk-wall-kind {
+    position: relative;
+    display: flex;
+    min-height: 45vw;
+    align-items: flex-end;
+    overflow: hidden;
+    background: #1c1c1c;
+    color: #fff;
+    container-type: inline-size;
+  }
+  .lk-wall-kind > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lk-wall-kind::after {
+    content: '';
+    position: absolute;
+    inset: 34% 0 0;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.74) 52%, rgb(13 13 13 / 0.88));
+  }
+  .lk-wall-kind > span {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 2px;
+    padding: 14px var(--lk-gutter);
+  }
+  .lk-wall-kind b {
+    font-size: min(24px, 13cqw);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .lk-wall-kind small {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lk-wall-kind > svg {
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    right: 20px;
+    width: 32px;
+    height: 32px;
+    opacity: 0;
+    transition: opacity var(--lk-fast) linear;
+  }
+  .lk-wall-kind:is(:hover, :focus-visible) > svg {
+    opacity: 1;
+  }
+  .lk-wall-kind:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -5px;
+  }
   @media (min-width: 1024px) {
     .lk-wall-kinds {
       padding-top: 88px;
     }
-    .lk-wall-kinds .lk-row-in {
-      min-height: 104px;
+    .lk-wall-kinds > .lk-title {
+      margin-bottom: 28px;
+    }
+    .lk-wall-kinds-row {
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+    }
+    .lk-wall-kinds-row[data-odd] > :first-child {
+      grid-column: auto;
+    }
+    .lk-wall-kind {
+      min-height: clamp(420px, 36vw, 82svh);
+    }
+    .lk-wall-kind > span {
+      gap: 8px;
+      padding: 28px 28px 26px;
+    }
+    .lk-wall-kind:first-child > span {
+      padding-left: var(--lk-edge);
+    }
+    .lk-wall-kind b {
+      font-size: min(52px, 14.4cqw);
+    }
+    .lk-wall-kind small {
+      font-size: 17px;
     }
   }
 }
@@ -836,9 +981,9 @@
   /* ==== the poster: two words in two lenses ==== */
   .lk-wall-poster {
     /* the photo's width, the section's height, and the line its lenses stand on */
-    --w: 112vw;
-    --h: max(72svh, 540px);
-    --eye: calc(var(--h) * 0.47);
+    --w: 130vw;
+    --h: max(63svh, 480px);
+    --eye: calc(var(--h) * 0.5);
     position: relative;
     display: flex;
     height: var(--h);
@@ -1100,16 +1245,19 @@
     inset: 0;
     z-index: 0;
   }
+  /* below for the words, above for the menu */
   .lk-wall-sun-shade {
     position: absolute;
-    inset: 40% 0 0;
+    inset: 0;
     pointer-events: none;
-    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 40%, rgb(13 13 13 / 0.92) 88%);
+    background:
+      linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 40%, rgb(13 13 13 / 0.92) 88%) 0 100% / 100% 60% no-repeat,
+      linear-gradient(rgb(13 13 13 / 0.3), rgb(13 13 13 / 0.24) 76px, rgb(13 13 13 / 0) 170px);
   }
   /* on a phone the line ends above the words */
   @media (max-width: 1023.98px) {
     .lk-wall-sun .lk-title {
-      font-size: min(60px, 14vw, calc((100vw - 32px) / (var(--n) * 0.64)));
+      font-size: min(60px, 14vw, calc(100cqw / var(--em)));
     }
     .lk-wall-sun .lk-split-line::before {
       bottom: 50%;
@@ -1135,6 +1283,7 @@
   }
   .lk-wall-sun-words {
     display: grid;
+    container-type: inline-size;
     gap: 8px;
   }
   .lk-wall-sun-words > .lk-lead {
@@ -1169,12 +1318,16 @@
   .lk-wall-sun-row {
     display: flex;
     justify-content: space-between;
-    gap: 4px;
-    max-width: 420px;
+    gap: 3px;
+    max-width: 460px;
+    margin: -7px calc(var(--lk-gutter) * -1);
+    padding: 7px var(--lk-gutter);
+    overflow-x: auto;
   }
   .lk-wall-sun-row > button {
     display: grid;
     min-width: 44px;
+    flex: none;
     justify-items: center;
     gap: 8px;
     border-radius: 99px;
@@ -1187,12 +1340,13 @@
   /* a lens: its colour, a reflection across it, a bright edge */
   .lk-wall-glass {
     display: block;
-    width: clamp(44px, 13.4vw, 52px);
-    height: clamp(44px, 13.4vw, 52px);
+    width: clamp(44px, 11.8vw, 52px);
+    height: clamp(44px, 11.8vw, 52px);
     border-radius: 50%;
     background:
       linear-gradient(118deg, rgb(255 255 255 / 0) 24%, rgb(255 255 255 / 0.32) 24.5% 38%, rgb(255 255 255 / 0) 38.5% 43%, rgb(255 255 255 / 0.2) 43.5% 47%, rgb(255 255 255 / 0) 47.5%),
-      linear-gradient(var(--lens), color-mix(in srgb, var(--lens) 76%, #fff));
+      linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.24)),
+      var(--lens);
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.62);
     transition: scale var(--lk-fast) var(--lk-ease);
   }
@@ -1210,9 +1364,7 @@
       min-height: max(86svh, 640px);
     }
     .lk-wall-sun-foot {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 12px 64px;
+      gap: 20px;
     }
     .lk-wall-sun-foot > .lk-crumbs {
       grid-column: 1 / -1;
@@ -1221,16 +1373,19 @@
       max-width: 46vw;
       gap: 18px;
     }
-    /* never up to the handle of the line */
     .lk-wall-sun-words > .lk-title {
-      font-size: min(6.5vw, 11.5svh, 124px, calc(40vw / (var(--n) * 0.64)));
+      font-size: min(6.5vw, 11.5svh, 124px, calc(100cqw / var(--em)));
     }
     .lk-wall-sun-words > .lk-lead {
       font-size: 22px;
     }
     .lk-wall-sun-side {
-      justify-items: end;
-      gap: 22px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 14px 32px;
+    }
+    .lk-wall-sun-now {
+      grid-column: 1 / -1;
     }
     .lk-wall-sun-now {
       gap: 12px;
@@ -1242,10 +1397,14 @@
     }
     .lk-wall-sun-row {
       max-width: none;
-      gap: 10px;
+      justify-content: flex-start;
+      gap: 6px;
+      margin: 0;
+      padding: 7px 0 0;
     }
     .lk-wall-sun-row > button {
-      min-width: 84px;
+      width: 84px;
+      align-content: start;
       border-radius: 12px;
     }
     .lk-wall-glass {
@@ -1256,12 +1415,43 @@
       display: grid;
       justify-items: center;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: -0.01em;
     }
     .lk-wall-sun-row > [aria-pressed='true'] > .lk-wall-sun-name {
       font-weight: 800;
+    }
+  }
+  /* the colours in one row across the whole width: the line between the two looks ends above them */
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    .lk-wall-sun-row {
+      gap: 4px;
+    }
+    .lk-wall-sun-row > button {
+      width: 80px;
+    }
+    .lk-wall-glass {
+      width: 60px;
+      height: 60px;
+    }
+    .lk-wall-sun-view .lk-split-line::before {
+      mask-image: linear-gradient(#000 58%, transparent 66%);
+    }
+  }
+  /* wide enough for the name and the colours side by side, never up to the handle of the line */
+  @media (min-width: 1280px) {
+    .lk-wall-sun-foot {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px 56px;
+    }
+    .lk-wall-sun-side {
+      grid-template-columns: auto;
+      justify-items: end;
+      gap: 22px;
     }
   }
   @media (hover: hover) {
@@ -1286,51 +1476,90 @@
     inset: 0;
     z-index: -1;
   }
-  .lk-wall-photo > p {
+  .lk-wall-photo-words {
+    display: grid;
     width: 100%;
+    justify-items: start;
+    gap: 6px;
     padding: 96px var(--lk-gutter) 22px;
     background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 84px, rgb(13 13 13 / 0.86));
+  }
+  .lk-wall-photo-words > p {
     font-size: 24px;
     font-weight: 800;
     line-height: 1.18;
     letter-spacing: -0.03em;
     text-wrap: pretty;
   }
+  .lk-wall-photo-words > p[data-long] {
+    font-size: 21px;
+    line-height: 1.24;
+  }
+  .lk-wall-photo-go {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .lk-wall-photo-go > span {
+    text-decoration: underline 3px var(--lk-gold);
+    text-underline-offset: 0.36em;
+  }
+  .lk-wall-photo-go small {
+    margin-left: 4px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .lk-wall-photo-go > svg {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    transition: translate var(--lk-fast) var(--lk-ease);
+  }
+  .lk-wall-photo-go:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .lk-wall-photo-go:hover > svg {
+      translate: 6px 0;
+    }
+  }
   .lk-wall-photo-last {
-    min-height: 41svh;
+    min-height: 46svh;
     margin-top: 12px;
   }
+  /* from edge to edge: the words at the lower left, the faces to the right of them */
   @media (min-width: 1024px) {
     .lk-wall-photo {
-      min-height: clamp(480px, 42vw, 92svh);
+      min-height: clamp(500px, 44vw, 92svh);
     }
-    .lk-wall-photo-in {
-      left: 50%;
+    .lk-wall-photo-words {
+      gap: 20px;
+      padding: 160px 54% 56px var(--lk-edge);
+      background: linear-gradient(90deg, rgb(13 13 13 / 0.84), rgb(13 13 13 / 0.72) 30%, rgb(13 13 13 / 0.34) 48%, rgb(13 13 13 / 0) 62%);
+      min-height: inherit;
+      align-content: end;
     }
-    .lk-wall-photo > p {
-      width: 50%;
-      padding: 64px 48px 56px var(--lk-edge);
-      background: none;
-      font-size: clamp(36px, 3.7vw, 64px);
+    .lk-wall-photo-words > p {
+      font-size: clamp(34px, 3.4vw, 60px);
       line-height: 1.06;
       letter-spacing: -0.04em;
     }
-    .lk-wall-photo > p[data-long] {
-      font-size: clamp(32px, 2.9vw, 50px);
-      line-height: 1.12;
+    .lk-wall-photo-words > p[data-long] {
+      font-size: clamp(28px, 2.5vw, 44px);
+      line-height: 1.14;
     }
-    .lk-wall-photo[data-turned] {
-      justify-content: flex-end;
+    .lk-wall-photo-go {
+      font-size: 22px;
     }
-    .lk-wall-photo[data-turned] > .lk-wall-photo-in {
-      right: 50%;
-      left: 0;
-    }
-    .lk-wall-photo[data-turned] > p {
-      padding-inline: 48px var(--lk-edge);
+    .lk-wall-photo-go small {
+      font-size: 17px;
     }
     .lk-wall-photo-last {
-      min-height: clamp(440px, 36vw, 84svh);
       margin-top: 56px;
     }
   }
@@ -1355,10 +1584,11 @@
   }
   .lk-wall-lens-words {
     display: grid;
+    container-type: inline-size;
     gap: 6px;
   }
   .lk-wall-lens-words > .lk-title {
-    font-size: min(44px, 11vw, calc((100vw - 32px) / (var(--n) * 0.64)));
+    font-size: min(44px, calc(100cqw / var(--em)));
   }
   .lk-wall-lens-words > .lk-lead {
     font-size: 17px;
@@ -1366,7 +1596,7 @@
   }
   .lk-wall-lens-window {
     position: relative;
-    width: min(100%, 37svh, 420px);
+    width: min(100%, 34svh, 420px);
     margin: 14px auto 0;
   }
   .lk-wall-lens-window > .lk-lens {
@@ -1389,11 +1619,16 @@
   }
   .lk-wall-lens-ill {
     position: absolute;
-    right: 0;
+    right: max(calc(50% - 50vw + var(--lk-gutter)), -40px); /* beside the round window, never on it */
     bottom: 0;
     font-size: 14px;
     font-weight: 500;
     color: var(--lk-quiet-dark);
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-lens-ill {
+      right: 0;
+    }
   }
   .lk-wall-half {
     mask-image: linear-gradient(90deg, transparent 36%, #000 62%);
@@ -1405,42 +1640,64 @@
   }
   .lk-wall-edges > svg {
     position: absolute;
-    inset: 2% 0 8%;
+    inset: 0;
     width: 100%;
-    height: 90%;
-  }
-  .lk-wall-edges > p {
-    position: absolute;
-    right: 0;
-    bottom: 10%;
-    left: 0;
-    display: flex;
-    justify-content: center;
-    gap: 21%;
+    height: 100%;
     font-family: var(--font-mono);
-    font-size: 17px;
+    font-size: 6px;
     font-weight: 600;
-    color: #fff;
   }
-  .lk-wall-edges [data-gold] {
-    color: var(--lk-gold);
+  .lk-wall-edges path {
+    stroke: #fff;
+    stroke-width: 0.45;
+  }
+  .lk-wall-edges text {
+    fill: #fff;
+  }
+  .lk-wall-edges [data-thin] path {
+    stroke: var(--lk-gold);
+    stroke-width: 0.6;
+  }
+  .lk-wall-edges [data-thin] text {
+    fill: var(--lk-gold);
   }
   .lk-wall-lens-picks {
     display: flex;
-    gap: 8px;
-    margin: 10px calc(var(--lk-gutter) * -1) 0;
-    padding: 6px var(--lk-gutter);
+    gap: 2px;
+    margin: 8px calc(var(--lk-gutter) * -1) 0;
+    padding: 6px calc(var(--lk-gutter) - 6px);
     overflow-x: auto;
   }
   .lk-wall-lens-picks > button {
-    position: relative;
-    width: 53px;
-    height: 53px;
+    display: grid;
+    min-width: 76px;
     flex: none;
+    justify-items: center;
+    gap: 9px;
+    padding-inline: 5px;
+    border-radius: 12px;
+    color: var(--lk-quiet-dark);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-wall-lens-picks > button > span {
+    position: relative;
+    display: block;
+    width: 58px;
+    height: 58px;
     overflow: hidden;
     border-radius: 50%;
     box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5);
     background: #2b2b2b;
+  }
+  .lk-wall-lens-picks > button > span > img {
+    max-width: none;
+  }
+  .lk-wall-lens-picks > button > span > img[width] {
+    width: 100%;
+    height: 100%;
   }
   .lk-wall-lens-picks > button:first-child {
     margin-left: auto;
@@ -1449,17 +1706,21 @@
     margin-right: auto;
   }
   .lk-wall-lens-picks > [aria-pressed='true'] {
+    color: #fff;
+    font-weight: 700;
+  }
+  .lk-wall-lens-picks > [aria-pressed='true'] > span {
     box-shadow:
       0 0 0 3px var(--lk-black),
       0 0 0 6px var(--lk-gold);
   }
   .lk-wall-lens-picks > button:focus-visible {
     outline: 3px solid #fff;
-    outline-offset: 5px;
+    outline-offset: -1px;
   }
   .lk-wall-lens-now {
-    min-height: 158px;
-    margin-top: 10px;
+    min-height: 154px;
+    margin-top: 6px;
   }
   .lk-wall-lens-now > h2 {
     color: #fff;
@@ -1534,10 +1795,12 @@
   }
   @media (max-width: 1023.98px) {
     .lk-wall-photo-lens {
-      min-height: 236px;
+      min-height: 280px;
     }
-    .lk-wall-photo-lens > p {
+    .lk-wall-photo-lens > .lk-wall-photo-words {
       padding-top: 72px;
+    }
+    .lk-wall-photo-lens > .lk-wall-photo-words > p {
       font-size: 20px;
       line-height: 1.24;
     }
@@ -1554,7 +1817,7 @@
       gap: 14px;
     }
     .lk-wall-lens-words > .lk-title {
-      font-size: min(6.4vw, 11svh, 124px, calc(46vw / (var(--n) * 0.64)));
+      font-size: min(6.4vw, 11svh, 124px, calc(100cqw / var(--em)));
     }
     .lk-wall-lens-words > .lk-lead {
       font-size: 20px;
@@ -1641,10 +1904,11 @@
   }
   .lk-wall-shelf-words {
     display: grid;
+    container-type: inline-size;
     gap: 8px;
   }
   .lk-wall-shelf-words > .lk-title {
-    font-size: min(var(--max), calc((100vw - 32px) / (var(--n) * 0.64)));
+    font-size: min(var(--max), calc(100cqw / var(--em)));
   }
   .lk-wall-shelf-words > .lk-lead {
     font-size: 17px;
@@ -1690,57 +1954,43 @@
     mask-image: linear-gradient(transparent, #000 34% 78%, transparent 94%), linear-gradient(90deg, transparent, #000 12% 88%, transparent);
     mask-composite: intersect;
   }
-  .lk-wall-shelf-light {
+  /* one lamp over the middle of the shelf, which stands still while the pairs go by: its light on the wall behind them … */
+  .lk-wall-shelf-row::before,
+  .lk-wall-shelf-row::after {
+    content: '';
     position: absolute;
-    inset: -6% -14% 8%;
-    background:
-      radial-gradient(38% 9% at 50% 100%, rgb(255 246 222 / 0.62), rgb(255 246 222 / 0) 100%),
-      radial-gradient(46% 62% at 50% 62%, rgb(255 246 222 / 0.2), rgb(255 246 222 / 0) 100%);
-    opacity: 0;
-    transition: opacity var(--lk-open) var(--lk-ease);
+    right: 0;
+    left: 0;
+    pointer-events: none;
   }
-  .lk-wall-shelf-dim {
-    position: absolute;
-    inset: 0;
-    background: var(--lk-black);
-    opacity: 0.74;
-    transition: opacity var(--lk-open) var(--lk-ease);
-  }
-  /* the line of light they stand on runs from edge to edge */
   .lk-wall-shelf-row::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--item) / 1.3 * 0.92 - 2px);
-    right: 0;
-    left: 0;
-    height: 2px;
-    background: rgb(255 246 222 / 0.34);
+    top: calc(var(--item) * -0.16);
+    height: calc(var(--item) / 1.3 * 0.92 + var(--item) * 0.16);
+    background: radial-gradient(calc(var(--item) * 0.86) 74% at 50% 64%, rgb(255 246 222 / 0.2), rgb(255 246 222 / 0.12) 36%, rgb(255 246 222 / 0.04) 68%, rgb(255 246 222 / 0));
   }
-  .lk-wall-shelf-photo::before {
-    content: '';
-    position: absolute;
+  /* … and on the board, brightest under the lamp and gone before the edges */
+  .lk-wall-shelf-row::after {
     z-index: 1;
-    right: 0;
-    bottom: 8%;
-    left: 0;
-    height: 2px;
-    background: linear-gradient(90deg, rgb(255 246 222 / 0), #fff6de 30% 70%, rgb(255 246 222 / 0));
-    opacity: 0;
+    top: calc(var(--item) / 1.3 * 0.92 - 2px);
+    height: calc(var(--item) * 0.06);
+    background:
+      linear-gradient(90deg, rgb(255 246 222 / 0.1), rgb(255 246 222 / 0.3) calc(50% - var(--item) * 0.56), #fff6de calc(50% - var(--item) * 0.24) calc(50% + var(--item) * 0.24), rgb(255 246 222 / 0.3) calc(50% + var(--item) * 0.56), rgb(255 246 222 / 0.1)) 0 0 / 100% 2px no-repeat,
+      radial-gradient(calc(var(--item) * 0.52) 100% at 50% 0, rgb(255 246 222 / 0.42), rgb(255 246 222 / 0.12) 46%, rgb(255 246 222 / 0));
+  }
+  /* who is not under it waits in the dark */
+  .lk-wall-shelf-cut {
+    opacity: 0.24;
     transition: opacity var(--lk-open) var(--lk-ease);
   }
-  [data-lit] .lk-wall-shelf-dim {
-    opacity: 0;
-  }
-  [data-lit] .lk-wall-shelf-light,
-  [data-lit] .lk-wall-shelf-photo::before {
+  [data-lit] .lk-wall-shelf-cut {
     opacity: 1;
   }
   .lk-wall-shelf-name {
     display: grid;
     justify-items: center;
     gap: 3px;
-    padding: 2px 8px 8px;
-    opacity: 0.62;
+    padding: 12px 8px 8px;
+    opacity: 0;
     transition: opacity var(--lk-open) var(--lk-ease);
   }
   [data-lit] .lk-wall-shelf-name {
@@ -1798,11 +2048,35 @@
   .lk-wall-shelf .lk-wall-none {
     padding-block: 24px 40px;
   }
+  .lk-wall-shelf-large {
+    position: relative;
+    height: 92vw;
+    max-height: 60svh;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  /* (the dark of its ground goes over into the page) */
+  .lk-wall-shelf-large > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 14%;
+    mask-image: linear-gradient(transparent, #000 12% 66%, transparent);
+  }
+  .lk-wall-shelf-side {
+    padding-inline: var(--lk-gutter);
+  }
+  .lk-wall-shelf-more[data-photo] > .lk-wall-shelf-side {
+    position: relative;
+    margin-top: -13vw;
+  }
   .lk-wall-shelf-text {
-    max-width: 60ch;
-    margin-top: 24px;
-    font-size: 18px;
-    line-height: 1.5;
+    margin-bottom: 14px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    color: #fff;
     text-wrap: pretty;
   }
   .lk-wall-shelf-note {
@@ -1827,7 +2101,11 @@
     }
     .lk-wall-shelf-words > .lk-title {
       max-width: none;
-      font-size: min(9.7vw, 17svh, var(--max));
+      font-size: min(9.7vw, 17svh, var(--max), calc(100cqw / var(--em)));
+    }
+    /* nothing on it: the words that say so follow at once */
+    .lk-wall-shelf-in[data-empty] {
+      min-height: 0;
     }
     .lk-wall-shelf-words > .lk-lead {
       max-width: none;
@@ -1841,11 +2119,13 @@
       min-height: 0;
       font-size: 34px;
     }
+    /* the arrows on both sides of the name, below the glasses */
     .lk-wall-shelf-go {
       position: absolute;
-      top: 34%;
-      right: calc(50% - var(--item) / 2 - 8px);
-      left: calc(50% - var(--item) / 2 - 8px);
+      z-index: 2;
+      top: calc(var(--item) / 1.3 + 4px);
+      right: calc(50% - var(--item) / 2 - 72px);
+      left: calc(50% - var(--item) / 2 - 72px);
       justify-content: space-between;
       padding: 0;
       pointer-events: none;
@@ -1862,97 +2142,202 @@
     .lk-wall-shelf-at {
       display: none;
     }
+    .lk-wall-shelf-more {
+      margin-top: 40px;
+    }
+    .lk-wall-shelf-more[data-photo] {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .lk-wall-shelf-large {
+      height: min(92svh, 56vw);
+      max-height: none;
+      margin: 0;
+    }
+    .lk-wall-shelf-large > img {
+      object-position: 50% 20%;
+      mask-image: linear-gradient(transparent, #000 14% 72%, transparent), linear-gradient(90deg, #000 78%, transparent);
+      mask-composite: intersect;
+    }
+    .lk-wall-shelf-side {
+      padding-inline: var(--lk-edge);
+    }
+    .lk-wall-shelf-more[data-photo] > .lk-wall-shelf-side {
+      margin: 0;
+      padding-left: 24px;
+    }
     .lk-wall-shelf-text {
-      margin-top: 72px;
-      max-width: none;
-      font-size: clamp(28px, 2.6vw, 44px);
-      font-weight: 700;
-      line-height: 1.26;
-      letter-spacing: -0.025em;
-      color: #fff;
+      margin-bottom: 40px;
+      font-size: clamp(26px, 2.2vw, 38px);
+      line-height: 1.24;
+      letter-spacing: -0.03em;
     }
     .lk-wall-shelf-note {
       margin-top: 40px;
     }
   }
   @media (hover: hover) {
-    .lk-wall-shelf-row li:hover .lk-wall-shelf-dim {
-      opacity: 0.3;
-    }
-    .lk-wall-shelf-row li[data-lit]:hover .lk-wall-shelf-dim {
-      opacity: 0;
+    .lk-wall-shelf-row li:not([data-lit]):hover .lk-wall-shelf-cut {
+      opacity: 0.6;
     }
   }
 }
 @layer components {
   /* ==== a collection: its photo, then shelves ==== */
-  .lk-wall-cover {
-    min-height: max(70svh, 560px);
+  :is(.lk-wall-cover, .lk-wall-plain) {
+    min-height: max(63svh, 520px);
   }
-  .lk-wall-cover .lk-title {
-    font-size: min(56px, calc((100vw - 32px) / (var(--n) * 0.64)));
+  /* the name is fitted to the column it stands in, whatever the window */
+  :is(.lk-wall-cover, .lk-wall-plain) .lk-opening-words {
+    container-type: inline-size;
+  }
+  :is(.lk-wall-cover, .lk-wall-plain) .lk-title {
+    font-size: min(56px, 14.2vw, calc(100cqw / var(--em)));
   }
   .lk-wall-cover .lk-crumbs {
     margin-bottom: 4px;
   }
-  /* a dark of its own behind the name, as wide as the name: its end may reach a bright wall in the photo */
-  .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title {
-    position: relative;
-    justify-self: start;
-  }
-  .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -56px -40px -96px;
-    background: radial-gradient(closest-side, rgb(13 13 13 / 0.56) 46%, rgb(13 13 13 / 0));
-    pointer-events: none;
-  }
-  @media (min-width: 1024px) {
-    .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title::before {
-      /* (only a name that goes past two thirds of the photo has it: a shorter one leaves this box without any width) */
-      inset: -90px -130px -90px calc(62vw - var(--lk-edge));
-      background: linear-gradient(90deg, rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 50%, rgb(13 13 13 / 0.68) 78%, rgb(13 13 13 / 0));
-      mask-image: linear-gradient(transparent, #000 27% 73%, transparent);
-    }
-  }
-  /* a product photo is one pair on a pale ground: it stands above the words (beside them on a computer) and goes over
-     into the black, with a light shade for the header */
-  .lk-wall-cover-pair .lk-cover-photo {
-    inset: 0 0 36%;
-  }
-  .lk-wall-cover-pair .lk-cover-photo::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(rgb(13 13 13 / 0.5), rgb(13 13 13 / 0.1) 40%);
-  }
-  .lk-wall-cover-pair .lk-cover-photo::after {
-    inset: 50% 0 -1px;
-    background: linear-gradient(rgb(13 13 13 / 0), var(--lk-black));
-  }
-  @media (min-width: 1024px) {
-    .lk-wall-cover-pair .lk-cover-photo {
-      inset: 0 0 0 38%;
-    }
-    .lk-wall-cover-pair .lk-cover-photo::after {
-      inset: 0 40% 0 -1px;
-      background: linear-gradient(90deg, var(--lk-black), rgb(13 13 13 / 0));
-    }
-    .lk-wall-cover.lk-wall-cover-pair .lk-title {
-      max-width: 48vw;
-      font-size: min(9.7vw, 17svh, 140px, calc(46vw / (var(--n) * 0.64)));
-    }
-    .lk-wall-cover-pair .lk-opening-words::before {
-      inset: 0;
-      width: auto;
-      background: none;
-    }
-  }
-  .lk-wall-cover .btn {
+  :is(.lk-wall-cover, .lk-wall-plain) .btn {
     justify-self: start;
     margin-top: 6px;
+  }
+  @media (max-width: 1023.98px) {
+    /* a photo nobody has looked at stands above the words, not behind them */
+    .lk-wall-cover-above > .lk-cover-photo {
+      position: relative;
+      inset: auto;
+      flex: none;
+      height: 320px;
+    }
+    .lk-wall-cover-above > .lk-cover-photo::after {
+      inset: 40% 0 -1px;
+      background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.36) 46%, var(--lk-black));
+    }
+    .lk-wall-cover-above > .lk-opening-in {
+      padding-top: 6px;
+    }
+    .lk-wall-cover-above .lk-opening-words::before {
+      content: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    :is(.lk-wall-cover, .lk-wall-plain) {
+      min-height: clamp(560px, 74svh, 900px);
+    }
+    /* the faces stand in the right two thirds, the words on the black to the left of them */
+    .lk-wall-cover .lk-cover-photo {
+      inset: 0 0 0 auto;
+      width: 70%;
+    }
+    .lk-wall-cover .lk-cover-photo::after {
+      inset: 0 auto 0 -1px;
+      width: 46%;
+      background: linear-gradient(90deg, var(--lk-black), rgb(13 13 13 / 0.94) 18%, rgb(13 13 13 / 0.7) 44%, rgb(13 13 13 / 0.3) 72%, rgb(13 13 13 / 0));
+    }
+    .lk-wall-cover .lk-opening-words::before {
+      content: none;
+    }
+    .lk-wall-cover .lk-opening-words {
+      width: 44%;
+    }
+    .lk-wall-cover .lk-title {
+      font-size: min(104px, 15svh, calc(100cqw / var(--em)));
+    }
+  }
+
+  /* the words on the photo's own ground */
+  .lk-wall-plain {
+    background: var(--ground, #ece8e9);
+    color: var(--lk-ink);
+  }
+  .lk-wall-plain .lk-lead {
+    color: var(--lk-ink);
+  }
+  .lk-wall-plain .lk-crumbs {
+    margin-top: 0;
+    color: var(--lk-text);
+  }
+  .lk-wall-plain > .lk-opening-in {
+    z-index: 1;
+    padding-top: 10px;
+  }
+  .lk-wall-plain-photo {
+    position: relative;
+    flex: none;
+    height: 330px;
+    overflow: hidden;
+  }
+  .lk-wall-plain-photo > img {
+    /* the pair a little over the edge of the screen, its middle at 60 % of the height */
+    --w: 108vw;
+    position: absolute;
+    top: calc(198px - var(--fy) * var(--w) * 1.25);
+    left: calc(50vw - var(--fx) * var(--w));
+    width: var(--w);
+    max-width: none;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    /* only the pair and the ground around it: the edges go over into the same ground, drawn */
+    mask-image: linear-gradient(transparent 19%, #000 33% 60%, transparent 76%);
+  }
+  .lk-wall-plain:not([data-bright]) {
+    background: linear-gradient(#dfd8da, #ebe5e7 24%, #f1ecee 60%);
+  }
+  .lk-wall-plain[data-bright] > .lk-wall-plain-photo {
+    height: auto;
+    padding-top: var(--head);
+  }
+  .lk-wall-plain[data-bright] > .lk-wall-plain-photo > img {
+    position: static;
+    width: 100%;
+    aspect-ratio: auto;
+    mask-image: linear-gradient(transparent, #000 5% 95%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-plain > .lk-opening-in {
+      padding-top: calc(var(--head) + 40px);
+    }
+    .lk-wall-plain .lk-opening-words {
+      width: 40%;
+      margin-top: auto;
+    }
+    .lk-wall-plain .lk-title {
+      font-size: min(104px, 15svh, calc(100cqw / var(--em)));
+    }
+    .lk-wall-plain-photo {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      overflow: clip;
+    }
+    .lk-wall-plain-photo > img {
+      --w: 58vw;
+      top: calc(54% - var(--fy) * var(--w) * 1.25);
+      right: 0;
+      left: auto;
+      mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(transparent 19%, #000 33% 62%, transparent 80%);
+      mask-composite: intersect;
+    }
+    .lk-wall-plain:not([data-bright]) {
+      background: linear-gradient(#dcd5d7, #e8e1e3 38%, #f1ecee 74%);
+    }
+    .lk-wall-plain[data-bright] > .lk-wall-plain-photo {
+      inset: var(--head) 0 0 auto;
+      display: flex;
+      width: 58vw;
+      height: auto;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+    }
+    .lk-wall-plain[data-bright] > .lk-wall-plain-photo > img {
+      max-height: 100%;
+      object-fit: contain;
+      object-position: 100% 50%;
+      mask-image: linear-gradient(90deg, transparent, #000 4%), linear-gradient(transparent, #000 5% 95%, transparent);
+      mask-composite: intersect;
+    }
   }
   /* a few products on a phone: one large, two side by side, one large, … */
   @media (max-width: 639.98px) {
@@ -1978,8 +2363,15 @@
   }
   .lk-wall-cover-facts > strong {
     display: block;
+    width: fit-content;
     color: var(--lk-gold);
     font-weight: 700;
+  }
+  /* gold as a felt pen under black words */
+  .lk-wall-plain .lk-wall-cover-facts > strong {
+    margin-top: 4px;
+    background: linear-gradient(var(--lk-gold), var(--lk-gold)) 0 88% / 100% 0.36em no-repeat;
+    color: var(--lk-ink);
   }
   .lk-wall-soon {
     display: grid;
@@ -2032,8 +2424,8 @@
     margin-block: 24px;
   }
   .lk-wall-board {
-    --item: 58vw;
-    padding-top: 16px;
+    --item: 56vw;
+    padding-top: 8px;
   }
   .lk-wall-board > header {
     display: flex;
@@ -2058,6 +2450,21 @@
   }
   .lk-wall-board > header > div {
     display: none;
+  }
+  .lk-wall-board h2:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .lk-wall-board {
+    scroll-margin-top: var(--head);
+  }
+  .lk-wall-board > header > .lk-wall-board-close {
+    flex: none;
+    width: auto;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.34em;
   }
   /* the board itself: one black line from edge to edge, the photos stand on it */
   .lk-wall-slide {
@@ -2084,6 +2491,16 @@
   }
   .lk-wall-stand .lk-tile-open > img {
     transform: translateY(8%);
+  }
+  .lk-wall-stand > .lk-wall-busy .lk-tile-open {
+    mask-image: linear-gradient(transparent 24%, #000 56%), linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  }
+  .lk-wall-stand > .lk-wall-busy .lk-tile-open::after {
+    content: none;
+  }
+  /* (its greys become the white of the page, and with them the edges between them) */
+  .lk-wall-stand > .lk-wall-busy .lk-tile-open > img {
+    filter: brightness(1.2) contrast(1.16);
   }
   .lk-wall-stand .lk-tile-text {
     padding: 14px 12px 4px;
@@ -2126,8 +2543,8 @@
   }
 
   .lk-wall-others {
-    margin-top: 40px;
-    padding-block: 40px 8px;
+    margin-top: 28px;
+    padding-block: 32px 8px;
     background: var(--lk-black);
     color: #fff;
   }
@@ -2139,7 +2556,7 @@
     position: relative;
     display: flex;
     width: 58vw;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     flex: none;
     align-items: flex-end;
     overflow: hidden;
@@ -2191,15 +2608,13 @@
     }
     .lk-wall-others-row > a {
       width: 34vw;
+      aspect-ratio: 4 / 5;
     }
     .lk-wall-stand:not(.lk-wall-slide) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @media (min-width: 1024px) {
-    .lk-wall-cover .lk-title {
-      font-size: min(9.7vw, 17svh, 140px, calc((100vw - 2 * var(--lk-edge)) / (var(--n) * 0.64)));
-    }
     .lk-wall-cover-facts {
       font-size: 18px;
     }
@@ -2222,7 +2637,7 @@
     .lk-wall-board > header > div {
       display: flex;
     }
-    .lk-wall-board > header button {
+    .lk-wall-board > header > div > button {
       display: grid;
       width: 48px;
       height: 48px;
@@ -2230,7 +2645,7 @@
       border-radius: 50%;
       transition: background-color var(--lk-fast) linear, color var(--lk-fast) linear;
     }
-    .lk-wall-board > header button:hover {
+    .lk-wall-board > header > div > button:hover {
       background: var(--lk-ink);
       color: #fff;
     }

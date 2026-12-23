@@ -1,6 +1,10 @@
 // /produktet: the sentence, and the wall right below it.
 import { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
+import type { Product } from '@/lib/types';
+import { Img } from '@/components/ui/misc';
+import { Link } from '@/lib/router-links';
+import { cn, thumb } from '@/lib/utils';
 import type { PlacementX } from '@/lib/focal';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -10,11 +14,11 @@ import { CtaLink } from '@/site/components/utility/Booking';
 import { PlacementPhoto } from '@/site/sections/Banners';
 import { T, countLabel } from '@/site/components/shop/dict';
 import { Crumbs } from '@/site/look/openings';
-import { Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import { useDock } from '@/site/look/dock';
 import { useGround } from '@/site/look/ground';
 import { ProductWall, useFilterPanel } from './List';
+import { coverOf } from './coverOf';
 import { Sentence } from './Sentence';
 import { WALL } from './texts';
 import { shopHref, type ShopList } from './useShop';
@@ -24,16 +28,15 @@ export function AllProducts({ list }: { list: ShopList }) {
   const t = useDict(T);
   const ts = useDict(site);
   const w = useDict(WALL);
-  const l = useL();
-  const lang = useLang();
   const { panel, show, wish } = useFilterPanel(list);
-  const { sale, products, onSale, categories, params } = list;
+  const { sale, products, onSale } = list;
   useGround('light');
   useSteadyReturn();
   useDock(wish);
   const banners = usePlacements('catalog') as PlacementX[];
   const reduced = useMemo(() => products.filter((p) => onSale.has(p.id)), [products, onSale]);
   const pct = maxSalePct(reduced, onSale);
+  const bands = useMemo(() => (banners.length ? [{ after: 12, band: <Lines banners={banners} /> }] : []), [banners]);
 
   return (
     <div className="lk-wall-page">
@@ -44,17 +47,42 @@ export function AllProducts({ list }: { list: ShopList }) {
         </div>
       </section>
       <h2 className="sr-only">{ts('nav_products')}</h2>
-      <ProductWall list={list} onFilters={show} bands={banners.length ? [{ after: 12, band: <Lines banners={banners} /> }] : []} />
+      <ProductWall list={list} onFilters={show} bands={bands} />
       <section className="lk-wrap lk-wall-kinds">
         <Title as="h2" size="h3" text={w('kinds')} />
-        <Rows size="l">
-          {categories.map((c) => (
-            <Row key={c.id} title={l(c.name)} value={countLabel(t, lang, (sale ? reduced : products).filter((p) => p.categoryId === c.id).length)} to={shopHref(c.slug, params)} />
-          ))}
-        </Rows>
-        <Crumbs items={sale ? [{ label: ts('nav_products'), to: '/produktet' }, { label: ts('sale') }] : [{ label: ts('nav_products') }]} />
       </section>
+      <Kinds list={list} reduced={reduced} />
+      <div className="lk-wrap lk-wall-kinds-end">
+        <Crumbs items={sale ? [{ label: ts('nav_products'), to: '/produktet' }, { label: ts('sale') }] : [{ label: ts('nav_products') }]} />
+      </div>
       {panel}
+    </div>
+  );
+}
+
+/** The kinds of the CMS as their photos, side by side from edge to edge; one without products is left out, as long as it is empty. */
+function Kinds({ list, reduced }: { list: ShopList; reduced: Product[] }) {
+  const t = useDict(T);
+  const l = useL();
+  const lang = useLang();
+  const { sale, products, categories, params } = list;
+  const of = (id: string, all: Product[]) => all.filter((p) => p.categoryId === id).length;
+  const kinds = categories.filter((c) => of(c.id, products) > 0);
+  return (
+    <div className="lk-wall-kinds-row" data-odd={kinds.length % 2 ? '' : undefined}>
+      {kinds.map((c) => {
+        const eye = c.image ? coverOf(c.image).eye : undefined;
+        return (
+          <Link key={c.id} to={shopHref(c.slug, params)} data-ground="dark" className={cn('lk-wall-kind on-dark', !c.image && 'lk-wall-kind-bare')}>
+            {c.image && <Img src={c.image} srcSet={thumb(c.image) !== c.image ? `${thumb(c.image)} 640w, ${c.image} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%' }} />}
+            <span>
+              <b className="lk-row-title">{l(c.name)}</b>
+              <small>{countLabel(t, lang, of(c.id, sale ? reduced : products))}</small>
+            </span>
+            <ArrowRight aria-hidden />
+          </Link>
+        );
+      })}
     </div>
   );
 }

@@ -11,13 +11,15 @@ import { lensFamily } from '@/site/components/shop/filters';
 import { SMART_CATEGORY } from '@/site/components/smart/data';
 import { Cover, Words } from '@/site/look/openings';
 import { useDock } from '@/site/look/dock';
-import { ListHead, ProductWall, useFilterPanel } from './List';
+import { ListHead, Nothing, ProductWall, useFilterPanel } from './List';
 import { LensPage } from './LensPage';
+import { PhotoBand } from './PhotoBand';
 import { Poster, ShapeRow } from './Poster';
 import { SmartPage } from './SmartPage';
 import { SunPage } from './SunPage';
 import { About, useFacts } from './facts';
 import { hasPoster } from './lensWords';
+import { lyingPhoto } from './samePhoto';
 import type { ShopList } from './useShop';
 
 const SUN_CATEGORY = 'cat-dielli';
@@ -38,11 +40,14 @@ function FramesPage({ list, category }: { list: ShopList; category: Category }) 
   const l = useL();
   const facts = useFacts(list);
   const { panel, show, wish } = useFilterPanel(list);
-  useDock(wish);
+  // nothing in it yet (just made in the CMS): the page says so, there is nothing to filter
+  const empty = list.scope.length === 0;
+  useDock(empty ? undefined : wish);
+  const poster = hasPoster(category.image);
   const words = { title: l(category.name), lead: l(category.tagline), crumbs: [{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }] };
   return (
     <div className="lk-wall-page">
-      {hasPoster(category.image) ? (
+      {poster ? (
         <Poster category={category} facts={facts} />
       ) : category.image ? (
         <Cover photo={category.image} {...words}>
@@ -53,10 +58,17 @@ function FramesPage({ list, category }: { list: ShopList; category: Category }) 
           <p>{facts}</p>
         </Words>
       )}
-      <ShapeRow list={list} to="lista" />
-      <ListHead list={list} onFilters={show} />
-      <ProductWall list={list} onFilters={show} />
-      <About category={category} />
+      {empty ? (
+        <Nothing list={list} />
+      ) : (
+        <>
+          <ShapeRow list={list} to="lista" />
+          <ListHead list={list} onFilters={show} />
+          <ProductWall list={list} onFilters={show} />
+        </>
+      )}
+      {/* the poster shows a pair of the shop: the photo the CMS gives this category closes the page, with its text */}
+      {poster ? <PhotoBand src={category.image} wide={lyingPhoto(category.image)} text={l(category.description)} at={[0.68, 0.36]} atPhone={[0.5, 0.34]} className="lk-wall-photo-last" /> : <About category={category} />}
       {panel}
     </div>
   );

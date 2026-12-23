@@ -1,7 +1,7 @@
 // /produktet/syze-inteligjente: the lit shelf. The pairs stand side by side on one thin line of light; the one in the middle
 // is lit, the others wait in the dark. A row that is swiped (or moved with the arrows and the keyboard), no 3D here: that is
 // /syze-inteligjente, one large line below. The pictures are our own renders and say so.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Category, Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
@@ -17,14 +17,14 @@ import { BOOK_SMART, SMART_PATH } from '@/site/components/smart/data';
 import { isRender } from '@/site/components/smart/render';
 import { Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
-import { useDock } from '@/site/look/dock';
 import { focusStyle } from '@/site/look/frameFocus';
 import { useGround } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
 import { Nothing, useFilterPanel } from './List';
+import { OpeningDock } from './OpeningDock';
 import { Sentence } from './Sentence';
+import { titleWidth } from './lensWords';
 import { WALL } from './texts';
-import { useOpeningSeen } from './useOpeningSeen';
 import type { ShopList } from './useShop';
 
 /** Our renders exist on a dark ground too; a photo from the CMS stands there as it is. */
@@ -38,16 +38,14 @@ export function SmartPage({ list, category }: { list: ShopList; category: Catego
   const { panel, show, wish } = useFilterPanel(list);
   const { results, nActive } = list;
   const opening = useRef<HTMLDivElement>(null);
-  const seen = useOpeningSeen(opening);
   useGround('dark');
-  useDock(seen && results.length > 0 ? { label: t('smartBook'), to: BOOK_SMART } : wish);
   const name = l(category.name);
 
   return (
     <div className="lk-wall-page">
       <section data-ground="dark" className="lk-ground lk-wall-shelf on-dark">
-        <div ref={opening} className="lk-wall-shelf-in">
-          <div className="lk-wrap lk-wall-shelf-words">
+        <div ref={opening} className="lk-wall-shelf-in" data-empty={results.length ? undefined : ''}>
+          <div className="lk-wrap lk-wall-shelf-words" style={{ '--em': titleWidth(name) } as CSSProperties}>
             <Title as="h1" text={name} max={140} />
             {l(category.tagline) && <p className="lk-lead">{l(category.tagline)}</p>}
           </div>
@@ -59,15 +57,28 @@ export function SmartPage({ list, category }: { list: ShopList; category: Catego
             <SortSelect value={list.sort} onChange={list.setSort} sorts={list.sorts} />
           </Toolbar>
           {results.length === 0 && <Nothing list={list} className="px-0!" />}
-          <Rows size="l">
-            <Row title={t('smartGuide')} to={SMART_PATH} />
-            <Row title={t('smartBook')} note={t('smartTry')} to={BOOK_SMART} className="lk-large" />
-          </Rows>
-          {l(category.description) && <p className="lk-wall-shelf-text">{l(category.description)}</p>}
+        </div>
+        {/* the photo of the category, as large as the window, and what there is to know and to do beside it */}
+        <div className="lk-wall-shelf-more" data-photo={category.image ? '' : undefined}>
+          {category.image && (
+            <div className="lk-wall-shelf-large">
+              <Img src={category.image} srcSet={thumb(category.image) !== category.image ? `${thumb(category.image)} 640w, ${category.image} 1536w` : undefined} sizes="(min-width: 1024px) 56vw, 100vw" alt="" />
+            </div>
+          )}
+          <div className="lk-wall-shelf-side">
+            {l(category.description) && <p className="lk-wall-shelf-text">{l(category.description)}</p>}
+            <Rows size="l">
+              <Row title={t('smartGuide')} to={SMART_PATH} />
+              <Row title={t('smartBook')} note={t('smartTry')} to={BOOK_SMART} className="lk-large" />
+            </Rows>
+          </div>
+        </div>
+        <div className="lk-wrap">
           <p className="lk-wall-shelf-note">{t('smartNote')}</p>
           <Crumbs ground="dark" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: name }]} />
         </div>
       </section>
+      <OpeningDock of={opening} first={results.length > 0 && { label: t('smartBook'), to: BOOK_SMART }} then={wish} />
       {panel}
     </div>
   );
@@ -117,11 +128,9 @@ function Shelf({ products, label }: { products: Product[]; label: string }) {
             <li key={p.id} data-lit={i === lit || undefined}>
               <Link to={`/produkt/${p.slug}`} data-photo={p.slug} onFocus={(e) => e.currentTarget.matches(':focus-visible') && go(i)}>
                 <span className="lk-wall-shelf-photo">
-                  <i className="lk-wall-shelf-light" />
                   <span className="lk-wall-shelf-cut">
                     {src && <Img src={src} srcSet={thumb(src) !== src ? `${thumb(src)} 640w, ${src} 1536w` : undefined} sizes="(min-width: 1024px) 46vw, 96vw" eager={i < 3} alt="" style={focusStyle(src, { ratio: 1.3, fill: 0.84 })} />}
                   </span>
-                  <i className="lk-wall-shelf-dim" />
                 </span>
                 <span className="lk-wall-shelf-name">
                   <b>{l(p.name)}</b>

@@ -11,9 +11,14 @@ import { cn } from '@/lib/utils';
 
 const wide = () => matchMedia('(min-width: 1024px)').matches;
 
-export function Picker({ open, at, onClose, title, size = 'm', children, footer }: { open: boolean; at: HTMLElement | null; onClose: () => void; title: string; size?: 'm' | 'l'; children: ReactNode; footer?: ReactNode }) {
+/** How wide the sheet stands on a computer: a list of words, words beside the price, five photos in a row. */
+const WIDE = { m: 520, w: 880, l: 1100 };
+/** With less room than this below the word, the page moves up first (px). */
+const ROOM = 520;
+
+export function Picker({ open, at, onClose, title, size = 'm', children, footer }: { open: boolean; at: HTMLElement | null; onClose: () => void; title: string; size?: 'm' | 'w' | 'l'; children: ReactNode; footer?: ReactNode }) {
   const tc = useDict(common);
-  const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
+  const [place, setPlace] = useState<{ top: number; left: number; wide: number; room: number } | null>(null);
   const [desk, setDesk] = useState(false);
   const panel = useWindowKeys(open, onClose);
   const box = useRef(onClose);
@@ -26,10 +31,17 @@ export function Picker({ open, at, onClose, title, size = 'm', children, footer 
     const big = wide();
     setDesk(big);
     if (!big) return setPlace(null);
-    const word = at.getBoundingClientRect();
-    const width = size === 'l' ? 760 : 520;
-    const edge = Math.max(48, (document.documentElement.clientWidth - 1680) / 2);
-    setPlace({ top: word.bottom + window.scrollY + 6, left: Math.max(edge, Math.min(word.left, document.documentElement.clientWidth - edge - width)) });
+    let word = at.getBoundingClientRect();
+    // (the word itself stays in sight below the header)
+    const more = Math.min(ROOM - (window.innerHeight - word.bottom), word.top - 96);
+    if (more > 0) {
+      window.scrollBy({ top: more, behavior: 'instant' });
+      word = at.getBoundingClientRect();
+    }
+    const page = document.documentElement.clientWidth;
+    const edge = Math.max(48, (page - 1680) / 2);
+    const width = Math.min(WIDE[size], page - 2 * edge);
+    setPlace({ top: word.bottom + window.scrollY + 6, left: Math.max(edge, Math.min(word.left, page - edge - width)), wide: width, room: Math.max(300, window.innerHeight - word.bottom - 6 - 16) });
   }, [open, at, size]);
 
   useEffect(() => {
@@ -50,7 +62,7 @@ export function Picker({ open, at, onClose, title, size = 'm', children, footer 
   return createPortal(
     <AnimatePresence>
       {open && (!desk || place) && (
-        <div className="lk-wall-pick" data-desk={desk || undefined} style={(place ?? undefined) as CSSProperties}>
+        <div className="lk-wall-pick" data-desk={desk || undefined} style={place ? ({ top: place.top, left: place.left, '--wide': `${place.wide}px`, '--room': `${place.room}px` } as CSSProperties) : undefined}>
           {!desk && <motion.div className="lk-wall-pick-shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />}
           <Guard panel={panel} />
           <motion.div
@@ -84,12 +96,12 @@ export function Picker({ open, at, onClose, title, size = 'm', children, footer 
   );
 }
 
-/** A choice as a large word with its number. */
-export function Choice({ on, count, onClick, className, children }: { on: boolean; count: number; onClick: () => void; className?: string; children: ReactNode }) {
+/** A choice as a large word, with how many there are. */
+export function Choice({ on, count, onClick, className, children }: { on: boolean; count?: number; onClick: () => void; className?: string; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} disabled={!count && !on} onClick={onClick} className={cn('lk-wall-choice', className)}>
+    <button type="button" aria-pressed={on} disabled={count === 0 && !on} onClick={onClick} className={cn('lk-wall-choice', className)}>
       <span>{children}</span>
-      <i>{count}</i>
+      {count !== undefined && <i>{count}</i>}
     </button>
   );
 }

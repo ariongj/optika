@@ -33,7 +33,7 @@ export function Poster({ category, facts }: { category: Category; facts: string 
   return (
     <section data-ground="white" data-words={fit ? 'in' : 'under'} className="lk-ground lk-wall-poster">
       <div className="lk-wall-poster-photo">
-        <img src={src} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes="(min-width: 1024px) 100vw, 112vw" alt="" fetchPriority="high" decoding="async" />
+        <img src={src} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes="(min-width: 1024px) 100vw, 130vw" alt="" fetchPriority="high" decoding="async" />
         {fit && (
           <h1 className="lk-title" style={{ '--em': fit.em } as CSSProperties}>
             {word(0, POSTER.left)} {word(1, POSTER.right)}

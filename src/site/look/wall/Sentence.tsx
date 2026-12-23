@@ -1,7 +1,7 @@
 // "Të gjitha produktet, për të gjithë, çdo formë, çdo çmim.": the headline is the filter. Its four parts can be pressed;
 // whatever else is chosen goes on behind them, each part with a cross. The parts stand side by side with commas and never
 // change each other's endings, so the sentence is right in all three languages.
-import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
@@ -17,6 +17,7 @@ import { focusStyle } from '@/site/look/frameFocus';
 import { Choice, Picker } from './Picker';
 import { byPopularity, pairOfShape } from './shapes';
 import { WALL } from './texts';
+import { focusList } from './useGoOn';
 import type { ShopList } from './useShop';
 
 type Part = 'cat' | 'who' | 'shape' | 'price';
@@ -73,7 +74,8 @@ function PriceChoices({ list, onDone }: { list: ShopList; onDone: () => void }) 
           on={!!f.price && f.price[0] <= bounds[0] && f.price[1] === n}
           count={upTo(n)}
           onClick={() => {
-            set([bounds[0], n]);
+            // (from nothing on: the cheapest of this moment is no limit anybody asked for)
+            set([0, n]);
             onDone();
           }}
         >
@@ -108,6 +110,22 @@ export function Sentence({ list, as: Tag = 'h1', onMore, className }: { list: Sh
   // (the sheet keeps its content while it goes away)
   const [last, setLast] = useState<Part>('cat');
   const words = useRef<Partial<Record<Part, HTMLElement | null>>>({});
+  // a part taken out of the sentence, or all of them: the keyboard goes on at the next one, or at the start
+  const box = useRef<HTMLHeadingElement>(null);
+  const goal = useRef<{ at: number; active: number } | null>(null);
+  useEffect(() => {
+    if (!goal.current || nActive > goal.current.active) return;
+    const all = box.current?.querySelectorAll('button');
+    all?.[Math.min(goal.current.at, all.length - 1)]?.focus({ preventScroll: true });
+    goal.current = null;
+  }, [nActive]);
+  // (where the sentence itself goes with the last filter)
+  useEffect(
+    () => () => {
+      if (goal.current) requestAnimationFrame(focusList);
+    },
+    [],
+  );
   const euro = (n: number) => money(n, lang, { decimals: false });
 
   const show = (p: Part) => {
@@ -213,7 +231,7 @@ export function Sentence({ list, as: Tag = 'h1', onMore, className }: { list: Sh
 
   return (
     <div className={cn('lk-wall-say', className)}>
-      <Tag className="lk-title lk-wall-sentence" data-as={Tag} data-long={letters > 118 ? '2' : letters > 74 ? '1' : undefined}>
+      <Tag ref={box} className="lk-title lk-wall-sentence" data-as={Tag} data-long={letters > 118 ? '2' : letters > 74 ? '1' : undefined}>
         {parts.map((p, i) => (
           <Fragment key={p.id}>
             {i > 0 && ' '}
@@ -232,7 +250,13 @@ export function Sentence({ list, as: Tag = 'h1', onMore, className }: { list: Sh
         {extra.map((e, i) => (
           <Fragment key={e.key}>
             {i + parts.length > 0 && ' '}
-            <button type="button" onClick={e.off} title={t('removeFilter')} className="lk-wall-off">
+            <button
+              type="button"
+              onClick={() => {
+                goal.current = { at: i + parts.length, active: nActive - 1 };
+                e.off();
+              }}
+              title={t('removeFilter')} className="lk-wall-off">
               {e.lead}
               <span>{first(e.text, i + parts.length)}</span>
               <X aria-hidden />
@@ -242,7 +266,14 @@ export function Sentence({ list, as: Tag = 'h1', onMore, className }: { list: Sh
         ))}
       </Tag>
       {nActive > 0 && (
-        <button type="button" onClick={clearAll} className="lk-more lk-wall-clear">
+        <button
+          type="button"
+          onClick={() => {
+            goal.current = { at: 0, active: 0 };
+            clearAll();
+          }}
+          className="lk-more lk-wall-clear"
+        >
           {t('clear')}
         </button>
       )}
@@ -251,7 +282,7 @@ export function Sentence({ list, as: Tag = 'h1', onMore, className }: { list: Sh
         at={open ? (words.current[open] ?? null) : null}
         onClose={() => setOpen(null)}
         title={title}
-        size={last === 'shape' ? 'l' : 'm'}
+        size={last === 'shape' ? 'l' : last === 'price' ? 'w' : 'm'}
         footer={
           <>
             <button

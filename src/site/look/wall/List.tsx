@@ -1,9 +1,10 @@
 // What stands below the opening of every product list: the line with the number and the order, the wall itself, "show more",
 // the words when nothing fits, and the panel with every filter.
-import { useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Overlay';
 import { useDict, useLang } from '@/i18n';
+import { site } from '@/i18n/site';
 import { cn } from '@/lib/utils';
 import { SALE_PATH } from '@/admin/components/menus/links';
 import { useSaleHref } from '@/admin/components/menus/useNav';
@@ -13,8 +14,12 @@ import { T, countLabel } from '@/site/components/shop/dict';
 import { Tile } from '@/site/look/Tile';
 import { Title } from '@/site/look/Title';
 import { Wall } from '@/site/look/Wall';
+import { MoreButton } from './MoreButton';
 import { Sentence } from './Sentence';
-import { PAGE, shopHref, type ShopList } from './useShop';
+import { WALL } from './texts';
+import { tileClass } from './studio';
+import { focusList, useGoOn } from './useGoOn';
+import { shopHref, type ShopList } from './useShop';
 
 /** The panel with every filter, for all pages of this group. */
 export function useFilterPanel(list: ShopList) {
@@ -31,7 +36,16 @@ export function useFilterPanel(list: ShopList) {
       title={t('filters')}
       footer={
         <div className="flex gap-2.5">
-          <Button variant="outline" onClick={clearAll} disabled={nActive === 0} className="px-5">
+          <Button
+            variant="outline"
+            onClick={(e) => {
+              // (it goes dead with the last filter: the keyboard moves on to its neighbour)
+              (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+              clearAll();
+            }}
+            disabled={nActive === 0}
+            className="px-5"
+          >
             {t('clear')}
           </Button>
           <Button variant="primary" className="flex-1" onClick={() => setOpen(false)}>
@@ -43,7 +57,7 @@ export function useFilterPanel(list: ShopList) {
       <FilterPanel filters={list.filters} setFilters={list.setFilters} sale={list.sale} setSale={list.setSale} facets={list.facets} categories={list.categories} showCategories={!list.category} />
     </Drawer>
   );
-  const show = () => setOpen(true);
+  const show = useCallback(() => setOpen(true), []);
   /** what the bar of phones offers while the list is on screen */
   const wish = { label: nActive ? `${t('filters')} · ${nActive}` : t('filters'), onClick: show };
   return { panel, show, wish };
@@ -59,10 +73,13 @@ export function ListHead({ list, onFilters, facts }: { list: ShopList; onFilters
   );
 }
 
-/** `bands`: something across the whole width after so many tiles (12 fits walls of 2, 3, 4 and 6 across). */
-export function ProductWall({ list, onFilters, bands = [], eager = 6, density = true }: { list: ShopList; onFilters: () => void; bands?: { after: number; band: ReactNode }[]; eager?: number; density?: boolean }) {
-  const t = useDict(T);
+const NONE: { after: number; band: ReactNode }[] = [];
+
+/** `bands`: something across the whole width after so many tiles (12 fits walls of 2, 3, 4 and 6 across). Drawn again only when the list changes: `bands` has to stay the same array until then. */
+export const ProductWall = memo(function ProductWall({ list, onFilters, bands = NONE, eager = 6, density = true }: { list: ShopList; onFilters: () => void; bands?: { after: number; band: ReactNode }[]; eager?: number; density?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
   const { results, shown, sale, onSale } = list;
+  const goOn = useGoOn(box, shown.length);
   const wide = density ? list.density : 4;
   const sizes = wide === 6 ? '(min-width: 1440px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 46vw' : undefined;
   // the first view, before anybody has asked for anything: six across, two of the first pairs stand four times as large
@@ -70,7 +87,7 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
   const sizeOf = (i: number) => (lead && (i === 0 || i === 3) ? sizes!.replace('17vw', '40vw') : sizes);
   return (
     // (the line stays on screen as long as its wall)
-    <div className="lk-wall-listing">
+    <div ref={box} className="lk-wall-listing">
       <div className="lk-wrap lk-wall-barbox">
         <Toolbar count={results.length} active={list.nActive} onFilters={onFilters}>
           <SortSelect value={list.sort} onChange={list.setSort} sorts={list.sorts} />
@@ -90,18 +107,18 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
                     {b.band}
                   </div>
                 )),
-              p && <Tile key={p.id} product={p} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizeOf(i)} />,
+              p && <Tile key={p.id} product={p} className={tileClass(p.images[0])} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizeOf(i)} />,
             ])}
           </Wall>
           {results.length > shown.length && (
-            <div className="lk-wrap lk-wall-next">
-              <div>
-                <Button variant="outline" onClick={list.more}>
-                  {t('loadMore', { n: Math.min(PAGE, results.length - shown.length) })}
-                </Button>
-              </div>
-              <p>{t('shownOf', { a: shown.length, b: results.length })}</p>
-            </div>
+            <MoreButton
+              shown={shown.length}
+              of={results.length}
+              onMore={() => {
+                goOn();
+                list.more();
+              }}
+            />
           )}
         </>
       ) : (
@@ -109,13 +126,36 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
       )}
     </div>
   );
-}
+});
 
-/** Nothing fits, or nothing is on sale: one large line and the way back. */
+/** Nothing fits, nothing is on sale or nothing is there yet: one large line and the way back. */
 export function Nothing({ list, className }: { list: ShopList; className?: string }) {
   const t = useDict(T);
+  const w = useDict(WALL);
+  const ts = useDict(site);
   const saleTo = useSaleHref();
-  const { saleEmpty, slug, onSale, params } = list;
+  const { saleEmpty, slug, onSale, params, scope } = list;
+  // the way back takes this whole text with it
+  const back = useRef(false);
+  useEffect(
+    () => () => {
+      if (back.current) requestAnimationFrame(focusList);
+    },
+    [],
+  );
+  // a category nobody has put anything into yet: no filter is to blame
+  if (scope.length === 0)
+    return (
+      <div className={cn('lk-wrap lk-wall-none', className)}>
+        <Title as="h2" size="h2" text={w('soonTitle')} />
+        <p>{w('soonText')}</p>
+        <div>
+          <ButtonLink to="/produktet" variant="dark">
+            {ts('allProducts')}
+          </ButtonLink>
+        </div>
+      </div>
+    );
   return (
     <div className={cn('lk-wrap lk-wall-none', className)}>
       <Title as="h2" size="h2" text={t(saleEmpty ? 'emptySaleTitle' : 'emptyTitle')} />
@@ -123,7 +163,13 @@ export function Nothing({ list, className }: { list: ShopList; className?: strin
       <div>
         {saleEmpty ? (
           <>
-            <Button variant="dark" onClick={() => list.setSale(false)}>
+            <Button
+              variant="dark"
+              onClick={() => {
+                back.current = true;
+                list.setSale(false);
+              }}
+            >
               {t('allInCategory')}
             </Button>
             {/* the site-wide sale list, when it has anything (it is this very page without a category) */}
@@ -139,7 +185,13 @@ export function Nothing({ list, className }: { list: ShopList; className?: strin
             )}
           </>
         ) : (
-          <Button variant="dark" onClick={list.clearAll}>
+          <Button
+            variant="dark"
+            onClick={() => {
+              back.current = true;
+              list.clearAll();
+            }}
+          >
             {t('resetFilters')}
           </Button>
         )}

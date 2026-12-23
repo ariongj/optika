@@ -1,12 +1,13 @@
 // /koleksioni/:slug — public collection page (CMS proposal p.14). Only ACTIVE products of a PUBLISHED collection show;
 // staff can preview an unpublished one with ?preview=1 while logged into the CMS.
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, ChevronDown, Eye } from 'lucide-react';
 import { CT, countLabel } from '@/site/components/collections/dict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useHistoryState } from '@/site/components/utility/useHistoryState';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
@@ -22,13 +23,20 @@ import { cn, scrollToSection, thumb } from '@/lib/utils';
 import type { Collection, CollectionSort, Product } from '@/lib/types';
 import { Fold } from '@/site/look/Fold';
 import { Title } from '@/site/look/Title';
+import { Tile } from '@/site/look/Tile';
 import { Wall } from '@/site/look/Wall';
 import { focusStyle, frameFocus } from '@/site/look/frameFocus';
 import { SWIPE } from '@/site/look/moving';
-import { Cover, Words } from '@/site/look/openings';
-import { Shelves } from '@/site/look/wall/Shelves';
+import { Words } from '@/site/look/openings';
+import { CollectionCover } from '@/site/look/wall/CollectionCover';
+import { CollectionDock } from '@/site/look/wall/CollectionDock';
+import { MoreButton } from '@/site/look/wall/MoreButton';
+import { Shelves, shelvesOf } from '@/site/look/wall/Shelves';
 import { coverOf } from '@/site/look/wall/coverOf';
 import { firstSentence } from '@/site/look/wall/facts';
+import { tileClass } from '@/site/look/wall/studio';
+import { useGoOn } from '@/site/look/wall/useGoOn';
+import { PAGE } from '@/site/look/wall/useShop';
 import { WALL } from '@/site/look/wall/texts';
 import { useSteadyReturn } from '@/site/look/wall/useSteadyReturn';
 import '@/site/look/wall/wall.css';
@@ -83,6 +91,14 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   const [lead, rest] = firstSentence(l(collection.description));
   const few = list.length < 13;
   const open = params.get('forma')?.split(',').filter(Boolean) ?? [];
+  // who asks for an order gets one list in that order, 24 at a time; shelves are the collection's own arrangement
+  const shelves = useMemo(() => (few || sort !== 'featured' ? [] : shelvesOf(products)), [few, sort, products]);
+  const [paging, setPaging] = useHistoryState('koleksioni', { sort, n: PAGE });
+  const limit = paging.sort === sort ? paging.n : PAGE;
+  const shown = list.slice(0, limit);
+  const box = useRef<HTMLDivElement>(null);
+  const goOn = useGoOn(box, shown.length);
+  const cover = useRef<HTMLDivElement>(null);
   const put = (key: string, value: string | null) =>
     setParams(
       (prev) => {
@@ -105,21 +121,24 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   return (
     <div className="lk-wall-page">
       {products.length > 0 && photo ? (
-        <Cover {...coverOf(photo)} title={title.replace(' — ', '\u00a0— ')} lead={lead || undefined} crumbs={crumbs} max={140} className={cn('lk-wall-cover', frameFocus(photo) && 'lk-wall-cover-pair')}>
-          {facts}
-          <a
-            href="#proizvodi"
-            onClick={(e) => {
-              const el = document.getElementById('proizvodi');
-              if (!el) return;
-              e.preventDefault();
-              scrollToSection(el);
-            }}
-            className={buttonClass({ variant: 'primary', className: 'lk-large' })}
-          >
-            {t('browse')}
-          </a>
-        </Cover>
+        <div ref={cover}>
+          <CollectionCover src={photo} title={title} lead={lead || undefined} crumbs={crumbs}>
+            {facts}
+            <a
+              href="#proizvodi"
+              onClick={(e) => {
+                const el = document.getElementById('proizvodi');
+                if (!el) return;
+                e.preventDefault();
+                scrollToSection(el);
+              }}
+              className={buttonClass({ variant: 'primary', className: 'lk-large' })}
+            >
+              {t('browse')}
+            </a>
+          </CollectionCover>
+          <CollectionDock of={cover} shelves={shelves} few={few} sorts={SORTS.map((key) => ({ key, label: t(`sort_${key}`) }))} sort={sort} onSort={(key) => put('sort', key === 'featured' ? null : key)} />
+        </div>
       ) : (
         // nothing to show yet: the words say so, and lead on
         <Words title={title.replace(' — ', '\u00a0— ')} lead={lead || undefined} crumbs={crumbs} max={140}>
@@ -164,14 +183,27 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 <ChevronDown aria-hidden />
               </label>
             </div>
-            {/* who asks for an order gets one list in that order; shelves are the collection's own arrangement */}
-            {few || sort !== 'featured' ? (
-              <>
+            {shelves.length === 0 ? (
+              <div ref={box}>
                 <h2 className="sr-only">{countLabel(t, lang, products.length)}</h2>
-                <Wall products={list} eager={few ? 2 : 6} large={few} className={few ? cn('lk-wall-few', [1, 2, 4].includes(list.length) && 'lk-wall-two') : undefined} />
-              </>
+                <Wall large={few} className={few ? cn('lk-wall-few', [1, 2, 4].includes(list.length) && 'lk-wall-two') : undefined}>
+                  {shown.map((p, i) => (
+                    <Tile key={p.id} product={p} className={tileClass(p.images[0])} priority={i < (few ? 2 : 6)} large={few} />
+                  ))}
+                </Wall>
+                {shown.length < list.length && (
+                  <MoreButton
+                    shown={shown.length}
+                    of={list.length}
+                    onMore={() => {
+                      goOn();
+                      setPaging({ sort, n: limit + PAGE });
+                    }}
+                  />
+                )}
+              </div>
             ) : (
-              <Shelves products={list} open={open} onOpen={(key) => put('forma', [...open, key].join(','))} />
+              <Shelves shelves={shelves} open={open} onOpen={(key, on) => put('forma', (on ? [...open, key] : open.filter((k) => k !== key)).join(',') || null)} />
             )}
           </>
         )}

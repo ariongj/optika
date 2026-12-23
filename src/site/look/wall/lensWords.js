@@ -9,7 +9,7 @@ export const POSTER = { src: '/images/p/renk-round-o136-1.webp', left: [0.272, 0
 export const hasPoster = (image) => /\/images\/cat\/optike\.webp$/.test(image ?? '');
 
 // how wide the letters of the headline font are (Montserrat 800), in hundredths of its size
-const WIDTHS = { 30: 'ijl’', 35: 'I', 40: 'f1-', 45: 'rt', 55: 'szJ', 60: 'cvxyL235+', 65: 'aeoEFST6789', 70: 'bdghknpquYZ04', 75: 'BCGKPRVX&', 80: 'AHNU', 85: 'DOQ', 95: 'wM', 105: 'm', 120: 'W' };
+const WIDTHS = { 27: ' \u00a0', 30: 'ijl’', 35: 'I', 40: 'f1-', 45: 'rt', 55: 'szJ', 60: 'cvxyL235+', 65: 'aeoEFST6789', 70: 'bdghknpquYZ04', 75: 'BCGKPRVX&', 80: 'AHNU', 85: 'DOQ', 95: 'wM', 105: 'm', 100: '—', 120: 'W' };
 const widthOf = new Map(Object.entries(WIDTHS).flatMap(([w, letters]) => [...letters].map((c) => [c, Number(w) / 100])));
 
 /** The width of a word in the headline font, in parts of its size (letters stand 0.04 closer together there). */
@@ -24,4 +24,16 @@ export function posterWords(name) {
   if (words.length !== 2) return null;
   const em = Math.max(...words.map(wordWidth));
   return em <= FITS ? { words, em } : null;
+}
+
+/**
+ * The width a headline needs, in parts of its size, for a size that is fitted to its own column (--em, with 100cqw). A
+ * headline of lines ("Fund sezoni" / "syze dielli") needs its widest line, as long as the lines are short; any other its
+ * widest word. A little is added: a letter more or less must never break a word in two.
+ */
+export function titleWidth(text) {
+  const lines = text.replace(/\*/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const words = Math.max(2, ...lines.flatMap((x) => x.split(/\s+/)).map(wordWidth));
+  const whole = lines.length > 1 ? Math.max(...lines.map(wordWidth)) : 0;
+  return +((whole && whole <= 7 ? Math.max(whole, words) : words) * 1.04 + 0.04).toFixed(2);
 }
