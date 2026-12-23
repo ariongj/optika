@@ -22,8 +22,14 @@ export interface StageFraming {
   offsetY: number;
   /** camera elevation above the model (rad) */
   elevation: number;
-  /** vertical field of view (deg) */
+  /** vertical field of view (deg); follows from the size when `distance` is given */
   fov: number;
+  /**
+   * How far the camera stands from the glasses (0: as far as `fov` asks for). With a fixed distance the glasses have the same
+   * perspective at every size and place, so that a still picture of them (public/images/smart/stand-*.webp) lies exactly on them,
+   * and moving them over the screen costs next to nothing.
+   */
+  distance: number;
   /** pose the framing is computed for */
   restYaw: number;
   restPitch: number;
@@ -41,7 +47,10 @@ export interface StagePose {
   highlight: Record<SmartPart, number>;
   hud: number;
   led: number;
+  /** seconds, for the lights that move */
   time: number;
+  /** seconds, for the camera on its way (as `time` unless given) */
+  clock?: number;
   reduced: boolean;
 }
 
@@ -63,7 +72,7 @@ export interface StudioTuning {
   fill: number;
 }
 
-export const DEFAULT_FRAMING: StageFraming = { fill: 0.74, fillHeight: 0.66, offsetX: 0, offsetY: 0, elevation: 0.16, fov: 22, restYaw: -0.5, restPitch: 0.06 };
+export const DEFAULT_FRAMING: StageFraming = { fill: 0.74, fillHeight: 0.66, offsetX: 0, offsetY: 0, elevation: 0.16, fov: 22, distance: 0, restYaw: -0.5, restPitch: 0.06 };
 
 const STUDIO: Record<SmartBackground, StudioTuning> = {
   light: { top: '#f4f4f4', bottom: '#e6e6e6', glow: '#ffffff', glowAmount: 0.14, glowX: 0.5, glowY: 0.56, glowW: 0.5, glowH: 0.42, vignette: 0.22, shadow: 1, exposure: 1.0, key: 2.2, rim: 0.9, fill: 0.55 },
@@ -276,15 +285,16 @@ export interface Stage {
   setTuning(t: Partial<StudioTuning>): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   setFraming(f: Partial<StageFraming>): void;
-  apply(pose: StagePose): void;
+  /** true: the camera has arrived where this pose wants it */
+  apply(pose: StagePose): boolean;
   render(): void;
   /** Compile the current look's shaders without stalling the page (KHR_parallel_shader_compile where available). */
   compile(): Promise<void>;
   /**
-   * Get another variant of the current look ready (built, shaders compiled) so switching to it later is instant.
+   * Get other glasses ready (built, shaders compiled) so switching to it later is instant.
    * Returns null when it already is; otherwise call `step()` in idle time until it returns true.
    */
-  prepare(variant: SmartVariant): { step(): boolean } | null;
+  prepare(next: { variant: SmartVariant; colorway: SmartColorway }): { step(): boolean } | null;
   project(pose: StagePose): SmartPartPoints;
   /** Free everything (waits for a compile in flight) and release the WebGL context. */
   dispose(): void;
@@ -417,6 +427,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
   let aimTime = -1;
   let floorY = -0.3;
   let samples: THREE.Vector3[] = [];
+  /** the bounds of the glasses as a camera at a fixed distance sees them (at a field of view of 90 degrees), per pose */
+  let seen: { key: string; box: number[]; floor: number } | null = null;
   // compileAsync keeps polling the programs it started: freeing their materials (or losing the context) before it
   // settles makes three throw, so disposal waits for every compile in flight.
   let pending: Promise<void> | null = null;
@@ -466,8 +478,51 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
     return pts;
   };
 
+  const bounds = () => {
+    const key = [framing.distance, framing.elevation, framing.restYaw, framing.restPitch].join();
+    if (seen?.key === key) return seen;
+    pivot.position.set(0, 0, 0);
+    pivot.rotation.set(framing.restPitch, framing.restYaw, 0);
+    pivot.updateMatrixWorld(true);
+    const el = framing.elevation;
+    const cam = new THREE.PerspectiveCamera(90, 1, 0.05, 60);
+    cam.position.set(0, Math.sin(el) * framing.distance, Math.cos(el) * framing.distance);
+    cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld(true);
+    const p = new THREE.Vector3();
+    const box = [Infinity, -Infinity, Infinity, -Infinity];
+    let floor = Infinity;
+    for (const s of samples) {
+      p.copy(s).applyMatrix4(model!.root.matrixWorld);
+      floor = Math.min(floor, p.y);
+      p.project(cam);
+      box[0] = Math.min(box[0], p.x);
+      box[1] = Math.max(box[1], p.x);
+      box[2] = Math.min(box[2], p.y);
+      box[3] = Math.max(box[3], p.y);
+    }
+    return (seen = { key, box, floor });
+  };
+
   const fit = () => {
     if (!model) return;
+    if (framing.distance) {
+      const { box, floor } = bounds();
+      floorY = floor - 0.004;
+      baseDistance = framing.distance;
+      const aspect = width / height;
+      // 1 / tan(fov / 2): how much larger than at 90 degrees the glasses have to be
+      const k = Math.min((2 * framing.fill * aspect) / (box[1] - box[0]), (2 * framing.fillHeight) / (box[3] - box[2]));
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(1 / k));
+      camera.aspect = aspect;
+      const cx = ((box[0] + box[1]) / 2) * (k / aspect);
+      const cy = ((box[2] + box[3]) / 2) * k;
+      viewOffset = { x: ((cx - framing.offsetX * 2) / 2) * width, y: ((framing.offsetY * 2 - cy) / 2) * height };
+      camera.setViewOffset(width, height, viewOffset.x, viewOffset.y, width, height);
+      camera.updateProjectionMatrix();
+      shadow.group.position.y = floorY;
+      return;
+    }
     camera.fov = framing.fov;
     camera.aspect = width / height;
     camera.clearViewOffset();
@@ -533,6 +588,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
         model = takeModel(modelOpts, detail);
         pivot.add(model.root);
         samples = collectSamples(model.root);
+        seen = null;
         parts = partsForVariant(next.variant);
       }
       applyTuning();
@@ -555,7 +611,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
       fit();
     },
     apply(pose) {
-      if (!model) return;
+      if (!model) return true;
       pivot.rotation.set(pose.pitch, pose.yaw, 0);
       pivot.position.y = pose.lift;
       model.update(pose);
@@ -570,13 +626,17 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
       }
       // glide the aim between parts instead of cutting (frame-rate independent)
       // (a clock that went back means a new engine took this stage over: start from the new aim)
-      const dt = aimTime < 0 || pose.time < aimTime ? 1 : Math.min(0.1, pose.time - aimTime);
-      aimTime = pose.time;
-      aim.lerp(aimTarget, pose.reduced ? 1 : 1 - Math.exp(-4.5 * dt));
+      const clock = pose.clock ?? pose.time;
+      const dt = aimTime < 0 || clock < aimTime ? 1 : Math.min(0.1, clock - aimTime);
+      aimTime = clock;
+      aim.lerp(aimTarget, pose.reduced ? 1 : 1 - Math.exp(-5.5 * dt));
+      const there = aim.distanceToSquared(aimTarget) < 1e-6;
+      if (there) aim.copy(aimTarget);
       const d = baseDistance * (1 + 0.18 * pose.exploded * spread) * (1 - 0.55 * amount);
       const el = framing.elevation + 0.12 * amount;
       camera.position.set(aim.x, aim.y + Math.sin(el) * d, aim.z + Math.cos(el) * d);
       camera.lookAt(aim);
+      return there;
     },
     render() {
       if (!model) return;
@@ -595,11 +655,11 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
       pending = all;
       return p;
     },
-    prepare(variant) {
+    prepare({ variant, colorway }) {
       if (!look) return null;
       const m: ModelOptions = {
         variant,
-        colorway: look.colorway,
+        colorway,
         shape: requestedShape ?? SHAPE_FOR_VARIANT[variant],
         transparentBg: look.background === 'transparent',
       };

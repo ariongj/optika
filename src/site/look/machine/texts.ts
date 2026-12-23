@@ -10,6 +10,11 @@ export const MACHINE = defineDict({
     nextStep: 'Sledeći korak',
     again: 'Još jednom',
     toTable: 'Sočiva i rokovi',
+    // /syze-inteligjente
+    wordSee: 'VIDE',
+    wordHear: 'ČUJU',
+    wordShow: 'POKAZUJU',
+    pickPart: 'Izaberite deo i pogledajte gde se krije.',
   },
   sq: {
     hold: 'Mbani shtypur',
@@ -17,6 +22,10 @@ export const MACHINE = defineDict({
     nextStep: 'Hapi tjetër',
     again: 'Edhe një herë',
     toTable: 'Lentet dhe afatet',
+    wordSee: 'SHOHIN',
+    wordHear: 'DËGJOJNË',
+    wordShow: 'TREGOJNË',
+    pickPart: 'Zgjidhni një pjesë dhe shihni ku fshihet.',
   },
   en: {
     hold: 'Press and hold',
@@ -24,5 +33,9 @@ export const MACHINE = defineDict({
     nextStep: 'Next step',
     again: 'Once more',
     toTable: 'Lenses and lead times',
+    wordSee: 'SEE',
+    wordHear: 'HEAR',
+    wordShow: 'SHOW',
+    pickPart: 'Choose a part and see where it hides.',
   },
 });
