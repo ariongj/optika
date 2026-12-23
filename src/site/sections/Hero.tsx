@@ -5,7 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Eye, ScanFace } from 'lucide-rea
 import type { HeroSlide, L10n } from '@/lib/types';
 import { objectPos, type Focal, type PlacementX } from '@/lib/focal';
 import { readTheme } from '@/admin/components/store/theme';
-import { accented, longestWord } from '@/site/look/Title';
+import { accented, longestWord, phoneLines } from '@/site/look/Title';
 import { CtaLink, isBookingHref } from '@/site/components/utility/Booking';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -139,7 +139,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       </div>
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
-      <div className={cn('hero-room lk-wrap flex h-full flex-col justify-end pt-[calc(var(--head)+12px)]', count < 2 || !controls ? 'pb-28 lg:pb-16' : cn('pb-[148px] lg:pb-28', !s.center && layout !== 'layered' && 'lg:pb-16'), s.center && 'items-center text-center')}>
+      <div className={cn('hero-room lk-wrap flex h-full flex-col justify-end pt-[calc(var(--head)+12px)]', count < 2 || !controls ? 'pb-28 lg:pb-16' : cn('pb-[140px] lg:pb-28', !s.center && layout !== 'layered' && 'lg:pb-16'), s.center && 'items-center text-center')}>
         {/* initial={false}: the first slide's copy is on screen immediately (fast first paint); later slides animate in. */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -153,7 +153,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
               className={cn('hero-words text-shadow-soft text-white', layout === 'layered' && 'hero-words-card')}
               data-long={[...l(s.title)].length > 58 ? 2 : [...l(s.title)].length > 34 ? 1 : undefined}
-              style={{ '--n': longestWord(l(s.title)) } as CSSProperties}
+              style={{ '--n': longestWord(l(s.title)), ...phoneLines(l(s.title)) } as CSSProperties}
             >
               {accented(l(s.title))}
             </motion.h1>
@@ -197,7 +197,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       {/* Controls */}
       {count > 1 && controls && (
         <div className="absolute bottom-[92px] right-0 w-full lg:bottom-14">
-          <div className="lk-wrap flex items-center justify-start gap-5 lg:justify-end">
+          <div className="hero-count lk-wrap flex items-center justify-start gap-5 lg:justify-end">
             <span className="text-[15px] font-semibold tabular-nums text-white/85">
               <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
             </span>

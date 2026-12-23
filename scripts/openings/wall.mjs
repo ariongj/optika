@@ -4,7 +4,7 @@ import { photoBox } from './_frame.mjs';
 // the heights of the category opening (src/site/components/shop/ShopHeader.tsx)
 const steps = (name, list) => list.map(([from, px]) => (from ? `@media(min-width:${from}px){.${name}{height:${px}px}}` : `.${name}{height:${px}px}`)).join('');
 export const css =
-  steps('sh-wall-cat', [[0, 560], [640, 530]]) + steps('sh-wall-smart', [[0, 752], [360, 713], [376, 642], [480, 543], [640, 1071], [768, 1160], [1024, 595], [1280, 651], [1440, 667]]);
+  steps('sh-wall-cat', [[0, 560], [640, 530]]) + '.sh-wall-smart{height:980px;background:#0d0d0d}@media(min-width:640px){.sh-wall-smart{height:900px}}@media(min-width:1024px){.sh-wall-smart{height:max(700px,clamp(560px,74svh,760px))}}';
 
 const SMART = /\/images\/(?:smart\/|cat\/smart)/;
 

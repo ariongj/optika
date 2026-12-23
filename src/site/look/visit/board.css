@@ -93,7 +93,7 @@
     --seam: rgb(13 13 13 / 0.5);
     display: flex;
     gap: 1px;
-    color: var(--lk-gold);
+    color: var(--lk-visit-gold);
     font-family: var(--font-mono);
     font-size: var(--fs);
     font-weight: 700;

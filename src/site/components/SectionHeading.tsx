@@ -1,11 +1,15 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from '@/lib/router-links';
 import { ChevronRight } from 'lucide-react';
-import { Accent, Img } from '@/components/ui/misc';
+import { Accent } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { cn } from '@/lib/utils';
+import { Cover, Words } from '@/site/look/openings';
+import { pagePhoto } from '@/site/look/photos';
+import { longestWord } from '@/site/look/Title';
+import '@/site/look/rows.css';
 
 /** Eyebrow + title (supports *accent*) + optional subtitle and action. */
 export function SectionHeading({
@@ -26,13 +30,13 @@ export function SectionHeading({
   tone?: 'dark' | 'light';
 }) {
   return (
-    <div className={cn('flex flex-col gap-6', align === 'center' ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between', className)}>
-      <div className={cn('max-w-2xl', align === 'center' && 'mx-auto')}>
+    <div className={cn('lk-past-head flex flex-col gap-6', align === 'center' ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between', className)}>
+      <div className={cn('min-w-0', align === 'center' && 'mx-auto')}>
         {eyebrow && <div className={cn('eyebrow mb-3', tone === 'light' && 'eyebrow-dark')}>{eyebrow}</div>}
-        <h2 className={cn('display text-[34px] leading-[1.05] sm:text-5xl', tone === 'light' ? 'text-white' : 'text-ink')}>
+        <h2 className={cn('display leading-[1.02]', tone === 'light' ? 'text-white' : 'text-ink')} style={{ '--n': longestWord(title) } as CSSProperties}>
           <Accent text={title} accentClassName={tone === 'light' ? 'text-brand-400!' : undefined} />
         </h2>
-        {subtitle && <p className={cn('mt-4 text-[16px] leading-relaxed', tone === 'light' ? 'text-paper/70' : 'text-muted')}>{subtitle}</p>}
+        {subtitle && <p className={cn('mt-4 max-w-2xl text-[17px] leading-relaxed', tone === 'light' ? 'text-paper/70' : 'text-muted')}>{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -67,39 +71,26 @@ export function Breadcrumbs({ items, tone = 'dark', oneLine }: { items: { label:
   );
 }
 
+/** Two labels that say the same ("Kontakt" above "Kontakt")? */
+const plain = (s: string) => s.replace(/[*.:]/g, '').trim().toLowerCase();
+
 /**
- * Top-of-page hero for secondary pages. With `image` it renders a dark,
- * full-bleed photo header; without, a calm paper header.
+ * The opening of the pages that still have their former build (their new form comes with their group, see api.md): black with
+ * large white words, or one photo to the edges. `image` is best one of look/photos.ts, whose glasses are known. The label
+ * stands at the head of the sentence, unless it only repeats the last crumb.
  */
 export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: { eyebrow?: string; title: string; subtitle?: string; image?: string; crumbs?: { label: string; to?: string }[]; children?: ReactNode }) {
-  if (image) {
-    return (
-      <section className="relative isolate overflow-hidden bg-ink">
-        <Img src={image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/45" />
-        <div className="container-x pb-14 pt-[calc(var(--head)+20px)] sm:pb-20 sm:pt-[calc(var(--head)+40px)]">
-          {crumbs && <Breadcrumbs items={crumbs} tone="light" />}
-          {eyebrow && <div className="eyebrow mb-3 mt-8 eyebrow-dark">{eyebrow}</div>}
-          <h1 className={cn('display max-w-3xl text-[42px] leading-[1.02] text-white sm:text-6xl', !eyebrow && 'mt-8')}>
-            <Accent text={title} accentClassName="text-brand-400!" />
-          </h1>
-          {subtitle && <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-paper/75">{subtitle}</p>}
-          {children}
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section className="border-b border-line bg-paper">
-      <div className="container-x pb-12 pt-10 sm:pb-16 sm:pt-14">
-        {crumbs && <Breadcrumbs items={crumbs} />}
-        {eyebrow && <div className="eyebrow mb-3 mt-8">{eyebrow}</div>}
-        <h1 className={cn('display max-w-3xl text-[40px] leading-[1.04] text-ink sm:text-[56px]', !eyebrow && 'mt-8')}>
-          <Accent text={title} />
-        </h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">{subtitle}</p>}
-        {children}
-      </div>
-    </section>
+  const label = eyebrow && plain(eyebrow) !== plain(crumbs?.[crumbs.length - 1]?.label ?? '') ? eyebrow : '';
+  const lead = (label || subtitle) && (
+    <>
+      {label && <b>{subtitle ? label.replace(/[.:]?\s*$/, '. ') : label}</b>}
+      {subtitle}
+    </>
   );
+  const long = [...title.replace(/\*/g, '')].length;
+  const words = { title, lead, crumbs, className: cn('lk-past', long > 30 && 'lk-past-long', long > 52 && 'lk-past-longer'), children };
+  if (!image) return <Words ground="dark" {...words} />;
+  const photo = pagePhoto(image);
+  const [eye, small] = [photo.eyes[0], photo.phone?.eyes[0]];
+  return <Cover photo={photo.src} photoPhone={photo.phone?.src} eye={[eye.x, eye.y]} eyePhone={small && [small.x, small.y]} {...words} />;
 }

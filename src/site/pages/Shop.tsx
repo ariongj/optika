@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { ArrowRight, Compass, Percent, RotateCcw, SearchX } from 'lucide-react';
+import { framesFirst } from '@/site/look/order';
 import { Wall } from '@/site/look/Wall';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { useGround } from '@/site/look/ground';
@@ -12,6 +13,7 @@ import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useActiveProducts, useCategories } from '@/store/hooks';
 import { money } from '@/lib/format';
+import type { Product } from '@/lib/types';
 import { bySlug, cn } from '@/lib/utils';
 import { T, countLabel } from '@/site/components/shop/dict';
 import {
@@ -34,7 +36,6 @@ import {
 import { AllHeader, CategoryBanner, CategoryChips, shopHref } from '@/site/components/shop/ShopHeader';
 import { FilterPanel, useShapeLabel } from '@/site/components/shop/FilterPanel';
 import { DensityToggle, FilterButton, FilterPills, SortSelect, type Pill } from '@/site/components/shop/Toolbar';
-import { HelpBand } from '@/site/components/shop/HelpBand';
 import { useHistoryState } from '@/site/components/utility/useHistoryState';
 import { SALE_PATH } from '@/admin/components/menus/links';
 import { useOnSale } from '@/store/sale';
@@ -149,16 +150,21 @@ function ShopView({ slug }: { slug?: string }) {
 
   /* ---------------------------- Derived ----------------------------- */
   const scope = useMemo(() => (category ? products.filter((p) => p.categoryId === category.id) : products), [products, category]);
+  const nActive = activeCount(filters, sale);
   const ctx: MatchCtx = useMemo(() => ({ sale, onSale, colors: new Map(scope.map((p) => [p.id, productColors(p)])) }), [scope, sale, onSale]);
   const results = useMemo(() => sortProducts(scope.filter((p) => passes(p, filters, ctx)), sort, l, lang), [scope, filters, ctx, sort, l, lang]);
+  // the whole list, untouched: glasses first, lenses together after them
+  const whole = !category && nActive === 0 && sort === 'popular';
+  const list = useMemo(() => (whole ? framesFirst(results) : results), [whole, results]);
   const facets = useMemo(() => computeFacets(scope, filters, ctx, categories), [scope, filters, ctx, categories]);
-  const nActive = activeCount(filters, sale);
 
   // "Show more" pagination — resets whenever the result set changes; Back from a product returns to the same depth
   const sig = `${JSON.stringify(filters)}|${sale}|${sort}`;
   const [paging, setPaging] = useHistoryState(`paging:${slug ?? ''}`, { sig, n: PAGE });
   const limit = paging.sig === sig ? paging.n : PAGE;
-  const shown = results.slice(0, limit);
+  const shown = list.slice(0, limit);
+  // the banners of the catalogue stand behind the first twelve
+  const split = !category && shown.length > 12 ? 12 : shown.length;
 
   // Close the drawer when the layout switches to desktop
   useEffect(() => {
@@ -236,6 +242,8 @@ function ShopView({ slug }: { slug?: string }) {
     />
   );
 
+  const inBag = sale ? (p: Product) => onSale.get(p.id)?.cart : undefined;
+  const cols = cn('lg:grid-cols-3', density === 4 && 'xl:grid-cols-4');
   const saleEmpty = sale && results.length === 0 && scope.length > 0 && facets.sale === 0 && activeCount(filters, false) === 0;
 
   return (
@@ -243,9 +251,7 @@ function ShopView({ slug }: { slug?: string }) {
       {category ? <CategoryBanner category={category} products={scope} sale={sale} onSale={onSale} /> : <AllHeader products={products} categories={categories} sale={sale} onSale={onSale} params={params} />}
       <CategoryChips categories={categories} products={products} active={category?.id ?? null} sale={sale} onSale={onSale} params={params} onToggleSale={() => setSale(!sale)} />
 
-      {!category && <Banners position="catalog" className="pt-5 lg:pt-8" />}
-
-      <section className="container-x pt-6 lg:pt-10">
+      <section className="lk-past-ink container-x pt-6 lg:pt-8">
         <div className="lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12 xl:gap-14">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block" aria-label={t('filters')}>
@@ -287,7 +293,9 @@ function ShopView({ slug }: { slug?: string }) {
               <>
                 {/* outline: page h1 → this h2 → the product-card h3s (the sidebar's h2 is desktop-only) */}
                 <h2 className="sr-only">{countLabel(t, lang, results.length)}</h2>
-                <Wall products={shown} eager={8} inBag={sale ? (p) => onSale.get(p.id)?.cart : undefined} bleed className={cn('mt-6 lg:mt-7 lg:grid-cols-3', density === 4 && 'xl:grid-cols-4')} />
+                <Wall products={shown.slice(0, split)} eager={8} inBag={inBag} bleed className={cn('mt-6 lg:mt-7', cols)} />
+                {!category && <Banners position="catalog" className="-mx-(--lk-gutter) mb-7 lg:mx-0 lg:mb-10" />}
+                {split < shown.length && <Wall products={shown.slice(split)} eager={0} inBag={inBag} bleed className={cols} />}
                 {results.length > shown.length && (
                   <div className="mt-14 flex flex-col items-center">
                     <p className="text-[13px] font-medium text-muted">{t('shownOf', { a: shown.length, b: results.length })}</p>
@@ -341,8 +349,6 @@ function ShopView({ slug }: { slug?: string }) {
           </div>
         </div>
       </section>
-
-      <HelpBand />
 
       {/* Mobile filter drawer */}
       <Drawer

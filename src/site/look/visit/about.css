@@ -284,7 +284,7 @@
     color: var(--lk-on-dark);
   }
   .lk-visit-hands > div > p + p b {
-    color: var(--lk-gold);
+    color: var(--lk-visit-gold);
   }
   @media (min-width: 768px) {
     .lk-visit-hands {

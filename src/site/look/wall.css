@@ -38,6 +38,11 @@
       margin-inline: 0;
     }
   }
+  @media (min-width: 640px) {
+    .lk-wall.lk-wall[data-few] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (min-width: 1440px) {
     .lk-wall[data-wide='5']:not([data-large]) {
       grid-template-columns: repeat(5, minmax(0, 1fr));

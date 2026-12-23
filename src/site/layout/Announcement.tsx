@@ -1,6 +1,6 @@
 // The black line above the header: what the CMS announces, one line at a time. It scrolls away with the page. On the demo
 // build it also says that this is a demo shop (the shop's server never shows that: orders there are real).
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
 import { Link } from '@/lib/router-links';
 import { LangSwitcher } from '@/components/LangSwitcher';
@@ -19,25 +19,32 @@ function DemoNote() {
     <Link to="/admin" className="lk-line-demo" aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`} title={t('demoBanner')}>
       <span className="lk-line-long">{t('demoBanner')}</span>
       <span className="lk-line-short">{tk('demo')}</span>
+      <span className="lk-line-tiny">Demo</span>
       <b>{t('demoBannerCta')}</b>
     </Link>
   );
 }
 
-/** One announcement. Too long for a narrow screen, it glides to its end once (without movement it stands in two lines). */
+/** One announcement: on phones and tablets in up to two small lines, so that all of it is there at once. One that needs more
+ * than that glides to its end once, on a single line that fades at both edges (without movement it stays in the lines). */
 function Say({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
-    const more = el?.parentElement ? el.scrollWidth - el.parentElement.clientWidth : 0;
-    if (!el || more < 2) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.dataset.two = '';
-      return () => void delete el.dataset.two;
-    }
+    const box = el?.closest('.lk-line-say');
+    if (!el || !box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const long = el.offsetHeight > box.clientHeight + 2;
+    if (long) el.dataset.long = '';
+    const more = el.scrollWidth - box.clientWidth;
+    if (more < 2) return;
     const end = `translateX(${-more - 8}px)`;
     const run = el.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.3 }, { transform: end, offset: 0.66 }, { transform: end, offset: 1 }], { duration: 4500, easing: 'ease-in-out' });
-    return () => run.cancel();
+    box.setAttribute('data-glides', '');
+    return () => {
+      run.cancel();
+      delete el.dataset.long;
+      box.removeAttribute('data-glides');
+    };
   }, [children]);
   return (
     <span ref={ref} className="lk-line-text">
@@ -65,7 +72,13 @@ export function AnnouncementLine() {
     return () => clearInterval(t);
   }, [items.length, held]);
   const demo = settings.demoBanner && !BACKEND;
-  if (!items.length && !demo) return null;
+  const none = !items.length && !demo;
+  // the openings of the pages are as tall as the screen without this line (--line in look/look.css)
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-no-line', none);
+    return () => document.documentElement.removeAttribute('data-no-line');
+  }, [none]);
+  if (none) return null;
   const cur = items.length ? items[i % items.length] : null;
   return (
     <div className="lk-line on-dark z-50">

@@ -239,7 +239,7 @@ export default function SearchPage() {
   return (
     <>
       {/* ---------------------------------------------------------------- Search header */}
-      <section className="border-b border-line bg-paper">
+      <section className="lk-past-ink border-b border-line bg-paper">
         <div className="container-x pb-8 pt-8 sm:pb-10 sm:pt-12">
           <Breadcrumbs items={[{ label: t('title') }]} />
           <h1 className="sr-only">{urlQ ? `${t('title')}: ${urlQ}` : t('title')}</h1>

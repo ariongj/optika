@@ -2,7 +2,7 @@
 //   useDock({ label: 'Shto në shportë', onClick: add })
 //   useDock({ label: 'Vazhdo', to: '/pagesa' })
 //   useDock(null)          hides the whole bar (camera, simulator, try-on)
-//   useDock(undefined)     no wish: "Rezervo", or the bag with its sum once something is in it
+//   useDock(undefined)     no wish: "Rezervo" (/rezervo), or the bag with its sum once something is in it
 //   useDockOver(ref)       no bar while this part of the page is where the bar would lie
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { create } from 'zustand';
@@ -53,6 +53,8 @@ export function useDock(wish: DockWish | null | undefined) {
 /**
  * No bar while `ref` is in the lowest fifth of the screen: a camera picture, a simulator, a mirror has its own controls there.
  * `first`: how it stands before the browser has said so (true for a page that opens with such a part).
+ *
+ * The same for a page's own large button: while that one is on screen the bar steps aside, so that there is one gold button.
  */
 export function useDockOver(ref: RefObject<Element | null>, first = true) {
   const [over, setOver] = useState(first);

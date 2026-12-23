@@ -180,7 +180,7 @@ export function TimePicker({ info, step, duration, value, onChange, nextFree, on
             {x.slots.map((s) => {
               const free = isFree(s);
               return (
-                <label key={s.start} title={free ? undefined : t('taken')}>
+                <label key={s.start} title={free ? undefined : t('taken')} data-gold={(on && s.minutes >= on.minutes && s.minutes < on.minutes + duration) || undefined}>
                   <input type="radio" name={`${group}-time`} value={s.start} checked={s === on} disabled={!free} onChange={() => onChange(s.start)} className="sr-only" aria-label={free ? s.label : `${s.label} — ${t('taken')}`} />
                   <span aria-hidden>{s.label}</span>
                 </label>

@@ -29,7 +29,7 @@ const CSS = [
   '.sh-h{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;height:var(--sh-head);padding:0 max(var(--sh-g),calc((100% - 1680px)/2));color:#0d0d0d}',
   '.sh-h.sh-d{color:#fff}.sh-h.sh-d:not(.sh-u){background:#0d0d0d}',
   '.sh-u{margin-bottom:calc(var(--sh-head)*-1)}',
-  '.sh-u.sh-d:before{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--sh-head)*-.9);background:linear-gradient(rgb(13 13 13/.64),rgb(13 13 13/.52) 45%,rgb(13 13 13/0))}',
+  '.sh-u.sh-d:before{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--sh-head)*-.9);background:linear-gradient(rgb(13 13 13/.72),rgb(13 13 13/.6) 45%,rgb(13 13 13/0))}',
   '.sh-logo{display:block;flex:none;height:28px;fill:currentColor}@media(min-width:360px){.sh-logo{height:30px}}',
   '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
   '.sh-h>svg:not(.sh-logo),.sh-k svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
@@ -50,6 +50,12 @@ const CSS = [
   '@media(prefers-reduced-motion:reduce){.sh-load:before{width:100%;animation:none}}',
 ].join('');
 
+// the openings of src/site/look/openings.tsx: `Cover` (one photo to the edges) and `Words` on black (as high as measured)
+const OPENINGS =
+  '.sh-cover{height:max(calc(100svh - 32px),520px)}.sh-cover img{object-position:var(--at-m)}.sh-cover i{top:30%;height:70%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.62) 52%,rgb(13 13 13/.86))}' +
+  '.sh-words{height:var(--m);background:#0d0d0d}' +
+  '@media(min-width:1024px){.sh-cover{height:max(88svh,620px)}.sh-cover img{object-position:var(--at)}.sh-cover i{top:0;height:100%;background:linear-gradient(80deg,rgb(13 13 13/.56),rgb(13 13 13/.3) 38%,rgb(13 13 13/0) 68%)}.sh-words{height:var(--d)}}';
+
 const HOME_CSS =
   '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}';
 
@@ -68,8 +74,22 @@ export function makeFrame({ logo }) {
         '<i style="background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></i>' +
         `<i style="background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></i></div>${after}`,
     );
-  return { css: CSS, homeCss: HOME_CSS, load, page, home };
+  return { css: CSS + OPENINGS, homeCss: HOME_CSS, load, page, home };
 }
+
+/** The opening `Cover`: `photo` { src, at, phone?, atPhone? } with the points of look/photos.ts ("50% 40%": the glasses in the photo). */
+export const cover = (ctx, { src, at, phone, atPhone = at }) => {
+  const url = ctx.img(src);
+  const small = phone && ctx.img(phone);
+  const pic = url && `<picture>${small ? `<source media="(max-width: 1023.98px)" srcset="${small}">` : ''}<img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture><i></i>`;
+  return ctx.page({ ground: 'dark', under: true }, `<div class="sh-box sh-cover" style="--at:${at};--at-m:${atPhone}" aria-hidden="true">${pic || ''}</div>`);
+};
+/** … and its picture, asked for in the head */
+export const coverPreload = (ctx, { src, phone }) =>
+  phone ? [...ctx.preloadImage(phone, '(max-width: 1023.98px)'), ...ctx.preloadImage(src, '(min-width: 1024px)')] : ctx.preloadImage(src);
+
+/** The opening `Words` on black: as high as it is on a phone (390 px) and on a computer (1440 px). */
+export const words = (ctx, phone, computer) => ctx.page({ ground: 'dark', under: true }, `<div class="sh-words" style="--m:${phone}px;--d:${computer}px"></div>`);
 
 /** A photo (or, without one, a black ground) over the whole width, with layers of shading on it: the opening of a page. */
 export const photoBox = (ctx, className, src, { style = '', layers = [] } = {}) => {

@@ -2,6 +2,16 @@
    Import it in the page file that needs it (import '@/site/look/visit/visit.css'), so it travels with that page and not with every
    one. Class names start with lk-visit-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
    for colours, sizes and times are in ../tokens.css. */
+/* small gold words on black: the colour of the CMS, never darker than can be read there */
+:root {
+  --lk-visit-gold: var(--lk-gold);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --lk-visit-gold: oklch(from var(--lk-gold) max(l, 0.7) c h);
+  }
+}
+
 @layer components {
   /* ---- the keyboard: what has the focus scrolls clear of the header, and on phones of the black bar ---- */
   main:has(> :is(.lk-visit-board-open, .lk-visit-book, .lk-visit-number, .lk-visit-clinic, .lk-visit-about)) :is(a, button, input, select, textarea, summary, label) {

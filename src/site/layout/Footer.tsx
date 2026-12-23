@@ -1,6 +1,6 @@
 // The foot of every page: is the shop open, its number in large, where it is, the newsletter, the CMS's footer menu and the
 // legal line. On the checkout only the legal line (`bare`).
-import { useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ArrowUp, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/lib/router-links';
@@ -166,6 +166,13 @@ function Newsletter() {
   const [email, setEmail] = useState('');
   // server-backed build: the newsletter sign-up is on its way to the shop's server
   const [subscribing, setSubscribing] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const done = () => {
+    toast.success(t('subscribed'));
+    setEmail('');
+    // out of the field: the keyboard of a phone goes away, and the black bar comes back
+    field.current?.blur();
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     // the browser itself accepts an address without a dot (ana@gmail)
@@ -180,25 +187,21 @@ function Newsletter() {
       setSubscribing(true);
       sendSubscribe(email.trim(), lang, `${t('newsTitle')} — ${t('newsText')} [${t('subscribe')}]`, 'footer')
         .then(
-          () => {
-            toast.success(t('subscribed'));
-            setEmail('');
-          },
+          done,
           (err) => toast.error(tv(formErrorKey(err))),
         )
         .finally(() => setSubscribing(false));
       return;
     }
     notifyNewsletter(email.trim()); // e-mail to the shop
-    toast.success(t('subscribed'));
-    setEmail('');
+    done();
   };
   return (
     <form onSubmit={submit} className="lk-foot-news">
       <h2>{t('newsTitle')}</h2>
       <p>{t('newsText')}</p>
       <div>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('newsPlaceholder')} aria-label={t('newsPlaceholder')} />
+        <input ref={field} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('newsPlaceholder')} aria-label={t('newsPlaceholder')} />
         <button type="submit" disabled={subscribing}>
           {t('subscribe')} <ArrowRight aria-hidden className="h-4 w-4" />
         </button>
