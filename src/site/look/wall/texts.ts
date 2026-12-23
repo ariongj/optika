@@ -53,7 +53,6 @@ export const WALL = defineDict({
     // collections
     others: 'Ostalo',
     readMore: 'Cela priča',
-    toShelf: 'Pravo do oblika',
   },
   sq: {
     catAll: 'Të gjitha produktet',
@@ -100,7 +99,6 @@ export const WALL = defineDict({
     shelf: 'Syzet inteligjente, njëra pranë tjetrës',
     others: 'Të tjera',
     readMore: 'Lexoni më shumë',
-    toShelf: 'Drejt te forma',
   },
   en: {
     catAll: 'All products',
@@ -147,7 +145,6 @@ export const WALL = defineDict({
     shelf: 'Smart glasses, side by side',
     others: 'Others',
     readMore: 'Read more',
-    toShelf: 'Straight to a shape',
   },
 });
 

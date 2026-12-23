@@ -1913,7 +1913,7 @@
       /* (only a name that goes past two thirds of the photo has it: a shorter one leaves this box without any width) */
       inset: -90px -130px -90px calc(62vw - var(--lk-edge));
       background: linear-gradient(90deg, rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 50%, rgb(13 13 13 / 0.68) 78%, rgb(13 13 13 / 0));
-      mask-image: linear-gradient(transparent, #000 38% 62%, transparent);
+      mask-image: linear-gradient(transparent, #000 27% 73%, transparent);
     }
   }
   /* a product photo is one pair on a pale ground: it stands above the words (beside them on a computer) and goes over
