@@ -3,28 +3,40 @@ import { basePrice, priceOnRequest } from '@/lib/pricing';
 import { isTracked, sellableStock } from '@/lib/inventory';
 import type { SaleMap } from '@/lib/onSale';
 import { rxReady } from '@/site/components/product/optical';
+import { mixed } from '@/site/look/wall/mix';
+import { frameFocus } from '@/site/look/frameFocus';
 
 /* ------------------------------------------------------------------ */
 /* Sorting (synced to ?sort=…)                                         */
 /* ------------------------------------------------------------------ */
-export type SortKey = 'popular' | 'new' | 'priceAsc' | 'priceDesc' | 'name';
+export type SortKey = 'mixed' | 'popular' | 'new' | 'priceAsc' | 'priceDesc' | 'name';
 
-export const SORTS: { key: SortKey; param: string | null }[] = [
-  { key: 'popular', param: null },
+/**
+ * `mixed` is the first view of all products together: real frames of every kind first (look/wall/mix.js). It is an order of
+ * its own, with a name of its own in the list; "most popular" still means what it says. A category opens with the most
+ * popular ones, as before.
+ */
+export const SORTS: { key: SortKey; param: string }[] = [
+  { key: 'mixed', param: 'te-perziera' },
+  { key: 'popular', param: 'me-te-kerkuarat' },
   { key: 'new', param: 'me-te-rejat' },
   { key: 'priceAsc', param: 'cmimi-rritje' },
   { key: 'priceDesc', param: 'cmimi-zbritje' },
   { key: 'name', param: 'emri' },
 ];
 
-export const sortFromParam = (v: string | null): SortKey => SORTS.find((s) => s.param === v)?.key ?? 'popular';
-export const sortToParam = (k: SortKey) => SORTS.find((s) => s.key === k)?.param ?? null;
+/** `first`: the order the list opens with; an address without (or with an unknown) ?sort= stands for it. */
+export const sortFromParam = (v: string | null, first: SortKey = 'popular'): SortKey => SORTS.find((s) => s.param === v)?.key ?? first;
+export const sortToParam = (k: SortKey, first: SortKey = 'popular') => (k === first ? null : (SORTS.find((s) => s.key === k)?.param ?? null));
 
 const COLLATOR: Record<Lang, string> = { me: 'sr-Latn', sq: 'sq', en: 'en' };
 
 export function sortProducts(list: Product[], sort: SortKey, name: (v: L10n) => string, lang: Lang) {
   const out = [...list];
+  const popular = (a: Product, b: Product) => b.sold - a.sold || Number(b.featured) - Number(a.featured);
   switch (sort) {
+    case 'mixed':
+      return mixed(out.sort(popular), (src) => frameFocus(src)?.w);
     case 'new':
       return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     // products without an online price ("price on request") go last in both price orders
@@ -37,7 +49,7 @@ export function sortProducts(list: Product[], sort: SortKey, name: (v: L10n) => 
       return out.sort((a, b) => coll.compare(name(a.name), name(b.name)));
     }
     default:
-      return out.sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured));
+      return out.sort(popular);
   }
 }
 
@@ -83,6 +95,40 @@ export function shapeOf(p: Product): { key: string; label: L10n } | null {
   if (!en) return null;
   const key = /sport|wrap|shield/.test(en) ? 'sport' : en.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return { key, label: spec.value };
+}
+
+/* ------------------------------------------------------------------ */
+/* Who it is for: the tags femra, meshkuj, femije                      */
+/* (a frame for everyone carries more than one of them)                */
+/* ------------------------------------------------------------------ */
+export type Who = 'femra' | 'meshkuj' | 'femije';
+export const WHO: Who[] = ['femra', 'meshkuj', 'femije'];
+export const isFor = (p: Product, who: Who) => !!p.tags?.includes(who);
+
+/* ------------------------------------------------------------------ */
+/* Lens colour of sunglasses, read from the "Lenses / Lentet" spec     */
+/* ("Jeshile G-15", "Kafe gradient" …)                                 */
+/* ------------------------------------------------------------------ */
+export type LensFamily = 'grey' | 'green' | 'brown' | 'purple' | 'blue' | 'other';
+export const LENS_ORDER: LensFamily[] = ['grey', 'green', 'brown', 'purple', 'blue', 'other'];
+
+const LENS_RULES: [RegExp, LensFamily][] = [
+  [/brown|\bkafe|braon/, 'brown'],
+  [/green|jeshil|gjelb|zelen/, 'green'],
+  [/gr[ea]y|\bgri\b|\bsiv/, 'grey'],
+  [/purple|violet|vjollc|ljubi/, 'purple'],
+  [/\bblue?\b|\bplav/, 'blue'],
+];
+const lensOf = new WeakMap<Product, LensFamily | null>();
+
+export function lensFamily(p: Product): LensFamily | null {
+  const known = lensOf.get(p);
+  if (known !== undefined) return known;
+  const spec = p.specs.find((s) => /^lenses$/i.test(s.label.en.trim()) || /^lentet$/i.test(s.label.sq.trim()));
+  const text = spec ? `${spec.value.en} | ${spec.value.sq} | ${spec.value.me}`.toLowerCase() : '';
+  const found = /[a-z]/.test(text) ? (LENS_RULES.find(([re]) => re.test(text))?.[1] ?? 'other') : null;
+  lensOf.set(p, found);
+  return found;
 }
 
 /* ------------------------------------------------------------------ */
@@ -187,13 +233,15 @@ export interface Filters {
   badges: BadgeKey[];
   colors: ColorFamily[];
   shapes: string[];
+  who: Who[];
+  lens: LensFamily[];
 }
 
-export const EMPTY_FILTERS: Filters = { cats: [], price: null, avail: [], feats: [], badges: [], colors: [], shapes: [] };
+export const EMPTY_FILTERS: Filters = { cats: [], price: null, avail: [], feats: [], badges: [], colors: [], shapes: [], who: [], lens: [] };
 
 /* Filters live in the address too (?forma=square,aviator&ngjyra=black&cmimi=49-120…), so Back from a product, a reload and a
    shared link all show the same list. Values that are not known are dropped when reading. */
-const FILTER_KEYS = { cats: 'kat', price: 'cmimi', avail: 'gjendja', feats: 'veti', badges: 'etiketa', colors: 'ngjyra', shapes: 'forma' } as const;
+const FILTER_KEYS = { cats: 'kat', price: 'cmimi', avail: 'gjendja', feats: 'veti', badges: 'etiketa', colors: 'ngjyra', shapes: 'forma', who: 'kush', lens: 'lente' } as const;
 
 export function filtersToParams(f: Filters): Record<string, string | null> {
   const list = (a: string[]) => (a.length ? a.join(',') : null);
@@ -205,6 +253,8 @@ export function filtersToParams(f: Filters): Record<string, string | null> {
     [FILTER_KEYS.badges]: list(f.badges),
     [FILTER_KEYS.colors]: list(f.colors),
     [FILTER_KEYS.shapes]: list(f.shapes),
+    [FILTER_KEYS.who]: list(f.who),
+    [FILTER_KEYS.lens]: list(f.lens),
   };
 }
 
@@ -221,13 +271,15 @@ export function filtersFromParams(p: URLSearchParams): Filters {
     badges: only(FILTER_KEYS.badges, BADGES),
     colors: only(FILTER_KEYS.colors, FAMILY_ORDER),
     shapes: list(FILTER_KEYS.shapes),
+    who: only(FILTER_KEYS.who, WHO),
+    lens: only(FILTER_KEYS.lens, LENS_ORDER),
   };
 }
 
 /** Same filters ⇔ same key (order inside each list is kept as chosen). */
 export const filtersKey = (f: Filters) => JSON.stringify(filtersToParams(f));
 
-export type Facet = 'cats' | 'price' | 'avail' | 'sale' | 'feats' | 'badges' | 'colors' | 'shapes';
+export type Facet = 'cats' | 'price' | 'avail' | 'sale' | 'feats' | 'badges' | 'colors' | 'shapes' | 'who' | 'lens';
 
 export interface MatchCtx {
   sale: boolean;
@@ -249,11 +301,13 @@ export function passes(p: Product, f: Filters, ctx: MatchCtx, skip?: Facet) {
   if (skip !== 'badges' && f.badges.length && !f.badges.some((b) => p.badges.includes(b))) return false;
   if (skip !== 'colors' && f.colors.length && !(ctx.colors.get(p.id) ?? []).some((c) => f.colors.includes(c))) return false;
   if (skip !== 'shapes' && f.shapes.length && !f.shapes.includes(shapeOf(p)?.key ?? '')) return false;
+  if (skip !== 'who' && f.who.length && !f.who.some((x) => isFor(p, x))) return false;
+  if (skip !== 'lens' && f.lens.length && !f.lens.includes(lensFamily(p) as LensFamily)) return false;
   return true;
 }
 
 export function activeCount(f: Filters, sale: boolean) {
-  return f.cats.length + (f.price ? 1 : 0) + f.avail.length + f.feats.length + f.badges.length + f.colors.length + f.shapes.length + (sale ? 1 : 0);
+  return f.cats.length + (f.price ? 1 : 0) + f.avail.length + f.feats.length + f.badges.length + f.colors.length + f.shapes.length + f.who.length + f.lens.length + (sale ? 1 : 0);
 }
 
 export interface FacetData {
@@ -266,6 +320,8 @@ export interface FacetData {
   badges: { id: BadgeKey; count: number }[];
   colors: { id: ColorFamily; count: number }[];
   shapes: { id: string; label: L10n; count: number }[];
+  who: { id: Who; count: number }[];
+  lens: { id: LensFamily; count: number }[];
   /** Effective prices of products matching every filter except price — feeds the histogram */
   prices: number[];
   bounds: [number, number];
@@ -304,6 +360,8 @@ export function computeFacets(scope: Product[], f: Filters, ctx: MatchCtx, categ
     badges: BADGES.filter((b) => scope.some((p) => p.badges.includes(b))).map((b) => ({ id: b, count: count('badges', (p) => p.badges.includes(b)) })),
     colors: FAMILY_ORDER.filter((c) => famPresent.has(c)).map((c) => ({ id: c, count: count('colors', (p) => (ctx.colors.get(p.id) ?? []).includes(c)) })),
     shapes: shapeKeys.map((k) => ({ id: k, label: shapes.get(k)!, count: count('shapes', (p) => shapeOf(p)?.key === k) })),
+    who: WHO.filter((x) => scope.some((p) => isFor(p, x))).map((x) => ({ id: x, count: count('who', (p) => isFor(p, x)) })),
+    lens: LENS_ORDER.filter((x) => scope.some((p) => lensFamily(p) === x)).map((x) => ({ id: x, count: count('lens', (p) => lensFamily(p) === x) })),
     prices: withPrice.filter((p) => passes(p, f, ctx, 'price')).map(basePrice),
     bounds: [lo, Math.max(hi, lo + 1)],
     priced: withPrice.length > 0,
