@@ -78,6 +78,27 @@ export function FrameGlyph({ shape, build = 'acetate', tint = 'clear', className
   );
 }
 
+/** The shape of a face and a frame of that shape on it, as wide as on a person. A plan, not a drawn person. */
+export function FaceWearing({ face, shape, build = 'acetate' }: { face: Exclude<Face, 'unknown'>; shape: FrameShape; build?: 'metal' | 'acetate' }) {
+  const eyes = face === 'long' ? 42 : 45;
+  const s = face === 'long' ? 0.4 : face === 'round' || face === 'heart' ? 0.5 : 0.46;
+  const d = shape === 'wrap' ? WRAP_PATH : LENS_PATH[shape];
+  const w = build === 'metal' ? 1.8 : 4.4;
+  return (
+    <svg viewBox="8 4 64 88" aria-hidden fill="none">
+      <path d={FACE_PATH[face]} fill="var(--lk-grey)" />
+      <g key={shape} className="lk-mirror-in" transform={`translate(${40 - 60 * s} ${eyes - 23 * s}) scale(${s})`} stroke="currentColor" strokeWidth={w} strokeLinejoin="round" strokeLinecap="round">
+        <g fill="#fff">
+          <path d={d} />
+          {shape !== 'wrap' && <path d={d} transform="translate(120 0) scale(-1 1)" />}
+        </g>
+        {shape !== 'wrap' && <path d="M52 17C56 14 64 14 68 17" />}
+        <path d="M12 14L6 13M108 14L114 13" />
+      </g>
+    </svg>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Material swatches                                                    */
 /* ------------------------------------------------------------------ */
@@ -132,26 +153,5 @@ export function WidthGlyph({ fit, className }: { fit: Fit; className?: string })
       <rect x={60 + 4} y="10" width={w / 2 - 4} height="16" rx="5" stroke="currentColor" strokeWidth="2.4" />
       <path d={`M${x0} 38H${x1}M${x0} 34v8M${x1} 34v8`} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.4" />
     </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Match ring                                                           */
-/* ------------------------------------------------------------------ */
-export function MatchRing({ pct, label, className }: { pct: number; label: string; className?: string }) {
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  return (
-    <span className={cn('grid h-14 w-14 place-items-center rounded-full bg-white/95 shadow-md backdrop-blur', className ?? 'relative')} title={label}>
-      <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#f2f2f2" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#a67c00" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
-      </svg>
-      <span aria-hidden className="relative text-[13px] font-bold tabular-nums text-ink">
-        {pct}
-        <span className="text-[10px]">%</span>
-      </span>
-      <span className="sr-only">{label}</span>
-    </span>
   );
 }
