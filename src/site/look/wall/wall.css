@@ -1852,3 +1852,373 @@
     }
   }
 }
+@layer components {
+  /* ==== a collection: its photo, then shelves ==== */
+  .lk-wall-cover {
+    min-height: 70svh;
+  }
+  .lk-wall-cover .lk-title {
+    font-size: min(56px, calc((100vw - 32px) / (var(--n) * 0.64)));
+  }
+  .lk-wall-cover .lk-crumbs {
+    margin-bottom: 4px;
+  }
+  /* a product photo is one pair on a pale ground: it stands above the words (beside them on a computer) and goes over
+     into the black, with a light shade for the header */
+  .lk-wall-cover-pair .lk-cover-photo {
+    inset: 0 0 36%;
+  }
+  .lk-wall-cover-pair .lk-cover-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(rgb(13 13 13 / 0.5), rgb(13 13 13 / 0.1) 40%);
+  }
+  .lk-wall-cover-pair .lk-cover-photo::after {
+    inset: 50% 0 -1px;
+    background: linear-gradient(rgb(13 13 13 / 0), var(--lk-black));
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-cover-pair .lk-cover-photo {
+      inset: 0 0 0 38%;
+    }
+    .lk-wall-cover-pair .lk-cover-photo::after {
+      inset: 0 40% 0 -1px;
+      background: linear-gradient(90deg, var(--lk-black), rgb(13 13 13 / 0));
+    }
+    .lk-wall-cover.lk-wall-cover-pair .lk-title {
+      max-width: 48vw;
+      font-size: min(9.7vw, 17svh, 140px, calc(46vw / (var(--n) * 0.64)));
+    }
+    .lk-wall-cover-pair .lk-opening-words::before {
+      inset: 0;
+      width: auto;
+      background: none;
+    }
+  }
+  .lk-wall-cover .btn {
+    justify-self: start;
+    margin-top: 6px;
+  }
+  /* a few products on a phone: one large, two side by side, one large, … */
+  @media (max-width: 639.98px) {
+    .lk-wall-few[data-large] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lk-wall-few > .lk-tile:is(:nth-child(3n + 1), :last-child:nth-child(3n + 2)) {
+      grid-column: 1 / -1;
+    }
+    .lk-wall-few > .lk-tile:not(:nth-child(3n + 1), :last-child:nth-child(3n + 2)) h3 {
+      font-size: 15px;
+    }
+  }
+  /* a few products: no hole at the end of the row */
+  @media (min-width: 1024px) {
+    .lk-wall-two[data-large] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .lk-wall-cover-facts {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .lk-wall-cover-facts > strong {
+    display: block;
+    color: var(--lk-gold);
+    font-weight: 700;
+  }
+  .lk-wall-soon {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    max-width: 44ch;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .lk-wall-soon b {
+    display: block;
+  }
+  .lk-wall-preview {
+    background: var(--lk-gold);
+    color: var(--lk-ink);
+  }
+  .lk-wall-preview > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    padding-block: 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lk-wall-preview span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 8px;
+  }
+  .lk-wall-preview svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .lk-wall-preview a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .lk-wall-coll {
+    padding-top: 8px;
+    scroll-margin-top: calc(var(--head) - 4px);
+  }
+  .lk-wall-coll .lk-fold {
+    margin-block: 24px;
+  }
+  .lk-wall-board {
+    --item: 58vw;
+    padding-top: 16px;
+  }
+  .lk-wall-board > header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .lk-wall-board h2 {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .lk-wall-board h2 > span {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
+    vertical-align: 0.9em;
+    color: var(--lk-quiet);
+  }
+  .lk-wall-board > header > div {
+    display: none;
+  }
+  /* the board itself: one black line from edge to edge, the photos stand on it */
+  .lk-wall-slide {
+    display: flex;
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--lk-edge);
+    background: linear-gradient(var(--lk-black), var(--lk-black)) 0 calc(var(--item) / 1.5) / 100% 3px no-repeat;
+  }
+  .lk-wall-slide > * {
+    width: var(--item);
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .lk-wall-stand .lk-tile-photo {
+    background: none;
+  }
+  /* a pair comes out of the white and stands on the line */
+  .lk-wall-stand .lk-tile-open {
+    background: none;
+    mask-image: linear-gradient(transparent 2%, #000 46%), linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+    mask-composite: intersect;
+  }
+  .lk-wall-stand .lk-tile-open > img {
+    transform: translateY(8%);
+  }
+  .lk-wall-stand .lk-tile-text {
+    padding: 14px 12px 4px;
+  }
+  .lk-wall-slide > .lk-tile:first-child > .lk-tile-text {
+    padding-left: 0;
+  }
+  .lk-wall-rest {
+    display: flex;
+    height: calc(var(--item) / 1.5);
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 18px;
+    color: var(--lk-ink);
+  }
+  .lk-wall-rest > b {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .lk-wall-rest > span {
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--lk-gold);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  /* an open shelf: board under board */
+  .lk-wall-stand:not(.lk-wall-slide) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+    margin-top: 6px;
+  }
+  .lk-wall-stand:not(.lk-wall-slide) .lk-tile-photo {
+    border-bottom: 3px solid var(--lk-black);
+  }
+
+  .lk-wall-others {
+    margin-top: 40px;
+    padding-block: 40px 8px;
+    background: var(--lk-black);
+    color: #fff;
+  }
+  .lk-wall-others-row {
+    gap: 2px;
+    margin-top: 18px;
+  }
+  .lk-wall-others-row > a {
+    position: relative;
+    display: flex;
+    width: 58vw;
+    aspect-ratio: 4 / 5;
+    flex: none;
+    align-items: flex-end;
+    overflow: hidden;
+    scroll-snap-align: start;
+    background: #1c1c1c;
+    color: #fff;
+  }
+  .lk-wall-others-row > a::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.72) 52%, rgb(13 13 13 / 0.86));
+  }
+  .lk-wall-others-row > a > :is(span, svg) {
+    position: relative;
+    z-index: 1;
+  }
+  .lk-wall-others-row > a > span {
+    display: grid;
+    gap: 4px;
+    padding: 14px;
+  }
+  .lk-wall-others-row > a > svg {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+    transition: opacity var(--lk-fast) linear;
+  }
+  .lk-wall-others-row b {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lk-wall-others-row small {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .lk-wall-others-row > a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -5px;
+  }
+  @media (min-width: 640px) {
+    .lk-wall-board {
+      --item: 36vw;
+    }
+    .lk-wall-others-row > a {
+      width: 34vw;
+    }
+    .lk-wall-stand:not(.lk-wall-slide) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-cover .lk-title {
+      font-size: min(9.7vw, 17svh, 140px, calc((100vw - 2 * var(--lk-edge)) / (var(--n) * 0.64)));
+    }
+    .lk-wall-cover-facts {
+      font-size: 18px;
+    }
+    .lk-wall-cover-facts > strong {
+      display: inline;
+      margin-left: 14px;
+    }
+    .lk-wall-coll {
+      padding-top: 20px;
+    }
+    .lk-wall-board {
+      --item: 23.2vw;
+      padding-top: 48px;
+    }
+    .lk-wall-board h2 {
+      font-size: 64px;
+      line-height: 1;
+    }
+    .lk-wall-board h2 > span {
+      margin-left: 8px;
+      font-size: 20px;
+      vertical-align: 1.5em;
+    }
+    .lk-wall-board > header > div {
+      display: flex;
+    }
+    .lk-wall-board > header button {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 50%;
+      transition: background-color var(--lk-fast) linear, color var(--lk-fast) linear;
+    }
+    .lk-wall-board > header button:hover {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+    .lk-wall-board > header svg {
+      width: 28px;
+      height: 28px;
+    }
+    .lk-wall-stand .lk-tile-text {
+      padding: 17px 14px 6px;
+    }
+    .lk-wall-rest > b {
+      font-size: 96px;
+    }
+    .lk-wall-stand:not(.lk-wall-slide) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 14px;
+      row-gap: 32px;
+    }
+    .lk-wall-others {
+      margin-top: 96px;
+      padding-block: 80px 24px;
+    }
+    .lk-wall-others-row {
+      margin-top: 36px;
+    }
+    .lk-wall-others-row > a {
+      width: 23.2vw;
+    }
+    .lk-wall-others-row > a > span {
+      padding: 22px;
+    }
+    .lk-wall-others-row b {
+      font-size: clamp(24px, 2.1vw, 34px);
+    }
+    .lk-wall-others-row > a:is(:hover, :focus-visible) > svg {
+      opacity: 1;
+    }
+  }
+}
