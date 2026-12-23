@@ -1,6 +1,7 @@
 // What lies under the header: a light or a dark opening, and whether the page's opening runs up under it.
 // The header is see-through over such an opening and takes the solid colour of the ground after 80 px of scrolling.
 import { useLayoutEffect } from 'react';
+import { useLocation } from 'react-router';
 import { create } from 'zustand';
 
 export type Ground = 'light' | 'dark';
@@ -32,20 +33,27 @@ export const groundOf = (pathname: string): PageGround => {
   return ROUTES.find(([re]) => re.test(path))?.[1] ?? PLAIN;
 };
 
-/** What the page on screen has said about itself (null: nothing, the table decides). */
-export const usePageGround = create<{ page: PageGround | null }>(() => ({ page: null }));
+/** What a page has said about itself (null: nothing, the table decides), and which one said it. */
+const usePageGround = create<{ page: (PageGround & { path: string }) | null }>(() => ({ page: null }));
+
+/**
+ * What the page at this address has said. The former page's word does not count: while the next one is being put up it is
+ * still there, and a wrong height at that moment moves the place that back and forward return to.
+ */
+export const useSaidGround = (pathname: string): PageGround | null => usePageGround((s) => (s.page?.path === pathname ? s.page : null));
 
 /**
  * Said by an opening, or by a page that builds its own: `useGround('dark')`. `under: false` for a page whose first section
  * starts below the header. Without a ground it says nothing, and the table decides.
  */
 export function useGround(ground: Ground | undefined, { under = true }: { under?: boolean } = {}) {
+  const { pathname } = useLocation();
   useLayoutEffect(() => {
     if (!ground) return;
-    const mine: PageGround = { ground, under };
+    const mine = { ground, under, path: pathname };
     usePageGround.setState({ page: mine });
     return () => {
       if (usePageGround.getState().page === mine) usePageGround.setState({ page: null });
     };
-  }, [ground, under]);
+  }, [ground, under, pathname]);
 }
