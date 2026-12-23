@@ -7,7 +7,7 @@ export const css = [
   // white paper under the header: pages that open with words
   '.sh-mirror-paper{height:100svh;background:#fff}',
   // /gjej-kornizen: two round windows, still empty
-  '.sh-mirror-quiz{--t:min(48px,calc((100vw - 32px)/8.6));--room:calc(max(100svh,592px) - 32px - 87px - var(--t)*1.1);--d:min(66vw,calc((var(--room) - 158px)/1.86));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-height:max(100svh - 32px,560px);padding:calc(93px + var(--t)*.98) 0 144px;overflow:hidden;background:#0d0d0d}',
+  '.sh-mirror-quiz{--t:min(48px,calc((100vw - 32px)/8.6));--room:calc(max(100svh,592px) - 32px - 87px - var(--t)*1.1);--d:min(63vw,calc((var(--room) - 158px)/1.86));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-height:max(100svh - 32px,560px);padding:calc(93px + var(--t)*.98) 0 144px;overflow:hidden;background:#0d0d0d}',
   '.sh-mirror-quiz i{box-sizing:border-box;flex:none;width:var(--d);height:var(--d);margin-left:-12px;border:calc(var(--d)*.04) solid #1d1d1d;border-radius:999px;background:#d6d5d4}',
   '.sh-mirror-quiz i+i{align-self:flex-end;margin:calc(var(--d)*-.14) -12px 0 0}',
   '@media(min-width:640px) and (max-width:1023.98px){.sh-mirror-quiz{--t:min(84px,11vw)}}',
@@ -23,7 +23,7 @@ export const css = [
   '.sh-mirror-pd{height:max(78svh,480px)}@media(min-width:1024px){.sh-mirror-pd{height:max(85svh,480px)}}',
   '@media(max-width:767px) and (max-height:640px){.sh-mirror-pd{height:max(78svh,520px)}}.sh-mirror-pd>i{top:auto;height:62%;background:linear-gradient(rgb(247 243 236/0),rgb(247 243 236/.9) 46%,rgb(247 243 236/.97))}@media(min-width:1024px){.sh-mirror-pd>i{display:none}}',
   // /faqe/…: a photo of what the page is about
-  '.sh-mirror-info{height:max(50svh,380px)}.sh-mirror-info>i{inset:22% 0 0;height:auto;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 45%,rgb(13 13 13/.82))}@media(min-width:1024px){.sh-mirror-info{height:max(68svh,480px)}.sh-mirror-info>i{inset:0;background:radial-gradient(74% 96% at 6% 92%,rgb(13 13 13/.84),rgb(13 13 13/.6) 50%,rgb(13 13 13/0))}}',
+  '.sh-mirror-info{height:max(50svh,380px)}.sh-mirror-info>i{inset:22% 0 0;height:auto;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 45%,rgb(13 13 13/.82))}@media(min-width:1024px){.sh-mirror-info{height:max(68svh,480px)}.sh-mirror-info>i{inset:0;background:linear-gradient(90deg,rgb(13 13 13/.72),rgb(13 13 13/.64) 58%,rgb(13 13 13/0) 88%)}}',
   // /lookbook: the photo stands still in the window, the section shows what lies behind it
   '.sh-mirror-story{height:max(100svh - 32px,580px)}.sh-mirror-story .sh-mirror-eye{position:absolute;inset:-32px 0 auto;height:100lvh}@media(prefers-reduced-motion:reduce){.sh-mirror-story .sh-mirror-eye{inset:0;height:auto}}',
   '.sh-mirror-story>i{top:auto;height:52%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 55%,rgb(13 13 13/.82))}.sh-mirror-story>i+i{inset:0 0 auto;height:46%;background:linear-gradient(rgb(13 13 13/.78),rgb(13 13 13/.6) 62%,rgb(13 13 13/0))}',

@@ -873,7 +873,7 @@
     display: grid;
     grid-row: span 5;
     grid-template-rows: subgrid;
-    width: max(46vw, 164px);
+    width: max(43vw, 160px);
     max-width: 280px;
     flex: none;
     align-content: start;
@@ -890,7 +890,7 @@
     }
   }
   .lk-mirror-faces h3 {
-    margin-top: 18px;
+    margin-top: 12px;
     color: var(--lk-white);
     font-size: min(24px, 5.9vw);
     font-weight: 800;
@@ -973,7 +973,7 @@
     align-items: center;
     justify-content: space-between;
     margin-left: calc(var(--lk-edge) * -1);
-    padding: 0.32em 0.62em 0.32em var(--lk-edge);
+    padding: 0.27em 0.62em 0.27em var(--lk-edge);
     border-radius: 0 9em 9em 0;
     background: var(--lk-ink);
     color: var(--lk-white);
@@ -989,6 +989,19 @@
     }
     > span:last-child {
       margin-left: 0.24em;
+    }
+  }
+  @media (max-width: 767px) {
+    /* the empty room under the opening's last line, where the black bar lies, is shared */
+    .lk-mirror-faces-band.lk-band {
+      margin-top: -44px;
+      padding-block: 0 12px;
+    }
+    .lk-mirror-finder-end :is(.lk-row-in, summary) {
+      padding-block: 13px;
+    }
+    .lk-mirror-faces-band .lk-lead {
+      margin-top: 8px;
     }
   }
   .lk-mirror-size {

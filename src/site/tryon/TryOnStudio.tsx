@@ -1520,7 +1520,9 @@ export function TryOnStudio() {
         <aside className="lk-try-panel">
           <div className="lk-try-chosen">
             <h2>
-              <Link to={href}>{productName}</Link>
+              <Link to={href} className="inline-flex min-h-11 items-center">
+                {productName}
+              </Link>
             </h2>
             {prices}
             {inStock ? (

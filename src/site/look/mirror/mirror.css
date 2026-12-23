@@ -456,12 +456,13 @@
     }
     .lk-mirror-info::after {
       inset: 0;
-      background: radial-gradient(74% 96% at 6% 92%, rgb(13 13 13 / 0.84), rgb(13 13 13 / 0.6) 50%, rgb(13 13 13 / 0));
+      background: linear-gradient(90deg, rgb(13 13 13 / 0.72), rgb(13 13 13 / 0.64) 58%, rgb(13 13 13 / 0) 88%);
     }
     .lk-mirror-info-in {
       padding-bottom: 22px;
       .lk-title {
-        max-width: 11ch;
+        /* two short lines, or as wide as the longest word: the photo keeps the right half */
+        max-width: max(8.6ch, calc(var(--n) * 0.7em));
       }
       .lk-crumbs {
         margin-top: 22px;
