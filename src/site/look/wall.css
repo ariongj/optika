@@ -102,7 +102,7 @@
     height: 23px;
     fill: none;
     stroke-width: 2;
-    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+    filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff);
     transition: scale var(--lk-fast) var(--lk-ease);
   }
   .lk-tile-heart:focus-visible {
