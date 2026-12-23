@@ -1740,7 +1740,7 @@
     justify-items: center;
     gap: 3px;
     padding: 2px 8px 8px;
-    opacity: 0.5;
+    opacity: 0.62;
     transition: opacity var(--lk-open) var(--lk-ease);
   }
   [data-lit] .lk-wall-shelf-name {
@@ -1894,6 +1894,27 @@
   }
   .lk-wall-cover .lk-crumbs {
     margin-bottom: 4px;
+  }
+  /* a dark of its own behind the name, as wide as the name: its end may reach a bright wall in the photo */
+  .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title {
+    position: relative;
+    justify-self: start;
+  }
+  .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -56px -40px -96px;
+    background: radial-gradient(closest-side, rgb(13 13 13 / 0.56) 46%, rgb(13 13 13 / 0));
+    pointer-events: none;
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-cover:not(.lk-wall-cover-pair) .lk-title::before {
+      /* (only a name that goes past two thirds of the photo has it: a shorter one leaves this box without any width) */
+      inset: -90px -130px -90px calc(62vw - var(--lk-edge));
+      background: linear-gradient(90deg, rgb(13 13 13 / 0), rgb(13 13 13 / 0.68) 50%, rgb(13 13 13 / 0.68) 78%, rgb(13 13 13 / 0));
+      mask-image: linear-gradient(transparent, #000 38% 62%, transparent);
+    }
   }
   /* a product photo is one pair on a pale ground: it stands above the words (beside them on a computer) and goes over
      into the black, with a light shade for the header */
@@ -2130,7 +2151,7 @@
     content: '';
     position: absolute;
     inset: 40% 0 0;
-    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.72) 52%, rgb(13 13 13 / 0.86));
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.8) 44%, rgb(13 13 13 / 0.88));
   }
   .lk-wall-others-row > a > :is(span, svg) {
     position: relative;
@@ -2182,10 +2203,6 @@
     }
     .lk-wall-cover-facts {
       font-size: 18px;
-    }
-    .lk-wall-cover-facts > strong {
-      display: inline;
-      margin-left: 14px;
     }
     .lk-wall-coll {
       padding-top: 20px;

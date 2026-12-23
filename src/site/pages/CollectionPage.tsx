@@ -105,7 +105,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   return (
     <div className="lk-wall-page">
       {products.length > 0 && photo ? (
-        <Cover {...coverOf(photo)} title={title} lead={lead || undefined} crumbs={crumbs} max={140} className={cn('lk-wall-cover', frameFocus(photo) && 'lk-wall-cover-pair')}>
+        <Cover {...coverOf(photo)} title={title.replace(' — ', '\u00a0— ')} lead={lead || undefined} crumbs={crumbs} max={140} className={cn('lk-wall-cover', frameFocus(photo) && 'lk-wall-cover-pair')}>
           {facts}
           <a
             href="#proizvodi"
@@ -122,7 +122,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
         </Cover>
       ) : (
         // nothing to show yet: the words say so, and lead on
-        <Words title={title} lead={lead || undefined} crumbs={crumbs} max={140}>
+        <Words title={title.replace(' — ', '\u00a0— ')} lead={lead || undefined} crumbs={crumbs} max={140}>
           <div className="lk-wall-soon">
             <p>
               <b>{t('emptyTitle')}</b> {t('emptyText')}
