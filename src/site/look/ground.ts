@@ -25,6 +25,9 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/optical-lab$/, DARK],
   [/^\/sherbimet$/, DARK],
   [/^\/produktet\/[^/]+$/, DARK],
+  [/^\/lookbook$/, DARK],
+  [/^\/gjej-kornizen$/, DARK],
+  [/^\/provo-virtualisht$/, { ground: 'dark', under: false }],
 ];
 
 export const groundOf = (pathname: string): PageGround => {

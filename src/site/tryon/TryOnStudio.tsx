@@ -1,17 +1,16 @@
 import { canOrder, comboOff, maxOrderQty } from '@/lib/inventory';
 import { useCartFull } from '@/site/components/product/useCartFull';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
-import { ArrowUpRight, Box, CalendarCheck, Camera, CameraOff, CircleAlert, ImagePlus, Loader2, LockKeyhole, MessageSquareText, RefreshCw, Ruler, ScanFace, ShoppingBag, SlidersHorizontal, SwitchCamera, Trash2, Video } from 'lucide-react';
+import { Box, Camera, CameraOff, CircleAlert, ImagePlus, Lightbulb, Loader2, LockKeyhole, RefreshCw, ScanFace, ShoppingBag, SlidersHorizontal, SwitchCamera, Trash2, Video } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { Img } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
 import { useActiveProducts, useCategories } from '@/store/hooks';
 import { useUi } from '@/store/ui';
-import { defaultOptions, isOnSale, regularUnitPrice, unitPrice } from '@/lib/pricing';
+import { defaultOptions, regularUnitPrice, unitPrice } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { bySlug, cn } from '@/lib/utils';
 import { TRY } from './dict';
@@ -20,24 +19,13 @@ import { clamp, coverRect, createCameraSession, mapToStage, poseFromLandmarks, s
 import { createTryOnRenderer, VIEWER_ZOOM, type FrameModelSpec, type TryOnRenderer } from './renderer';
 import { createFaceTracker, trackerAssetsLoaded, type FaceLandmarkerResult, type FaceTracker, type TrackerMode } from './tracker';
 import { cameraSupport, copyText, describeError, isHandheld, isInAppBrowser, playVideo, videoConstraints, type CameraSupport } from './device';
-import {
-  ColorSwatches,
-  CompareStrip,
-  CompareTray,
-  ControlCard,
-  Disclosure,
-  FramePicker,
-  FrameStrip,
-  InAppNote,
-  MeasureTiles,
-  RangeField,
-  ResetButton,
-  StageCard,
-  StageIconButton,
-  StepsList,
-  stageBtn,
-  type Capture,
-} from './parts';
+import { ColorSwatches, Compare, FramePicker, FrameStrip, InAppNote, Measures, RangeField, ResetButton, StageCard, StageIconButton, type Capture } from './parts';
+import { More } from '@/site/look/Rows';
+import { longestWord } from '@/site/look/Title';
+import blur from '@/site/look/mirror/optical-blur.webp';
+import blurPhone from '@/site/look/mirror/optical-blur-m.webp';
+import '@/site/look/mirror/mirror.css';
+import '@/site/look/mirror/tryon.css';
 
 type Mode = 'live' | 'photo' | 'viewer';
 type Status =
@@ -76,7 +64,13 @@ const MODES: { id: Mode; icon: typeof Video; key: 'modeLive' | 'modePhoto' | 'mo
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO = 12 * 1024 * 1024;
-const VIEWER_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
+/** The model stands on white paper, so that dark frames read; the same tones are drawn into a picture (composite). */
+const VIEWER_TONES = [
+  [0, '#ffffff'],
+  [0.45, '#eeeeee'],
+  [1, '#cccccc'],
+] as const;
+const VIEWER_BG = `radial-gradient(120% 90% at 50% 38%, ${VIEWER_TONES.map(([at, c]) => `${c} ${at * 100}%`).join(', ')})`;
 /** detectForVideo failures in a row before the tracker is re-created on the CPU. */
 const MAX_DETECT_ERRORS = 3;
 /** A GPU tracker that sees no face for this long while the video plays is treated as broken. */
@@ -85,7 +79,6 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const stripAccent = (s: string) => s.replace(/\*/g, '');
 
 function supportDetail(support: CameraSupport) {
   if (support === 'insecure') return `window.isSecureContext = false (${window.location.protocol}//${window.location.host})`;
@@ -225,6 +218,11 @@ export function TryOnStudio() {
   const [zoom, setZoom] = useState(1);
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [dragOver, setDragOver] = useState(false);
+  /** the white frame around the mirror that lights the face */
+  const [light, setLight] = useState(false);
+  /** the sliders over the lower edge of the mirror */
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   /* ---------------------------------------------------------------- refs */
   const stageRef = useRef<HTMLDivElement>(null);
@@ -302,6 +300,8 @@ export function TryOnStudio() {
     engine.setMode(modeRef.current);
     engine.setViewerZoom(zoomRef.current);
     engine.setAutoRotate(modeRef.current === 'viewer' && !interacted.current && !prefersReducedMotion());
+    // without the opening turn the frame stands at the angle the turn ends with
+    if (prefersReducedMotion() && !interacted.current) engine.setViewerAngle(-0.55, 0);
     return () => {
       engine.dispose();
       engineRef.current = null;
@@ -860,7 +860,7 @@ export function TryOnStudio() {
     // A tap on the stage is a user gesture: resume a live video that the browser refused to autoplay.
     const video = videoRef.current;
     if (modeRef.current === 'live' && streamRef.current && video?.paused) video.play().catch(() => undefined);
-    if (modeRef.current !== 'viewer' || (e.target as HTMLElement).closest('button, a, input, label')) return;
+    if (modeRef.current !== 'viewer' || (e.target as HTMLElement).closest('button, a, input, label, section')) return;
     stopAuto();
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -891,7 +891,7 @@ export function TryOnStudio() {
     const stage = stageRef.current;
     if (!stage) return;
     const onWheel = (e: WheelEvent) => {
-      if (modeRef.current !== 'viewer') return;
+      if (modeRef.current !== 'viewer' || (e.target as HTMLElement).closest('section')) return;
       const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), VIEWER_ZOOM.min, VIEWER_ZOOM.max);
       if (Math.abs(next - zoomRef.current) < 0.001) return;
       e.preventDefault();
@@ -950,6 +950,7 @@ export function TryOnStudio() {
   const canCapture = !engineError && (mode === 'viewer' || (mode === 'photo' && status === 'photoReady') || (mode === 'live' && cameraActive));
   const productName = product ? l(product.name) : '';
   const colorLabel = activeColor ? l(activeColor.label) : '';
+  const title = t('titleShort').replaceAll('*', '');
 
   const composite = (): HTMLCanvasElement | null => {
     const stage = stageRef.current;
@@ -967,10 +968,8 @@ export function TryOnStudio() {
     ctx.fillRect(0, 0, c.width, c.height);
     const m = modeRef.current;
     if (m === 'viewer') {
-      const g = ctx.createRadialGradient(c.width / 2, c.height * 0.38, 0, c.width / 2, c.height * 0.38, Math.max(c.width, c.height) * 0.7);
-      g.addColorStop(0, '#2b2b2b');
-      g.addColorStop(0.55, '#1a1a1a');
-      g.addColorStop(1, '#111111');
+      const g = ctx.createRadialGradient(c.width / 2, c.height * 0.38, 0, c.width / 2, c.height * 0.38, Math.max(c.width, c.height) * 0.9);
+      for (const [at, c] of VIEWER_TONES) g.addColorStop(at, c);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
     }
@@ -1049,11 +1048,13 @@ export function TryOnStudio() {
     });
     capturesRef.current = next;
     setCaptures(next);
+    if (!next.length) setCompareOpen(false);
   };
   const clearCaptures = () => {
     capturesRef.current.forEach((c) => URL.revokeObjectURL(c.url));
     capturesRef.current = [];
     setCaptures([]);
+    setCompareOpen(false);
   };
 
   /* ---------------------------------------------------------------- cart */
@@ -1068,7 +1069,6 @@ export function TryOnStudio() {
   };
 
   if (!product || !frame) return null;
-  const category = categories.find((c) => c.id === product.categoryId);
   const dims = safeDims(frame);
   const showFit = mode !== 'viewer';
   const fitEnabled = (mode === 'photo' && status === 'photoReady') || (mode === 'live' && cameraActive);
@@ -1110,35 +1110,36 @@ export function TryOnStudio() {
     }
   })();
   const loadingCard = (title: string) => (
-    <StageCard icon={<Loader2 className="h-6 w-6 animate-spin" />} title={title} text={pct != null ? t('loadingHint') : undefined}>
+    <StageCard icon={<Loader2 className="animate-spin" />} title={title} text={pct != null ? t('loadingHint') : undefined}>
       {pct != null && (
-        <div className="mx-auto w-full max-w-[240px]">
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-brand-200 transition-[width] duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
+        <div className="flex w-full max-w-[320px] items-center gap-4">
+          <div className="h-1 flex-1 bg-white/25">
+            <div className="h-full origin-left bg-(--lk-gold) transition-transform duration-300" style={{ transform: `scaleX(${Math.max(4, pct) / 100})` }} />
           </div>
-          <div className="mt-2 text-[12px] font-semibold tabular-nums text-white/60">{pct}%</div>
+          <span className="font-bold tabular-nums">{pct}%</span>
         </div>
       )}
     </StageCard>
   );
 
-  const fallbackActions = (
-    <>
-      <button type="button" className={stageBtn(true)} onClick={() => switchMode('photo')}>
-        <ImagePlus className="h-4 w-4" /> {t('usePhoto')}
-      </button>
-      <button type="button" className={stageBtn()} onClick={() => switchMode('viewer')}>
-        <Box className="h-4 w-4" /> {t('use3d')}
-      </button>
-    </>
+  const usePhoto = (
+    <button type="button" className="lk-more" onClick={() => switchMode('photo')}>
+      <ImagePlus /> {t('usePhoto')}
+    </button>
+  );
+  const privacyNote = (
+    <p className="mt-6 flex gap-2.5 border-t border-white/25 pt-4">
+      <LockKeyhole className="mt-1 h-4 w-4 shrink-0" />
+      <span>{t('privacy')}</span>
+    </p>
   );
 
   /* ---------------------------------------------------------------- overlay for the current state */
   const overlay = (() => {
     if (engineError)
       return (
-        <StageCard icon={<CircleAlert className="h-6 w-6" />} tone="alert" title={t('webglTitle')} text={t('webglText')} detail={errorDetail}>
-          <ButtonLink to={`/produkt/${product.slug}`} variant="light" size="lg" className="w-full" iconRight={<ArrowUpRight className="h-4 w-4" />}>
+        <StageCard icon={<CircleAlert />} tone="alert" title={t('webglTitle')} text={t('webglText')} detail={errorDetail}>
+          <ButtonLink to={`/produkt/${product.slug}`} size="lg">
             {t('viewProduct')}
           </ButtonLink>
         </StageCard>
@@ -1146,46 +1147,47 @@ export function TryOnStudio() {
     if (mode === 'live') {
       if (status === 'idle')
         return (
-          <StageCard icon={<ScanFace className="h-6 w-6" />} title={t('liveTitle')} text={t('liveText')} note={inAppNote}>
-            <button type="button" className={stageBtn(true)} onClick={() => startCamera()}>
-              <Camera className="h-[18px] w-[18px]" /> {t('startCamera')}
-            </button>
-            <button type="button" className="inline-flex h-10 items-center justify-center gap-2 rounded-full text-[13.5px] font-semibold text-white/75 transition hover:text-white" onClick={() => switchMode('photo')}>
-              <ImagePlus className="h-4 w-4" /> {t('usePhoto')}
-            </button>
+          <StageCard icon={<ScanFace />} title={t('liveTitle')} text={t('liveText')} note={inAppNote}>
+            <Button size="lg" icon={<Camera className="h-5 w-5" />} onClick={() => startCamera()}>
+              {t('startCamera')}
+            </Button>
+            {usePhoto}
           </StageCard>
         );
       if (status === 'insecure' || status === 'unsupported')
         return (
           <StageCard
-            icon={<LockKeyhole className="h-6 w-6" />}
+            icon={<LockKeyhole />}
             title={status === 'insecure' ? t('insecureTitle') : t('unsupportedTitle')}
             text={status === 'insecure' ? t('insecureText') : t('unsupportedText')}
             detail={errorDetail}
             note={inAppNote}
           >
-            {fallbackActions}
+            <Button size="lg" icon={<ImagePlus className="h-5 w-5" />} onClick={() => switchMode('photo')}>
+              {t('usePhoto')}
+            </Button>
+            <button type="button" className="lk-more" onClick={() => switchMode('viewer')}>
+              <Box /> {t('use3d')}
+            </button>
           </StageCard>
         );
-      if (status === 'permission') return <StageCard icon={<Camera className="h-6 w-6" />} title={t('waitingPermission')} text={t('liveText')} />;
+      if (status === 'permission') return <StageCard icon={<Camera />} title={t('waitingPermission')} text={t('liveText')} />;
       if (status === 'loading' && !cameraActive) return loadingCard(t('loadingEngine'));
       if (status === 'denied' || status === 'nocamera' || status === 'busy' || status === 'camError' || status === 'trackerError') {
         const text = { denied: t('deniedText'), nocamera: t('noCamera'), busy: t('cameraBusy'), camError: t('cameraError'), trackerError: trackerFail === 'runtime' ? t('trackerRuntime') : t('trackerError') }[status];
         return (
           <StageCard
-            icon={<CameraOff className="h-6 w-6" />}
+            icon={<CameraOff />}
             tone="alert"
             title={status === 'denied' ? t('deniedTitle') : status === 'trackerError' ? trackerTitle : t('cameraErrorTitle')}
             text={text}
             detail={errorDetail}
             note={inAppNote}
           >
-            <button type="button" className={stageBtn(true)} onClick={() => startCamera()}>
-              <RefreshCw className="h-4 w-4" /> {t('retry')}
-            </button>
-            <button type="button" className={stageBtn()} onClick={() => switchMode('photo')}>
-              <ImagePlus className="h-4 w-4" /> {t('usePhoto')}
-            </button>
+            <Button size="lg" icon={<RefreshCw className="h-5 w-5" />} onClick={() => startCamera()}>
+              {t('retry')}
+            </Button>
+            {usePhoto}
           </StageCard>
         );
       }
@@ -1193,29 +1195,29 @@ export function TryOnStudio() {
     if (mode === 'photo') {
       if (!photoUrl || status === 'badFile')
         return (
-          <StageCard icon={<ImagePlus className="h-6 w-6" />} tone={status === 'badFile' ? 'alert' : 'default'} title={t('photoTitle')} text={status === 'badFile' ? t('photoBadFile') : t('photoText')}>
-            <button type="button" className={stageBtn(true)} onClick={() => fileRef.current?.click()}>
-              <ImagePlus className="h-4 w-4" /> {t('photoPick')}
-            </button>
-            <span className="hidden text-[12.5px] text-white/55 sm:block">{t('photoDrop')}</span>
+          <StageCard icon={<ImagePlus />} tone={status === 'badFile' ? 'alert' : 'default'} title={t('photoTitle')} text={status === 'badFile' ? t('photoBadFile') : t('photoText')} note={privacyNote}>
+            <Button size="lg" icon={<ImagePlus className="h-5 w-5" />} onClick={() => fileRef.current?.click()}>
+              {t('photoPick')}
+            </Button>
+            <span className="lk-large text-(--lk-quiet-dark)">{t('photoDrop')}</span>
           </StageCard>
         );
       if (status === 'analyzing') return progress != null ? loadingCard(t('loadingEngine')) : null;
       if (status === 'photoNoFace' || status === 'photoMultiple' || status === 'trackerError')
         return (
           <StageCard
-            icon={<CircleAlert className="h-6 w-6" />}
+            icon={<CircleAlert />}
             tone="alert"
             title={status === 'trackerError' ? trackerTitle : t('photoTitle')}
             text={status === 'photoMultiple' ? t('photoMultiple') : status === 'trackerError' ? (trackerFail === 'runtime' ? t('trackerRuntime') : t('trackerError')) : t('photoNoFace')}
             detail={status === 'trackerError' ? errorDetail : null}
           >
-            <button type="button" className={stageBtn(true)} onClick={() => fileRef.current?.click()}>
-              <ImagePlus className="h-4 w-4" /> {t('photoChange')}
-            </button>
+            <Button size="lg" icon={<ImagePlus className="h-5 w-5" />} onClick={() => fileRef.current?.click()}>
+              {t('photoChange')}
+            </Button>
             {status === 'trackerError' && (
-              <button type="button" className={stageBtn()} onClick={() => analyzePhoto()}>
-                <RefreshCw className="h-4 w-4" /> {t('retry')}
+              <button type="button" className="lk-more" onClick={() => analyzePhoto()}>
+                <RefreshCw /> {t('retry')}
               </button>
             )}
           </StageCard>
@@ -1225,34 +1227,44 @@ export function TryOnStudio() {
   })();
 
   const showBackdrop = !engineError && ((mode === 'live' && !cameraActive) || (mode === 'photo' && !photoUrl));
+  const lit = light && mode === 'live' && cameraActive;
 
-  /* ---------------------------------------------------------------- fit / view controls */
-  const fitControls = fitEnabled ? (
-    <div className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
-      <RangeField label={t('fitSize')} value={fitScale} min={80} max={120} display={`${fitScale}%`} onChange={setFitScale} />
-      <RangeField label={t('fitHeight')} value={fitHeight} min={-10} max={10} display={`${fitHeight > 0 ? '+' : ''}${fitHeight}`} onChange={setFitHeight} />
-      <RangeField label={t('fitTilt')} value={fitTilt} min={-12} max={12} display={`${fitTilt > 0 ? '+' : ''}${fitTilt}°`} onChange={setFitTilt} />
-    </div>
-  ) : (
-    <p className="py-1.5 text-[13.5px] leading-relaxed text-muted">{t('fitHint')}</p>
-  );
-  const viewControls = (
-    <div className="grid items-center gap-x-6 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
-      <div className="flex gap-1 rounded-full bg-paper p-1 ring-1 ring-line">
-        {(
-          [
-            ['viewLeft', -0.62],
-            ['viewFront', 0],
-            ['viewRight', 0.62],
-          ] as const
-        ).map(([key, yaw]) => (
-          <button key={key} type="button" onClick={() => preset(yaw)} className="h-10 flex-1 rounded-full px-4 text-[13px] font-semibold text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-sm">
-            {t(key)}
-          </button>
-        ))}
+  /* ---------------------------------------------------------------- fit / view controls, over the lower edge of the mirror */
+  const hasTools = !overlay && (mode === 'viewer' || fitEnabled);
+  const toolsTitle = showFit ? t('fitTitle') : t('viewTitle');
+  const tools = (
+    <section id="tryon-tools" aria-label={toolsTitle} data-ground="dark" className="lk-try-tools on-dark">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h2>{toolsTitle}</h2>
+        <ResetButton onClick={showFit ? resetFit : resetView} label={showFit ? t('fitReset') : t('viewReset')} />
       </div>
-      <RangeField label={t('viewZoom')} value={Math.round(zoom * 100)} min={VIEWER_ZOOM.min * 100} max={VIEWER_ZOOM.max * 100} display={`${Math.round(zoom * 100)}%`} onChange={(v) => setZoom(v / 100)} />
-    </div>
+      {showFit ? (
+        <>
+          <RangeField label={t('fitSize')} value={fitScale} min={80} max={120} display={`${fitScale}%`} onChange={setFitScale} />
+          <RangeField label={t('fitHeight')} value={fitHeight} min={-10} max={10} display={`${fitHeight > 0 ? '+' : ''}${fitHeight}`} onChange={setFitHeight} />
+          <RangeField label={t('fitTilt')} value={fitTilt} min={-12} max={12} display={`${fitTilt > 0 ? '+' : ''}${fitTilt}°`} onChange={setFitTilt} />
+        </>
+      ) : (
+        <>
+          <div className="lk-try-angles">
+            {(
+              [
+                ['viewLeft', -0.62],
+                ['viewFront', 0],
+                ['viewRight', 0.62],
+              ] as const
+            ).map(([key, yaw]) => (
+              <button key={key} type="button" onClick={() => preset(yaw)}>
+                {t(key)}
+              </button>
+            ))}
+          </div>
+          <RangeField label={t('viewZoom')} value={Math.round(zoom * 100)} min={VIEWER_ZOOM.min * 100} max={VIEWER_ZOOM.max * 100} display={`${Math.round(zoom * 100)}%`} onChange={(v) => setZoom(v / 100)} />
+        </>
+      )}
+      <Measures dims={dims} />
+      <p className="text-[14px] text-(--lk-quiet-dark)">{t('approx')}</p>
+    </section>
   );
 
   /* ---------------------------------------------------------------- stage */
@@ -1261,13 +1273,11 @@ export function TryOnStudio() {
       ref={stageRef}
       data-delegate={delegate ?? undefined}
       data-status={status}
-      className={cn(
-        'relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] outline-none',
-        // phones: a tall, nearly full-bleed camera view; tablets 4:3; desktop 16:10
-        '-mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]',
-        mode === 'viewer' && 'cursor-grab touch-pan-y active:cursor-grabbing',
-        dragOver && 'ring-4 ring-brand-300',
-      )}
+      data-mode={mode}
+      data-tools={(hasTools && toolsOpen) || undefined}
+      data-drop={dragOver || undefined}
+      data-behind={showBackdrop ? 'blur' : undefined}
+      className="lk-try-stage"
       tabIndex={mode === 'viewer' ? 0 : -1}
       role={mode === 'viewer' ? 'application' : undefined}
       aria-roledescription={mode === 'viewer' ? '3D' : undefined}
@@ -1285,11 +1295,15 @@ export function TryOnStudio() {
       {mode === 'viewer' && (
         <>
           <div className="absolute inset-0" style={{ background: VIEWER_BG }} />
-          <div className="absolute left-1/2 top-[64%] h-12 w-[44%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-2xl" />
-          <div className="bg-grain absolute inset-0 opacity-60" />
+          <div className="lk-try-shadow" />
         </>
       )}
-      {showBackdrop && <Img src="/images/hero/optical.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[72%_35%] opacity-25 blur-[3px]" />}
+      {showBackdrop && (
+        <picture>
+          <source media="(max-width: 767.98px)" srcSet={blurPhone} />
+          <img src={blur} alt="" className="lk-try-behind" />
+        </picture>
+      )}
       {/* Always in the DOM, so the stream is never attached to an element React is still creating. */}
       <video
         ref={videoRef}
@@ -1299,12 +1313,7 @@ export function TryOnStudio() {
         disablePictureInPicture
         onPlaying={() => setVideoPaused(false)}
         onPause={() => setVideoPaused(!!streamRef.current)}
-        className={cn(
-          'absolute inset-0 h-full w-full object-cover transition-opacity duration-500',
-          mode !== 'live' && 'hidden',
-          cameraActive ? 'opacity-100' : 'opacity-0',
-          facing === 'user' && '-scale-x-100',
-        )}
+        className={cn('absolute inset-0 h-full w-full object-cover transition-opacity duration-500', mode !== 'live' && 'hidden', cameraActive ? 'opacity-100' : 'opacity-0', facing === 'user' && '-scale-x-100')}
       />
       {mode === 'photo' && photoUrl && (
         <img
@@ -1321,97 +1330,102 @@ export function TryOnStudio() {
       )}
       <div ref={hostRef} className="pointer-events-none absolute inset-0" aria-hidden />
 
+      {/* the screen as a lamp: a white frame around the mirror */}
+      {mode === 'live' && cameraActive && <div aria-hidden className="lk-try-light" data-on={lit || undefined} />}
+
       {/* face guide while the camera searches */}
       {mode === 'live' && cameraActive && (status === 'noface' || status === 'loading') && (
         <div className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden>
-          <div className="aspect-[3/4] h-[58%] rounded-[50%] border-2 border-dashed border-white/45 sm:h-[62%]" />
+          <div className="aspect-[3/4] h-[52%] rounded-[50%] border-[3px] border-dashed border-white/80" />
         </div>
       )}
 
+      {/* the page's question, and what the mirror sees */}
+      <div className="lk-try-top">
+        <h1 className={mode === 'viewer' && !engineError ? 'lk-title' : 'sr-only'} style={{ '--n': longestWord(title) } as CSSProperties}>
+          {title}
+        </h1>
+        {chip && (
+          <span role="status" aria-live="polite" className="lk-try-chip">
+            {chip.tone === 'busy' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <i data-tone={chip.tone} />}
+            <span>
+              {chip.text}
+              {chip.extra && <span className="lk-large"> · {chip.extra}</span>}
+            </span>
+          </span>
+        )}
+      </div>
+
       {overlay}
 
-      {/* mode tabs */}
-      <div role="tablist" aria-label={t('modesLabel')} className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 gap-0.5 rounded-full bg-black/45 p-1 ring-1 ring-white/12 backdrop-blur-md sm:top-4 sm:gap-1">
-        {MODES.map(({ id, icon: Icon, key, short }) => {
-          const on = mode === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => switchMode(id)}
-              className={cn(
-                'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-colors duration-200 sm:gap-2 sm:px-4',
-                on ? 'bg-white text-ink shadow-sm' : 'text-white/75 hover:text-white',
-              )}
+      {hasTools && tools}
+      <Compare captures={captures} big={compareOpen} onBig={setCompareOpen} onDownload={downloadCapture} onCompare={downloadCompare} onRemove={removeCapture} onClear={clearCaptures} />
+
+      {/* the round buttons beside the picture */}
+      <div className="lk-try-side">
+        {hasTools && (
+          <StageIconButton label={toolsTitle} aria-expanded={toolsOpen} aria-controls="tryon-tools" onClick={() => setToolsOpen((o) => !o)}>
+            <SlidersHorizontal />
+            <span className="lk-large">{toolsTitle}</span>
+          </StageIconButton>
+        )}
+        {mode === 'live' && cameraActive && (
+          <>
+            <StageIconButton label={t('light')} aria-pressed={light} data-hint={status === 'lowLight' && !light} onClick={() => setLight((o) => !o)}>
+              <Lightbulb />
+            </StageIconButton>
+            <StageIconButton label={t('switchCamera')} onClick={() => startCamera(facingRef.current === 'user' ? 'environment' : 'user')}>
+              <SwitchCamera />
+            </StageIconButton>
+            <StageIconButton
+              label={t('stopCamera')}
+              onClick={() => {
+                stopCamera();
+                setStatus('idle');
+              }}
             >
-              <Icon className="h-4 w-4" />
+              <CameraOff />
+            </StageIconButton>
+          </>
+        )}
+        {mode === 'photo' && photoUrl && (
+          <>
+            <StageIconButton label={t('photoChange')} onClick={() => fileRef.current?.click()}>
+              <ImagePlus />
+            </StageIconButton>
+            <StageIconButton label={t('photoRemove')} onClick={removePhoto}>
+              <Trash2 />
+            </StageIconButton>
+          </>
+        )}
+      </div>
+
+      {/* the release, the pictures taken, and the three ways to look */}
+      <div className="lk-try-foot">
+        {(canCapture || captures.length > 0) && (
+          <div className="lk-try-release">
+            {captures.length > 0 && (
+              <button type="button" className="lk-try-last" onClick={() => setCompareOpen(true)} aria-label={`${t('compareTitle')} ${captures.length}/2`} title={t('compareTitle')}>
+                <img src={captures[captures.length - 1].url} alt="" />
+                <span aria-hidden>{captures.length}</span>
+              </button>
+            )}
+            {canCapture && (
+              <button type="button" className="lk-try-shutter" onClick={capture} aria-label={t('capture')} title={t('capture')}>
+                <Camera />
+              </button>
+            )}
+            {colorOpt && colorOpt.values.length > 1 && !desktop && <ColorSwatches compact option={colorOpt} value={activeColor?.id ?? ''} onChange={setColorId} />}
+          </div>
+        )}
+        <div role="tablist" aria-label={t('modesLabel')} className="lk-try-modes">
+          {MODES.map(({ id, icon: Icon, key, short }) => (
+            <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => switchMode(id)}>
+              <Icon />
               <span className="sm:hidden">{t(short)}</span>
               <span className="hidden sm:inline">{t(key)}</span>
             </button>
-          );
-        })}
-      </div>
-
-      {/* bottom bar: status + actions */}
-      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-20 flex items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4">
-        <div className="min-w-0">
-          {chip && (
-            <span
-              role="status"
-              aria-live="polite"
-              className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-[18px] bg-black/50 py-2 pl-2.5 pr-3.5 text-[12.5px] font-semibold text-white ring-1 ring-white/10 backdrop-blur-md"
-            >
-              {chip.tone === 'busy' ? (
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
-              ) : (
-                <span className={cn('h-2 w-2 shrink-0 rounded-full', chip.tone === 'ok' ? 'bg-emerald-400' : chip.tone === 'warn' ? 'bg-amber-300' : 'bg-brand-200')} />
-              )}
-              <span className="leading-snug sm:truncate">
-                {chip.text}
-                {chip.extra && <span className="hidden font-medium text-white/65 sm:inline"> · {chip.extra}</span>}
-              </span>
-            </span>
-          )}
-        </div>
-        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-          {mode === 'live' && cameraActive && (
-            <>
-              <StageIconButton label={t('switchCamera')} onClick={() => startCamera(facingRef.current === 'user' ? 'environment' : 'user')}>
-                <SwitchCamera className="h-[18px] w-[18px]" />
-              </StageIconButton>
-              <StageIconButton
-                label={t('stopCamera')}
-                onClick={() => {
-                  stopCamera();
-                  setStatus('idle');
-                }}
-              >
-                <CameraOff className="h-[18px] w-[18px]" />
-              </StageIconButton>
-            </>
-          )}
-          {mode === 'photo' && photoUrl && (
-            <>
-              <StageIconButton label={t('photoChange')} onClick={() => fileRef.current?.click()}>
-                <ImagePlus className="h-[18px] w-[18px]" />
-              </StageIconButton>
-              <StageIconButton label={t('photoRemove')} onClick={removePhoto}>
-                <Trash2 className="h-[18px] w-[18px]" />
-              </StageIconButton>
-            </>
-          )}
-          {canCapture && (
-            <button
-              type="button"
-              onClick={capture}
-              aria-label={t('capture')}
-              className="inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full bg-white text-[13.5px] font-semibold text-ink shadow-lg ring-4 ring-white/25 transition hover:bg-sand active:scale-95 sm:h-11 sm:w-auto sm:pl-3.5 sm:pr-4 sm:ring-0"
-            >
-              <Camera className="h-5 w-5 sm:h-[18px] sm:w-[18px]" /> <span className="hidden sm:inline">{t('capture')}</span>
-            </button>
-          )}
+          ))}
         </div>
       </div>
     </div>
@@ -1432,203 +1446,69 @@ export function TryOnStudio() {
     />
   );
 
-  const round = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white/60 text-ink transition hover:border-ink/35 hover:bg-white active:scale-95';
-  const buyCls = 'inline-flex h-12 min-w-0 flex-1 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-600 px-4 text-[14.5px] font-semibold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition hover:bg-brand-500 active:scale-[0.98]';
-  const disclosureRows: { icon: ReactNode; title: string; sub: string; body: ReactNode }[] = [
-    {
-      icon: <SlidersHorizontal className="h-4 w-4" />,
-      title: showFit ? t('fitTitle') : t('viewTitle'),
-      sub: showFit ? t('fitOpen') : t('viewOpen'),
-      body: engineError ? null : (
-        <>
-          {showFit ? fitControls : viewControls}
-          {(showFit ? fitEnabled : true) && (
-            <div className="mt-1 flex justify-end">
-              <ResetButton onClick={showFit ? resetFit : resetView} label={showFit ? t('fitReset') : t('viewReset')} />
-            </div>
-          )}
-        </>
-      ),
-    },
-    {
-      icon: <Ruler className="h-4 w-4" />,
-      title: t('measurements'),
-      sub: `${dims.lensWidth}-${dims.bridgeWidth}-${dims.templeLength} · ${t('approx')}`,
-      body: <MeasureTiles dims={dims} />,
-    },
-    { icon: <ScanFace className="h-4 w-4" />, title: t('stepsEyebrow'), sub: stripAccent(t('stepsTitle')), body: <StepsList /> },
-    {
-      icon: <Box className="h-4 w-4" />,
-      title: t('approx'),
-      sub: t('approxOpen'),
-      body: (
-        <div className="space-y-2.5 text-[13.5px] leading-relaxed text-muted">
-          <p>{t('noteText')}</p>
-          <p className="flex gap-2 text-ink-soft">
-            <LockKeyhole className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-600" />
-            <span>{t('notePrivacy')}</span>
-          </p>
-        </div>
-      ),
-    },
-  ];
-
-  /* ---------------------------------------------------------------- phones & tablets: compact dock */
-  const dock = (
-    <div className="mt-2.5">
-      <p className="px-2 text-center text-[12px] leading-snug text-muted">
-        <LockKeyhole className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 text-brand-600" />
-        {t('privacy')}
-      </p>
-
-      <div className="mt-4">
-        <FrameStrip products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
-      </div>
-
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <div className="min-w-0 flex-1">
-          <h2 className="display truncate text-[23px] leading-tight text-ink">{productName}</h2>
-          <div className="mt-0.5 flex min-w-0 items-baseline gap-x-2 text-[13px]">
-            <span className={cn('text-[16px] font-bold tabular-nums tracking-tight', isOnSale(product) ? 'text-brand-700' : 'text-ink')}>{priceText}</span>
-            {regularText && <span className="font-medium tabular-nums text-muted line-through">{regularText}</span>}
-            {colorLabel && <span className="min-w-0 truncate text-muted">· {colorLabel}</span>}
-          </div>
-        </div>
-        {colorOpt && colorOpt.values.length > 0 && <ColorSwatches compact option={colorOpt} value={activeColor?.id ?? ''} onChange={setColorId} />}
-      </div>
-
-      <div className="mt-3 flex items-center gap-2">
-        {inStock ? (
-          <button type="button" onClick={add} className={buyCls}>
-            <ShoppingBag className="h-4 w-4 shrink-0 max-[379px]:hidden" />
-            <span className="truncate">
-              {t('addToCart')} <span className="font-medium text-white/70">·</span> <span className="tabular-nums">{priceText}</span>
-            </span>
-          </button>
-        ) : (
-          // price on request: the product page takes the availability request (the frame cannot go in the bag)
-          <Link to={`/produkt/${product.slug}`} className={buyCls}>
-            <MessageSquareText className="h-4 w-4 shrink-0 max-[379px]:hidden" />
-            <span className="truncate">{t('requestAvail')}</span>
-          </Link>
-        )}
-        <Link to={`/produkt/${product.slug}`} aria-label={t('viewProduct')} title={t('viewProduct')} className={round}>
-          <ArrowUpRight className="h-[18px] w-[18px]" />
-        </Link>
-        <Link to="/rezervo" aria-label={t('bookExam')} title={t('bookExam')} className={round}>
-          <CalendarCheck className="h-[18px] w-[18px]" />
-        </Link>
-      </div>
-      <p className="mt-2 text-[12px] leading-snug text-muted">{t('cartNote')}</p>
-
-      {captures.length > 0 && (
-        <div className="mt-3">
-          <CompareStrip captures={captures} onDownload={downloadCapture} onCompare={downloadCompare} onRemove={removeCapture} onClear={clearCaptures} />
-        </div>
-      )}
-
-      <div className="mt-4 rounded-3xl bg-white px-4 ring-1 ring-line">
-        {disclosureRows.map((row) => (
-          <Disclosure key={row.title} icon={row.icon} title={row.title} sub={row.sub}>
-            {row.body}
-          </Disclosure>
-        ))}
-      </div>
-    </div>
+  const href = `/produkt/${product.slug}`;
+  const prices = (
+    <p className="lk-try-price">
+      <span>{priceText}</span>
+      {regularText && <s>{regularText}</s>}
+      {!desktop && colorLabel && <span className="truncate text-(--lk-quiet-dark)">{colorLabel}</span>}
+    </p>
   );
+  // one gold button at a time: while the mirror asks for something, the bag stands back
+  const buy = overlay ? 'light' : 'primary';
 
   return (
-    <div className="grid gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_372px] xl:grid-cols-[minmax(0,1fr)_392px]">
-      {/* ------------------------------------------------------------ stage + controls (the stage stays mounted across breakpoints) */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:space-y-3">
+    <div className="lk-try on-dark" data-ground="dark">
+      <div className="lk-try-mirror">
         {stage}
         {fileInput}
-        {desktop ? (
-          <>
-            {engineError ? null : showFit ? (
-              <ControlCard title={t('fitTitle')} onReset={fitEnabled ? resetFit : undefined} resetLabel={t('fitReset')}>
-                {fitControls}
-              </ControlCard>
-            ) : (
-              <ControlCard title={t('viewTitle')} onReset={resetView} resetLabel={t('viewReset')}>
-                {viewControls}
-              </ControlCard>
-            )}
-            <CompareTray captures={captures} onDownload={downloadCapture} onCompare={downloadCompare} onRemove={removeCapture} onClear={clearCaptures} />
-          </>
-        ) : (
-          dock
-        )}
       </div>
-
-      {desktop && (
-        <>
-          {/* ------------------------------------------------------------ frame picker */}
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-            <FramePicker products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
-          </div>
-
-          {/* ------------------------------------------------------------ panel */}
-          <aside className="self-start rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-7 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div className="flex items-start gap-4">
-              <Link to={`/produkt/${product.slug}`} className="block h-[88px] w-[70px] shrink-0 overflow-hidden rounded-2xl bg-sand">
-                <Img src={product.images[0]} small alt={productName} className="h-full w-full object-cover" />
-              </Link>
-              <div className="min-w-0 flex-1">
-                {category && <div className="eyebrow">{l(category.name)}</div>}
-                <h2 className="display mt-1.5 text-[30px] leading-[1.02] text-ink">{productName}</h2>
-                <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                  <span className={cn('text-[20px] font-bold tabular-nums tracking-tight', isOnSale(product) ? 'text-brand-700' : 'text-ink')}>{priceText}</span>
-                  {regularText && <span className="text-[13.5px] font-medium tabular-nums text-muted line-through">{regularText}</span>}
-                </div>
-              </div>
-            </div>
-            {l(product.short) && <p className="mt-4 text-[14px] leading-relaxed text-ink-soft">{l(product.short)}</p>}
-
-            {colorOpt && colorOpt.values.length > 0 && (
-              <div className="mt-6 border-t border-line pt-5">
-                <ColorSwatches option={colorOpt} value={activeColor?.id ?? ''} onChange={setColorId} />
-              </div>
-            )}
-
-            <div className="mt-6 border-t border-line pt-5">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('measurements')}</span>
-                <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{t('approx')}</span>
-              </div>
-              <MeasureTiles dims={dims} />
-            </div>
-
-            <div className="mt-6 space-y-2.5 border-t border-line pt-5">
-              {inStock ? (
-                <Button size="lg" className="w-full" icon={<ShoppingBag className="h-4 w-4" />} onClick={add}>
-                  {t('addToCart')} <span className="font-medium text-white/70">·</span> <span className="tabular-nums">{priceText}</span>
-                </Button>
-              ) : (
-                <ButtonLink to={`/produkt/${product.slug}`} size="lg" className="w-full" icon={<MessageSquareText className="h-4 w-4" />}>
-                  {t('requestAvail')}
-                </ButtonLink>
-              )}
-              <div className="grid grid-cols-2 gap-2.5">
-                <Button variant="outline" icon={<Camera className="h-4 w-4" />} disabled={!canCapture} onClick={capture} className="px-3">
-                  {t('capture')}
-                </Button>
-                <ButtonLink to={`/produkt/${product.slug}`} variant="outline" iconRight={<ArrowUpRight className="h-4 w-4" />} className="px-3">
-                  {t('viewProduct')}
-                </ButtonLink>
-              </div>
-              <ButtonLink to="/rezervo" variant="soft" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
-                {t('bookExam')}
+      {desktop ? (
+        <aside className="lk-try-panel">
+          <div className="lk-try-chosen">
+            <h2>
+              <Link to={href}>{productName}</Link>
+            </h2>
+            {prices}
+            {inStock ? (
+              <Button size="lg" variant={buy} className="w-full" icon={<ShoppingBag className="h-5 w-5" />} onClick={add}>
+                {t('addToCart')}
+              </Button>
+            ) : (
+              <ButtonLink to={href} size="lg" variant={buy} className="w-full">
+                {t('requestAvail')}
               </ButtonLink>
-              <p className="pt-1 text-[12.5px] leading-relaxed text-muted">{t('cartNote')}</p>
+            )}
+          </div>
+          {colorOpt && colorOpt.values.length > 0 && <ColorSwatches option={colorOpt} value={activeColor?.id ?? ''} onChange={setColorId} />}
+          <div className="flex flex-wrap gap-x-7">
+            <More to={href}>{t('viewProduct')}</More>
+            <More to="/rezervo">{t('bookExam')}</More>
+          </div>
+          <FramePicker products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
+        </aside>
+      ) : (
+        <div className="lk-try-bar">
+          <div className="lk-try-chosen">
+            <div className="min-w-0 flex-1">
+              <h2>
+                <Link to={href}>{productName}</Link>
+              </h2>
+              {prices}
             </div>
-
-            <div className="mt-5 flex gap-3 rounded-2xl bg-paper p-4 text-[12.5px] leading-relaxed text-ink-soft">
-              <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-              <span>{t('privacy')}</span>
-            </div>
-          </aside>
-        </>
+            {inStock ? (
+              <Button variant={buy} aria-label={`${t('addToCart')} · ${priceText}`} onClick={add}>
+                {t('add')}
+              </Button>
+            ) : (
+              // price on request: the product page takes the availability request (the frame cannot go in the bag)
+              <ButtonLink to={href} variant={buy} aria-label={t('requestAvail')}>
+                {t('view')}
+              </ButtonLink>
+            )}
+          </div>
+          <FrameStrip products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
+        </div>
       )}
     </div>
   );
