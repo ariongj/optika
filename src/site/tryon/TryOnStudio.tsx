@@ -891,11 +891,17 @@ export function TryOnStudio() {
     engineRef.current?.setAutoRotate(false);
   };
 
+  /** On a button or an open panel in the picture. (The page around the picture is a section too: only what lies inside counts.) */
+  const onControl = (target: EventTarget | null) => {
+    const hit = (target as HTMLElement | null)?.closest('button, a, input, label, section');
+    return !!hit && !!stageRef.current?.contains(hit);
+  };
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     // A tap on the stage is a user gesture: resume a live video that the browser refused to autoplay.
     const video = videoRef.current;
     if (modeRef.current === 'live' && streamRef.current && video?.paused) video.play().catch(() => undefined);
-    if (modeRef.current !== 'viewer' || (e.target as HTMLElement).closest('button, a, input, label, section')) return;
+    if (modeRef.current !== 'viewer' || onControl(e.target)) return;
     stopAuto();
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -921,13 +927,17 @@ export function TryOnStudio() {
     if (pointers.current.size < 2) pinch.current = null;
   };
 
-  // Wheel zoom (non-passive so it can stop the page from scrolling — but only while there is zoom left).
+  // Wheel zoom. The mirror is most of the screen, so it must not hold the page: upwards the wheel brings the frame nearer
+  // while the page stands at its top, downwards it goes back to 100 % and then the page moves on. With Ctrl (and with two
+  // fingers on a trackpad, which arrives the same way) it zooms over the whole range.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const onWheel = (e: WheelEvent) => {
-      if (modeRef.current !== 'viewer' || (e.target as HTMLElement).closest('section')) return;
-      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), VIEWER_ZOOM.min, VIEWER_ZOOM.max);
+      if (modeRef.current !== 'viewer' || onControl(e.target)) return;
+      if (!e.cancelable || (!e.ctrlKey && e.deltaY < 0 && window.scrollY > 60)) return;
+      const least = e.ctrlKey ? VIEWER_ZOOM.min : Math.min(1, zoomRef.current);
+      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), least, VIEWER_ZOOM.max);
       if (Math.abs(next - zoomRef.current) < 0.001) return;
       e.preventDefault();
       stopAuto();
