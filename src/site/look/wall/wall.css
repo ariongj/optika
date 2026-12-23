@@ -1095,7 +1095,7 @@
     overflow: clip;
     isolation: isolate;
   }
-  .lk-wall-sun-view {
+  .lk-wall-sun .lk-wall-sun-view {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -2153,17 +2153,16 @@
     inset: 40% 0 0;
     background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.8) 44%, rgb(13 13 13 / 0.88));
   }
-  .lk-wall-others-row > a > :is(span, svg) {
+  .lk-wall-others-row > a > span {
     position: relative;
     z-index: 1;
-  }
-  .lk-wall-others-row > a > span {
     display: grid;
     gap: 4px;
     padding: 14px;
   }
   .lk-wall-others-row > a > svg {
     position: absolute;
+    z-index: 1;
     top: 14px;
     right: 14px;
     width: 24px;
