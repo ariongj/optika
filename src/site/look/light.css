@@ -1,0 +1,341 @@
+/* The bright room: from 1024 px the shop stands on white and light grounds, with black words and photos in their own light
+   (tools/e2e/walk/look/plan.md, section 0). Below 1024 px nothing in this file applies.
+
+   Openings and bands turn light by themselves (look/ground.ts, useWide). What was drawn for black and cannot know about it
+   gets the class `lk-day`: everything inside then reads the other way round, from 1024 px. */
+@media (min-width: 1024px) {
+  /* ---- lk-day: white words become black, black panels light, the gold of words the dark gold ----
+     It swaps the colours themselves, so `text-white/70`, `ring-white/15` or `bg-ink` need no second class. A white panel
+     inside it stays what it is, and so does a gold one; `lk-night` is a part that keeps its black. */
+  html:not([data-admin]) .lk-day.lk-day,
+  html:not([data-admin]) .lk-day.lk-day :is(.bg-ink, .bg-obsidian, .on-dark):not(.lk-night, .lk-night *),
+  /* … and by itself every black panel of the pages that still have their former build */
+  html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, #simulatori, [data-keep] *, .sg-page *) {
+    --color-white: var(--lk-ink);
+    --color-paper: var(--lk-ink);
+    --color-ink: var(--lk-paper);
+    --color-ink-soft: var(--lk-grey);
+    --color-obsidian: var(--lk-paper);
+    --color-muted: var(--lk-quiet);
+    --color-brand-200: var(--lk-gold-text);
+    --color-brand-300: var(--lk-gold-text);
+    --color-brand-400: var(--lk-gold-text);
+    --color-brand-500: var(--gold-light-hover);
+    --color-brand-600: var(--gold-light);
+    --color-on-brand: var(--gold-light-on);
+    --lk-on-dark: var(--lk-text);
+    --lk-quiet-dark: var(--lk-quiet);
+    --lk-line-dark: var(--lk-line);
+    --f-ink: var(--lk-ink);
+    --f-text: var(--lk-quiet);
+    --f-line: rgb(13 13 13 / 0.56);
+    --f-error: var(--lk-error);
+    --f-on: var(--lk-white);
+  }
+  html:not([data-admin]) .lk-day.lk-day :is(.bg-white, .bg-paper, .lk-night),
+  html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, #simulatori, [data-keep] *, .sg-page *) :is(.bg-white, .bg-paper) {
+    --color-white: #ffffff;
+    --color-paper: #fafafa;
+    --color-ink: #111111;
+    --color-ink-soft: #2b2b2b;
+  }
+  html:not([data-admin]) :is(.lk-day.lk-day, .look .bg-ink) :is([class*='bg-brand-'], .btn-primary) {
+    --color-ink: #111111;
+  }
+  .look :is(.lk-day, main .bg-ink) .eyebrow-dark,
+  .look :is(.lk-day, main .bg-ink) :is([class*='text-paper/4'], [class*='text-paper/5'], [class*='text-paper/6'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']):not([data-keep] *, .sg-page *, .lk-night *) {
+    color: var(--lk-quiet);
+  }
+  /* the gold of a button is the gold of the look, also in a panel that was black */
+  .look :is(.lk-day, main .bg-ink) :is(a, button).bg-brand-600:not([data-keep] *, .sg-page *, .lk-night *) {
+    background: var(--lk-gold);
+    color: var(--lk-night);
+  }
+  /* the accent of a headline on light stays black */
+  .look :is(.lk-day, main .bg-ink):not([data-keep] *, .sg-page *, .lk-night *) :is(h1, h2, h3) {
+    --color-brand-200: var(--lk-ink);
+    --color-brand-300: var(--lk-ink);
+    --color-brand-400: var(--lk-ink);
+  }
+  /* no dark over a photo: the words that stood on it stand on a ground of their own */
+  .look :is(main, [role='dialog']) .absolute.inset-0:is([class*='from-ink'], [class*='to-ink']):not([data-keep] *, .sg-page *, .lk-night *) {
+    display: none;
+  }
+  /* a photo with words on it: the photo above, the words below it (the photo is a direct child) */
+  .look .lk-panel.lk-panel {
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+  .look .lk-panel > img.absolute {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: calc(100% + 80px);
+    max-width: none;
+    height: clamp(260px, 24vw, 420px);
+    flex: none;
+    margin: 0 -40px 32px;
+  }
+  /* … or the words on the left and the photo on the right */
+  .look .lk-panel-side > img.absolute {
+    left: 52%;
+    width: 48%;
+  }
+  .look main .bg-ink > .absolute.top-0 span[class*='bg-white/1'] {
+    background: #fff;
+    color: var(--lk-ink);
+  }
+  .look .lk-past-slip {
+    background: var(--lk-paper);
+    color: var(--lk-text);
+  }
+  .look .lk-past-slip > div {
+    color: var(--lk-ink);
+  }
+  .look .lk-past-slip b {
+    color: var(--lk-ink);
+    text-decoration: underline var(--lk-gold) 4px;
+    text-underline-offset: 6px;
+  }
+  .look :is(.lk-day, main .bg-ink) .btn.btn-light:not([data-keep] *, .sg-page *, .lk-night *) {
+    background: var(--lk-ink);
+    color: #fff;
+  }
+  .look :is(.lk-day, main .bg-ink) .btn.btn-outlineLight:not([data-keep] *, .sg-page *, .lk-night *) {
+    box-shadow: inset 0 0 0 2px var(--lk-ink);
+    color: var(--lk-ink);
+  }
+  @media (hover: hover) {
+    .look :is(.lk-day, main .bg-ink) .btn:is(.btn-light, .btn-outlineLight):not([data-keep] *, .sg-page *, .lk-night *):hover {
+      background: #333;
+      color: #fff;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  /* (not in the layer: .lk-wrap is not either) */
+  :is(.lk-cover, .lk-scene):not([data-ground='dark']) > .lk-opening-in {
+    position: relative;
+    z-index: 1;
+    width: var(--split);
+    padding-top: calc(var(--head) + 28px);
+    padding-right: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* ---- the announcement line ---- */
+  .lk-line[data-ground='light'] {
+    background: var(--lk-paper);
+    color: var(--lk-ink);
+  }
+  .lk-line[data-ground='light'] :is(.lk-line-demo b, .lk-line-short, .lk-line-tiny) {
+    color: var(--lk-gold-text);
+  }
+
+  /* ---- the menu ---- */
+  .lk-menu[data-ground='light'] .lk-menu-in {
+    background: var(--lk-white);
+    color: var(--lk-ink);
+  }
+  /* (where one is: a gold line under the word) */
+  .lk-menu[data-ground='light'] .lk-menu-word:is([aria-current], [data-here]) {
+    color: var(--lk-ink);
+  }
+  .lk-menu[data-ground='light'] .lk-menu-word:is([aria-current], [data-here]) > span {
+    background: linear-gradient(var(--lk-gold), var(--lk-gold)) 0 100% / 100% 0.075em no-repeat;
+  }
+  .lk-menu[data-ground='light'] .lk-menu-list[data-open] > li:not(:has([aria-expanded='true'])) > .lk-menu-word {
+    opacity: 0.62;
+  }
+  .lk-menu[data-ground='light'] .lk-menu-links :is(a, button, span) {
+    color: var(--lk-text);
+  }
+  .lk-menu[data-ground='light'] .lk-menu-promo {
+    color: var(--lk-gold-text);
+  }
+  .lk-menu[data-ground='light'] .lk-menu-window {
+    background: var(--lk-paper);
+  }
+  .lk-menu[data-ground='light'] .lk-menu-foot {
+    border-top: 1px solid var(--lk-line);
+  }
+  .lk-menu[data-ground='light'] .lk-menu-foot > p {
+    color: var(--lk-quiet);
+  }
+  .lk-menu[data-ground='light'] .lk-langs > button,
+  .lk-foot[data-ground='light'] .lk-langs > button {
+    color: var(--lk-quiet);
+  }
+  .lk-menu[data-ground='light'] .lk-langs > button[aria-pressed='true'],
+  .lk-foot[data-ground='light'] .lk-langs > button[aria-pressed='true'] {
+    color: var(--lk-ink);
+  }
+
+  /* ---- words on a white corner that is cut out of a photo's lower left (tiles of the home page, the lookbook, the categories) ---- */
+  .look .lk-tab.lk-tab {
+    inset: auto auto 0 0;
+    max-width: calc(100% - 32px);
+    padding: 22px 32px 6px 24px;
+    background: var(--lk-white);
+  }
+  .look .lk-tab.lk-tab-edge {
+    padding-left: var(--lk-edge);
+  }
+
+  /* ---- the opening of a category (ShopHeader): the photo beside its name ---- */
+  .look .lk-cat {
+    background: var(--lk-white);
+  }
+  .look .lk-cat > .lk-cat-photo {
+    inset: var(--head) 0 0 43%;
+  }
+  .look .lk-cat > .lk-cat-photo > img {
+    object-position: var(--at-w, 50% 20%);
+  }
+  .look .lk-cat > .lk-cat-in {
+    min-height: clamp(600px, 74svh, 780px);
+    padding-block: calc(var(--head) + 24px) 32px;
+  }
+  .look .lk-cat > .lk-cat-in > * {
+    width: calc(43% - 32px);
+  }
+  .look main .lk-cat .lk-cat-name.lk-cat-name {
+    font-size: min(17svh, 148px, calc((43vw - var(--lk-edge) - 44px) / (var(--n, 8) * 0.62)));
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+
+  /* ---- the footer: light grey, the number of the shop in black as large as its half of the page ---- */
+  .lk-foot[data-ground='light'] {
+    background: var(--lk-grey);
+    color: var(--lk-text);
+  }
+  .lk-foot[data-ground='light'] :is(.lk-foot-phone, .lk-foot-news h2, .lk-foot-news button, .lk-foot-news input, .lk-foot-menus h2, .lk-foot-social > a, .lk-foot-open) {
+    color: var(--lk-ink);
+  }
+  .lk-foot[data-ground='light'] :is(.lk-foot-news p, .lk-foot-news input::placeholder, .lk-foot-about > p, .lk-foot-legal) {
+    color: var(--lk-quiet);
+  }
+  .lk-foot[data-ground='light'] .lk-foot-news input::placeholder {
+    color: var(--lk-quiet);
+  }
+  .lk-foot[data-ground='light'] .lk-foot-news > div {
+    border-color: var(--lk-ink);
+  }
+  .lk-foot[data-ground='light'] .lk-foot-news > div:focus-within {
+    border-color: var(--lk-gold-deep);
+  }
+  .lk-foot[data-ground='light'] .lk-foot-promo {
+    color: var(--lk-ink);
+    text-decoration: underline var(--lk-gold) 3px;
+    text-underline-offset: 4px;
+  }
+  /* one line across the whole page: "+383 43 777 667" */
+  .lk-foot[data-ground='light'] .lk-foot-top {
+    row-gap: 18px;
+  }
+  .lk-foot[data-ground='light'] .lk-foot-reach {
+    display: contents;
+  }
+  .lk-foot[data-ground='light'] :is(.lk-foot-open, .lk-foot-phone) {
+    grid-column: 1 / -1;
+  }
+  .lk-foot[data-ground='light'] .lk-foot-phone {
+    margin: -14px 0 6px -0.03em;
+    padding-block: 0;
+    font-size: min(11.4vw, 220px);
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+  }
+  .lk-foot[data-ground='light'] .lk-foot-where {
+    align-self: end;
+  }
+  .lk-foot[data-ground='light'] .lk-foot-phone:hover {
+    color: var(--lk-ink);
+    text-decoration: underline var(--lk-gold) 0.07em;
+    text-underline-offset: 0.1em;
+  }
+}
+
+@layer components {
+  @media (min-width: 1024px) {
+    /* ---- the opening words: an accent of the CMS is a gold line under the word, the letters stay black ---- */
+    .lk-title[data-size='opening'] em,
+    .hero-words em {
+      text-decoration: underline var(--lk-gold) 0.085em;
+      text-underline-offset: 0.13em;
+      text-decoration-skip-ink: auto;
+    }
+    .lk-ground[data-ground='dark'] .lk-title em,
+    .on-dark .hero-words em {
+      text-decoration: none;
+    }
+
+    /* ---- Cover and Scene with the words beside the picture: a white column, and the picture from the header's lower edge to
+       the right and the lower edge of the opening ---- */
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) {
+      --split: 43%;
+      /* the width a word has in the column */
+      --col: calc(43vw - var(--lk-edge) - 44px);
+      background: var(--lk-white);
+      color: var(--lk-text);
+    }
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) > :is(.lk-cover-photo, .lk-scene-picture) {
+      inset: var(--head) 0 0 var(--split);
+      z-index: 0;
+    }
+    .lk-cover:not([data-ground='dark']) > .lk-cover-photo img {
+      object-position: var(--at-w, 50% 35%);
+    }
+    .lk-cover:not([data-ground='dark']) > .lk-cover-photo::after,
+    .lk-scene:not([data-ground='dark']) > .lk-scene-picture::after,
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) .lk-opening-words::before {
+      content: none;
+    }
+    /* the headline at the head of the column, what follows at its foot */
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) .lk-opening-words {
+      flex: 1 1 auto;
+      grid-template-rows: auto minmax(min-content, 1fr);
+      align-items: end;
+      margin-top: 0;
+      padding-bottom: 20px;
+    }
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) .lk-title[data-size='opening'] {
+      max-width: none;
+      align-self: start;
+      font-size: min(var(--max), var(--fit, 12svh), calc(var(--col) / (var(--n, 8) * 0.62)));
+      text-shadow: none;
+      text-wrap: balance;
+    }
+    :is(.lk-cover, .lk-scene):not([data-ground='dark']) .lk-lead {
+      color: var(--lk-text);
+      font-size: clamp(17px, 1.28vw, 22px);
+      text-shadow: none;
+    }
+
+    /* ---- … upright and narrower: a picture that glows in the dark ---- */
+    .lk-cover[data-wide='slim']:not([data-ground='dark']) {
+      --split: 60%;
+      --col: calc(60vw - var(--lk-edge) - 60px);
+    }
+
+    /* ---- … over the whole width, where the left half of the photo is light by itself ---- */
+    @media (min-aspect-ratio: 5 / 4) {
+      .lk-cover[data-wide='across']:not([data-ground='dark']) {
+        --split: 53%;
+        --col: calc(52vw - var(--lk-edge) - 32px);
+      }
+      .lk-cover[data-wide='across']:not([data-ground='dark']) > .lk-cover-photo {
+        left: 0;
+      }
+      .lk-cover[data-wide='across']:not([data-ground='dark']) > .lk-cover-photo img {
+        object-position: var(--at-q, 60% 14%);
+      }
+      .lk-cover[data-wide='across']:not([data-ground='dark']) .lk-crumbs {
+        color: var(--lk-text);
+      }
+    }
+  }
+}

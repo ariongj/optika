@@ -248,9 +248,18 @@
   @media (min-width: 1024px) {
     .lk-find-cats {
       grid-template-columns: repeat(var(--c, 4), minmax(0, 1fr));
+      gap: 8px;
     }
+    .lk-find-cats > a {
+      background: var(--lk-grey);
+    }
+    /* (a white corner cut out of the picture, as .lk-tab) */
     .lk-find-cats > a > span {
-      padding: 48px 16px 14px;
+      width: auto;
+      max-width: calc(100% - 16px);
+      padding: 12px 22px 2px 16px;
+      background: var(--lk-white);
+      color: var(--lk-ink);
       font-size: 22px;
     }
   }
