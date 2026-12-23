@@ -15,7 +15,7 @@ import { useDock } from '@/site/look/dock';
 import { ProductWall, useFilterPanel } from './List';
 import { Poster, ShapeRow } from './Poster';
 import { Sentence } from './Sentence';
-import { hasPoster } from './poster';
+import { hasPoster } from './lensWords';
 import type { ShopList } from './useShop';
 
 /** How many products a phone shows at first: pages that open with more than words give their wall a little less. */

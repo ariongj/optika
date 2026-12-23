@@ -12,7 +12,7 @@ import { useGround } from '@/site/look/ground';
 import { Arrows, SWIPE, useRow } from '@/site/look/moving';
 import { Crumbs } from '@/site/look/openings';
 import { Title } from '@/site/look/Title';
-import { POSTER, posterWords } from './poster';
+import { POSTER, posterWords } from './lensWords';
 import { bestOfShape, byPopularity } from './shapes';
 import { WALL } from './texts';
 import type { ShopList } from './useShop';
