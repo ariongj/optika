@@ -164,11 +164,11 @@ function WidthCalculator({ onUse }: { onUse: (v: Fit) => void }) {
         <Input label={t('calcBridge')} type="number" inputMode="numeric" min={12} max={26} placeholder="18" value={bridge} aria-invalid={(bridge.length > 1 && !okBridge) || undefined} onChange={(e) => setBridge(e.target.value)} wrapClassName="w-[120px]" />
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-live="polite">
-        {out && <span className="text-white">{m('calc_range')}</span>}
+        {out && <span className="text-(--m-ink)">{m('calc_range')}</span>}
         {width != null && fit && (
           <>
-            <span className="font-bold text-white tabular-nums">{t('calcResult', { width, size: l(FIT_SIZE[fit]) })}</span>
-            <Button variant="light" onClick={() => onUse(fit)}>
+            <span className="font-bold text-(--m-ink) tabular-nums">{t('calcResult', { width, size: l(FIT_SIZE[fit]) })}</span>
+            <Button variant="outline" onClick={() => onUse(fit)}>
               {t('calcUse')}
             </Button>
           </>

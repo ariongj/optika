@@ -3,6 +3,31 @@
    one. Class names start with lk-mirror-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
    for colours, sizes and times are in ../tokens.css. */
 @layer components {
+  /* Dark on a phone, the bright room on a computer: whatever stands on such a ground takes its colours from here. The element
+     that has the class sets data-ground (dark, or a light one from 1024 px: useWide) for the buttons and fields in it. */
+  .lk-mirror-day {
+    --m-ground: var(--lk-black);
+    --m-ink: var(--lk-white);
+    --m-text: var(--lk-on-dark);
+    --m-quiet: var(--lk-quiet-dark);
+    --m-off: rgb(255 255 255 / 0.62);
+    --m-line: rgb(255 255 255 / 0.3);
+    --m-rim: rgb(255 255 255 / 0.24);
+    --m-chosen: var(--lk-gold);
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-day {
+      --m-ground: var(--lk-white);
+      --m-ink: var(--lk-ink);
+      --m-text: var(--lk-text);
+      --m-quiet: var(--lk-quiet);
+      --m-off: #6b6b6b;
+      --m-line: rgb(13 13 13 / 0.24);
+      --m-rim: rgb(13 13 13 / 0.14);
+      --m-chosen: var(--lk-ink);
+    }
+  }
+
   @keyframes lk-mirror-in {
     from {
       opacity: 0;
