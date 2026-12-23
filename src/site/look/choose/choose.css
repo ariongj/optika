@@ -176,7 +176,10 @@
 .lk-choose-line > p > * + *::before {
   content: '';
 }
+/* (as high as a finger, without moving the line) */
 .lk-choose-line > p > a {
+  margin-block: -11px;
+  padding-block: 11px;
   color: var(--lk-ink);
   font-weight: 700;
   text-decoration: underline 1.5px;
@@ -553,7 +556,7 @@
   height: 18px;
 }
 .lk-choose-qty > input {
-  width: 34px;
+  width: 44px;
   height: 44px;
   background: none;
   appearance: textfield;

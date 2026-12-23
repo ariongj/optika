@@ -25,7 +25,8 @@ export function CloseUps({ product: p }: { product: Product }) {
       <div className="lk-wrap">
         <Title text={t('closeUp')} />
       </div>
-      <ul ref={row} className="no-scrollbar" data-of={spots.length}>
+      {/* (on a phone it is swiped: it can be reached and moved with the keyboard as well) */}
+      <ul ref={row} tabIndex={0} aria-label={t('closeUp')} className="no-scrollbar" data-of={spots.length}>
         {spots.map((s, i) => (
           <li key={i}>
             <span style={{ '--x': s.x / 100, '--y': s.y / 100 } as CSSProperties}>

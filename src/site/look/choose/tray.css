@@ -71,8 +71,10 @@
   line-height: 1.2;
 }
 .lk-tray-words h3 a {
-  display: block;
-  padding-block: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
 }
 .lk-tray-words h3 :is(span, small) {
   display: block;
