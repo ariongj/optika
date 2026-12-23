@@ -30,6 +30,7 @@ import { Shelves } from '@/site/look/wall/Shelves';
 import { coverOf } from '@/site/look/wall/coverOf';
 import { firstSentence } from '@/site/look/wall/facts';
 import { WALL } from '@/site/look/wall/texts';
+import { useSteadyReturn } from '@/site/look/wall/useSteadyReturn';
 import '@/site/look/wall/wall.css';
 
 type SortKey = 'featured' | Exclude<CollectionSort, 'manual'>;
@@ -37,6 +38,7 @@ const SORTS: SortKey[] = ['featured', 'bestselling', 'price-asc', 'price-desc', 
 
 export default function CollectionPage() {
   const { slug } = useParams();
+  useSteadyReturn();
   const [params] = useSearchParams();
   const { search, hash } = useLocation();
   const { collection, products } = useCollection(slug);
@@ -148,7 +150,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
           <>
             <div className="lk-wrap lk-wall-bar">
               <p className="lk-wall-count" aria-live="polite">
-                {countLabel(t, lang, products.length)}
+                <span>{countLabel(t, lang, products.length)}</span>
               </p>
               <label className="lk-wall-sort">
                 <span>{t('sortBy')}</span>

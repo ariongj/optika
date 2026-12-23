@@ -18,6 +18,7 @@ import { ProductWall, useFilterPanel } from './List';
 import { Sentence } from './Sentence';
 import { WALL } from './texts';
 import { shopHref, type ShopList } from './useShop';
+import { useSteadyReturn } from './useSteadyReturn';
 
 export function AllProducts({ list }: { list: ShopList }) {
   const t = useDict(T);
@@ -28,6 +29,7 @@ export function AllProducts({ list }: { list: ShopList }) {
   const { panel, show, wish } = useFilterPanel(list);
   const { sale, products, onSale, categories, params } = list;
   useGround('light');
+  useSteadyReturn();
   useDock(wish);
   const banners = usePlacements('catalog') as PlacementX[];
   const reduced = useMemo(() => products.filter((p) => onSale.has(p.id)), [products, onSale]);
@@ -41,6 +43,7 @@ export function AllProducts({ list }: { list: ShopList }) {
           {sale && <p className="lk-wall-note">{pct > 0 ? t(reduced.some((p) => onSale.get(p.id)!.cart > 0) ? 'saleSubtitleBag' : 'saleSubtitle', { pct }) : t('saleSubtitleNone')}</p>}
         </div>
       </section>
+      <h2 className="sr-only">{ts('nav_products')}</h2>
       <ProductWall list={list} onFilters={show} bands={banners.length ? [{ after: 12, band: <Lines banners={banners} /> }] : []} />
       <section className="lk-wrap lk-wall-kinds">
         <Title as="h2" size="h3" text={w('kinds')} />

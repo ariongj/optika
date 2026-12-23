@@ -48,7 +48,9 @@ export function Toolbar({ count, active, onFilters, children, className }: { cou
   const lang = useLang();
   return (
     <div className={cn('lk-wall-bar', className)}>
-      <p aria-live="polite">{countLabel(t, lang, count)}</p>
+      <p aria-live="polite">
+        <span>{countLabel(t, lang, count)}</span>
+      </p>
       <button type="button" onClick={onFilters} aria-haspopup="dialog">
         {t('filters')}
         {active > 0 && <b> · {active}</b>}
