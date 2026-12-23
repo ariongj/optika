@@ -59,12 +59,15 @@ export function ProjectLightbox({
   index,
   open,
   onClose,
+  onLeave = onClose,
   onIndex,
 }: {
   projects: Project[];
   index: number;
   open: boolean;
   onClose: () => void;
+  /** Closes it because something else opens over the page */
+  onLeave?: () => void;
   onIndex: (i: number) => void;
 }) {
   const t = useDict(T);
@@ -157,18 +160,18 @@ export function ProjectLightbox({
               <p className="text-[20px] font-bold tracking-tight">{t('similar')}</p>
               <p className="mt-1 max-w-[46ch] text-[16px] leading-normal text-white/80">{t('similarText')}</p>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <ButtonLink to="/provo-virtualisht" onClick={onClose} icon={<ScanFace className="h-[18px] w-[18px]" />}>
+                <ButtonLink to="/provo-virtualisht" icon={<ScanFace className="h-[18px] w-[18px]" />}>
                   {ts('nav_tryon')}
                 </ButtonLink>
                 <More
                   onClick={() => {
-                    onClose();
+                    onLeave();
                     openBooking();
                   }}
                 >
                   {tc('bookFree')}
                 </More>
-                <More to="/produktet" onClick={onClose}>
+                <More to="/produktet">
                   {t('shop')}
                 </More>
               </div>

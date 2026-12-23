@@ -450,10 +450,75 @@
         inset: 0 0 auto;
         height: 100lvh;
       }
+      /* leaving: the glasses are free again before the words reach them */
+      .lk-mirror-story-words,
+      .lk-mirror-story::after,
+      .lk-mirror-story[data-first] .lk-mirror-words {
+        transition: opacity var(--lk-fast) linear;
+      }
+      .lk-mirror-story[data-leaving]:not(:focus-within) {
+        &::after,
+        .lk-mirror-story-words {
+          opacity: 0;
+        }
+      }
+      @media (min-width: 1024px) {
+        .lk-mirror-story[data-first][data-leaving]:not(:focus-within) .lk-mirror-words {
+          opacity: 0;
+        }
+      }
     }
   }
-  /* two people, on a phone: low enough for both faces, and the photo goes with the page */
-  @media (max-width: 767.98px) {
+  /* two beside each other */
+  .lk-mirror-halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--lk-black);
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-story[data-side='left'] > .lk-mirror-story-photo {
+      right: 50%;
+    }
+    .lk-mirror-story[data-side='right'] > .lk-mirror-story-photo {
+      left: 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+        inset: 0;
+      }
+    }
+    @supports not (clip-path: inset(0)) {
+      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+        inset: 0;
+      }
+    }
+  }
+  /* halves on phones and small tablets: the photo goes with the page */
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] {
+      height: max(52svh, 320px);
+      min-height: 0;
+    }
+    .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+      position: absolute;
+      height: auto;
+      inset: 0;
+    }
+    .lk-mirror-story[data-side][data-leaving] {
+      &::after,
+      .lk-mirror-story-words {
+        opacity: 1 !important;
+      }
+    }
+  }
+  /* two people, on a phone or an upright tablet: low enough for both faces, and the photo goes with the page */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .lk-mirror-story[data-pair]:not([data-first]) .lk-eye {
+      --ax: 0.3 !important;
+      --ez: 1 !important;
+    }
+  }
+  @media (max-width: 1023.98px) {
     .lk-mirror-story[data-pair]:not([data-first]) {
       height: max(60svh, 400px);
       min-height: 0;
@@ -462,6 +527,12 @@
       position: absolute;
       height: auto;
       inset: 0;
+    }
+    .lk-mirror-story[data-pair]:not([data-first])[data-leaving] {
+      &::after,
+      .lk-mirror-story-words {
+        opacity: 1 !important;
+      }
     }
   }
   /* the dark the words stand on moves with them */
@@ -488,8 +559,7 @@
     pointer-events: none;
     background: linear-gradient(rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.6) 62%, rgb(13 13 13 / 0));
   }
-  .lk-mirror-story-open {
-    position: relative;
+  .lk-mirror-story-words {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -497,13 +567,32 @@
     gap: 14px;
     width: 100%;
     padding: 0 var(--lk-edge) 30px;
+  }
+  /* the name is the button, and its area is the whole picture */
+  .lk-mirror-story-open {
     text-align: left;
+    text-wrap: inherit;
+    letter-spacing: inherit;
     -webkit-tap-highlight-color: transparent;
   }
-  .lk-mirror-story[data-first] > .lk-mirror-story-open {
+  .lk-mirror-story-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .lk-mirror-story-foot {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .lk-mirror-story[data-first] > .lk-mirror-story-words {
     padding-bottom: calc(var(--lk-dock) + 32px + env(safe-area-inset-bottom));
   }
   .lk-mirror-story-open:focus-visible {
+    outline: none;
+  }
+  .lk-mirror-story-open:focus-visible::after {
     outline: 3px solid var(--lk-white);
     outline-offset: -8px;
   }
@@ -516,16 +605,44 @@
     text-wrap: balance;
   }
   .lk-mirror-story-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.4;
+  }
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] {
+      h3 {
+        max-width: none;
+        font-size: min(25px, calc((50vw - 24px) / (var(--n) * 0.62)));
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+      .lk-mirror-story-words {
+        gap: 8px;
+        padding: 0 12px 18px;
+      }
+      &:first-child .lk-mirror-story-words {
+        padding-left: var(--lk-edge);
+      }
+      .lk-mirror-story-line {
+        font-size: 15px;
+      }
+      /* (they stand in the large view) */
+      .lk-mirror-story-tags {
+        display: none;
+      }
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] h3 {
+      font-size: min(40px, calc((50vw - 40px) / (var(--n) * 0.62)));
+    }
   }
   .lk-mirror-story-head {
     display: grid;
     gap: 6px;
     padding: calc(var(--head) + 10px) var(--lk-edge) 0;
+    pointer-events: none;
   }
   .lk-mirror-story-head .lk-title {
     --max: 42px;
@@ -545,6 +662,11 @@
   .lk-mirror-story-head .lk-mirror-words > button {
     flex: none;
     color: var(--lk-white);
+  }
+  .lk-mirror-story-head .lk-mirror-words {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
   }
   @media (min-width: 1024px) {
     .lk-mirror-story {
@@ -569,8 +691,8 @@
       height: 46%;
       background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.62) 60%, rgb(13 13 13 / 0.8));
     }
-    .lk-mirror-story-open,
-    .lk-mirror-story[data-first] > .lk-mirror-story-open {
+    .lk-mirror-story-words,
+    .lk-mirror-story[data-first] > .lk-mirror-story-words {
       padding-bottom: 56px;
     }
     .lk-mirror-story h3 {
@@ -580,6 +702,15 @@
     }
     .lk-mirror-story[data-first] h3 {
       font-size: min(calc(100vw / 20), 9svh, 88px);
+    }
+    .lk-mirror-story[data-side] {
+      h3 {
+        font-size: min(calc(100vw / 20), 10svh, 92px);
+      }
+      &::after {
+        inset: 30% 0 0;
+        background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.58) 55%, rgb(13 13 13 / 0.8));
+      }
     }
     .lk-mirror-story-line {
       font-size: 18px;
@@ -601,7 +732,7 @@
       padding: 0;
     }
     @media (hover: hover) {
-      .lk-mirror-story-open:hover h3 {
+      .lk-mirror-story-open:hover {
         text-decoration: underline 0.05em var(--lk-gold);
         text-underline-offset: 0.12em;
       }
