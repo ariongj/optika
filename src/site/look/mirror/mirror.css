@@ -2,3 +2,1056 @@
    Import it in the page file that needs it (import '@/site/look/mirror/mirror.css'), so it travels with that page and not with every
    one. Class names start with lk-mirror-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
    for colours, sizes and times are in ../tokens.css. */
+@layer components {
+  @keyframes lk-mirror-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .lk-mirror-in {
+    animation: lk-mirror-in var(--lk-open) var(--lk-ease);
+  }
+
+  /* ---- The eye chart: articles as lines, each smaller than the one above ---- */
+  .lk-mirror-lines {
+    display: grid;
+    text-align: center;
+  }
+  .lk-mirror-lines > li {
+    --s: 18px;
+    position: relative;
+    display: grid;
+    align-items: center;
+  }
+  .lk-mirror-lines > li:nth-child(1) { --s: 34px; }
+  .lk-mirror-lines > li:nth-child(2) { --s: 30px; }
+  .lk-mirror-lines > li:nth-child(3) { --s: 27px; }
+  .lk-mirror-lines > li:nth-child(4) { --s: 24px; }
+  .lk-mirror-lines > li:nth-child(5) { --s: 22px; }
+  .lk-mirror-lines > li:nth-child(6) { --s: 20px; }
+  .lk-mirror-lines > li:nth-child(7) { --s: 19px; }
+  .lk-mirror-lines[data-size='three'] > li:nth-child(2) { --s: 28px; }
+  .lk-mirror-lines[data-size='three'] > li:nth-child(3) { --s: 21px; }
+  .lk-mirror-lines a {
+    position: relative;
+    display: grid;
+    min-height: 48px;
+    align-items: center;
+    padding: calc(var(--s) * 0.18 + 3px) 26px;
+    color: var(--lk-ink);
+    font-size: min(var(--s), calc((100vw - 84px) / (var(--n) * 0.62)));
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  /* out of focus first: a blurred copy of the line, which only fades */
+  .lk-mirror-lines a::before {
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    padding: inherit;
+    filter: blur(9px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lk-mirror-lines a::before {
+      animation: lk-mirror-soft 380ms linear calc(var(--i) * 40ms) backwards;
+    }
+    .lk-mirror-lines a > span {
+      animation: lk-mirror-in 380ms linear calc(var(--i) * 40ms) backwards;
+    }
+  }
+  @keyframes lk-mirror-soft {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: visible;
+    }
+  }
+  /* what a large line is about, right below it */
+  .lk-mirror-line-about {
+    margin: -4px 0 8px;
+    color: var(--lk-quiet);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lk-mirror-lines > li > .lk-mirror-line-no {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    display: flex;
+    align-items: baseline;
+    translate: 0 -50%;
+    color: var(--lk-quiet);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .lk-mirror-line-min {
+    display: none;
+  }
+  .lk-mirror-lines a > span {
+    text-decoration: underline 0 transparent;
+    text-underline-offset: 0.14em;
+  }
+  .lk-mirror-lines a:focus-visible > span {
+    text-decoration: underline 0.07em var(--lk-gold-deep);
+  }
+  @media (hover: hover) {
+    .lk-mirror-lines a:hover > span {
+      text-decoration: underline 0.07em var(--lk-gold-deep);
+    }
+  }
+  @media (min-width: 640px) {
+    .lk-mirror-lines > li:nth-child(1) { --s: 60px; }
+    .lk-mirror-lines > li:nth-child(2) { --s: 50px; }
+    .lk-mirror-lines > li:nth-child(3) { --s: 42px; }
+    .lk-mirror-lines > li:nth-child(4) { --s: 35px; }
+    .lk-mirror-lines > li:nth-child(5) { --s: 30px; }
+    .lk-mirror-lines > li:nth-child(6) { --s: 26px; }
+    .lk-mirror-lines > li:nth-child(7) { --s: 22px; }
+    .lk-mirror-lines[data-size='three'] > li:nth-child(2) { --s: 42px; }
+    .lk-mirror-lines[data-size='three'] > li:nth-child(3) { --s: 28px; }
+    .lk-mirror-lines a {
+      padding-inline: 44px;
+      font-size: var(--s);
+    }
+  }
+  @media (min-width: 1024px) {
+    /* on a computer the lines take their measure from the window: the largest is 86 px on a screen of 1440 */
+    .lk-mirror-lines {
+      --u: clamp(0.72px, 100vw / 1440, 1.16px);
+    }
+    .lk-mirror-lines > li { --s: 22px; }
+    .lk-mirror-lines > li:nth-child(1) { --s: calc(var(--u) * 86); }
+    .lk-mirror-lines > li:nth-child(2) { --s: calc(var(--u) * 68); }
+    .lk-mirror-lines > li:nth-child(3) { --s: calc(var(--u) * 54); }
+    .lk-mirror-lines > li:nth-child(4) { --s: calc(var(--u) * 44); }
+    .lk-mirror-lines > li:nth-child(5) { --s: calc(var(--u) * 36); }
+    .lk-mirror-lines > li:nth-child(6) { --s: calc(var(--u) * 31); }
+    .lk-mirror-lines > li:nth-child(7) { --s: calc(var(--u) * 26); }
+    .lk-mirror-lines[data-size='three'] > li:nth-child(1) { --s: calc(var(--u) * 88); }
+    .lk-mirror-lines[data-size='three'] > li:nth-child(2) { --s: calc(var(--u) * 58); }
+    .lk-mirror-lines[data-size='three'] > li:nth-child(3) { --s: calc(var(--u) * 38); }
+    .lk-mirror-lines a {
+      padding-inline: 112px;
+    }
+    .lk-mirror-lines > li > .lk-mirror-line-no {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      line-height: 1.35;
+    }
+    .lk-mirror-line-min {
+      display: inline;
+    }
+  }
+  .lk-mirror-chart-photo {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 2px;
+  }
+  /* the topics: one line that is swiped, on computers in the middle below the word */
+  .lk-mirror-words.lk-mirror-topics {
+    flex-wrap: nowrap;
+    gap: 0 22px;
+    margin: 8px calc(var(--lk-edge) * -1) 0;
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+    > button {
+      flex: none;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-words.lk-mirror-topics {
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0 26px;
+      padding: 0;
+      > button {
+        font-size: 18px;
+      }
+    }
+  }
+  /* the question to the optician, on a photo */
+  .lk-mirror-ask {
+    .lk-title {
+      max-width: 14ch;
+    }
+    .lk-mirror-ask-row {
+      display: grid;
+      gap: 20px 48px;
+      margin-top: 18px;
+      > p {
+        max-width: 52ch;
+      }
+    }
+    .lk-crumbs {
+      margin-top: 14px;
+    }
+  }
+  .lk-mirror-ask.lk-band {
+    padding-block: 40px 12px;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-ask.lk-band {
+      padding-block: 96px 40px;
+    }
+    .lk-mirror-ask .lk-mirror-ask-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      margin-top: 32px;
+    }
+  }
+  .lk-mirror-chart-lens {
+    position: relative;
+  }
+  .lk-mirror-chart-lens > div {
+    display: grid;
+    width: fit-content;
+    gap: 18px;
+    transition: transform var(--lk-open) var(--lk-ease);
+  }
+  .lk-mirror-chart-lens p {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--lk-ink);
+  }
+  .lk-mirror-chart-lens p > span {
+    display: block;
+    color: var(--lk-quiet);
+    font-weight: 500;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-chart {
+      display: grid;
+      grid-template-columns: min(20vw, 320px) minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lk-mirror-chart-lens > div {
+      transition: none;
+    }
+    .lk-mirror-in {
+      animation: none;
+    }
+  }
+
+  /* ---- words to choose from in one line (topics, themes): the chosen one is dark and underlined ---- */
+  .lk-mirror-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+  }
+  .lk-mirror-words button {
+    min-width: 44px;
+  }
+  .lk-mirror-words > button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 7px;
+    color: var(--lk-quiet);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .lk-mirror-words > button > small {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .lk-mirror-words > button > span {
+    padding-block: 4px;
+    border-bottom: 3px solid transparent;
+  }
+  .lk-mirror-words > button[aria-selected='true'],
+  .lk-mirror-words > button[aria-pressed='true'] {
+    color: var(--lk-ink);
+  }
+  .lk-mirror-words > button[aria-selected='true'] > span,
+  .lk-mirror-words > button[aria-pressed='true'] > span {
+    border-color: var(--lk-gold);
+  }
+  @media (hover: hover) {
+    .lk-mirror-words > button:hover {
+      color: var(--lk-ink);
+    }
+  }
+  .on-dark .lk-mirror-words > button {
+    color: var(--lk-quiet-dark);
+  }
+  .on-dark .lk-mirror-words > button:is([aria-selected='true'], [aria-pressed='true'], :hover) {
+    color: var(--lk-white);
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-words > button {
+      font-size: 20px;
+    }
+  }
+
+  /* a title of a whole sentence: smaller than the one word of the other openings */
+  .lk-mirror-post .lk-title {
+    --max: 46px;
+    max-width: 20ch;
+    line-height: 1.01;
+  }
+  @media (min-width: 768px) {
+    .lk-mirror-post .lk-title {
+      --max: clamp(64px, 7.3vw, 112px);
+    }
+  }
+
+  /* ---- Long texts: articles and the pages of the shop. The size comes from the dial (ReadingSize). ---- */
+  .lk-mirror-read {
+    max-width: 680px;
+    color: var(--lk-text);
+    font-size: 1em;
+    overflow-wrap: break-word;
+  }
+  .lk-mirror-read :is(p, ul, ol) {
+    margin-block: 1.05em;
+    color: inherit;
+    line-height: 1.65;
+  }
+  .lk-mirror-read > :first-child {
+    margin-top: 0;
+  }
+  .lk-mirror-read > :last-child {
+    margin-bottom: 0;
+  }
+  .lk-mirror-read :is(ul, ol) {
+    padding-left: 1.3em;
+  }
+  .lk-mirror-read li + li {
+    margin-top: 0.5em;
+  }
+  .lk-mirror-read ul > li::marker {
+    color: var(--lk-gold-deep);
+  }
+  .lk-mirror-read ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .lk-mirror-read a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline 2px var(--lk-gold-deep);
+    text-underline-offset: 0.2em;
+  }
+  .lk-mirror-read strong {
+    color: var(--lk-ink);
+    font-weight: 700;
+  }
+  .lk-mirror-read h2 {
+    margin: 1.7em 0 0.5em;
+    scroll-margin-top: calc(var(--head) + 24px);
+    font-family: var(--font-sans);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .lk-mirror-read h3 {
+    margin: 1.4em 0 0.3em;
+    font-size: 1.15em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  /* the sentence to take home: large, without a box */
+  .lk-mirror-read blockquote {
+    margin: 1.5em 0;
+    padding: 0;
+    border: 0;
+    color: var(--lk-ink);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.14;
+    text-wrap: pretty;
+  }
+  .lk-mirror-read blockquote::before {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin-bottom: 0.6em;
+    background: var(--lk-gold);
+  }
+  .lk-mirror-read blockquote strong {
+    font-weight: inherit;
+  }
+  /* the answer first */
+  .lk-mirror-read.is-lead > p:first-child {
+    color: var(--lk-ink);
+    font-size: 1.12em;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-read h2 {
+      font-size: 48px;
+    }
+    .lk-mirror-read blockquote {
+      margin-inline: 0 -12vw;
+      font-size: 40px;
+    }
+    .lk-mirror-read.is-lead > p:first-child {
+      font-size: 1.32em;
+    }
+  }
+
+  /* ---- An article, part by part: number, heading, text ---- */
+  .lk-mirror-text {
+    /* (the band of the sentence to take home is as wide as this) */
+    container-type: inline-size;
+    margin-inline: calc(var(--lk-edge) * -1);
+    padding-inline: var(--lk-edge);
+  }
+  .lk-mirror-text-in {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+  .lk-mirror-part-first {
+    > p:first-child {
+      color: var(--lk-ink);
+      font-size: 1.3em;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.36;
+    }
+  }
+  .lk-mirror-part {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: end;
+    margin-top: 30px;
+    border-top: 2px solid var(--lk-ink);
+    padding-top: 20px;
+    > .lk-mirror-read {
+      display: contents;
+    }
+    > .lk-mirror-read > * {
+      grid-column: 1 / -1;
+    }
+    > .lk-mirror-read > h2 {
+      grid-column: -2 / -1;
+      margin: 0;
+      padding-bottom: 5px;
+      font-size: min(35px, 8.6vw);
+      line-height: 1.02;
+    }
+    > .lk-mirror-read > :nth-child(2) {
+      margin-top: 18px;
+    }
+    > .lk-mirror-read > blockquote {
+      width: calc(100cqi + 2 * var(--lk-edge));
+      margin: 26px 0 0 calc(var(--lk-edge) * -1);
+      padding: 34px var(--lk-edge) 38px;
+      background: var(--lk-black);
+      color: var(--lk-white);
+      font-size: min(31px, 7.7vw);
+      strong {
+        color: inherit;
+      }
+    }
+  }
+  .lk-mirror-part-no {
+    color: var(--lk-gold);
+    font-size: 104px;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.76;
+  }
+  @media (min-width: 768px) {
+    .lk-mirror-part-first,
+    .lk-mirror-part {
+      max-width: 680px;
+      margin-inline: auto;
+    }
+    .lk-mirror-part > .lk-mirror-read > blockquote {
+      margin-left: calc((680px - 100cqi) / 2 - var(--lk-edge));
+      padding-inline: calc((100cqi - 680px) / 2 + var(--lk-edge));
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-text[data-parts] {
+      --one: 21%;
+      --two: 34%;
+      > .lk-mirror-text-in {
+        max-width: none;
+        margin-left: calc(var(--one) + var(--two));
+      }
+    }
+    .lk-mirror-part-first {
+      max-width: none;
+      margin: 0 0 7vw var(--one);
+      > p:first-child {
+        max-width: 24em;
+        font-size: 1.75em;
+        line-height: 1.26;
+      }
+      > * {
+        max-width: 680px;
+      }
+    }
+    .lk-mirror-part {
+      max-width: none;
+      grid-template-columns: var(--one) var(--two) minmax(0, 1fr);
+      column-gap: 0;
+      align-items: start;
+      margin-top: 0;
+      padding-block: 34px 6vw;
+      > .lk-mirror-read > * {
+        max-width: 680px;
+        grid-column: 3;
+      }
+      > .lk-mirror-read > h2 {
+        /* it stays beside its text while that goes by */
+        position: sticky;
+        top: calc(var(--head) + 28px);
+        grid-column: 2;
+        grid-row: 1 / span 60;
+        padding: 0 32px 0 0;
+        font-size: clamp(34px, 3.3vw, 60px);
+      }
+      > .lk-mirror-read > :nth-child(2) {
+        margin-top: 0;
+      }
+      /* (in the middle of a part it stays in the text; at its end it closes the part as a band) */
+      > .lk-mirror-read > blockquote:not(:last-child) {
+        width: auto;
+        margin: 1.2em 0;
+        padding: 0;
+        background: none;
+        color: var(--lk-ink);
+        font-size: 32px;
+      }
+      > .lk-mirror-read > blockquote:last-child {
+        max-width: none;
+        grid-column: 1 / -1;
+        grid-row: 61;
+        margin: 6vw 0 0 calc(var(--lk-edge) * -1);
+        padding: 88px 14vw 96px var(--lk-edge);
+        font-size: clamp(40px, 4.6vw, 84px);
+        line-height: 1.04;
+      }
+      &:has(> .lk-mirror-read > blockquote:last-child) {
+        padding-bottom: 0;
+      }
+    }
+    .lk-mirror-part-no {
+      grid-row: 1 / span 60;
+      font-size: clamp(150px, 15vw, 270px);
+    }
+  }
+
+  /* ---- Pages of information: a photo of what they are about, their name on it ---- */
+  .lk-mirror-info {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: max(50svh, 380px);
+    overflow: clip;
+    background: var(--lk-black);
+    color: var(--lk-white);
+  }
+  .lk-mirror-info::after {
+    content: '';
+    position: absolute;
+    inset: 22% 0 0;
+    z-index: -1;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.6) 45%, rgb(13 13 13 / 0.82));
+    pointer-events: none;
+  }
+  .lk-mirror-info-in {
+    width: 100%;
+    padding-top: calc(var(--head) + 70px);
+    padding-bottom: 4px;
+    .lk-title {
+      color: var(--lk-white);
+      text-wrap: balance;
+    }
+    @media (max-width: 1023.98px) {
+      .lk-title {
+        max-width: 9.4em;
+        font-size: min(16.2vw, calc((100vw - 32px) / (var(--n) * 0.66)), 96px);
+      }
+    }
+    .lk-crumbs {
+      margin-top: 6px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-info {
+      min-height: max(68svh, 480px);
+    }
+    .lk-mirror-info::after {
+      inset: 0;
+      background: linear-gradient(90deg, rgb(13 13 13 / 0.72), rgb(13 13 13 / 0.64) 58%, rgb(13 13 13 / 0) 88%);
+    }
+    .lk-mirror-info-in {
+      padding-bottom: 22px;
+      .lk-title {
+        /* two short lines, or as wide as the longest word: the photo keeps the right half */
+        max-width: max(8.6ch, calc(var(--n) * 0.7em));
+      }
+      .lk-crumbs {
+        margin-top: 22px;
+      }
+    }
+  }
+  .lk-mirror-words.lk-mirror-parts {
+    flex-wrap: nowrap;
+    gap: 0 24px;
+    margin-inline: calc(var(--lk-edge) * -1);
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+    > button {
+      flex: none;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-words.lk-mirror-parts {
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+      padding: 0;
+    }
+  }
+  .lk-mirror-help.lk-band {
+    padding-block: 32px 20px;
+    > .lk-wrap {
+      display: grid;
+      gap: 12px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-help.lk-band {
+      padding-block: 88px;
+      > .lk-wrap {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6vw;
+      }
+    }
+  }
+  /* the other pages, from edge to edge */
+  .lk-mirror-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--lk-white);
+    > li:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+  .lk-mirror-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    height: max(27vw, 108px);
+    padding: 12px var(--lk-edge) 13px;
+    overflow: hidden;
+    background: var(--lk-black);
+    color: var(--lk-white);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    > img {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--lk-open) var(--lk-ease);
+    }
+    &.has-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(rgb(13 13 13 / 0.1), rgb(13 13 13 / 0.62) 55%, rgb(13 13 13 / 0.8));
+    }
+    &:focus-visible {
+      outline: 3px solid var(--lk-white);
+      outline-offset: -6px;
+    }
+  }
+  @media (min-width: 768px) {
+    .lk-mirror-tiles {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      > li:last-child:nth-child(odd) {
+        grid-column: auto;
+      }
+    }
+    .lk-mirror-tile {
+      height: clamp(200px, 20vw, 320px);
+      padding: 24px;
+      font-size: 24px;
+    }
+  }
+  @media (hover: hover) {
+    .lk-mirror-tile:hover > img {
+      transform: scale(1.05);
+    }
+  }
+
+  /* ---- The lookbook: photos that stand still while the page moves over them ---- */
+  .lk-mirror-story {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: 74svh;
+    min-height: 460px;
+    overflow: clip;
+    background: var(--lk-black);
+    color: var(--lk-white);
+  }
+  .lk-mirror-story[data-first] {
+    height: calc(100svh - var(--line));
+    min-height: 580px;
+  }
+  .lk-mirror-story-photo {
+    position: absolute;
+    inset: 0;
+    /* below both shades (::before stands in front of it in the page, so -1 would lay the photo over that one) */
+    z-index: -2;
+    visibility: hidden;
+  }
+  .lk-mirror-story-photo[data-shown] {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (clip-path: inset(0)) and (height: 100lvh) {
+      .lk-mirror-story {
+        overflow: visible;
+        clip-path: inset(0);
+      }
+      .lk-mirror-story-photo {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 100lvh;
+      }
+      /* leaving: the glasses are free again before the words reach them */
+      .lk-mirror-story-words,
+      .lk-mirror-story::after,
+      .lk-mirror-story[data-first] .lk-mirror-words {
+        transition: opacity var(--lk-fast) linear;
+      }
+      .lk-mirror-story[data-leaving]:not(:focus-within) {
+        &::after,
+        .lk-mirror-story-words {
+          opacity: 0;
+        }
+      }
+      @media (min-width: 1024px) {
+        .lk-mirror-story[data-first][data-leaving]:not(:focus-within) .lk-mirror-words {
+          opacity: 0;
+        }
+      }
+    }
+  }
+  /* two beside each other */
+  .lk-mirror-halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--lk-black);
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-story[data-side='left'] > .lk-mirror-story-photo {
+      right: 50%;
+    }
+    .lk-mirror-story[data-side='right'] > .lk-mirror-story-photo {
+      left: 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+        inset: 0;
+      }
+    }
+    @supports not (clip-path: inset(0)) {
+      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+        inset: 0;
+      }
+    }
+  }
+  /* halves on phones and small tablets: the photo goes with the page */
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] {
+      height: max(52svh, 320px);
+      min-height: 0;
+    }
+    .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+      position: absolute;
+      height: auto;
+      inset: 0;
+    }
+    .lk-mirror-story[data-side][data-leaving] {
+      &::after,
+      .lk-mirror-story-words {
+        opacity: 1 !important;
+      }
+    }
+  }
+  /* two people, on a phone or an upright tablet: low enough for both faces, and the photo goes with the page */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .lk-mirror-story[data-pair]:not([data-first]) .lk-eye {
+      --ax: 0.3 !important;
+      --ez: 1 !important;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-pair]:not([data-first]) {
+      height: max(60svh, 400px);
+      min-height: 0;
+    }
+    .lk-mirror-story[data-pair]:not([data-first]) > .lk-mirror-story-photo {
+      position: absolute;
+      height: auto;
+      inset: 0;
+    }
+    .lk-mirror-story[data-pair]:not([data-first])[data-leaving] {
+      &::after,
+      .lk-mirror-story-words {
+        opacity: 1 !important;
+      }
+    }
+  }
+  /* the dark the words stand on moves with them */
+  .lk-mirror-story::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 52%;
+    pointer-events: none;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.6) 55%, rgb(13 13 13 / 0.82));
+  }
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-pair]:not([data-first])::after {
+      height: 68%;
+    }
+  }
+  .lk-mirror-story[data-first]::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 46%;
+    pointer-events: none;
+    background: linear-gradient(rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.6) 62%, rgb(13 13 13 / 0));
+  }
+  .lk-mirror-story-words {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+    width: 100%;
+    padding: 0 var(--lk-edge) 30px;
+  }
+  /* the name is the button, and its area is the whole picture */
+  .lk-mirror-story-open {
+    text-align: left;
+    text-wrap: inherit;
+    letter-spacing: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-mirror-story-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .lk-mirror-story-foot {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .lk-mirror-story[data-first] > .lk-mirror-story-words {
+    padding-bottom: calc(var(--lk-dock) + 32px + env(safe-area-inset-bottom));
+  }
+  .lk-mirror-story-open:focus-visible {
+    outline: none;
+  }
+  .lk-mirror-story-open:focus-visible::after {
+    outline: 3px solid var(--lk-white);
+    outline-offset: -8px;
+  }
+  .lk-mirror-story h3 {
+    max-width: 12ch;
+    font-size: min(46px, calc((100vw - 40px) / (var(--n) * 0.62)));
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .lk-mirror-story-line {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  @media (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] {
+      h3 {
+        max-width: none;
+        font-size: min(25px, calc((50vw - 24px) / (var(--n) * 0.62)));
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+      .lk-mirror-story-words {
+        gap: 8px;
+        padding: 0 12px 18px;
+      }
+      &:first-child .lk-mirror-story-words {
+        padding-left: var(--lk-edge);
+      }
+      .lk-mirror-story-line {
+        font-size: 15px;
+      }
+      /* (they stand in the large view) */
+      .lk-mirror-story-tags {
+        display: none;
+      }
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .lk-mirror-story[data-side] h3 {
+      font-size: min(40px, calc((50vw - 40px) / (var(--n) * 0.62)));
+    }
+  }
+  .lk-mirror-story-head {
+    display: grid;
+    gap: 6px;
+    padding: calc(var(--head) + 10px) var(--lk-edge) 0;
+    pointer-events: none;
+  }
+  .lk-mirror-story-head .lk-title {
+    --max: 42px;
+    color: var(--lk-white);
+  }
+  .lk-mirror-story-head .lk-title em {
+    color: var(--lk-gold);
+  }
+  /* the themes in one line, to be swiped */
+  .lk-mirror-story-head .lk-mirror-words {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--lk-edge) * -1);
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lk-mirror-story-head .lk-mirror-words > button {
+    flex: none;
+    color: var(--lk-white);
+  }
+  .lk-mirror-story-head .lk-mirror-words {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-story {
+      height: 100svh;
+      min-height: 620px;
+    }
+    .lk-mirror-story[data-first] {
+      min-height: 700px;
+    }
+    .lk-mirror-story::after {
+      inset: 6% 26% 0 0;
+      height: auto;
+      background: radial-gradient(92% 86% at 10% 80%, rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.6) 50%, rgb(13 13 13 / 0));
+    }
+    .lk-mirror-story[data-first]::before {
+      right: 40%;
+      height: 80%;
+      background: radial-gradient(80% 84% at 8% 24%, rgb(13 13 13 / 0.76), rgb(13 13 13 / 0.56) 48%, rgb(13 13 13 / 0));
+    }
+    .lk-mirror-story[data-first]::after {
+      inset: auto 0 0;
+      height: 46%;
+      background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.62) 60%, rgb(13 13 13 / 0.8));
+    }
+    .lk-mirror-story-words,
+    .lk-mirror-story[data-first] > .lk-mirror-story-words {
+      padding-bottom: 56px;
+    }
+    .lk-mirror-story h3 {
+      /* nine letters wide, or as wide as its longest word */
+      max-width: max(9ch, calc(var(--n) * 0.7em));
+      font-size: min(calc(100vw / 12), 15svh, 150px);
+    }
+    .lk-mirror-story[data-first] h3 {
+      font-size: min(calc(100vw / 20), 9svh, 88px);
+    }
+    .lk-mirror-story[data-side] {
+      h3 {
+        font-size: min(calc(100vw / 20), 10svh, 92px);
+      }
+      &::after {
+        inset: 30% 0 0;
+        background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.58) 55%, rgb(13 13 13 / 0.8));
+      }
+    }
+    .lk-mirror-story-line {
+      font-size: 18px;
+    }
+    .lk-mirror-story-head .lk-title {
+      --max: min(7.4vw, 13svh, 136px);
+      max-width: 6ch;
+    }
+    /* the themes stand at the foot of the first picture, beside its name: nothing lies on the face */
+    .lk-mirror-story-head .lk-mirror-words {
+      position: absolute;
+      z-index: 1;
+      right: var(--lk-edge);
+      bottom: 44px;
+      max-width: 48vw;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin: 0;
+      padding: 0;
+    }
+    @media (hover: hover) {
+      .lk-mirror-story-open:hover {
+        text-decoration: underline 0.05em var(--lk-gold);
+        text-underline-offset: 0.12em;
+      }
+    }
+  }
+
+  /* ---- A story opened: over the whole screen ---- */
+  .lk-mirror-box {
+    height: 100dvh;
+    max-height: none !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+  }
+  @media (min-width: 640px) {
+    .lk-mirror-box {
+      width: 100vw !important;
+      margin: -24px;
+    }
+  }
+}
