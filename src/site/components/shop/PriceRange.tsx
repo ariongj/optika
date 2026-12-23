@@ -32,7 +32,8 @@ export function PriceRange({
   const commit = (na: number, nb: number) => {
     const x = Math.max(lo, Math.min(na, nb));
     const y = Math.min(hi, Math.max(na, nb));
-    onChange(x <= lo && y >= hi ? null : [x, y]);
+    // a handle at its end is no limit: what comes in later at 20 € belongs to "up to 100 €" too
+    onChange(x <= lo && y >= hi ? null : [x <= lo ? 0 : x, y >= hi ? Infinity : y]);
   };
 
   const fromPos = (pos: number) => (pos <= 0 ? lo : pos >= STEPS ? hi : Math.min(hi, Math.max(lo, nicePrice(scale.toValue(pos / STEPS)))));

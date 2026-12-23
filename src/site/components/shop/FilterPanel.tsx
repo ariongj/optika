@@ -5,7 +5,7 @@ import { useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { cn } from '@/lib/utils';
 import { WALL } from '@/site/look/wall/texts';
-import { TINTS } from '@/site/look/LensScene';
+import { LENS_SWATCH } from '@/site/look/wall/lensColours';
 import { T } from './dict';
 import { PriceRange } from './PriceRange';
 import { AVAILS, FAMILY_SWATCH, type FacetData, type Filters } from './filters';
@@ -131,7 +131,7 @@ export function FilterPanel({ filters, setFilters, sale, setSale, facets, catego
         <Section title={w('lensColour')}>
           <div className="lk-wall-chips">
             {facets.lens.map(({ id, count }) => (
-              <Chip key={id} on={filters.lens.includes(id)} onClick={() => set({ lens: toggle(filters.lens, id) })} count={count} dot={TINTS[id]}>
+              <Chip key={id} on={filters.lens.includes(id)} onClick={() => set({ lens: toggle(filters.lens, id) })} count={count} dot={LENS_SWATCH[id]}>
                 {w(`lensName_${id}`)}
               </Chip>
             ))}
