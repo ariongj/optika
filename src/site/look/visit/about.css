@@ -19,7 +19,8 @@
     color: var(--lk-ink);
   }
   .lk-visit-thirty {
-    --fig: min(54cqw, 42cqh);
+    /* two digits fill the gap; longer figures (45+) get smaller */
+    --fig: min(108cqw / var(--c), 42cqh);
     --gap: calc(var(--fig) * 0.78 + 46px);
     --half: calc((100cqh - var(--gap)) / 2);
     position: relative;
@@ -89,6 +90,11 @@
       right: min(0px, calc(50cqw - var(--w) * 0.27));
       left: auto;
     }
+    /* no figure: the whole photo, both pairs of glasses in it */
+    .lk-visit-about:has([data-whole]) {
+      grid-template-rows: 116vw auto;
+      min-height: 0;
+    }
     .lk-visit-thirty[data-whole] > .lk-visit-half {
       inset: 0;
     }
@@ -99,7 +105,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 52% 30%;
+      object-position: 58% 30%;
     }
   }
   @keyframes lk-visit-part-up {
@@ -125,7 +131,7 @@
       line-height: 1;
     }
     .lk-visit-thirty {
-      --fig: 27cqw;
+      --fig: calc(54cqw / var(--c));
       --cut: 51.5cqw;
       --out: 18.2cqw;
     }
