@@ -15,12 +15,12 @@ export function RenderChip({ className, tone = 'light' }: { className?: string; 
   return (
     <span
       className={cn(
-        'pointer-events-none inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] backdrop-blur',
+        'pointer-events-none inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-tight backdrop-blur',
         tone === 'dark' ? 'bg-black/35 text-white/80 ring-1 ring-white/15' : 'bg-white/85 text-ink-soft shadow-sm ring-1 ring-ink/10',
         className,
       )}
     >
-      <Box className="h-3 w-3" />
+      <Box aria-hidden className="h-3.5 w-3.5" />
       {tc('render3d')}
     </span>
   );
