@@ -13,7 +13,8 @@ export const css = [
   '@media(min-width:640px) and (max-width:1023.98px){.sh-mirror-quiz{--t:min(84px,11vw)}}',
   '@media(min-width:1024px){.sh-mirror-quiz{--t:min(calc(100vw/12.6),13.5svh,150px);--room:calc(max(100svh,692px) - 32px - 110.2px - var(--t)*1.1);--d:min(32vw,calc(var(--room) - 88px),720px);flex-direction:row;align-items:center;gap:22px;min-height:max(100svh - 32px,660px);padding:calc(116.2px + var(--t)*.98) var(--sh-g) 74px}.sh-mirror-quiz i,.sh-mirror-quiz i+i{align-self:center;margin:0}}',
   // /provo-virtualisht: light paper for the frame, black for the shelf
-  '.sh-mirror-try{background:#0d0d0d;min-height:calc(100svh - 92px)}.sh-mirror-try i{display:block;height:max(100svh - 248px,400px);background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#eee 45%,#ccc 100%)}',
+  '.sh-mirror-try{background:#0d0d0d;min-height:calc(100svh - 92px)}.sh-mirror-try i{display:block;height:max(100svh - 248px,320px);background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#eee 45%,#ccc 100%)}',
+  '@media(max-width:1023.98px) and (max-height:520px) and (orientation:landscape){.sh-mirror-try i{width:calc(100% - max(250px,34%));height:max(100svh - 92px,250px)}}',
   '@media(min-width:1024px){.sh-mirror-try i{width:72%;height:max(100svh - 108px,560px)}}',
   // a photo turned to the glasses in it (EyePhoto)
   '.sh-mirror-eye{container-type:size}.sh-mirror-eye>div{--w:calc(max(100cqw,100cqh*var(--er))*var(--ez));--h:calc(var(--w)/var(--er));position:absolute;left:clamp(100cqw - var(--w),var(--ax)*100cqw - var(--ex)*var(--w),0px);top:clamp(100cqh - var(--h),var(--ay)*100cqh - var(--ey)*var(--h),0px);width:var(--w);height:var(--h)}',

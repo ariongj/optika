@@ -19,9 +19,10 @@ import { clamp, coverRect, createCameraSession, mapToStage, poseFromLandmarks, s
 import { createTryOnRenderer, VIEWER_ZOOM, type FrameModelSpec, type TryOnRenderer } from './renderer';
 import { createFaceTracker, trackerAssetsLoaded, type FaceLandmarkerResult, type FaceTracker, type TrackerMode } from './tracker';
 import { cameraSupport, copyText, describeError, isHandheld, isInAppBrowser, playVideo, videoConstraints, type CameraSupport } from './device';
-import { ColorSwatches, Compare, FramePicker, FrameStrip, InAppNote, Measures, RangeField, ResetButton, StageCard, StageIconButton, type Capture } from './parts';
+import { ColorSwatches, Compare, FramePicker, FrameStrip, InAppNote, Measures, RangeField, ResetButton, StageCard, StageIconButton, Tools, type Capture } from './parts';
 import { More } from '@/site/look/Rows';
 import { longestWord } from '@/site/look/Title';
+import { MIRROR } from '@/site/look/mirror/texts';
 import blur from '@/site/look/mirror/optical-blur.webp';
 import blurPhone from '@/site/look/mirror/optical-blur-m.webp';
 import '@/site/look/mirror/mirror.css';
@@ -116,6 +117,30 @@ function downloadBlob(blob: Blob, name: string) {
 }
 
 /** Bottom caption on captures: brand + frame + colour. */
+/** Where the glasses are in the picture: the middle and the width of what the 3D layer has drawn, 0 to 1 of the mirror. */
+function glassesIn(layer: HTMLCanvasElement | undefined): Capture['at'] {
+  const W = 96;
+  if (!layer?.width) return undefined;
+  const H = Math.max(1, Math.round((W * layer.height) / layer.width));
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return undefined;
+  ctx.drawImage(layer, 0, 0, W, H);
+  const { data } = ctx.getImageData(0, 0, W, H);
+  let [l, r, a, b] = [W, -1, H, -1];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (data[(y * W + x) * 4 + 3] > 40) {
+        l = Math.min(l, x);
+        r = Math.max(r, x);
+        a = Math.min(a, y);
+        b = Math.max(b, y);
+      }
+  return r > l ? { x: (l + r + 1) / 2 / W, y: (a + b + 1) / 2 / H, w: (r + 1 - l) / W } : undefined;
+}
+
 function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, s: number, title: string, sub: string) {
   const band = ctx.createLinearGradient(0, h - 90 * s, 0, h);
   band.addColorStop(0, 'rgba(0,0,0,0)');
@@ -137,6 +162,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, w: number, h: number, s: num
 
 export function TryOnStudio() {
   const t = useDict(TRY);
+  const m = useDict(MIRROR);
   const l = useL();
   const lang = useLang();
   const addToCart = useUi((s) => s.addToCart);
@@ -144,11 +170,15 @@ export function TryOnStudio() {
   const setCartOpen = useUi((s) => s.setCartOpen);
   const all = useActiveProducts();
   const categories = useCategories();
-  // same order as the shop's default ("most popular"), so the studio opens on a frame people actually pick
-  const frames = useMemo(
-    () => all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured)),
-    [all],
-  );
+  // same order as the shop's default ("most popular"); a thin metal frame leads it: that is what the empty mirror shows best
+  const frames = useMemo(() => {
+    const list = all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured));
+    const i = list.findIndex((p) => {
+      const f = resolveTryOnFrame(p)!;
+      return f.build === 'metal' && (f.shape === 'aviator' || f.shape === 'round');
+    });
+    return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list;
+  }, [all]);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // Phones / tablets: CPU tracking, lighter capture, 20 fps detection. Fixed for the life of the page.
   const [lite] = useState(isHandheld);
@@ -222,6 +252,11 @@ export function TryOnStudio() {
   const [light, setLight] = useState(false);
   /** the sliders over the lower edge of the mirror */
   const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  /** The picture has just been saved: told on the mirror itself, where the eyes are */
+  const [saved, setSaved] = useState(false);
+  const savedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(savedTimer.current), []);
   const [compareOpen, setCompareOpen] = useState(false);
 
   /* ---------------------------------------------------------------- refs */
@@ -996,16 +1031,19 @@ export function TryOnStudio() {
     if (!canCapture) return;
     const c = composite();
     if (!c) return;
+    const at = glassesIn(engineRef.current?.getCanvas());
     const blob = await canvasToBlob(c);
     if (!blob || !mounted.current) return;
     const name = `miftari-vision-${slug(productName)}-${slug(colorLabel) || 'provo'}.png`;
     downloadBlob(blob, name);
-    const item: Capture = { id: `${Date.now()}`, url: URL.createObjectURL(blob), label: productName, sub: colorLabel, width: c.width, height: c.height };
+    const item: Capture = { id: `${Date.now()}`, url: URL.createObjectURL(blob), label: productName, sub: colorLabel, width: c.width, height: c.height, at };
     const next = [...capturesRef.current, item];
     while (next.length > 2) URL.revokeObjectURL(next.shift()!.url);
     capturesRef.current = next;
     setCaptures(next);
-    toast.success(t('captured'), { description: t('capturedText') });
+    setSaved(true);
+    window.clearTimeout(savedTimer.current);
+    savedTimer.current = window.setTimeout(() => setSaved(false), 3600);
   };
 
   const downloadCapture = async (cap: Capture) => {
@@ -1081,6 +1119,7 @@ export function TryOnStudio() {
   const pct = progress != null ? Math.round(progress * 100) : null;
   const chip: { text: string; tone: 'ok' | 'warn' | 'busy' | 'info'; extra?: string } | null = (() => {
     if (engineError) return null;
+    if (saved) return { text: t('captured'), tone: 'ok', extra: t('capturedText') };
     if (mode === 'live' && cameraActive && videoPaused) return { text: t('tapToPlay'), tone: 'warn' };
     switch (status) {
       case 'viewer':
@@ -1232,39 +1271,53 @@ export function TryOnStudio() {
   /* ---------------------------------------------------------------- fit / view controls, over the lower edge of the mirror */
   const hasTools = !overlay && (mode === 'viewer' || fitEnabled);
   const toolsTitle = showFit ? t('fitTitle') : t('viewTitle');
-  const tools = (
-    <section id="tryon-tools" aria-label={toolsTitle} data-ground="dark" className="lk-try-tools on-dark">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <h2>{toolsTitle}</h2>
-        <ResetButton onClick={showFit ? resetFit : resetView} label={showFit ? t('fitReset') : t('viewReset')} />
-      </div>
-      {showFit ? (
-        <>
-          <RangeField label={t('fitSize')} value={fitScale} min={80} max={120} display={`${fitScale}%`} onChange={setFitScale} />
-          <RangeField label={t('fitHeight')} value={fitHeight} min={-10} max={10} display={`${fitHeight > 0 ? '+' : ''}${fitHeight}`} onChange={setFitHeight} />
-          <RangeField label={t('fitTilt')} value={fitTilt} min={-12} max={12} display={`${fitTilt > 0 ? '+' : ''}${fitTilt}°`} onChange={setFitTilt} />
-        </>
-      ) : (
-        <>
-          <div className="lk-try-angles">
-            {(
-              [
-                ['viewLeft', -0.62],
-                ['viewFront', 0],
-                ['viewRight', 0.62],
-              ] as const
-            ).map(([key, yaw]) => (
-              <button key={key} type="button" onClick={() => preset(yaw)}>
-                {t(key)}
-              </button>
-            ))}
-          </div>
-          <RangeField label={t('viewZoom')} value={Math.round(zoom * 100)} min={VIEWER_ZOOM.min * 100} max={VIEWER_ZOOM.max * 100} display={`${Math.round(zoom * 100)}%`} onChange={(v) => setZoom(v / 100)} />
-        </>
-      )}
+  const closeTools = () => {
+    setToolsOpen(false);
+    toolsButton.current?.focus({ preventScroll: true });
+  };
+  const angles = (
+    <div className="lk-try-angles">
+      {(
+        [
+          ['viewLeft', -0.62],
+          ['viewFront', 0],
+          ['viewRight', 0.62],
+        ] as const
+      ).map(([key, yaw]) => (
+        <button key={key} type="button" onClick={() => preset(yaw)}>
+          {t(key)}
+        </button>
+      ))}
+    </div>
+  );
+  const measures = (
+    <>
       <Measures dims={dims} />
       <p className="text-[14px] text-(--lk-quiet-dark)">{t('approx')}</p>
-    </section>
+    </>
+  );
+  const tools = hasTools && (
+    <Tools
+      key={showFit ? 'fit' : 'view'}
+      open={toolsOpen}
+      title={toolsTitle}
+      onClose={closeTools}
+      reset={<ResetButton onClick={showFit ? resetFit : resetView} label={showFit ? t('fitReset') : t('viewReset')} />}
+      stepwise={!desktop}
+      parts={[
+        ...(showFit
+          ? [
+              { name: t('fitSize'), body: <RangeField label={t('fitSize')} value={fitScale} min={80} max={120} display={`${fitScale}%`} onChange={setFitScale} /> },
+              { name: t('fitHeight'), body: <RangeField label={t('fitHeight')} value={fitHeight} min={-10} max={10} display={`${fitHeight > 0 ? '+' : ''}${fitHeight}`} onChange={setFitHeight} /> },
+              { name: t('fitTilt'), body: <RangeField label={t('fitTilt')} value={fitTilt} min={-12} max={12} display={`${fitTilt > 0 ? '+' : ''}${fitTilt}°`} onChange={setFitTilt} /> },
+            ]
+          : [
+              { name: t('viewTitle'), body: angles },
+              { name: t('viewZoom'), body: <RangeField label={t('viewZoom')} value={Math.round(zoom * 100)} min={VIEWER_ZOOM.min * 100} max={VIEWER_ZOOM.max * 100} display={`${Math.round(zoom * 100)}%`} onChange={(v) => setZoom(v / 100)} /> },
+            ]),
+        { name: m('try_measures'), body: measures },
+      ]}
+    />
   );
 
   /* ---------------------------------------------------------------- stage */
@@ -1346,7 +1399,7 @@ export function TryOnStudio() {
           {title}
         </h1>
         {chip && (
-          <span role="status" aria-live="polite" className="lk-try-chip">
+          <span role="status" aria-live="polite" className="lk-try-chip" data-hint={chip.tone === 'info' || undefined}>
             {chip.tone === 'busy' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <i data-tone={chip.tone} />}
             <span>
               {chip.text}
@@ -1358,13 +1411,13 @@ export function TryOnStudio() {
 
       {overlay}
 
-      {hasTools && tools}
+      {desktop && tools}
       <Compare captures={captures} big={compareOpen} onBig={setCompareOpen} onDownload={downloadCapture} onCompare={downloadCompare} onRemove={removeCapture} onClear={clearCaptures} />
 
       {/* the round buttons beside the picture */}
       <div className="lk-try-side">
         {hasTools && (
-          <StageIconButton label={toolsTitle} aria-expanded={toolsOpen} aria-controls="tryon-tools" onClick={() => setToolsOpen((o) => !o)}>
+          <StageIconButton buttonRef={toolsButton} label={toolsTitle} aria-expanded={toolsOpen} aria-controls="tryon-tools" onClick={() => setToolsOpen((o) => !o)}>
             <SlidersHorizontal />
             <span className="lk-large">{toolsTitle}</span>
           </StageIconButton>
@@ -1488,28 +1541,32 @@ export function TryOnStudio() {
           <FramePicker products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
         </aside>
       ) : (
-        <div className="lk-try-bar">
-          <div className="lk-try-chosen">
-            <div className="min-w-0 flex-1">
-              <h2>
-                <Link to={href} className="after:absolute after:inset-0">
-                  {productName}
-                </Link>
-              </h2>
-              {prices}
+        // the controls take the place of the frames while they are open: the mirror itself stays free
+        <div className="lk-try-shelf">
+          {tools}
+          <div className="lk-try-bar" inert={hasTools && toolsOpen}>
+            <div className="lk-try-chosen">
+              <div className="min-w-0 flex-1">
+                <h2>
+                  <Link to={href} className="after:absolute after:inset-0">
+                    {productName}
+                  </Link>
+                </h2>
+                {prices}
+              </div>
+              {inStock ? (
+                <Button variant={buy} aria-label={`${t('addToCart')} · ${priceText}`} onClick={add}>
+                  {t('add')}
+                </Button>
+              ) : (
+                // price on request: the product page takes the availability request (the frame cannot go in the bag)
+                <ButtonLink to={href} variant={buy} aria-label={t('requestAvail')}>
+                  {t('view')}
+                </ButtonLink>
+              )}
             </div>
-            {inStock ? (
-              <Button variant={buy} aria-label={`${t('addToCart')} · ${priceText}`} onClick={add}>
-                {t('add')}
-              </Button>
-            ) : (
-              // price on request: the product page takes the availability request (the frame cannot go in the bag)
-              <ButtonLink to={href} variant={buy} aria-label={t('requestAvail')}>
-                {t('view')}
-              </ButtonLink>
-            )}
+            <FrameStrip products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
           </div>
-          <FrameStrip products={frames} categories={categories} filter={filter} onFilter={setFilter} value={product.id} onChange={pick} />
         </div>
       )}
     </div>

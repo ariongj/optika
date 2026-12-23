@@ -8,7 +8,7 @@
   .lk-try-stage {
     position: relative;
     isolation: isolate;
-    height: max(calc(var(--room) - 156px), 400px);
+    height: max(calc(var(--room) - 156px), 320px);
     overflow: hidden;
     background: var(--lk-black);
     outline: none;
@@ -182,7 +182,7 @@
       color: var(--lk-ink);
     }
   }
-  .lk-try :is(.lk-try-round, .lk-try-shutter, .lk-try-last, .lk-try-modes > button, .lk-try-frames > button, .lk-try-strip > button):focus-visible {
+  .lk-try :is(.lk-try-round, .lk-try-shutter, .lk-try-shut, .lk-try-last, .lk-try-modes > button, .lk-try-parts > button, .lk-try-frames > button, .lk-try-strip > button):focus-visible {
     outline: 3px solid var(--lk-gold);
     outline-offset: 2px;
   }
@@ -293,18 +293,84 @@
   }
 
   /* ---- sliders ---- */
+  /* below the mirror, where the frames are, one control at a time: nothing lies on the face. (On computers they float over
+     the lower left corner of the mirror, all at once.) */
+  .lk-try-shelf {
+    position: relative;
+  }
   .lk-try-tools {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 30;
     display: none;
-    gap: 6px;
-    padding: 8px var(--lk-edge) 18px;
-    background: rgb(13 13 13 / 0.9);
     animation: lk-try-up var(--lk-open) var(--lk-ease);
   }
-  .lk-try-stage[data-tools] > .lk-try-tools {
+  .lk-try-tools[data-open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .lk-try-tools[data-stepwise] {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    justify-content: space-between;
+    padding: 6px var(--lk-edge) 12px;
+    background: var(--lk-black);
+  }
+  .lk-try-tools-head {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .lk-try-parts {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    gap: clamp(12px, 3vw, 22px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    > button {
+      display: inline-flex;
+      flex: none;
+      min-height: 48px;
+      align-items: center;
+      color: var(--lk-quiet-dark);
+      font-size: clamp(14px, 3.6vw, 17px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      > span {
+        padding-block: 5px 4px;
+        border-bottom: 3px solid transparent;
+      }
+    }
+    > button[aria-pressed='true'] {
+      color: var(--lk-white);
+      > span {
+        border-color: var(--lk-gold);
+      }
+    }
+  }
+  .lk-try-shut {
     display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border-radius: 99px;
+    background: var(--lk-white);
+    color: var(--lk-ink);
+    > svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  .lk-try-tools[data-stepwise]:has(> .lk-try-reset) > .lk-try-part {
+    padding-right: 124px;
+  }
+  .lk-try-reset {
+    position: absolute;
+    right: var(--lk-edge);
+    bottom: 12px;
   }
   @keyframes lk-try-up {
     from {
@@ -323,7 +389,6 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 8px;
   }
   .lk-try-angles > button {
     min-height: 44px;
@@ -342,15 +407,17 @@
     display: grid;
     grid-template-columns: repeat(4, auto);
     justify-content: space-between;
-    padding-top: 10px;
-    border-top: 1px solid rgb(255 255 255 / 0.25);
+    gap: 12px;
     font-size: 14px;
   }
   .lk-try-measures dt {
     color: var(--lk-quiet-dark);
   }
+  .lk-try-measures > div {
+    white-space: nowrap;
+  }
   .lk-try-measures dd {
-    font-size: 16px;
+    font-size: min(16px, 4.5vw);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -373,8 +440,17 @@
     display: grid;
     min-height: 0;
     flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 6px;
+  }
+  /* on a phone below each other: two faces beside each other would be two slices */
+  @media (max-width: 1023.98px) and (orientation: portrait) and (min-height: 620.02px) {
+    .lk-try-pair {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-auto-rows: minmax(0, 1fr);
+    }
   }
   .lk-try-pair > p {
     display: grid;
@@ -399,14 +475,18 @@
     min-height: 0;
     flex: 1;
     overflow: hidden;
+    container-type: size;
   }
+  /* the glasses in the middle, 0.72 of the box wide, and never an edge of the picture; its lowest 16 % (the caption) stay out */
   .lk-try-pair img {
+    --w: max(100cqw, calc(100cqh * var(--r) / 0.84), min(calc(72cqw / var(--gw)), 220cqw));
+    --h: calc(var(--w) / var(--r));
     position: absolute;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 119%;
+    top: clamp(calc(100cqh - var(--h) * 0.84), calc(var(--mid, 48cqh) - var(--h) * var(--gy)), 0px);
+    left: clamp(calc(100cqw - var(--w)), calc(50cqw - var(--w) * var(--gx)), 0px);
+    width: var(--w);
+    height: var(--h);
     max-width: none;
-    object-fit: cover;
   }
   .lk-try-compare:not([data-big]) figcaption {
     display: none;
@@ -620,12 +700,11 @@
     }
   }
   @media (max-width: 767.98px) {
-    .lk-try-stage[data-tools] > .lk-try-foot,
     .lk-try-stage:has(> .lk-try-message) .lk-try-last {
       visibility: hidden;
     }
   }
-  @media (min-width: 768px) and (max-width: 1279.98px) {
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
     .lk-try-stage[data-tools] .lk-try-modes > button > svg {
       display: none;
     }
@@ -636,21 +715,12 @@
     }
   }
   @media (min-width: 768px) {
-    .lk-try-tools {
-      inset: auto auto 24px 24px;
-      width: 330px;
-      padding: 12px 20px 18px;
-    }
     .lk-try-side {
       top: 24px;
       right: 24px;
     }
     .lk-try-foot {
       bottom: 24px;
-    }
-    /* the release stands in the middle of what the sliders leave free */
-    .lk-try-stage[data-tools] > .lk-try-foot {
-      left: 354px;
     }
     .lk-try-modes > button {
       padding: 0 22px;
@@ -679,7 +749,183 @@
       display: none;
     }
   }
+  /* a phone on its side: the mirror at the left, frame, bag and controls at the right */
+  @media (max-width: 1023.98px) and (max-height: 520px) and (orientation: landscape) {
+    .lk-try {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 34%);
+    }
+    .lk-try-stage {
+      height: max(var(--room), 250px);
+    }
+    .lk-try-bar {
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      .lk-try-chosen {
+        padding-inline: 14px var(--lk-edge);
+      }
+    }
+    .lk-try-bar > section {
+      min-height: 0;
+      flex: 1;
+    }
+    .lk-try-strip {
+      position: absolute;
+      inset: 68px 0 0;
+      height: auto;
+      flex-wrap: wrap;
+      align-content: start;
+      padding: 4px var(--lk-edge) 12px 14px;
+    }
+    .lk-try-tools[data-stepwise] {
+      justify-content: start;
+      gap: 14px;
+      padding: 10px var(--lk-edge) 12px 14px;
+      > .lk-try-part.lk-try-part {
+        padding-right: 0;
+      }
+    }
+    .lk-try-tools-head {
+      align-items: start;
+    }
+    .lk-try-parts {
+      flex-wrap: wrap;
+      gap: 0 16px;
+      > button {
+        min-height: 44px;
+        font-size: 15px;
+      }
+    }
+    .lk-try-measures {
+      grid-template-columns: repeat(2, auto);
+    }
+    .lk-try-reset {
+      position: static;
+    }
+    .lk-try-foot {
+      bottom: 10px;
+      grid-auto-flow: column;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+    }
+    .lk-try-release {
+      width: auto;
+      min-height: 0;
+      gap: 16px;
+      flex-direction: row;
+    }
+    .lk-try-shutter {
+      width: 56px;
+      height: 56px;
+    }
+    .lk-try-last {
+      position: relative;
+      left: 0;
+      width: 44px;
+      height: 56px;
+    }
+    .lk-try-colors[data-compact] {
+      position: static;
+    }
+    .lk-try-side {
+      top: 10px;
+      gap: 8px;
+    }
+    .lk-try-round {
+      width: 48px;
+      height: 48px;
+    }
+    .lk-try-top {
+      top: 10px;
+      gap: 8px;
+    }
+    .lk-try-top > h1.lk-title {
+      --max: 40px;
+    }
+  }
+  /* a low screen: what to do with the model is found out by touching it */
+  @media (max-width: 1023.98px) and (max-height: 620px) {
+    .lk-try-stage[data-status='viewer'] .lk-try-chip[data-hint] {
+      display: none;
+    }
+    /* (below the two buttons in the corner) */
+    .lk-try-pair img {
+      --mid: 66cqh;
+    }
+    .lk-try-compare .lk-more {
+      gap: 7px;
+      font-size: 14px;
+    }
+  }
+  /* … and small: the release beside the three ways to look, not on the glasses */
+  @media (max-width: 1023.98px) and (max-height: 620px) and (orientation: portrait) {
+    .lk-try-foot {
+      grid-auto-flow: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+    .lk-try-release {
+      width: auto;
+      min-height: 0;
+    }
+    .lk-try-shutter {
+      width: 52px;
+      height: 52px;
+      > svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
+    .lk-try-last {
+      bottom: 68px;
+      left: 0;
+      width: 44px;
+      height: 56px;
+    }
+    .lk-try-colors[data-compact] {
+      right: auto;
+      bottom: 68px;
+      left: 60px;
+    }
+  }
+  @media (max-width: 389.98px) and (orientation: portrait) {
+    .lk-try-reset .lk-more {
+      width: 44px;
+      justify-content: center;
+      > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+    .lk-try-tools[data-stepwise]:has(> .lk-try-reset) > .lk-try-part {
+      padding-right: 52px;
+    }
+  }
   @media (min-width: 1024px) {
+    .lk-try-tools {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      z-index: 30;
+      width: 340px;
+      gap: 10px;
+      padding: 12px 20px 18px;
+      background: rgb(13 13 13 / 0.9);
+    }
+    .lk-try-tools .lk-try-part:last-child {
+      padding-top: 10px;
+      border-top: 1px solid rgb(255 255 255 / 0.25);
+    }
+    /* the release stands in the middle of what the sliders leave free */
+    .lk-try-stage[data-tools] > .lk-try-foot {
+      left: 364px;
+    }
     .lk-try {
       display: grid;
       grid-template-columns: 72fr 28fr;

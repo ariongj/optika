@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Check, ChevronDown, Copy, Download, Glasses, Ruler, ScanFace, RotateCcw, Trash2, X } from 'lucide-react';
 import type { Category, Product, ProductOption } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import { basePrice, isOnSale } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { FrameDims } from './frames';
+import { MIRROR } from '@/site/look/mirror/texts';
 import { TRY } from './dict';
 
 /* ------------------------------------------------------------------ */
@@ -68,9 +69,9 @@ export function InAppNote({ onCopy }: { onCopy: () => void }) {
 }
 
 /** A round button on the mirror. */
-export function StageIconButton({ label, onClick, children, ...rest }: { label: string; onClick: () => void; children: ReactNode; 'aria-pressed'?: boolean; 'aria-expanded'?: boolean; 'aria-controls'?: string; 'data-hint'?: boolean }) {
+export function StageIconButton({ label, onClick, children, buttonRef, ...rest }: { label: string; onClick: () => void; children: ReactNode; buttonRef?: Ref<HTMLButtonElement>; 'aria-pressed'?: boolean; 'aria-expanded'?: boolean; 'aria-controls'?: string; 'data-hint'?: boolean }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="lk-try-round" {...rest}>
+    <button ref={buttonRef} type="button" onClick={onClick} aria-label={label} title={label} className="lk-try-round" {...rest}>
       {children}
     </button>
   );
@@ -88,6 +89,53 @@ export function RangeField({ label, value, display, min, max, step = 1, onChange
       </span>
       <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className="h-11 w-full cursor-pointer accent-(--lk-gold) disabled:cursor-not-allowed" />
     </label>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The controls of the fit and of the view                             */
+/* ------------------------------------------------------------------ */
+/** `stepwise` (phones and tablets, below the mirror): one of them at a time, chosen by its name. Escape closes. */
+export function Tools({ open, title, reset, onClose, stepwise, parts }: { open: boolean; title: string; reset: ReactNode; onClose: () => void; stepwise: boolean; parts: { name: string; body: ReactNode }[] }) {
+  const m = useDict(MIRROR);
+  const [at, setAt] = useState(0);
+  const latest = useRef(onClose);
+  latest.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const fn = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"], .lk-try-compare[data-big]') && latest.current();
+    window.addEventListener('keydown', fn);
+    return () => window.removeEventListener('keydown', fn);
+  }, [open]);
+  const close = (
+    <button type="button" onClick={onClose} aria-label={m('try_close')} title={m('try_close')} className="lk-try-shut">
+      <X />
+    </button>
+  );
+  return (
+    <section id="tryon-tools" aria-label={title} data-ground="dark" data-open={open || undefined} data-stepwise={stepwise || undefined} className="lk-try-tools on-dark">
+      <div className="lk-try-tools-head">
+        {stepwise ? (
+          <div role="group" aria-label={title} className="lk-try-parts">
+            {parts.map((p, i) => (
+              <button key={p.name} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <h2>{title}</h2>
+        )}
+        {!stepwise && reset}
+        {close}
+      </div>
+      {parts.map((p, i) => (
+        <div key={p.name} hidden={stepwise && i !== at} className="lk-try-part">
+          {p.body}
+        </div>
+      ))}
+      {stepwise && at < parts.length - 1 && <div className="lk-try-reset">{reset}</div>}
+    </section>
   );
 }
 
@@ -278,6 +326,8 @@ export interface Capture {
   sub: string;
   width: number;
   height: number;
+  /** Where the glasses are in it, 0 to 1 */
+  at?: { x: number; y: number; w: number };
 }
 
 /** The last two pictures side by side. On computers small in the corner of the mirror; opened, over the whole of it. */
@@ -308,11 +358,12 @@ export function Compare({ captures, big, onBig, onDownload, onCompare, onRemove,
         {[0, 1].map((i) => {
           const c = captures[i];
           if (!c) return <p key={i}>{t('compareHint')}</p>;
-          // (the line baked into the picture itself lies below what is shown here)
+          // turned to the glasses in it (the line baked into the picture itself lies below what is shown here)
+          const { x, y, w } = c.at ?? { x: 0.5, y: 0.45, w: 0.6 };
           return (
             <figure key={c.id}>
               <button type="button" onClick={() => onBig(true)} disabled={big} aria-label={`${t('compareTitle')}: ${c.label} · ${c.sub}`}>
-                <img src={c.url} alt="" />
+                <img src={c.url} alt="" style={{ '--r': c.width / c.height, '--gx': x, '--gy': y, '--gw': w } as CSSProperties} />
               </button>
               <figcaption>
                 {c.label} · {c.sub}
@@ -346,7 +397,7 @@ export function Compare({ captures, big, onBig, onDownload, onCompare, onRemove,
 export function ResetButton({ onClick, label }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} className="lk-more text-[15px]!">
-      <RotateCcw className="h-4! w-4!" /> {label}
+      <RotateCcw className="h-4! w-4!" /> <span>{label}</span>
     </button>
   );
 }
