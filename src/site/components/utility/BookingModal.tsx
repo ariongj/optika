@@ -11,13 +11,12 @@ import { waDigits } from '@/lib/format';
 import { DayPicker, NoSlots, ServicePicker, TimePicker } from '@/site/components/booking/Pickers';
 import { DetailsForm } from '@/site/components/booking/DetailsForm';
 import { useConfirmation } from '@/site/components/booking/Confirmation';
-import { What, When } from '@/site/components/booking/Summary';
+import { What, When, whenText } from '@/site/components/booking/Summary';
 import { bk } from '@/site/components/booking/dict';
 import { telHref } from '@/site/components/content/posts';
 import { More } from '@/site/look/Rows';
-import { cap } from '@/site/look/time';
-import { dayWord } from '@/site/look/visit/days';
 import { VISIT } from '@/site/look/visit/texts';
+import { useBackCloses } from '@/site/look/visit/useBack';
 import { useBookingFlow, type Booked } from '@/site/look/visit/useBookingFlow';
 import { useBooking } from './Booking';
 import '@/site/look/visit/window.css';
@@ -33,6 +32,7 @@ export default function BookingModal() {
   const t = useDict(bk);
   useLockBody(open);
   const panel = useWindowKeys(open, hide);
+  useBackCloses(open, hide);
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -72,6 +72,12 @@ function Flow({ wanted, onDone, onClose }: { wanted: string; onDone: (d: Booked)
   const [listed, setListed] = useState(false);
   // phones only: the time first, then the details (computers show both)
   const [asking, setAsking] = useState(false);
+  useBackCloses(asking, () => setAsking(false));
+  const change = useRef<HTMLButtonElement>(null);
+  const closeList = () => {
+    setListed(false);
+    change.current?.focus({ preventScroll: true });
+  };
   const body = useRef<HTMLDivElement>(null);
   const flow = useBookingFlow(wanted, { onDone, onTaken: () => setAsking(false) });
   const { service, day, slot, now } = flow;
@@ -85,24 +91,14 @@ function Flow({ wanted, onDone, onClose }: { wanted: string; onDone: (d: Booked)
       <div className="lk-visit-window-when">
         <When as="h2" day={slot ? day : undefined} slot={slot} now={now} />
         {service && (
-          <What service={service} day={slot ? day : undefined}>
-            <button type="button" className="lk-more" aria-expanded={listed} aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
+          <What service={service} day={slot ? day : undefined} now={now}>
+            <button ref={change} type="button" className="lk-more" aria-expanded={listed} aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
               <span>{tv('otherService')}</span>
               <ChevronDown aria-hidden />
             </button>
           </What>
         )}
-        {listed && (
-          <ServicePicker
-            group="bw"
-            services={flow.list}
-            value={service?.id ?? ''}
-            onChange={(id) => {
-              flow.chooseService(id);
-              setListed(false);
-            }}
-          />
-        )}
+        {listed && <ServicePicker group="bw" services={flow.list} value={service?.id ?? ''} onChange={flow.chooseService} onClose={closeList} />}
         <DayPicker group="bw" days={flow.days} value={day?.key ?? ''} onChange={flow.chooseDay} now={now} offset={flow.offset} onOffset={flow.goTo} />
         {flow.error && (
           <p role="alert" className="lk-visit-taken pb-0!">
@@ -141,9 +137,7 @@ function Flow({ wanted, onDone, onClose }: { wanted: string; onDone: (d: Booked)
         <div className="lk-visit-window-who">
           <button type="button" className="lk-visit-window-back" onClick={() => setAsking(false)}>
             <ArrowLeft aria-hidden />
-            <span>
-              {cap(dayWord(day.date, now, lang))}, {slot.label}
-            </span>
+            <span>{whenText(day, slot, now, lang)}</span>
           </button>
           <h3>{t('s4')}</h3>
           <DetailsForm group="bw" value={flow.details} onChange={flow.setDetails} askRx={service.id !== 'sv-marrja'} auto={flow.auto} error={flow.sendError} onSubmit={flow.submit} />

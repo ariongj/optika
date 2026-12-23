@@ -125,10 +125,10 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
       </Band>
       <Band>
         <p className="lk-visit-ok-lead">{c.cancel}</p>
-        <a href={telHref(c.phone)} className="lk-visit-bigphone">
-          {c.phone}
-        </a>
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2">
+        <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2">
+          <More href={telHref(c.phone)} arrow={false}>
+            {c.phone}
+          </More>
           <More onClick={onAnother}>{t('another')}</More>
           <More to="/">{t('home')}</More>
           {/* the demo's pointer to the CMS: a real shop does not send its customers there */}

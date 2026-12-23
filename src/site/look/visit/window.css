@@ -48,8 +48,9 @@
     padding: calc(22px + env(safe-area-inset-top)) var(--side) 20px;
   }
   .lk-visit-window .lk-visit-when {
+    --size: min(60px, calc((100vw - 76px) / (var(--days) * 0.6)));
     max-width: calc(100% - 44px);
-    font-size: min(60px, calc((100vw - 76px) / (var(--days) * 0.6)));
+    font-size: min(var(--size), calc((100vw - 76px) / (var(--fit) * 0.6)));
   }
   .lk-visit-window .lk-visit-what {
     font-size: 17px;
@@ -152,8 +153,11 @@
       padding-inline: 40px;
     }
     .lk-visit-window .lk-visit-when {
+      /* the left half of the window */
+      --room: calc(min(1240px, 100vw - 64px) - 576px);
+      --size: min(72px, calc(var(--room) / ((var(--days) + 6) * 0.57)));
       max-width: none;
-      font-size: 72px;
+      font-size: min(var(--size), calc(var(--room) / ((var(--fit) + 6) * 0.57)));
     }
     .lk-visit-window .lk-visit-when > span:not(.sr-only) {
       display: inline;

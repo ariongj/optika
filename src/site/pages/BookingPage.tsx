@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ChevronDown, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -7,16 +7,17 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { bk } from '@/site/components/booking/dict';
 import { DayPicker, NoSlots, ServicePicker, TimePicker } from '@/site/components/booking/Pickers';
 import { DetailsForm } from '@/site/components/booking/DetailsForm';
-import { Facts, What, When } from '@/site/components/booking/Summary';
+import { Facts, What, When, whenText } from '@/site/components/booking/Summary';
 import { Confirmation } from '@/site/components/booking/Confirmation';
 import { useDock } from '@/site/look/dock';
 import { useGround } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
-import { cap, reveal } from '@/site/look/time';
-import { dayWord } from '@/site/look/visit/days';
+import { reveal } from '@/site/look/time';
 import { Sheet } from '@/site/look/visit/Sheet';
 import { VISIT } from '@/site/look/visit/texts';
+import { useBackCloses } from '@/site/look/visit/useBack';
 import { useBookingFlow, type Booked } from '@/site/look/visit/useBookingFlow';
+import '@/site/look/visit/visit.css';
 import '@/site/look/visit/ruler.css';
 
 /**
@@ -71,7 +72,6 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
 
   const chooseService = (id: string) => {
     flow.chooseService(id);
-    setListed(false);
     setParams(
       (p) => {
         p.set('sherbimi', id);
@@ -87,28 +87,31 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
     setAsking(true);
   };
   const label = slot ? tv('bookTime', { time: slot.label }) : tv('pickTime');
-  useDock(asking ? null : { label, disabled: !slot, onClick: ask });
+  // (the bar stays under the open details: the keyboard goes back to its gold button when they are closed)
+  useDock({ label, disabled: !slot, onClick: ask });
+  // on a phone the details fill the screen like a page: Back closes them, and what was typed stays with the visit
+  useBackCloses(asking, () => setAsking(false));
 
-  // the words of the chosen time change under the finger; a screen reader hears them from the button itself
-  const top = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (listed) top.current?.querySelector<HTMLElement>('input[name=bk-service]:checked')?.focus({ preventScroll: true });
-  }, [listed]);
+  const change = useRef<HTMLButtonElement>(null);
+  const closeList = () => {
+    setListed(false);
+    change.current?.focus({ preventScroll: true });
+  };
 
   return (
     <>
       <section data-ground="white" className="lk-ground lk-visit-book">
-        <div ref={top} className="lk-wrap lk-visit-book-top">
+        <div className="lk-wrap lk-visit-book-top">
           <When day={slot ? day : undefined} slot={slot} now={now} />
           {service && (
-            <What service={service} day={slot ? day : undefined}>
-              <button type="button" className="lk-more" aria-expanded={listed} aria-controls="bk-services" aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
+            <What service={service} day={slot ? day : undefined} now={now}>
+              <button ref={change} type="button" className="lk-more" aria-expanded={listed} aria-controls="bk-services" aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
                 <span>{tv('otherService')}</span>
                 <ChevronDown aria-hidden />
               </button>
             </What>
           )}
-          {listed && <ServicePicker id="bk-services" services={flow.list} value={service?.id ?? ''} onChange={chooseService} />}
+          {listed && <ServicePicker id="bk-services" services={flow.list} value={service?.id ?? ''} onChange={chooseService} onClose={closeList} />}
           <DayPicker days={flow.days} value={day?.key ?? ''} onChange={flow.chooseDay} now={now} offset={flow.offset} onOffset={flow.goTo} />
         </div>
         <div ref={ruler} className="lk-visit-book-day scroll-mt-(--head)">
@@ -140,10 +143,10 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
         </div>
       </section>
 
-      <Sheet open={asking} onClose={() => setAsking(false)} title={slot && day ? `${cap(dayWord(day.date, now, lang))}, ${slot.label}` : t('s4')}>
+      <Sheet open={asking} onClose={() => setAsking(false)} title={slot && day ? whenText(day, slot, now, lang) : t('s4')}>
         {service && day && (
           <div className="mb-8">
-            <What service={service} day={day} />
+            <What service={service} day={day} now={now} />
           </div>
         )}
         <DetailsForm value={flow.details} onChange={flow.setDetails} askRx={service?.id !== 'sv-marrja'} auto={flow.auto} error={flow.sendError} onSubmit={flow.submit} />

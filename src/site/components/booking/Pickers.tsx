@@ -1,7 +1,7 @@
 // What is chosen for a visit: the service as rows, the days as round buttons, the time on an optician's ruler. All three are
 // groups of radio buttons (arrow keys, screen readers) that are only drawn that way; `group` begins their names, because the
 // booking window can lie over /rezervo. Used by /rezervo and the booking window.
-import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
@@ -25,20 +25,38 @@ export { longDay, midDay, shortDay };
 /* ------------------------------------------------------------------ */
 /* Service                                                             */
 /* ------------------------------------------------------------------ */
-export function ServicePicker({ id, services, value, onChange, group = 'bk' }: { id?: string; group?: string; services: Service[]; value: string; onChange: (id: string) => void }) {
+/**
+ * The list opens with the keyboard on the chosen service. The arrow keys only go from one to the next; a press on a row, Enter
+ * or the space bar take it and close the list (`onClose` gives the keyboard back to the word that opened it).
+ */
+export function ServicePicker({ id, services, value, onChange, onClose, group = 'bk' }: { id?: string; group?: string; services: Service[]; value: string; onChange: (id: string) => void; onClose: () => void }) {
   const t = useDict(bk);
   const l = useL();
   const settings = useSettings();
   const price = useServicePrice();
+  const box = useRef<HTMLFieldSetElement>(null);
+  /** An arrow key is down: the change that comes now is a step, not a choice */
+  const stepping = useRef(false);
+  useEffect(() => {
+    const on = box.current?.querySelector<HTMLInputElement>('input:checked');
+    on?.focus({ preventScroll: true });
+    on?.closest('label')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, []);
+  const keyDown = (e: KeyboardEvent) => {
+    stepping.current = e.key.startsWith('Arrow');
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return;
+    e.preventDefault(); // (Escape: the booking window around the list stays open)
+    onClose();
+  };
   return (
-    <fieldset id={id} className="lk-visit-services">
+    <fieldset ref={box} id={id} className="lk-visit-services" onKeyDown={keyDown} onKeyUp={() => (stepping.current = false)} onPointerDown={() => (stepping.current = false)}>
       <legend className="sr-only">{t('s1')}</legend>
       {services.map((s) => {
         const loc = locationOf(s, settings);
         return (
           <label key={s.id}>
-            {/* (a press on the chosen one closes the list as well) */}
-            <input type="radio" name={`${group}-service`} value={s.id} checked={s.id === value} onChange={() => onChange(s.id)} onClick={() => s.id === value && onChange(s.id)} className="sr-only" />
+            {/* (a click also comes from the arrow keys, and from a press on the chosen one, which closes the list as well) */}
+            <input type="radio" name={`${group}-service`} value={s.id} checked={s.id === value} onChange={() => onChange(s.id)} onClick={() => !stepping.current && onClose()} className="sr-only" />
             <span>
               <b>{l(s.name)}</b>
               {s.description && <span>{l(s.description)}</span>}
