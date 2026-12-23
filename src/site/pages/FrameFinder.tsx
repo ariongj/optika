@@ -50,7 +50,7 @@ export default function FrameFinder() {
         </Band>
       )}
 
-      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-4! max-lg:pt-7!">
+      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-4! max-lg:pt-3!">
         <p aria-hidden className="lk-mirror-temple">
           <span>52</span>
           <i />

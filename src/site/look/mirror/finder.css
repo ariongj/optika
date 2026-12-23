@@ -861,7 +861,7 @@
     grid-template-rows: repeat(5, auto);
     justify-content: start;
     gap: 0 16px;
-    margin-top: 20px;
+    margin-top: 10px;
     overflow-x: auto;
     padding-inline: var(--lk-edge);
     padding-top: 6px;

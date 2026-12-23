@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react';
 import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { plain } from '@/components/ui/misc';
-import { Markdown } from '@/components/ui/Markdown';
 import { PostCover } from '@/site/components/content/PostCard';
 import { PreviewBar } from '@/site/components/content/PreviewBar';
 import { ShareButtons } from '@/site/components/content/ShareButtons';
@@ -20,6 +19,7 @@ import { ReadingSize, useReadingSize } from '@/site/look/ReadingSize';
 import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import { ChartLines } from '@/site/look/mirror/Chart';
+import { Reading } from '@/site/look/mirror/Reading';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { usePhotoAlt } from '@/store/hooks';
@@ -146,30 +146,30 @@ export default function PostPage() {
 
         <div data-ground="white" className="lk-ground pb-14 pt-6 lg:pb-28 lg:pt-14">
           <div className="lk-wrap">
-            <div className="mx-auto max-w-[680px]" style={{ fontSize: style.fontSize }}>
-              <div className="flex justify-end">
-                <ReadingSize />
+            <div className="lk-mirror-text" data-parts={toc.length > 0 || undefined} style={{ fontSize: style.fontSize }}>
+              <div className="lk-mirror-text-in">
+                <div className="flex justify-end">
+                  <ReadingSize />
+                </div>
+                {toc.length > 1 && (
+                  <Fold title={t('toc')} as="h2" note={toc.length} className="mb-9 lg:mb-16">
+                    <ol className="grid">
+                      {toc.map((h, i) => (
+                        <li key={i}>
+                          <button type="button" onClick={() => go(i)} className="flex min-h-12 w-full items-baseline gap-4 py-2.5 text-left text-[18px] font-semibold leading-snug text-(--lk-ink) underline-offset-4 hover:underline">
+                            <span aria-hidden className="w-6 shrink-0 font-mono text-[15px] font-medium text-(--lk-quiet)">
+                              {i + 1}
+                            </span>
+                            {h}
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </Fold>
+                )}
               </div>
-              {toc.length > 1 && (
-                <Fold title={t('toc')} as="h2" note={toc.length} className="mb-9 lg:mb-14">
-                  <ol className="grid">
-                    {toc.map((h, i) => (
-                      <li key={i}>
-                        <button type="button" onClick={() => go(i)} className="flex min-h-12 w-full items-baseline gap-4 py-2.5 text-left text-[18px] font-semibold leading-snug text-(--lk-ink) underline-offset-4 hover:underline">
-                          <span aria-hidden className="w-6 shrink-0 font-mono text-[15px] font-medium text-(--lk-quiet)">
-                            {i + 1}
-                          </span>
-                          {h}
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                </Fold>
-              )}
-              <div ref={bodyRef}>
-                <Markdown source={body} className="lk-mirror-read" />
-              </div>
-              <div className="mt-12 grid gap-5 border-t border-(--lk-line) pt-6 text-[17px]">
+              <Reading source={body} bodyRef={bodyRef} />
+              <div className="lk-mirror-text-in mt-12 grid gap-5 text-[17px] lg:mt-16">
                 <p>
                   {t('by')} <b className="font-bold text-(--lk-ink)">{post.author}</b>
                   <br />
