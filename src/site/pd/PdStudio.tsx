@@ -864,6 +864,7 @@ export function PdStudio() {
           <div className="lk-wrap lk-pd-words" style={{ '--l': Math.max(...tm('pd_title').split('\n').map((l) => l.length)) } as CSSProperties}>
             <Title as="h1" text={tm('pd_title')} />
             <p className="lk-lead lk-large">{t('subtitle')}</p>
+            <p className="lk-pd-about lk-small">{t('resultIris')}</p>
             <Button className="btn-hero" onClick={() => startCamera('measure')} icon={<Camera className="h-5 w-5" />}>
               {t('start')}
             </Button>

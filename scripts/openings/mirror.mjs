@@ -21,7 +21,7 @@ export const css = [
   '@media(max-width:767px){.sh-mirror-eye>div{--er:var(--er-m)!important;--ex:var(--ex-m)!important;--ey:var(--ey-m)!important;--ax:var(--ax-m)!important;--ay:var(--ay-m)!important;--ez:var(--ez-m)!important}}',
   // /matja-pd
   '.sh-mirror-pd{height:max(78svh,480px)}@media(min-width:1024px){.sh-mirror-pd{height:max(85svh,480px)}}',
-  '.sh-mirror-pd>i{top:auto;height:62%;background:linear-gradient(rgb(247 243 236/0),rgb(247 243 236/.9) 46%,rgb(247 243 236/.97))}@media(min-width:1024px){.sh-mirror-pd>i{display:none}}',
+  '@media(max-width:767px) and (max-height:640px){.sh-mirror-pd{height:max(78svh,520px)}}.sh-mirror-pd>i{top:auto;height:62%;background:linear-gradient(rgb(247 243 236/0),rgb(247 243 236/.9) 46%,rgb(247 243 236/.97))}@media(min-width:1024px){.sh-mirror-pd>i{display:none}}',
   // /faqe/…: a photo of what the page is about
   '.sh-mirror-info{height:max(50svh,380px)}.sh-mirror-info>i{inset:22% 0 0;height:auto;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 45%,rgb(13 13 13/.82))}@media(min-width:1024px){.sh-mirror-info{height:max(68svh,480px)}.sh-mirror-info>i{inset:0;background:radial-gradient(74% 96% at 6% 92%,rgb(13 13 13/.84),rgb(13 13 13/.6) 50%,rgb(13 13 13/0))}}',
   // /lookbook: the photo stands still in the window, the section shows what lies behind it

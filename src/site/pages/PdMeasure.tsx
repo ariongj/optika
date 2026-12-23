@@ -1,9 +1,12 @@
 import { useRef } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { ButtonLink } from '@/components/ui/Button';
 import { useDockOver } from '@/site/look/dock';
 import { Band } from '@/site/look/Band';
+import { EyePhoto } from '@/site/look/EyePhoto';
 import { Crumbs } from '@/site/look/openings';
+import { PHOTOS, PUPILS, type PagePhoto } from '@/site/look/photos';
 import { Row, Rows } from '@/site/look/Rows';
 import { SectionHead } from '@/site/look/SectionHead';
 import { useDict } from '@/i18n';
@@ -15,6 +18,9 @@ const STEPS = [
   ['step2Title', 'step2'],
   ['step3Title', 'step3'],
 ] as const;
+
+/** Her right eye alone: the second step finds the pupils */
+const IRIS: PagePhoto = { ...PHOTOS.editorial, eyes: [{ ...PUPILS[0], w: 0.03 }] };
 
 /**
  * PD measurement with the camera (/matja-pd): a lazy route, so the face tracker (MediaPipe, shared with the try-on)
@@ -35,11 +41,20 @@ export default function PdMeasure() {
 
       <Band ground="white" className="lk-pd-steps">
         <SectionHead title={t('stepsTitle')} />
-        <Rows size="l" numbers>
-          {STEPS.map(([title, text]) => (
-            <Row key={title} title={t(title)} note={t(text)} />
+        <ol className="lk-pd-way">
+          {STEPS.map(([title, text], i) => (
+            <li key={title}>
+              <span aria-hidden className="lk-pd-disc">
+                {i === 0 ? <b>40 cm</b> : <EyePhoto photo={i === 1 ? IRIS : PHOTOS.fitting} at={[0.5, 0.5]} zoom={i === 1 ? 4.4 : 1.9} className="absolute! inset-0" />}
+                {i === 1 && <i />}
+              </span>
+              <div>
+                <h3>{t(title)}</h3>
+                <p>{t(text)}</p>
+              </div>
+            </li>
           ))}
-        </Rows>
+        </ol>
       </Band>
 
       <Band ground="dark" className="lk-pd-ruled">
@@ -51,14 +66,16 @@ export default function PdMeasure() {
             <p className="lk-pd-lock">
               <LockKeyhole aria-hidden /> <span>{t('notePrivacy')}</span>
             </p>
+            <ButtonLink to="/rezervo" size="lg" className="mt-5 lg:mt-7">
+              {t('book')}
+            </ButtonLink>
           </div>
         </div>
       </Band>
 
       <Band ground="white" className="lk-pd-links">
         <Rows size="l">
-          <Row title={t('book')} to="/rezervo" />
-          <Row title={t('whatIsPd')} to="/faqe/receta-dhe-pd" />
+          <Row title={t('whatIsPdShort')} to="/faqe/receta-dhe-pd" />
           <Row title={t('lenses')} to="/produktet/lente-me-recete" />
           <Row title={t('tryOn')} to="/provo-virtualisht" />
         </Rows>
