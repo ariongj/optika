@@ -758,7 +758,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
 }
 .lk-foot-in {
   width: 100%;
-  padding: 32px max(var(--lk-gutter), calc((100% - 1680px) / 2)) calc(100px + env(safe-area-inset-bottom));
+  padding: 28px max(var(--lk-gutter), calc((100% - 1680px) / 2)) calc(88px + env(safe-area-inset-bottom));
 }
 .lk-foot-open {
   font-size: 17px;
@@ -766,7 +766,8 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
 }
 .lk-foot-phone {
   display: block;
-  margin: 10px 0 14px;
+  margin: 4px 0 8px;
+  padding-block: 6px;
   color: var(--lk-white);
   /* as large as the number fits on one line (a longer one takes a second) */
   font-size: min(64px, (100vw - 2 * var(--lk-gutter)) / 8.5);
@@ -931,11 +932,29 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
     gap: 0;
     margin: 0 -11px -48px 0;
   }
+  .lk-foot-about {
+    margin-top: 4px;
+  }
   .lk-foot-legal {
     margin-top: 0;
   }
   .lk-foot:not([data-bare]) .lk-foot-legal > p {
+    max-width: calc(100% - 84px);
+  }
+  .lk-foot:has(.lk-foot-social > :nth-child(3)) .lk-foot-legal > p {
     max-width: calc(100% - 128px);
+  }
+  .lk-foot-news {
+    margin-top: 14px;
+  }
+  .lk-foot-news input {
+    height: 48px;
+  }
+  .lk-foot-menus {
+    margin-top: 8px;
+  }
+  .lk-foot-menus summary {
+    min-height: 46px;
   }
 }
 .lk-foot[data-bare] .lk-foot-in {
@@ -1020,7 +1039,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
     font-size: 18px;
   }
   .lk-foot-phone {
-    margin: 8px 0;
+    margin: 2px 0;
     font-size: clamp(56px, 6.7vw, 96px);
   }
   .lk-foot-where :is(a, li > span) {

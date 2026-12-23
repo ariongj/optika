@@ -32,14 +32,16 @@ const CSS = [
   '.sh-u.sh-d:before{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--sh-head)*-.9);background:linear-gradient(rgb(13 13 13/.64),rgb(13 13 13/.52) 45%,rgb(13 13 13/0))}',
   '.sh-logo{display:block;flex:none;height:28px;fill:currentColor}@media(min-width:360px){.sh-logo{height:30px}}',
   '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
-  '.sh-h>svg:last-of-type:not(.sh-logo),.sh-k svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+  '.sh-h>svg:not(.sh-logo),.sh-k svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   '.sh-h>svg:last-of-type:not(.sh-logo){margin-left:auto}',
+  // (no black bar: the way to the menu is up here)
+  '.sh-h>.sh-m{margin-left:auto}.sh-h>.sh-m~svg:last-of-type:not(.sh-logo){margin-left:24px}',
   '.sh-x{display:none;box-sizing:border-box;width:24px;height:10px;margin-left:auto;border:solid;border-width:2px 0}',
   // the black bar: three buttons and the gold one
   '.sh-k{position:fixed;z-index:3;inset:auto 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;align-items:center;height:64px;max-width:480px;margin:0 auto;padding:6px;border-radius:99px;background:#0d0d0d;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2);color:#fff}',
   '.sh-k span{display:grid;place-items:center;flex:none;width:48px}.sh-k b{flex:1;height:52px;margin-left:6px;border-radius:99px;background:#d4af37}',
   '@media(max-width:359.98px){.sh-k span{width:44px}.sh-k b{margin-left:4px}}',
-  '@media(min-width:1024px){.sh-k,.sh-h>svg:last-of-type:not(.sh-logo){display:none}.sh-x{display:block}}',
+  '@media(min-width:1024px){.sh-k,.sh-h>svg:not(.sh-logo){display:none}.sh-x{display:block}}',
   // a photo or a black ground over the whole width, `--h` high
   '.sh-box{position:relative;overflow:hidden;background:#111111}.sh-box img,.sh-box i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
   '.sh-load{position:fixed;inset:0 0 auto;z-index:4;height:2px;overflow:hidden;animation:sh-in .2s .9s both}',
@@ -56,7 +58,7 @@ export function makeFrame({ logo }) {
   const LOGO = `<svg class="sh-logo" viewBox="0 0 1557 274">${logo}</svg>`;
   const load = '<div class="sh-load" aria-hidden="true"></div>';
   const page = ({ ground = 'light', under = false, bar = true } = {}, body = '') =>
-    `${load}<div class="sh-line"></div><div class="sh-h${ground === 'dark' ? ' sh-d' : ''}${under ? ' sh-u' : ''}" aria-hidden="true">${LOGO}${HEART}<span class="sh-x"></span></div>${body}` +
+    `${load}<div class="sh-line"></div><div class="sh-h${ground === 'dark' ? ' sh-d' : ''}${under ? ' sh-u' : ''}" aria-hidden="true">${LOGO}${bar ? '' : MENU.replace('<svg', '<svg class="sh-m"')}${HEART}<span class="sh-x"></span></div>${body}` +
     (bar ? `<div class="sh-k" aria-hidden="true"><span>${MENU}</span><span>${SEARCH}</span><span>${BAG}</span><b></b></div>` : '');
   /** The home page: its first photo exactly where the slideshow draws it (portrait crop on phones), under the same shading. */
   const home = ({ src, portrait, after = '' }) =>
