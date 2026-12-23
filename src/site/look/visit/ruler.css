@@ -363,7 +363,7 @@
     }
     .lk-visit-book .lk-visit-days label {
       width: auto;
-      min-width: 58px;
+      min-width: 48px;
       max-width: 96px;
       height: 68px;
       flex: 1 1 0;
@@ -384,8 +384,9 @@
       padding-block: 0 52px;
     }
     .lk-visit-ruler[data-flat] .lk-visit-ruler-in {
+      --col: max(48px, 100% / var(--lines));
       display: grid;
-      grid-template-columns: repeat(var(--lines), minmax(60px, 1fr));
+      grid-template-columns: repeat(var(--lines), var(--col));
       height: 236px;
       overflow: auto clip;
     }
@@ -423,8 +424,8 @@
       flex: none;
       min-height: 100%;
       margin-top: -92px;
-      padding: 88px 0 0 8px;
-      font-size: 17px;
+      padding: 88px 0 0 clamp(2px, 0.55vw, 8px);
+      font-size: clamp(14px, 1.18vw, 17px);
       transition: transform var(--lk-fast) var(--lk-ease);
     }
     .lk-visit-ruler[data-flat] label > span {
@@ -439,7 +440,7 @@
     .lk-visit-ruler[data-flat] .lk-visit-tongue {
       right: auto;
       left: 0;
-      width: max(calc(var(--long) * 100% / var(--lines)), calc(100% / var(--lines)));
+      width: calc(max(var(--long), 1) * var(--col));
       height: 200px;
       border-radius: 0 0 min(36px, 4vw) min(36px, 4vw);
       transform: translateX(calc(var(--at) * 100% / max(var(--long), 1)));
