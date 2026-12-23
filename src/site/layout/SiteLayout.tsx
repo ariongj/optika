@@ -13,7 +13,7 @@ import { Dock } from './Dock';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { SiteMenu } from './SiteMenu';
-import { groundOf, usePageGround, type Ground } from '@/site/look/ground';
+import { groundOf, useSaidGround, type Ground } from '@/site/look/ground';
 import { BOOK_ID, openBooking, useBooking } from '@/site/components/utility/Booking';
 import { listenForLinkIntent, prefetchLikelyPages } from '@/site/pages/lazy';
 import { flushLeadOutbox } from '@/lib/leads';
@@ -146,7 +146,7 @@ export function SiteLayout() {
     return () => document.body.classList.remove('look');
   }, []);
   // what lies under the header: said by the page itself, else known by its address
-  const said = usePageGround((s) => s.page);
+  const said = useSaidGround(location.pathname);
   const known = isHome && heroFirst ? { ground: 'dark' as const, under: true } : groundOf(location.pathname);
   const at = said ?? known;
   // server-backed build, before the owner's first import: there is no shop to show yet (always false in the demo)
