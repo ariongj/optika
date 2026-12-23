@@ -48,6 +48,12 @@
   display: inline-block;
   white-space: nowrap;
 }
+.lk-line-text[data-two] {
+  display: block;
+  font-size: 13px;
+  line-height: calc(var(--line) / 2);
+  white-space: normal;
+}
 .lk-line-side {
   display: flex;
   align-items: center;
@@ -410,7 +416,8 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
   .lk-dock-btn {
     width: 44px;
   }
-  .lk-gold {
+  .lk-dock-row > .lk-gold {
+    margin-left: 4px;
     padding-inline: 10px;
     font-size: 15px;
   }
@@ -732,7 +739,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
 }
 .lk-foot-in {
   width: 100%;
-  padding: 40px max(var(--lk-gutter), calc((100% - 1680px) / 2)) calc(100px + env(safe-area-inset-bottom));
+  padding: 32px max(var(--lk-gutter), calc((100% - 1680px) / 2)) calc(100px + env(safe-area-inset-bottom));
 }
 .lk-foot-open {
   font-size: 17px;
@@ -770,7 +777,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   min-height: 32px;
 }
 .lk-foot-news {
-  margin-top: 28px;
+  margin-top: 20px;
 }
 .lk-foot-news h2 {
   color: var(--lk-white);
@@ -816,13 +823,13 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   font-weight: 700;
 }
 .lk-foot-menus {
-  margin-top: 24px;
+  margin-top: 14px;
 }
 .lk-foot-menus summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 52px;
+  min-height: 48px;
   cursor: pointer;
   list-style: none;
   color: var(--lk-white);
@@ -855,7 +862,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
 .lk-foot-about {
   display: grid;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 .lk-foot-about > p {
   font-size: 14px;
@@ -896,6 +903,21 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
 .lk-foot-end .lk-langs {
   margin-left: -10px;
 }
+/* on a phone the three icons stand beside the legal lines, not on a line of their own */
+@media (max-width: 767.98px) {
+  .lk-foot-social {
+    position: relative;
+    justify-content: flex-end;
+    gap: 0;
+    margin: 0 -11px -48px 0;
+  }
+  .lk-foot-legal {
+    margin-top: 0;
+  }
+  .lk-foot:not([data-bare]) .lk-foot-legal > p {
+    max-width: calc(100% - 128px);
+  }
+}
 .lk-foot[data-bare] .lk-foot-in {
   padding-block: 12px 24px;
 }
@@ -926,6 +948,11 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
     font-size: 16px;
     font-weight: 700;
   }
+  .lk-foot-menus h2 :is(a, button) {
+    display: inline-block;
+    margin-block: -4px;
+    padding-block: 4px;
+  }
   .lk-foot-menus li :is(a, button) {
     min-height: 0;
     padding-block: 4px;
@@ -950,11 +977,6 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   }
   .lk-foot-end {
     margin: 0 0 0 auto;
-  }
-}
-@media (pointer: coarse) and (min-width: 768px) {
-  .lk-foot-menus li :is(a, button) {
-    min-height: 44px;
   }
 }
 @media (min-width: 1024px) {
@@ -1005,5 +1027,15 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   }
   .lk-foot-menus li {
     break-inside: avoid;
+  }
+}
+
+/* a tablet is touched: every line of the footer as high as a finger needs it (with a mouse they stand closer together) */
+@media (pointer: coarse) and (min-width: 768px) {
+  .lk-foot .lk-foot-menus :is(li, h2) :is(a, button),
+  .lk-foot .lk-foot-where a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

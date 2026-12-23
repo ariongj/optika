@@ -10,6 +10,10 @@
     --foot: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
   }
 }
+/* a phone too small for texts, scene and bar: the bar steps aside while the story runs */
+.anat[data-clear] {
+  --foot: 0px;
+}
 /* what follows the story comes up from below the bar */
 .anat-end {
   height: var(--foot);
@@ -22,8 +26,8 @@
 }
 @media (orientation: portrait) {
   .anat-track {
-    height: 600vh;
-    height: 600svh;
+    height: calc(600vh - var(--foot));
+    height: calc(600svh - var(--foot));
   }
 }
 .anat-stage {

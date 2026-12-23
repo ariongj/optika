@@ -42,7 +42,7 @@ export function ProductRail({ eyebrow, title, products, action, className }: { e
     <section className={className}>
       <div className="container-x">
         <Reveal>
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex items-end justify-between gap-6 max-[359px]:flex-wrap">
             <div>
               <div className="eyebrow mb-3">{eyebrow}</div>
               <h2 className="display text-[32px] leading-[1.05] text-ink sm:text-[44px]">

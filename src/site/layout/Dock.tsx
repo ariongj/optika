@@ -91,14 +91,16 @@ export function DockRow({ inMenu = false }: { inMenu?: boolean }) {
 
 const FIELD = 'textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="file"], [type="color"])';
 
-/** Someone is typing: on a phone the keyboard is up, and a bar floating over it would be in the way. */
+/** Someone is typing: on a phone the keyboard is up, and a bar floating over it would be in the way. (Not in an open layer:
+ * that covers the bar, and gives the focus back to the button it was opened with, which has to be there then.) */
 function useTyping() {
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     let id = 0;
     const read = () => {
       window.clearTimeout(id);
-      const on = !!document.activeElement?.matches(FIELD);
+      const at = document.activeElement;
+      const on = !!at?.matches(FIELD) && !at.closest('[role="dialog"]');
       // from one field to the next the bar stays away
       if (on) setTyping(true);
       else id = window.setTimeout(() => setTyping(false), 120);

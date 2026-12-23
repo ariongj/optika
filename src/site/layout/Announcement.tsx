@@ -24,13 +24,17 @@ function DemoNote() {
   );
 }
 
-/** One announcement. Too long for a narrow screen, it glides to its end once (it is never made smaller than 14 px). */
+/** One announcement. Too long for a narrow screen, it glides to its end once (without movement it stands in two lines). */
 function Say({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
     const more = el?.parentElement ? el.scrollWidth - el.parentElement.clientWidth : 0;
-    if (!el || more < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || more < 2) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.dataset.two = '';
+      return () => void delete el.dataset.two;
+    }
     const end = `translateX(${-more - 8}px)`;
     const run = el.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.3 }, { transform: end, offset: 0.66 }, { transform: end, offset: 1 }], { duration: 4500, easing: 'ease-in-out' });
     return () => run.cancel();

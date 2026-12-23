@@ -367,9 +367,17 @@
   .lk-sh-row > .lk-sh-go:only-child {
     margin-left: 0;
   }
-  @media (max-width: 767.98px) {
+  @media (max-width: 639.98px) {
     .lk-sh-go {
       margin-left: 0;
+    }
+  }
+  @media (min-width: 640px) {
+    .lk-sh-row {
+      flex-wrap: nowrap;
+    }
+    .lk-sh-go {
+      flex: none;
     }
   }
   @media (min-width: 1024px) {

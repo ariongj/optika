@@ -2,12 +2,13 @@
 // its layers, and the pair closes again. The page scrolls as always; the scene only follows it. Visitors without WebGL, on a
 // very slow or metered connection, or who asked for less motion read the same story in pictures (AnatomyStills.tsx), and
 // scripts/prerender-meta.mjs writes a short one for a browser without JavaScript.
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type RefObject } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { useDict, useL } from '@/i18n';
 import { Link } from '@/lib/router-links';
 import { RenderChip } from '@/site/components/smart/render';
+import { useDockOver } from '@/site/look/dock';
 import AnatomyStage, { anatomyCanRun, type AnatomyHandle } from './AnatomyStage';
 import { AnatomyStills } from './AnatomyStills';
 import { Labels, type LabelsHandle } from './Labels';
@@ -52,8 +53,11 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   /** these texts do not fit the pinned version: the visitor's own text size is large, or the headline written in the CMS is long */
   const t = useDict(ANATOMY);
   const texts = useMemo(() => ({ data, t }), [data, t]);
-  const [crowded, setCrowded] = useState<typeof texts | null>(null);
-  const onCrowded = useCallback(() => setCrowded(texts), [texts]);
+  // (on a small phone the black bar steps aside first: 1 = without it; 2 = the version in pictures)
+  const [crowded, setCrowded] = useState({ texts, step: 0 });
+  const step = crowded.texts === texts ? crowded.step : 0;
+  const onCrowded = useCallback(() => setCrowded({ texts, step: step + 1 }), [texts, step]);
+  const section = useRef<HTMLElement>(null);
   useEffect(() => {
     const on = () => setLive(canPin());
     const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));
@@ -62,10 +66,16 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   }, []);
   const id = useId();
   return (
-    <section id="anatomia" aria-labelledby={id} className="anat on-dark text-white" style={{ backgroundColor: STAGE_COLOR }}>
-      {live && crowded !== texts ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
+    <section ref={section} id="anatomia" aria-labelledby={id} className="anat on-dark text-white" data-clear={(live && step === 1) || undefined} style={{ backgroundColor: STAGE_COLOR }}>
+      {live && step < 2 ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
+      {live && step === 1 && <NoBar over={section} />}
     </section>
   );
+}
+
+function NoBar({ over }: { over: RefObject<HTMLElement | null> }) {
+  useDockOver(over, false);
+  return null;
 }
 
 function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: string; onCrowded: () => void }) {

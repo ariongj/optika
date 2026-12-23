@@ -4,7 +4,7 @@ import { photoBox } from './_frame.mjs';
 const MINE = /^(?:sherbimet|rezervo|kontakt|klinika|rreth-nesh)$/;
 
 // the measured heights of the services opening (PageHero in src/site/components/SectionHeading.tsx)
-export const css = '.sh-visit-srv{height:702px}@media(min-width:640px){.sh-visit-srv{height:644px}}@media(min-width:768px){.sh-visit-srv{height:612px}}@media(min-width:1024px){.sh-visit-srv{height:628px}}';
+export const css = '.sh-visit-srv{height:773px}@media(min-width:340px){.sh-visit-srv{height:730px}}@media(min-width:376px){.sh-visit-srv{height:702px}}@media(min-width:412px){.sh-visit-srv{height:670px}}@media(min-width:480px){.sh-visit-srv{height:563px}}@media(min-width:640px){.sh-visit-srv{height:644px}}@media(min-width:768px){.sh-visit-srv{height:612px}}@media(min-width:1024px){.sh-visit-srv{height:628px}}';
 
 export function html(route, ctx) {
   if (!MINE.test(route)) return null;

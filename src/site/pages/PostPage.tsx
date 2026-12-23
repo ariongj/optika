@@ -248,7 +248,7 @@ export default function PostPage() {
                   <AuthorAvatar name={post.author} className="h-8 w-8" />
                   {post.author}
                 </span>
-                <ShareButtons title={title} variant="pill" className="lg:hidden" />
+                <ShareButtons title={title} variant="pill" className="xl:hidden" />
               </div>
             </div>
             {post.cover && (
@@ -262,8 +262,8 @@ export default function PostPage() {
 
         {/* Body */}
         <div className="container-x pb-20 pt-12 sm:pb-24 sm:pt-16">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] lg:gap-12">
-            <aside className="hidden lg:block">
+          <div className="grid grid-cols-[minmax(0,700px)] justify-center gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] xl:gap-12">
+            <aside className="hidden xl:block">
               <div className="sticky top-28 flex justify-end pr-4">
                 <ShareButtons title={title} variant="rail" />
               </div>
@@ -290,7 +290,7 @@ export default function PostPage() {
               </div>
             </div>
 
-            <aside className="hidden lg:block">
+            <aside className="hidden xl:block">
               {toc.length > 1 && (
                 <div className="sticky top-28 pl-4">
                   <Toc items={toc} bodyRef={bodyRef} label={t('toc')} />

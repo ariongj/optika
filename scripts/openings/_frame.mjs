@@ -38,7 +38,7 @@ const CSS = [
   // the black bar: three buttons and the gold one
   '.sh-k{position:fixed;z-index:3;inset:auto 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;align-items:center;height:64px;max-width:480px;margin:0 auto;padding:6px;border-radius:99px;background:#0d0d0d;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2);color:#fff}',
   '.sh-k span{display:grid;place-items:center;flex:none;width:48px}.sh-k b{flex:1;height:52px;margin-left:6px;border-radius:99px;background:#d4af37}',
-  '@media(max-width:359.98px){.sh-k span{width:44px}}',
+  '@media(max-width:359.98px){.sh-k span{width:44px}.sh-k b{margin-left:4px}}',
   '@media(min-width:1024px){.sh-k,.sh-h>svg:last-of-type:not(.sh-logo){display:none}.sh-x{display:block}}',
   // a photo or a black ground over the whole width, `--h` high
   '.sh-box{position:relative;overflow:hidden;background:#111111}.sh-box img,.sh-box i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',

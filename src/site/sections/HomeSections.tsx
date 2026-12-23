@@ -362,7 +362,7 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
     <section className="lk-ground" data-ground="grey">
       {/* the picture takes its half of the screen, up to three edges of it */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-stretch lg:min-h-[min(92svh,900px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="depth relative aspect-[5/4] overflow-hidden bg-sand sm:aspect-[2/1] lg:order-2 lg:aspect-auto">
+        <div className="depth relative aspect-[4/3] overflow-hidden bg-sand sm:aspect-[2/1] lg:order-2 lg:aspect-auto">
           <MovingPicture src={data.image} alt="" className="lg:object-[70%_50%]" />
           {pct && (
             <div className="absolute left-5 top-5 grid h-24 w-24 place-items-center rounded-full bg-[#d4af37] text-center text-ink sm:h-32 sm:w-32">
@@ -370,7 +370,7 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
             </div>
           )}
         </div>
-        <div className="flex flex-col justify-center px-4 py-10 md:px-8 lg:py-20 lg:pl-(--lk-edge) lg:pr-14">
+        <div className="flex flex-col justify-center px-4 py-8 md:px-8 md:py-10 lg:py-20 lg:pl-(--lk-edge) lg:pr-14">
           <Title text={title} className="lg:[--max:clamp(72px,8vw,136px)] max-lg:[--max:72px] leading-[0.95]!" />
           <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-5 lg:mt-7" />
           {data.endsAt && <Countdown to={data.endsAt} />}
@@ -578,10 +578,10 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
   return (
     <section className="lk-ground" data-ground="white">
       <div className="grid grid-cols-[minmax(0,1fr)] items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="depth relative aspect-[5/4] overflow-hidden bg-sand sm:max-lg:aspect-[2/1] lg:aspect-auto lg:h-[min(100svh,980px)] lg:min-h-[680px]">
+        <div className="depth relative aspect-[4/3] overflow-hidden bg-sand sm:max-lg:aspect-[2/1] lg:aspect-auto lg:h-[min(100svh,980px)] lg:min-h-[680px]">
           <MovingPicture src={data.image} alt="" className="object-[50%_60%]" />
         </div>
-        <div className="px-4 py-12 md:px-8 lg:py-20 lg:pl-16 lg:pr-(--lk-edge)">
+        <div className="px-4 py-9 md:px-8 md:py-12 lg:py-20 lg:pl-16 lg:pr-(--lk-edge)">
           {first && (
             <div className="flex items-end gap-4 lg:gap-7">
               <div className="display -ml-[0.05em] shrink-0 text-[min(calc(150vw/var(--n)),200px)] leading-[0.8] tracking-[-0.07em] text-ink lg:text-[min(calc(46vw/var(--n)),360px)]" style={{ '--n': Math.max(2, first.value.length) } as CSSProperties}>
@@ -725,7 +725,7 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
         <div className="lk-ground depth on-dark relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden" data-ground="dark">
           <MovingPicture src={data.image} alt="" className="-z-10 opacity-75!" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
-          <div className="px-4 pb-8 pt-24 md:px-8 lg:py-16 lg:pl-(--lk-edge) lg:pr-12">
+          <div className="px-4 pb-8 pt-20 md:px-8 lg:py-16 lg:pl-(--lk-edge) lg:pr-12">
             <Title text={l(data.title)} />
             <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-6" />
             <ul className="mt-5 space-y-2.5 lg:mt-8 lg:space-y-3">
@@ -738,7 +738,7 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
             </ul>
           </div>
         </div>
-        <MeasureForm type="measurement" className="rounded-none! bg-transparent! px-4! py-10! shadow-none ring-0! md:px-8! lg:py-20! lg:pl-16! lg:pr-(--lk-edge)!" />
+        <MeasureForm type="measurement" className="rounded-none! bg-transparent! px-4! py-8! shadow-none ring-0! md:px-8! lg:py-20! lg:pl-16! lg:pr-(--lk-edge)!" />
       </div>
     </section>
   );
@@ -756,7 +756,7 @@ export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:bg-gradient-to-r lg:to-45%" />
       </div>
       {isRender(data.image) && <RenderChip tone="dark" className="absolute right-4 top-4 lg:right-(--lk-edge) lg:top-8" />}
-      <div className="px-4 pb-12 md:px-8 lg:w-[54%] lg:py-20 lg:pl-(--lk-edge) lg:pr-0">
+      <div className="px-4 pb-10 md:px-8 md:pb-12 lg:w-[54%] lg:py-20 lg:pl-(--lk-edge) lg:pr-0">
         <Title text={l(data.title)} />
         <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-7" />
         {points.length > 0 && (

@@ -884,7 +884,7 @@ export function PdStudio() {
   /* ---------------------------------------------------------------- the panel beside (below) the stage */
   const links = (
     <div className="grid gap-2.5">
-      <ButtonLink to="/rezervo" size="lg" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
+      <ButtonLink to="/rezervo" size="lg" className="w-full max-[359px]:px-3!" icon={<CalendarCheck className="h-4 w-4" />}>
         {t('book')}
       </ButtonLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
