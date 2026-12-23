@@ -130,7 +130,7 @@ export function LensPage({ list, category }: { list: ShopList; category: Categor
                 })}
               </ul>
             ) : (
-              <Nothing list={list} className="px-0!" />
+              <Nothing dark list={list} className="px-0!" />
             )}
           </div>
           <Crumbs ground="dark" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: name }]} />

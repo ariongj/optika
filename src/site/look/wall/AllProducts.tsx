@@ -1,5 +1,5 @@
 // /produktet: the sentence, and the wall right below it.
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
@@ -19,6 +19,7 @@ import { useDock } from '@/site/look/dock';
 import { useGround } from '@/site/look/ground';
 import { ProductWall, useFilterPanel } from './List';
 import { coverOf } from './coverOf';
+import { titleWidth } from './lensWords';
 import { Sentence } from './Sentence';
 import { WALL } from './texts';
 import { shopHref, type ShopList } from './useShop';
@@ -73,7 +74,7 @@ function Kinds({ list, reduced }: { list: ShopList; reduced: Product[] }) {
       {kinds.map((c) => {
         const eye = c.image ? coverOf(c.image).eye : undefined;
         return (
-          <Link key={c.id} to={shopHref(c.slug, params)} data-ground="dark" className={cn('lk-wall-kind on-dark', !c.image && 'lk-wall-kind-bare')}>
+          <Link key={c.id} to={shopHref(c.slug, params)} data-ground="dark" className={cn('lk-wall-kind on-dark', !c.image && 'lk-wall-kind-bare')} style={{ '--em': titleWidth(l(c.name)) } as CSSProperties}>
             {c.image && <Img src={c.image} srcSet={thumb(c.image) !== c.image ? `${thumb(c.image)} 640w, ${c.image} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%' }} />}
             <span>
               <b className="lk-row-title">{l(c.name)}</b>

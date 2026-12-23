@@ -56,7 +56,7 @@ export function SmartPage({ list, category }: { list: ShopList; category: Catego
           <Toolbar count={results.length} active={nActive} onFilters={show}>
             <SortSelect value={list.sort} onChange={list.setSort} sorts={list.sorts} />
           </Toolbar>
-          {results.length === 0 && <Nothing list={list} className="px-0!" />}
+          {results.length === 0 && <Nothing dark list={list} className="px-0!" />}
         </div>
         {/* the photo of the category, as large as the window, and what there is to know and to do beside it */}
         <div className="lk-wall-shelf-more" data-photo={category.image ? '' : undefined}>

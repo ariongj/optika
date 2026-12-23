@@ -129,7 +129,8 @@ export const ProductWall = memo(function ProductWall({ list, onFilters, bands = 
 });
 
 /** Nothing fits, nothing is on sale or nothing is there yet: one large line and the way back. */
-export function Nothing({ list, className }: { list: ShopList; className?: string }) {
+/** `dark`: on the two black pages, where a black button would only be its word. */
+export function Nothing({ list, dark, className }: { list: ShopList; dark?: boolean; className?: string }) {
   const t = useDict(T);
   const w = useDict(WALL);
   const ts = useDict(site);
@@ -150,7 +151,7 @@ export function Nothing({ list, className }: { list: ShopList; className?: strin
         <Title as="h2" size="h2" text={w('soonTitle')} />
         <p>{w('soonText')}</p>
         <div>
-          <ButtonLink to="/produktet" variant="dark">
+          <ButtonLink to="/produktet" variant={dark ? 'light' : 'dark'}>
             {ts('allProducts')}
           </ButtonLink>
         </div>
@@ -164,7 +165,7 @@ export function Nothing({ list, className }: { list: ShopList; className?: strin
         {saleEmpty ? (
           <>
             <Button
-              variant="dark"
+              variant={dark ? 'light' : 'dark'}
               onClick={() => {
                 back.current = true;
                 list.setSale(false);
@@ -186,7 +187,7 @@ export function Nothing({ list, className }: { list: ShopList; className?: strin
           </>
         ) : (
           <Button
-            variant="dark"
+            variant={dark ? 'light' : 'dark'}
             onClick={() => {
               back.current = true;
               list.clearAll();
