@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { toast } from 'sonner';
-import { Check, Link2, Share2 } from 'lucide-react';
+import { Check, Link2 } from 'lucide-react';
 import { FacebookIcon, ViberIcon, WhatsAppIcon } from '@/components/brand/Social';
 import { useDict } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -36,64 +36,20 @@ function useCopyLink() {
   return { done, copy };
 }
 
-/**
- * Share controls for an article.
- * - `pill`: one compact "Share" button (copies the link)
- * - `row`: copy-link button + network icons
- * - `rail`: vertical icon stack for a sticky side column
- */
-export function ShareButtons({ title, variant = 'row', className }: { title: string; variant?: 'pill' | 'row' | 'rail'; className?: string }) {
+/** Share an article: copy its address, or send it with WhatsApp, Viber or Facebook. */
+export function ShareButtons({ title, className }: { title: string; className?: string }) {
   const c = useDict(C);
   const { done, copy } = useCopyLink();
   const url = typeof window === 'undefined' ? '' : window.location.href;
-
-  if (variant === 'pill') {
-    return (
-      <button
-        type="button"
-        onClick={copy}
-        className={cn('inline-flex h-9 items-center gap-2 rounded-full border border-ink/15 bg-white px-4 text-[13px] font-semibold text-ink transition hover:border-ink/35', className)}
-      >
-        {done ? <Check className="h-4 w-4 text-emerald-600" /> : <Share2 className="h-4 w-4" />}
-        {done ? c('copied') : c('share')}
-      </button>
-    );
-  }
-
-  const iconBtn = 'grid h-11 w-11 place-items-center rounded-full border border-ink/12 bg-white text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white';
-
-  if (variant === 'rail') {
-    return (
-      <div className={cn('flex flex-col items-start gap-2.5', className)}>
-        <span className="mb-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{c('share')}</span>
-        <button type="button" onClick={copy} className={cn(iconBtn, done && 'border-emerald-600 bg-emerald-600 text-white hover:border-emerald-600 hover:bg-emerald-600')} aria-label={c('copyLink')} title={c('copyLink')}>
-          {done ? <Check className="h-[18px] w-[18px]" /> : <Link2 className="h-[18px] w-[18px]" />}
-        </button>
-        {networks(title, url).map(({ id, label, href, Icon }) => (
-          <a key={id} href={href} target="_blank" rel="noreferrer" className={iconBtn} aria-label={label} title={label}>
-            <Icon className="h-[18px] w-[18px]" />
-          </a>
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <button
-        type="button"
-        onClick={copy}
-        className={cn(
-          'inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors',
-          done ? 'bg-emerald-600 text-white' : 'bg-ink text-paper hover:bg-ink-soft',
-        )}
-      >
-        {done ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+    <div className={cn('flex flex-wrap items-center gap-2.5', className)}>
+      <button type="button" onClick={copy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-(--lk-ink) px-5 text-[16px] font-bold text-white transition-colors hover:bg-[#333]">
+        {done ? <Check aria-hidden className="h-[18px] w-[18px]" /> : <Link2 aria-hidden className="h-[18px] w-[18px]" />}
         {done ? c('copied') : c('copyLink')}
       </button>
       {networks(title, url).map(({ id, label, href, Icon }) => (
-        <a key={id} href={href} target="_blank" rel="noreferrer" className={iconBtn} aria-label={label} title={label}>
-          <Icon className="h-[18px] w-[18px]" />
+        <a key={id} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="grid h-12 w-12 place-items-center rounded-full text-(--lk-ink) shadow-[inset_0_0_0_2px_var(--lk-ink)] transition-colors hover:bg-(--lk-ink) hover:text-white">
+          <Icon className="h-5 w-5" />
         </a>
       ))}
     </div>
