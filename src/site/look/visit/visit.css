@@ -2,3 +2,75 @@
    Import it in the page file that needs it (import '@/site/look/visit/visit.css'), so it travels with that page and not with every
    one. Class names start with lk-visit-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
    for colours, sizes and times are in ../tokens.css. */
+/* small gold words on black: the colour of the CMS, never darker than can be read there */
+:root {
+  --lk-visit-gold: var(--lk-gold);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --lk-visit-gold: oklch(from var(--lk-gold) max(l, 0.7) c h);
+  }
+}
+
+@layer components {
+  /* ---- the keyboard: what has the focus scrolls clear of the header, and on phones of the black bar ---- */
+  main:has(> :is(.lk-visit-board-open, .lk-visit-book, .lk-visit-number, .lk-visit-clinic, .lk-visit-about)) :is(a, button, input, select, textarea, summary, label) {
+    scroll-margin-block: calc(var(--head) + 12px) calc(var(--lk-dock) + 28px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    main:has(> :is(.lk-visit-board-open, .lk-visit-book, .lk-visit-number, .lk-visit-clinic, .lk-visit-about)) :is(a, button, input, select, textarea, summary, label) {
+      scroll-margin-bottom: 24px;
+    }
+  }
+
+  /* ---- the questions: one list on a phone, two side by side on a computer ---- */
+  .lk-visit-faq {
+    margin-top: 24px;
+  }
+  .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
+    border-top: 0;
+  }
+  .lk-visit-faq + p {
+    max-width: 60ch;
+    margin-top: 28px;
+  }
+  .lk-visit-faq + p > b {
+    color: var(--lk-ink);
+  }
+  @media (max-width: 1023.98px) {
+    .lk-visit-faq .lk-fold > summary {
+      min-height: 64px;
+      padding-block: 13px;
+    }
+    .lk-visit-faq .lk-fold > summary > :first-child {
+      font-size: 19px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-faq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 80px;
+      margin-top: 36px;
+    }
+    .lk-visit-faq .lk-fold > summary {
+      min-height: 76px;
+    }
+    .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
+      border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .lk-visit-faq .lk-fold > summary > :first-child {
+      font-size: 24px;
+    }
+    .lk-visit-faq + p {
+      margin-top: 28px;
+    }
+  }
+
+  @keyframes lk-visit-panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

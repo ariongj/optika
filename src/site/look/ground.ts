@@ -24,7 +24,8 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/syze-inteligjente$/, DARK],
   [/^\/lentet$/, DARK],
   [/^\/optical-lab$/, DARK],
-  [/^\/(?:sherbimet|klinika|rreth-nesh|kontakt|rezervo|gjej-kornizen|lookbook|keshilla|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DARK],
+  // (/rezervo, /kontakt and /rreth-nesh are white and start below the header: they need no line here)
+  [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|keshilla|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DARK],
   [/^\/produktet\/[^/]+$/, DARK],
 ];
 

@@ -1,42 +1,33 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { AlertCircle } from 'lucide-react';
-import { toast } from 'sonner';
-import { Badge } from '@/components/ui/misc';
-import { useDict, useL, useLang, lt } from '@/i18n';
-import { useDb, type InquiryInput } from '@/store/db';
-import { useSettings } from '@/store/hooks';
-import type { Booking, Service } from '@/lib/types';
-import { readRules, slotsForDay } from '@/admin/components/appointments/rules';
-import { dayKey } from '@/admin/components/appointments/dates';
-import { PageHero } from '@/site/components/SectionHeading';
+import { ChevronDown, CircleAlert } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { useDict, useLang } from '@/i18n';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDock } from '@/site/look/dock';
-import { bookable, dayInfo, daysFrom, firstFree, isFree, resolveService, type Ctx } from '@/site/components/booking/availability';
 import { bk } from '@/site/components/booking/dict';
-import { StepCard, reveal, useNow } from '@/site/components/booking/parts';
-import { DayNav, DayPicker, NoSlots, ServicePicker, TimePicker, midDay, shortDay } from '@/site/components/booking/Pickers';
-import { DetailsForm, type DetailsValues } from '@/site/components/booking/DetailsForm';
-import { PhoneCard, SummaryCard } from '@/site/components/booking/Summary';
+import { DayPicker, NoSlots, ServicePicker, TimePicker } from '@/site/components/booking/Pickers';
+import { DetailsForm } from '@/site/components/booking/DetailsForm';
+import { Facts, What, When, whenText } from '@/site/components/booking/Summary';
 import { Confirmation } from '@/site/components/booking/Confirmation';
-import { notifyInquiry } from '@/lib/leads';
-import { BACKEND } from '@/lib/backend/api';
-import { loadPublic } from '@/lib/backend/data';
-import { bookingErrorKey, isSlotRefusal, sendBooking } from '@/lib/backend/visitor';
-
-/** Days shown per page of the day picker, and how far ahead the visitor may page. */
-const WINDOW = 14;
-const MAX_OFFSET = 42;
+import { useDock } from '@/site/look/dock';
+import { useGround } from '@/site/look/ground';
+import { Crumbs } from '@/site/look/openings';
+import { reveal } from '@/site/look/time';
+import { Sheet } from '@/site/look/visit/Sheet';
+import { VISIT } from '@/site/look/visit/texts';
+import { useBackCloses } from '@/site/look/visit/useBack';
+import { useBookingFlow, type Booked } from '@/site/look/visit/useBookingFlow';
+import '@/site/look/visit/visit.css';
+import '@/site/look/visit/ruler.css';
 
 /**
- * /rezervo — real slot booking: service → day → time → details. Availability comes from the CMS booking rules
- * (opening hours, holidays, notice, buffers, capacity) and the live calendar, so a slot can't be double-booked.
- * A booking creates the same records as the booking modal: an eye-exam inquiry (Kontakti) + a PENDING
- * appointment linked to it (Terminet) — CONFIRMED at once when manual confirmation is off in the booking rules.
+ * /rezervo: the headline is the appointment. The first free time of the service (the one in the address, else the eye exam)
+ * is chosen from the start; day and time are changed below it, on round days and on a ruler. The gold button opens the
+ * details; nothing is booked before those are sent.
  */
 export default function BookingPage() {
   const [round, setRound] = useState(0);
-  const [done, setDone] = useState<{ booking: Booking; service: Service } | null>(null);
+  const [done, setDone] = useState<Booked | null>(null);
   if (done)
     return (
       <Confirmation
@@ -45,81 +36,43 @@ export default function BookingPage() {
         onAnother={() => {
           setDone(null);
           setRound((r) => r + 1);
-          window.scrollTo({ top: 0 });
+          window.scrollTo({ top: 0, behavior: 'instant' });
         }}
       />
     );
-  return <BookingFlow key={round} onDone={setDone} />;
+  return (
+    <BookingFlow
+      key={round}
+      onDone={(d) => {
+        setDone(d);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }}
+    />
+  );
 }
 
-function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Service }) => void }) {
+function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
   const t = useDict(bk);
-  const l = useL();
+  const tv = useDict(VISIT);
   const lang = useLang();
   usePageTitle(t('pageTitle'));
-  const services = useDb((s) => s.services);
-  const bookings = useDb((s) => s.bookings);
-  const staff = useDb((s) => s.staff);
-  const settings = useSettings();
-  const now = useNow();
-  const rules = useMemo(() => readRules(settings, new Date(now)), [settings, now]);
-  const auto = !rules.manualConfirm;
-  const ctx = useMemo<Ctx>(() => ({ bookings, services, staff, rules, now }), [bookings, services, staff, rules, now]);
-  const list = useMemo(() => services.filter(bookable), [services]);
-
+  // (nothing lies behind the header here: it is solid from the first pixel, so the headline never runs through its words)
+  useGround('light', { under: false });
   const [params, setParams] = useSearchParams();
-  const param = params.get('sherbimi') ?? '';
-  const [seenParam, setSeenParam] = useState(param);
-  const [serviceId, setServiceId] = useState(() => resolveService(param, services)?.id ?? '');
-  const [offset, setOffset] = useState(0);
-  const [pickedDay, setPickedDay] = useState('');
-  const [pickedTime, setPickedTime] = useState('');
-  const [error, setError] = useState('');
-  // server-backed build: the server did not take the booking for a reason other than the time (shown at the details form)
-  const [sendError, setSendError] = useState('');
-  const step1 = useRef<HTMLElement>(null);
-  const step2 = useRef<HTMLElement>(null);
-  const step3 = useRef<HTMLElement>(null);
-  const step4 = useRef<HTMLElement>(null);
-
-  // A header / footer link to "/rezervo?sherbimi=…" while the page is open → follow it.
-  if (param !== seenParam) {
-    setSeenParam(param);
-    const s = resolveService(param, services);
-    if (s && s.id !== serviceId) {
-      setServiceId(s.id);
-      setOffset(0);
-      setPickedDay('');
-      setPickedTime('');
-    }
-  }
-
-  const service = list.find((s) => s.id === serviceId);
-  const days = useMemo(() => (service ? daysFrom(now, offset, WINDOW).map((d) => dayInfo(d, service, ctx)) : []), [service, now, offset, ctx]);
-  const anyFree = days.some((d) => d.free > 0);
-  const day = days.find((d) => d.key === pickedDay) ?? days.find((d) => d.free > 0);
-  const slot = day?.slots.find((s) => s.start === pickedTime && isFree(s));
-  const nextFree = day ? (days.find((d) => d.free > 0 && d.key > day.key) ?? days.find((d) => d.free > 0)) : undefined;
-  const heroService = service ?? list.find((s) => s.id === 'sv-kontrolli') ?? list[0];
-  const heroNext = useMemo(() => (heroService ? firstFree(heroService, ctx) : undefined), [heroService, ctx]);
-  const hours = l(settings.hours).split(/\s*·\s*/)[0] || t('chipHours');
-
-  // the gold button of the black bar on phones: the next open step, and at the end this page's own form
-  useDock(
-    slot
-      ? { label: t('bookAt', { time: slot.label }), aria: `${t('submit')} · ${slot.label}`, onClick: () => step4.current?.querySelector('form')?.requestSubmit() }
-      : service
-        ? { label: t('pickTime'), onClick: () => reveal(anyFree ? step3.current : step2.current) }
-        : { label: t('pickService'), onClick: () => reveal(step1.current) },
-  );
+  const ruler = useRef<HTMLDivElement>(null);
+  const [listed, setListed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const flow = useBookingFlow(params.get('sherbimi') ?? '', {
+    onDone,
+    onTaken: () => {
+      setAsking(false);
+      reveal(ruler.current);
+    },
+  });
+  const { service, day, slot, now } = flow;
 
   const chooseService = (id: string) => {
-    setServiceId(id);
-    setSeenParam(id);
-    setOffset(0);
-    setPickedDay('');
-    setPickedTime('');
-    setError('');
+    flow.chooseService(id);
     setParams(
       (p) => {
         p.set('sherbimi', id);
@@ -127,170 +80,78 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       },
       { replace: true, preventScrollReset: true },
     );
-    reveal(step2.current);
   };
-  const chooseDay = (key: string) => {
-    setPickedDay(key);
-    setPickedTime('');
-    setError('');
+  // the details are for this time: it stays the chosen one, even if an earlier one comes free meanwhile
+  const ask = () => {
+    if (!slot) return;
+    flow.chooseTime(slot.start);
+    setAsking(true);
   };
-  const page = (o: number) => {
-    setOffset(o);
-    setPickedDay('');
-    setPickedTime('');
-  };
-  const chooseTime = (start: string) => {
-    setPickedTime(start);
-    setError('');
-    reveal(step4.current);
-  };
+  const label = slot ? tv('bookTime', { time: slot.label }) : tv('pickTime');
+  // (the bar stays under the open details: the keyboard goes back to its gold button when they are closed)
+  useDock({ label, disabled: !slot, onClick: ask });
+  // on a phone the details fill the screen like a page: Back closes them, and what was typed stays with the visit
+  useBackCloses(asking, () => setAsking(false));
 
-  const taken = (message = t('takenError')) => {
-    setPickedTime('');
-    setError(message);
-    toast.error(message);
-    reveal(step3.current);
-  };
-
-  /** Re-checks the slot against the live calendar, then writes inquiry + booking. */
-  const submit = async (v: DetailsValues) => {
-    if (!service || !slot) return false;
-    const st = useDb.getState();
-    const live = readRules(st.settings);
-    const svc = st.services.find((s) => s.id === service.id);
-    const fresh = svc
-      ? slotsForDay(dayKey(slot.start), svc, '', { bookings: st.bookings, services: st.services, staff: st.staff, rules: live, web: true }).slots.find((s) => s.start === slot.start && isFree(s))
-      : undefined;
-    if (!svc || !fresh?.staffId) {
-      taken();
-      return false;
-    }
-    const name = v.name.trim();
-    const phone = v.phone.trim();
-    const email = v.email.trim();
-    const rxLine = v.rx ? `${t('rxNote')}: ${t(`rx_${v.rx}`)}` : '';
-    const message = [rxLine, v.note.trim()].filter(Boolean).join('\n');
-    const request: InquiryInput = {
-      type: 'measurement',
-      name,
-      phone,
-      ...(email ? { email } : {}),
-      service: lt(svc.name, lang),
-      message: message || '—',
-      preferredDate: dayKey(fresh.start),
-      ...(svc.id === 'sv-smart' ? { tags: ['smart-glasses'] } : {}),
-    };
-    const store = st.settings.locations?.find((x) => x.isDefault)?.id;
-    if (BACKEND) {
-      // The shop's server checks the slot against its own calendar and saves the request and the appointment
-      // together — or neither.
-      setSendError('');
-      try {
-        const r = await sendBooking(request, {
-          serviceId: svc.id,
-          staffId: fresh.staffId,
-          start: fresh.start,
-          location: svc.location ?? store ?? 'onsite',
-          note: [t('note_web'), rxLine, v.note.trim()].filter(Boolean).join(' — '),
-        });
-        onDone({ booking: r.booking, service: svc });
-        window.scrollTo({ top: 0 });
-        return true;
-      } catch (err) {
-        const text = t(bookingErrorKey(err));
-        if (isSlotRefusal(err)) {
-          // this page's calendar is behind the shop's: fetch it again so the picker shows what is really free
-          await loadPublic();
-          taken(text);
-        } else {
-          setSendError(text);
-          toast.error(text);
-        }
-        return false;
-      }
-    }
-    const inq = st.addInquiry(request);
-    const res = st.addBooking({
-      serviceId: svc.id,
-      staffId: fresh.staffId,
-      customerName: name,
-      phone,
-      ...(email ? { email } : {}),
-      start: fresh.start,
-      location: svc.location ?? store ?? 'onsite',
-      inquiryId: inq.id,
-      note: [t('note_web'), rxLine, v.note.trim()].filter(Boolean).join(' — '),
-      status: live.manualConfirm ? 'pending' : 'confirmed',
-    });
-    if (!res.ok) {
-      st.deleteInquiry(inq.id);
-      taken();
-      return false;
-    }
-    // addBooking marks the inquiry scheduled + seen — a web request stays new/unseen in the inbox (as in MeasureForm);
-    // with the visit confirmed at once nobody has to answer it: it is scheduled, only not seen yet.
-    st.updateInquiry(inq.id, { ...(live.manualConfirm ? { status: 'new' as const } : {}), seen: false, scheduledAt: res.booking.start });
-    notifyInquiry(inq, { booking: res.booking, topic: lt(svc.name, 'sq') }); // e-mail to the shop
-    onDone({ booking: res.booking, service: svc });
-    window.scrollTo({ top: 0 });
-    return true;
+  const change = useRef<HTMLButtonElement>(null);
+  const closeList = () => {
+    setListed(false);
+    change.current?.focus({ preventScroll: true });
   };
 
   return (
     <>
-      <PageHero crumbs={[{ label: t('crumb') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t(auto ? 'leadAuto' : 'lead')}>
-        <p className="lk-past-facts">{[hours, t(auto ? 'chipConfirmAuto' : 'chipConfirm'), t('chipCancel', { h: rules.cancelNoticeHours })].join(' · ')}</p>
-      </PageHero>
-
-      {/* Flow */}
-      <div className="container-x grid grid-cols-1 items-start gap-5 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
-        <div className="min-w-0 space-y-4 sm:space-y-5">
-          <StepCard ref={step1} n={1} title={t('s1')} hint={t('s1Hint')} done={!!service}>
-            <ServicePicker services={list} value={serviceId} onChange={chooseService} ctx={ctx} />
-          </StepCard>
-
-          <StepCard
-            ref={step2}
-            n={2}
-            title={t('s2')}
-            hint={t('s2Hint')}
-            done={!!service && !!day && anyFree}
-            locked={!service && t('lockedService')}
-            aside={service && <DayNav days={days} offset={offset} maxOffset={MAX_OFFSET} onOffset={page} />}
-          >
-            {service && (anyFree ? <DayPicker days={days} value={day?.key ?? ''} onChange={chooseDay} now={now} /> : <NoSlots canNext={offset < MAX_OFFSET} onNext={() => page(offset + WINDOW)} />)}
-          </StepCard>
-
-          <StepCard
-            ref={step3}
-            n={3}
-            title={t('s3')}
-            hint={day ? t('slotsFor', { day: midDay(day.date, lang) }) : t('s3Hint')}
-            done={!!slot}
-            locked={(!service || !day || !anyFree) && (service ? t('lockedDay') : t('lockedService'))}
-            aside={day && day.free > 0 && <Badge tone="green">{day.free === 1 ? t('freeOne') : t('freeN', { n: day.free })}</Badge>}
-          >
-            {error && (
-              <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium text-red-700 ring-1 ring-inset ring-red-600/15">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                {error}
+      <section data-ground="white" className="lk-ground lk-visit-book">
+        <div className="lk-wrap lk-visit-book-top">
+          <When day={slot ? day : undefined} slot={slot} now={now} />
+          {service && (
+            <What service={service} day={slot ? day : undefined} now={now}>
+              <button ref={change} type="button" className="lk-more" aria-expanded={listed} aria-controls="bk-services" aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
+                <span>{tv('otherService')}</span>
+                <ChevronDown aria-hidden />
+              </button>
+            </What>
+          )}
+          {listed && <ServicePicker id="bk-services" services={flow.list} value={service?.id ?? ''} onChange={chooseService} onClose={closeList} />}
+          <DayPicker days={flow.days} value={day?.key ?? ''} onChange={flow.chooseDay} now={now} offset={flow.offset} onOffset={flow.goTo} />
+        </div>
+        <div ref={ruler} className="lk-visit-book-day scroll-mt-(--head)">
+          <div className="lk-wrap">
+            {flow.error && (
+              <p role="alert" className="lk-visit-taken lg:pt-6">
+                <CircleAlert aria-hidden />
+                {flow.error}
               </p>
             )}
-            {day && <TimePicker info={day} value={slot?.start ?? ''} onChange={chooseTime} nextFree={nextFree && nextFree.key !== day.key ? nextFree : undefined} onJump={chooseDay} />}
-          </StepCard>
-
-          <StepCard ref={step4} n={4} title={t('s4')} hint={t(auto ? 's4HintAuto' : 's4Hint')} locked={!slot && (service ? t('lockedTime') : t('lockedService'))}>
-            <DetailsForm askRx={serviceId !== 'sv-marrja'} auto={auto} summary={<SummaryCard compact service={service} day={day?.date} start={slot?.start} />} error={sendError} onSubmit={submit} />
-          </StepCard>
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--head)+24px)]">
-          <div className="hidden lg:block">
-            <SummaryCard service={service} day={service ? day?.date : undefined} start={slot?.start} next={heroNext && `${shortDay(heroNext.start, now, lang, t)} · ${heroNext.label}`} />
+            {day ? (
+              <TimePicker flat info={day} step={flow.rules.slotStepMin} duration={service?.durationMin ?? 30} value={slot?.start ?? ''} onChange={flow.chooseTime} nextFree={flow.nextFree} onJump={flow.chooseDay} />
+            ) : (
+              <NoSlots offset={flow.offset} onOffset={flow.goTo} className="lg:py-12" />
+            )}
+            {slot && (
+              <div className="lk-visit-book-go">
+                <p>{t(flow.auto ? 'pendingNoteAuto' : 'pendingNote')}</p>
+                <Button variant="primary" size="lg" onClick={ask}>
+                  {label}
+                </Button>
+              </div>
+            )}
           </div>
-          <PhoneCard />
-        </aside>
-      </div>
+        </div>
+        <div className="lk-wrap pb-1 pt-1 lg:pb-10 lg:pt-14">
+          <Facts service={service} auto={flow.auto} cancelHours={flow.rules.cancelNoticeHours} />
+          <Crumbs items={[{ label: t('crumb') }]} className="lg:pt-6" />
+        </div>
+      </section>
+
+      <Sheet open={asking} onClose={() => setAsking(false)} title={slot && day ? whenText(day, slot, now, lang) : t('s4')}>
+        {service && day && (
+          <div className="mb-8">
+            <What service={service} day={day} now={now} />
+          </div>
+        )}
+        <DetailsForm value={flow.details} onChange={flow.setDetails} askRx={service?.id !== 'sv-marrja'} auto={flow.auto} error={flow.sendError} onSubmit={flow.submit} />
+      </Sheet>
     </>
   );
 }
