@@ -54,6 +54,8 @@ export interface StagePose {
   /** seconds, for the camera on its way (as `time` unless given) */
   clock?: number;
   reduced: boolean;
+  /** how dark the lenses are, 0 (clear) to 1; left out: as the model comes (transparent background only) */
+  tint?: number;
 }
 
 /** Studio tuning (stills use it to art-direct each shot). */
@@ -284,6 +286,8 @@ export interface Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera: THREE.PerspectiveCamera;
   setLook(look: StageLook): void;
+  /** how dark the lenses of these glasses are by themselves */
+  ownTint(): number;
   setTuning(t: Partial<StudioTuning>): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   setFraming(f: Partial<StageFraming>): void;
@@ -596,6 +600,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
       applyTuning();
       fit();
     },
+    ownTint: () => model?.tint ?? 0.72,
     setTuning(t) {
       tuning = { ...tuning, ...t };
       applyTuning();

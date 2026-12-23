@@ -54,6 +54,8 @@ export interface ModelFrameState {
   led: number;
   time: number;
   reduced: boolean;
+  /** how dark the lenses are, 0 (clear) to 1; left out: as the model comes */
+  tint?: number;
 }
 
 export interface PartAnchor {
@@ -68,6 +70,8 @@ export interface GlassesModel {
   root: THREE.Group;
   anchors: Partial<Record<SmartPart, PartAnchor>>;
   update(s: ModelFrameState): void;
+  /** how dark its lenses are by themselves */
+  tint: number;
   dispose(): void;
 }
 
@@ -561,6 +565,7 @@ export function createGlassesModel(o: ModelOptions): GlassesModel {
  */
 export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesModel, void> {
   const look = createLook(o.colorway, o.variant, o.transparentBg, o.finish);
+  const ownTint = look.lensTint.opacity;
   const b: Built = { look, movers: [], anchors: {}, emissive: [], glows: [], ghosts: [], rings: [] };
   yield;
   const spec = frontSpec(o.shape, o.variant);
@@ -855,7 +860,9 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   return {
     root,
     anchors: b.anchors,
+    tint: ownTint,
     update(s) {
+      look.lensTint.opacity = s.tint ?? ownTint;
       const e = clamp01(s.exploded);
       const spread = s.spread ?? 1;
       for (const m of b.movers) {

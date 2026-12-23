@@ -29,6 +29,8 @@ export interface EngineProps {
   prepare: { variant: SmartVariant; colorway: SmartColorway; finish?: SmartFinish }[];
   /** another number: the glasses swing into their place from the side */
   swing?: number;
+  /** how dark the lenses are, 0 (clear) to 1; left out: as the model comes */
+  tint?: number;
 }
 
 export interface EngineCallbacks {
@@ -102,6 +104,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   /** the light of a chosen part moves for a moment, then it stands still: nothing is drawn while nothing changes */
   let litUntil = 0;
   let litTime = 0;
+  let tint = initial.tint;
 
   const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.finish ?? ''}|${p.shape ?? ''}|${p.background}`;
   const framingKey = (f?: Partial<StageFraming>) => JSON.stringify(f ?? {});
@@ -157,6 +160,16 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     const tz = clamp(props.zoom, 0, 1);
     zoom = Math.abs(tz - zoom) < 1e-3 ? tz : damp(zoom, tz, reduced ? 30 : 5.5, dt);
     if (spread !== ts || zoom !== tz) moving = true;
+
+    // the lenses darken more slowly than they clear, as real ones do
+    if (props.tint !== undefined || tint !== undefined) {
+      const own = stage.ownTint();
+      const to = props.tint ?? own;
+      const from = tint ?? own;
+      tint = Math.abs(to - from) < 0.002 ? to : damp(from, to, reduced ? 30 : to > from ? 2.2 : 7, dt);
+      if (tint !== to) moving = true;
+      else if (props.tint === undefined) tint = undefined;
+    }
 
     // highlights
     for (const p of SMART_PARTS) {
@@ -235,6 +248,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
       time: litTime,
       clock,
       reduced,
+      tint,
     };
     return { moving, pose };
   };
