@@ -1,18 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from '@/lib/router-links';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
-import { ArrowRight, CalendarCheck, Camera, CameraOff, Check, CircleAlert, Copy, CreditCard, Eye, Glasses, Layers, Loader2, LockKeyhole, RefreshCw, Ruler, ScanFace, Smartphone } from 'lucide-react';
-import { Img } from '@/components/ui/misc';
-import { ButtonLink } from '@/components/ui/Button';
+import { ArrowRight, CalendarCheck, Camera, CameraOff, Check, Copy, CreditCard, Loader2, LockKeyhole, RefreshCw } from 'lucide-react';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { EyePhoto } from '@/site/look/EyePhoto';
+import { useGround } from '@/site/look/ground';
+import { Crumbs } from '@/site/look/openings';
+import { PHOTOS, PUPILS } from '@/site/look/photos';
+import { Title } from '@/site/look/Title';
+import { MIRROR } from '@/site/look/mirror/texts';
 import { useDict, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { clamp, coverRect, createCameraSession, stopMediaStream, type Point } from '@/site/tryon/pose';
 import { createFaceTracker, trackerAssetsLoaded, type FaceLandmarkerResult, type FaceTracker } from '@/site/tryon/tracker';
 import { cameraSupport, copyText, describeError, isHandheld, isInAppBrowser, playVideo, videoConstraints, type CameraSupport } from '@/site/tryon/device';
-import { Disclosure, InAppNote, StageCard, StageIconButton, stageBtn } from '@/site/tryon/parts';
+import { InAppNote, StageCard, StageIconButton } from '@/site/tryon/parts';
 import { CardAdjust, type CardGuess } from './CardAdjust';
 import { PD } from './dict';
 import { createSampler, expectedCard, findCardEdges, fromCard, isReading, readFrame, type Hint, type PdResult, type Reading } from './measure';
+import '@/site/look/mirror/tryon.css';
+import '@/site/look/mirror/pd.css';
 
 type Phase =
   | 'idle'
@@ -54,8 +60,8 @@ const MAX_DETECT_ERRORS = 3;
 const GPU_EMPTY_MS = 6000;
 /** After the countdown, how long to wait for a frame the measurement can be taken from. */
 const CARD_WAIT_MS = 3000;
-const STAGE_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
-const GOLD = '#e3cf9f';
+/** The page's gold (it follows the colour chosen in the CMS); the canvas needs it as a value. */
+const goldOf = (el: Element) => getComputedStyle(el).getPropertyValue('--lk-gold').trim() || '#d4af37';
 
 /** Rounded rectangle path; a plain one where the browser has no roundRect (Safari before 16). */
 const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
@@ -68,6 +74,7 @@ const supportDetail = (support: CameraSupport) =>
 
 export function PdStudio() {
   const t = useDict(PD);
+  const tm = useDict(MIRROR);
   const lang = useLang();
   const num = (v: number) => (Number.isInteger(v) ? String(v) : lang === 'en' ? v.toFixed(1) : v.toFixed(1).replace('.', ','));
   const [lite] = useState(isHandheld);
@@ -130,6 +137,7 @@ export function PdStudio() {
   const countRef = useRef(0);
   const resultRef = useRef<PdResult | null>(null);
   const liveToken = useRef(0);
+  const goldRef = useRef('#d4af37');
 
   const setHint = (h: LiveHint) => {
     if (hintRef.current === h) return;
@@ -153,6 +161,7 @@ export function PdStudio() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const GOLD = goldRef.current;
     const now = phaseRef.current;
     const live = now === 'measuring' || now === 'cardLive';
     if (!live && now !== 'result') return;
@@ -248,19 +257,19 @@ export function PdStudio() {
 
     const value = now === 'result' ? (resultRef.current ? `${num(resultRef.current.pd)} mm` : null) : now === 'measuring' && liveValue.current != null ? `≈ ${Math.round(liveValue.current)} mm` : null;
     if (value) {
-      ctx.font = `700 ${now === 'result' ? 15 : 13}px ${getComputedStyle(stage).fontFamily}`;
+      ctx.font = `700 ${now === 'result' ? 18 : 16}px ${getComputedStyle(stage).fontFamily}`;
       const tw = ctx.measureText(value).width;
-      const bw = tw + 22;
-      const bh = now === 'result' ? 30 : 26;
+      const bw = tw + 24;
+      const bh = now === 'result' ? 34 : 30;
       const bx = clamp((A.x + B.x) / 2 - bw / 2, 6, W - bw - 6);
       const by = Math.max(6, Math.min(A.y, B.y) - ring - bh - 12);
-      ctx.fillStyle = 'rgba(20,18,16,0.72)';
+      ctx.fillStyle = 'rgba(13,13,13,0.78)';
       ctx.beginPath();
       roundRect(ctx, bx, by, bw, bh, bh / 2);
       ctx.fill();
       ctx.fillStyle = now === 'result' ? GOLD : '#fff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(value, bx + 11, by + bh / 2 + 0.5);
+      ctx.fillText(value, bx + 12, by + bh / 2 + 0.5);
     }
   };
 
@@ -268,6 +277,7 @@ export function PdStudio() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    goldRef.current = goldOf(stage);
     const ro = new ResizeObserver(() => drawHud());
     ro.observe(stage);
     return () => ro.disconnect();
@@ -684,53 +694,56 @@ export function PdStudio() {
 
   /* ---------------------------------------------------------------- what the stage shows */
   const live = phase === 'measuring' || phase === 'cardLive';
+  const idle = phase === 'idle';
+  useGround(idle ? 'light' : 'dark', { under: false });
+  const panelRef = useRef<HTMLElement>(null);
+  // Phones: the number stands below the picture. When it comes, both have to be on the screen.
+  useEffect(() => {
+    const top = phase === 'result' ? panelRef.current?.getBoundingClientRect().top : undefined;
+    if (top === undefined || (top > 0 && top < window.innerHeight * 0.75)) return;
+    stageRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }, [phase]);
+
   const inAppNote = inApp ? <InAppNote onCopy={copyLink} /> : null;
-  const prep = [
-    { icon: Glasses, text: t('prep1') },
-    { icon: Smartphone, text: t('prep2') },
-    { icon: Eye, text: t('prep3') },
-  ];
+  // While the browser asks and the tracker loads there is time to get ready.
+  const prep = (
+    <ul className="lk-pd-prep">
+      {[t('prep1'), t('prep2'), t('prep3')].map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
+  );
+  const bookLink = (
+    <ButtonLink to="/rezervo" variant="outlineLight" icon={<CalendarCheck className="h-5 w-5" />}>
+      {t('book')}
+    </ButtonLink>
+  );
 
   const overlay = (() => {
-    if (phase === 'idle')
-      return (
-        <StageCard icon={<Ruler className="h-6 w-6" />} title={t('introTitle')} text={t('introText')} note={inAppNote}>
-          <ul className="mb-1 space-y-1.5 text-left lg:hidden">
-            {prep.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 text-[13px] font-medium leading-snug text-white/85">
-                <Icon className="h-4 w-4 shrink-0 text-brand-400" /> {text}
-              </li>
-            ))}
-          </ul>
-          <button type="button" className={stageBtn(true)} onClick={() => startCamera('measure')}>
-            <Camera className="h-[18px] w-[18px]" /> {t('start')}
-          </button>
-        </StageCard>
-      );
     if (phase === 'insecure' || phase === 'unsupported')
       return (
         <StageCard
-          icon={<LockKeyhole className="h-6 w-6" />}
+          icon={<LockKeyhole />}
           title={phase === 'insecure' ? t('insecureTitle') : t('unsupportedTitle')}
           text={phase === 'insecure' ? t('insecureText') : t('unsupportedText')}
           detail={errorDetail}
           note={inAppNote}
         >
-          <Link to="/rezervo" className={stageBtn(true)}>
-            <CalendarCheck className="h-4 w-4" /> {t('book')}
-          </Link>
+          <ButtonLink to="/rezervo" icon={<CalendarCheck className="h-5 w-5" />}>
+            {t('book')}
+          </ButtonLink>
         </StageCard>
       );
-    if (phase === 'permission') return <StageCard icon={<Camera className="h-6 w-6" />} title={t('waiting')} text={t('introText')} />;
+    if (phase === 'permission') return <StageCard icon={<Camera />} title={t('waiting')} text={t('introText')} note={prep} />;
     if (phase === 'loading' && !cameraActive)
       return (
-        <StageCard icon={<Loader2 className="h-6 w-6 animate-spin" />} title={t('loading')} text={loadPct != null ? t('loadingHint') : undefined}>
+        <StageCard icon={<Loader2 className="animate-spin" />} title={t('loading')} text={loadPct != null ? t('loadingHint') : undefined} note={prep}>
           {loadPct != null && (
-            <div className="mx-auto w-full max-w-[240px]">
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-brand-200 transition-[width] duration-300" style={{ width: `${Math.max(4, loadPct)}%` }} />
-              </div>
-              <div className="mt-2 text-[12px] font-semibold tabular-nums text-white/60">{loadPct}%</div>
+            <div className="lk-pd-load">
+              <i>
+                <b style={{ transform: `scaleX(${Math.max(4, loadPct) / 100})` }} />
+              </i>
+              <span>{loadPct}%</span>
             </div>
           )}
         </StageCard>
@@ -739,49 +752,49 @@ export function PdStudio() {
       const text = { denied: t('deniedText'), nocamera: t('noCamera'), busy: t('cameraBusy'), camError: t('cameraError'), trackerError: trackerFail === 'runtime' ? t('trackerRuntime') : t('trackerError') }[phase];
       return (
         <StageCard
-          icon={<CameraOff className="h-6 w-6" />}
+          icon={<CameraOff />}
           tone="alert"
           title={phase === 'denied' ? t('deniedTitle') : phase === 'trackerError' ? (trackerFail === 'runtime' ? t('trackerStoppedTitle') : t('trackerErrorTitle')) : t('cameraErrorTitle')}
           text={text}
           detail={errorDetail}
           note={inAppNote}
         >
-          <button type="button" className={stageBtn(true)} onClick={() => startCamera(goalRef.current)}>
-            <RefreshCw className="h-4 w-4" /> {t('retry')}
-          </button>
-          <Link to="/rezervo" className={stageBtn()}>
-            <CalendarCheck className="h-4 w-4" /> {t('book')}
-          </Link>
+          <Button onClick={() => startCamera(goalRef.current)} icon={<RefreshCw className="h-5 w-5" />}>
+            {t('retry')}
+          </Button>
+          {bookLink}
         </StageCard>
       );
     }
     if (phase === 'cardGuide')
       return (
-        <div className="no-scrollbar absolute inset-0 z-10 flex overflow-y-auto p-3 sm:p-5" data-pd-guide>
-          <div className="m-auto w-full max-w-[400px] motion-safe:animate-fade-up rounded-3xl bg-ink/60 p-5 text-center text-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/12 backdrop-blur-xl sm:p-6">
+        <div className="lk-try-message on-dark" data-ground="dark" data-pd-guide>
+          <div className="lk-mirror-in lk-pd-guide m-auto">
             <CardPicture />
-            <h2 className="display mt-3 text-[22px] leading-[1.12] sm:text-[26px]">{t('cardTitle')}</h2>
-            <p className={cn('mt-2 text-[13.5px] leading-relaxed', cardFailed ? 'text-amber-200' : 'text-white/70')} role={cardFailed ? 'alert' : undefined}>
-              {cardFailed ? t('cardFail') : t('cardText')}
-            </p>
-            <div className="mt-4 flex flex-col gap-2">
-              <button type="button" className={stageBtn(true)} onClick={() => startCamera('card')}>
-                <Camera className="h-[18px] w-[18px]" /> {t('cardStart')}
-              </button>
-              <button
-                type="button"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-full text-[13.5px] font-semibold text-white/75 transition hover:text-white"
-                onClick={() => {
-                  setCardFailed(false);
-                  setPhase(result ? 'result' : 'idle');
-                }}
-              >
-                {t('cardBack')}
-              </button>
+            <div>
+              <h2>{t('cardTitle')}</h2>
+              <p className={cn(cardFailed && 'font-bold text-(--lk-gold)')} role={cardFailed ? 'alert' : undefined}>
+                {cardFailed ? t('cardFail') : t('cardText')}
+              </p>
+              <div className="lk-try-choices">
+                <Button onClick={() => startCamera('card')} icon={<Camera className="h-5 w-5" />}>
+                  {t('cardStart')}
+                </Button>
+                <button
+                  type="button"
+                  className="lk-more text-white"
+                  onClick={() => {
+                    setCardFailed(false);
+                    setPhase(result ? 'result' : 'idle');
+                  }}
+                >
+                  {t('cardBack')}
+                </button>
+              </div>
+              <p className="lk-pd-lock">
+                <LockKeyhole aria-hidden /> {t('cardPrivacy')}
+              </p>
             </div>
-            <p className="mt-1 flex items-start justify-center gap-1.5 text-[12px] leading-snug text-white/55">
-              <LockKeyhole className="mt-px h-3.5 w-3.5 shrink-0" /> {t('cardPrivacy')}
-            </p>
           </div>
         </div>
       );
@@ -812,7 +825,6 @@ export function PdStudio() {
   })();
 
   const showStill = phase === 'result' || phase === 'cardAdjust' || (phase === 'cardGuide' && !!result);
-  const showBackdrop = !cameraActive && !showStill;
 
   const stage = (
     <div
@@ -820,13 +832,12 @@ export function PdStudio() {
       data-pd-stage
       data-phase={phase}
       data-hint={live ? hint : undefined}
-      className="relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] -mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]"
+      data-ground={idle ? 'light' : 'dark'}
+      className="lk-pd-stage"
       onClick={() => {
         if (videoPaused) videoRef.current?.play().catch(() => undefined);
       }}
     >
-      <div className="absolute inset-0" style={{ background: STAGE_BG }} />
-      {showBackdrop && <Img src="/images/hero/optical.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[72%_35%] opacity-20 blur-[3px]" />}
       {/* Always in the DOM, so the stream is never attached to an element React is still creating. */}
       <video
         ref={videoRef}
@@ -838,204 +849,150 @@ export function PdStudio() {
         onPause={() => setVideoPaused(!!streamRef.current)}
         className={cn('absolute inset-0 h-full w-full -scale-x-100 object-cover transition-opacity duration-500', cameraActive ? 'opacity-100' : 'opacity-0')}
       />
-      <canvas ref={stillRef} aria-hidden className={cn('absolute inset-0 h-full w-full -scale-x-100 object-cover', showStill && !cameraActive ? 'opacity-100' : 'opacity-0', phase === 'cardGuide' && 'brightness-50')} />
+      <canvas ref={stillRef} aria-hidden className={cn('absolute inset-0 h-full w-full -scale-x-100 object-cover', showStill && !cameraActive ? 'opacity-100' : 'opacity-0')} />
       <canvas ref={hudRef} aria-hidden className={cn('pointer-events-none absolute inset-0 h-full w-full', (live && cameraActive) || phase === 'result' ? 'opacity-100' : 'opacity-0')} />
 
+      {/* Two points, one distance: her photo gives way to the visitor's own picture, in the same place. */}
+      <div className="lk-pd-open" data-away={!idle || undefined} data-gone={cameraActive || showStill || undefined}>
+        <EyePhoto photo={PHOTOS.editorial} at={[0.78, 0.36]} atPhone={[0.5, 0.29]} zoom={1.1} zoomPhone={1.16} eager className="absolute! inset-0">
+          <span aria-hidden className="lk-pd-line" style={PUPIL_LINE} />
+          {PUPILS.map((p) => (
+            <span key={p.x} aria-hidden className="lk-pd-point" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }} />
+          ))}
+        </EyePhoto>
+        {idle && (
+          <div className="lk-wrap lk-pd-words" style={{ '--l': Math.max(...tm('pd_title').split('\n').map((l) => l.length)) } as CSSProperties}>
+            <Title as="h1" text={tm('pd_title')} />
+            <p className="lk-lead lk-large">{t('subtitle')}</p>
+            <Button className="btn-hero" onClick={() => startCamera('measure')} icon={<Camera className="h-5 w-5" />}>
+              {t('start')}
+            </Button>
+            <p className="lk-pd-lock">
+              <LockKeyhole aria-hidden />
+              <span>
+                {t('privacy')} <span className="lk-pd-more">{t('noAccount')}.</span>
+              </span>
+            </p>
+            <Crumbs items={[{ label: t('crumb') }]} className="lk-large" />
+          </div>
+        )}
+      </div>
+
       {phase === 'cardLive' && count > 0 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[18%] z-10 grid place-items-center" aria-hidden>
-          <span key={count} className="display grid h-24 w-24 place-items-center rounded-full bg-black/45 text-[56px] leading-none text-white ring-1 ring-white/20 backdrop-blur-md motion-safe:animate-pop">{count}</span>
+        <div className="lk-pd-count" aria-hidden>
+          <span key={count}>{count}</span>
         </div>
       )}
 
       {overlay}
 
-      {/* bottom bar: status + actions */}
-      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-20 flex items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4">
-        <div className="min-w-0">
-          {chip && (
-            <span role="status" aria-live="polite" className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-full bg-black/50 py-2 pl-2.5 pr-3.5 text-[12.5px] font-semibold text-white ring-1 ring-white/10 backdrop-blur-md">
-              {chip.tone === 'busy' ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <span className={cn('h-2 w-2 shrink-0 rounded-full', chip.tone === 'ok' ? 'bg-emerald-400' : 'bg-amber-300')} />}
-              <span className="truncate">{chip.text}</span>
-              {'extra' in chip && chip.extra && (
-                <span className="tabular-nums text-white/65" aria-hidden>
-                  {chip.extra}
-                </span>
-              )}
-            </span>
-          )}
-        </div>
-        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-          {cameraActive && live && (
-            <StageIconButton
-              label={t('stop')}
+      {/* status and the way out, on the picture */}
+      <div className="lk-pd-foot">
+        {chip && (
+          <span role="status" aria-live="polite" className="lk-try-chip">
+            {chip.tone === 'busy' ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <i data-tone={chip.tone} />}
+            <span>{chip.text}</span>
+            {'extra' in chip && chip.extra && (
+              <span className="tabular-nums" aria-hidden>
+                {chip.extra}
+              </span>
+            )}
+          </span>
+        )}
+        {cameraActive && live && (
+          <StageIconButton
+            label={t('stop')}
+            onClick={() => {
+              stopCamera();
+              setPhase(result ? 'result' : 'idle');
+            }}
+          >
+            <CameraOff />
+          </StageIconButton>
+        )}
+      </div>
+      {!idle && <h1 className="sr-only">{tm('pd_title').replace('\n', ' ')}</h1>}
+    </div>
+  );
+
+  /* ---------------------------------------------------------------- the result, beside (below) the stage */
+  return (
+    <div className="lk-pd" data-result={result ? true : undefined}>
+      {stage}
+      {result && (
+        <section ref={panelRef} aria-live="polite" data-pd-result data-ground="dark" className="lk-pd-result on-dark">
+          <h2>{t('resultEyebrow')}</h2>
+          <p className="lk-pd-number">
+            <span data-pd-value>{num(result.pd)}</span> <span>mm</span>
+          </p>
+          <p className="lk-pd-kind">
+            {result.method === 'card' ? (
+              <>
+                <strong>{t('noteBadge')}.</strong> {t('resultCard')}
+              </>
+            ) : (
+              <strong>{t('resultIris')}</strong>
+            )}
+          </p>
+          <p>
+            {t('honest')} {t('monoNote')}
+          </p>
+          <ButtonLink to="/rezervo" className="w-full" icon={<CalendarCheck className="h-5 w-5" />}>
+            {t('book')}
+          </ButtonLink>
+          <div className="lk-pd-again">
+            <button type="button" className="lk-more" onClick={() => startCamera('measure')}>
+              <RefreshCw /> {t('again')}
+            </button>
+            <button type="button" className="lk-more" onClick={copyResult}>
+              {copied ? <Check /> : <Copy />} {copied ? t('copied') : t('copy')}
+            </button>
+          </div>
+          {result.method === 'iris' && (
+            <button
+              type="button"
+              className="lk-pd-refine"
               onClick={() => {
-                stopCamera();
-                setPhase(result ? 'result' : 'idle');
+                setCardFailed(false);
+                setPhase('cardGuide');
+                stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
               }}
             >
-              <CameraOff className="h-[18px] w-[18px]" />
-            </StageIconButton>
+              <CreditCard aria-hidden />
+              <span>
+                <strong>{t('refine')}</strong>
+                <span>{t('refineSub')}</span>
+              </span>
+              <ArrowRight aria-hidden className="lk-row-arrow" />
+            </button>
           )}
-        </div>
-      </div>
-    </div>
-  );
-
-  /* ---------------------------------------------------------------- the panel beside (below) the stage */
-  const links = (
-    <div className="grid gap-2.5">
-      <ButtonLink to="/rezervo" size="lg" className="w-full max-[359px]:px-3!" icon={<CalendarCheck className="h-4 w-4" />}>
-        {t('book')}
-      </ButtonLink>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
-        <ButtonLink to="/produktet/lente-me-recete" variant="outline" className="min-w-0 px-3" icon={<Layers className="h-4 w-4 shrink-0" />}>
-          <span className="truncate">{t('lenses')}</span>
-        </ButtonLink>
-        <ButtonLink to="/provo-virtualisht" variant="outline" className="min-w-0 px-3" icon={<ScanFace className="h-4 w-4 shrink-0" />}>
-          <span className="truncate">{t('tryOn')}</span>
-        </ButtonLink>
-      </div>
-    </div>
-  );
-
-  const panel = result ? (
-    <div className="space-y-4">
-      <section aria-live="polite" data-pd-result className="rounded-[28px] bg-ink p-6 text-paper shadow-[0_30px_70px_-40px_rgba(17,17,17,0.9)] sm:p-7">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('resultEyebrow')}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-paper/85">
-            {result.method === 'card' ? <CreditCard className="h-3.5 w-3.5" /> : <ScanFace className="h-3.5 w-3.5" />}
-            {t('noteBadge')}
-          </span>
-        </div>
-        <p className="mt-3 flex items-baseline gap-2">
-          <span className="display text-[76px] leading-[0.9] tracking-tight text-white sm:text-[88px]" data-pd-value>
-            {num(result.pd)}
-          </span>
-          <span className="text-[20px] font-semibold text-paper/70">mm</span>
-        </p>
-        <p className="mt-2 text-[13.5px] leading-snug text-paper/70">{result.method === 'card' ? t('resultCard') : t('resultIris')}</p>
-
-
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => startCamera('measure')} className="inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full bg-white px-3 text-[13.5px] font-semibold text-ink transition hover:bg-sand active:scale-[0.98]">
-            <RefreshCw className="h-4 w-4 shrink-0" /> <span className="truncate">{t('again')}</span>
-          </button>
-          <button type="button" onClick={copyResult} className="inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-white/25 px-3 text-[13.5px] font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]">
-            {copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />} <span className="truncate">{copied ? t('copied') : t('copy')}</span>
-          </button>
-        </div>
-        {result.method === 'iris' && (
-          <button
-            type="button"
-            onClick={() => {
-              setCardFailed(false);
-              setPhase('cardGuide');
-              stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }}
-            className="group mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-white/[0.07] p-3.5 text-left ring-1 ring-white/10 transition hover:bg-white/[0.12]"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
-              <CreditCard className="h-[18px] w-[18px]" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold leading-tight text-white">{t('refine')}</span>
-              <span className="mt-0.5 block text-[12px] leading-snug text-paper/60">{t('refineSub')}</span>
-            </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-paper/60 transition group-hover:translate-x-0.5" />
-          </button>
-        )}
-      </section>
-
-      <div className="rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-6">
-        <p className="flex gap-2.5 text-[13.5px] leading-relaxed text-ink-soft">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-          <span>
-            {t('honest')} {t('monoNote')}
-          </span>
-        </p>
-        <div className="mt-4">{links}</div>
-      </div>
-    </div>
-  ) : (
-    <div className="rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-7">
-      <div className="eyebrow hidden lg:block">{t('stepsEyebrow')}</div>
-      <ol className="mt-4 hidden space-y-3.5 lg:block">
-        {prep.map(({ icon: Icon, text }, i) => (
-          <li key={text} className="flex items-center gap-3.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper text-brand-600 ring-1 ring-line">
-              <Icon className="h-5 w-5" />
-            </span>
-            <span className="min-w-0 text-[14.5px] font-semibold leading-snug text-ink">
-              <span className="mr-1.5 font-mono text-brand-700">{i + 1}.</span>
-              {text}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="flex gap-3 rounded-2xl bg-paper p-4 text-[12.5px] leading-relaxed text-ink-soft lg:mt-5">
-        <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-        <span>{t('privacy')}</span>
-      </div>
-      <p className="mt-4 text-[13.5px] leading-relaxed text-muted">{t('honest')}</p>
-      <div className="mt-4 border-t border-line pt-4">{links}</div>
-      <Link to="/faqe/receta-dhe-pd" className="mt-3 inline-flex min-h-8 items-center gap-1.5 text-[13.5px] font-semibold text-brand-700 hover:underline">
-        {t('whatIsPd')} <ArrowRight className="h-3.5 w-3.5" />
-      </Link>
-    </div>
-  );
-
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_372px] xl:grid-cols-[minmax(0,1fr)_392px]">
-      <div className="min-w-0">{stage}</div>
-      <aside className="min-w-0 self-start lg:sticky lg:top-24">{panel}</aside>
-      {/* phones and tablets: how it works and the honest note, folded */}
-      <div className="rounded-3xl bg-white px-4 ring-1 ring-line lg:hidden">
-        <Disclosure icon={<ScanFace className="h-4 w-4" />} title={t('howOpen')} sub={t('stepsTitle').replace(/\*/g, '')}>
-          <ol className="space-y-3">
-            {(
-              [
-                ['step1Title', 'step1'],
-                ['step2Title', 'step2'],
-                ['step3Title', 'step3'],
-              ] as const
-            ).map(([title, text], i) => (
-              <li key={title} className="flex gap-3">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-bold text-paper">{i + 1}</span>
-                <span className="min-w-0 text-[13.5px] leading-relaxed text-muted">
-                  <strong className="block font-semibold text-ink">{t(title)}</strong>
-                  {t(text)}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Disclosure>
-        <Disclosure icon={<Ruler className="h-4 w-4" />} title={t('noteBadge')} sub={t('noteOpen')}>
-          <div className="space-y-2.5 text-[13.5px] leading-relaxed text-muted">
-            <p>{t('noteText')}</p>
-            <p className="flex gap-2 text-ink-soft">
-              <LockKeyhole className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-600" />
-              <span>{t('notePrivacy')}</span>
-            </p>
-          </div>
-        </Disclosure>
-      </div>
+        </section>
+      )}
     </div>
   );
 }
 
+/** The line between her pupils, in the measures of the photo (3 : 2): from the first one, as long as the distance, turned. */
+const PUPIL_LINE = (() => {
+  const [a, b] = PUPILS;
+  const dx = b.x - a.x;
+  const dy = (b.y - a.y) / PHOTOS.editorial.ratio;
+  return { left: `${a.x * 100}%`, top: `${a.y * 100}%`, width: `${Math.hypot(dx, dy) * 100}%`, rotate: `${(Math.atan2(dy, dx) * 180) / Math.PI}deg` };
+})();
+
 /** A face with a card held flat above the eyebrows: where the card goes, drawn. */
 function CardPicture() {
   return (
-    <svg viewBox="0 0 200 120" className="mx-auto h-[84px] w-auto text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M60 38c0-22 18-34 40-34s40 12 40 34v30c0 26-18 46-40 46S60 94 60 68z" opacity="0.5" />
-      <rect x="58" y="14" width="84" height="40" rx="5" fill="rgba(227,207,159,0.18)" stroke={GOLD} />
-      <path d="M68 24h22M68 32h14" stroke={GOLD} opacity="0.7" />
-      <path d="M74 62c5-3 13-3 18 0M108 62c5-3 13-3 18 0" opacity="0.6" />
+    <svg viewBox="50 0 100 118" className="lk-pd-drawing" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M60 38c0-22 18-34 40-34s40 12 40 34v30c0 26-18 46-40 46S60 94 60 68z" />
+      <g className="text-(--lk-gold)">
+        <rect x="58" y="14" width="84" height="40" rx="3" fill="var(--lk-black)" />
+        <path d="M68 24h22M68 32h14" />
+        <path d="M83 84h34" strokeDasharray="3 4" />
+      </g>
+      <path d="M74 62c5-3 13-3 18 0M108 62c5-3 13-3 18 0M92 100c5 3 11 3 16 0" />
       <circle cx="83" cy="72" r="4.5" />
       <circle cx="117" cy="72" r="4.5" />
-      <path d="M83 84h34" stroke={GOLD} strokeDasharray="3 4" />
-      <path d="M92 100c5 3 11 3 16 0" opacity="0.5" />
     </svg>
   );
 }

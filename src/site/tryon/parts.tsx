@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, Copy, Download, Glasses, Ruler, ScanFace, RotateCcw, Trash2, X } from 'lucide-react';
 import type { Category, Product, ProductOption } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
@@ -380,29 +380,3 @@ export const TRY_STEPS = [
   { icon: Glasses, title: 'step2Title', text: 'step2' },
   { icon: Ruler, title: 'step3Title', text: 'step3' },
 ] as const;
-
-export const stageBtn = (primary?: boolean) =>
-  cn(
-    'inline-flex w-full items-center justify-center gap-2 rounded-full px-5 font-semibold transition active:scale-[0.98] disabled:opacity-60',
-    primary ? 'h-12 bg-white text-[15px] text-ink hover:bg-sand' : 'h-11 border border-white/25 text-[14px] text-white hover:bg-white/10 sm:h-12 sm:text-[14.5px]',
-  );
-
-export function Disclosure({ icon, title, sub, children }: { icon: ReactNode; title: string; sub?: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <div className="border-b border-line last:border-b-0">
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex min-h-[60px] w-full items-center gap-3 py-2.5 text-left">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-brand-600 ring-1 ring-line">{icon}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-semibold leading-tight text-ink">{title}</span>
-          {sub && <span className="mt-0.5 block truncate text-[12px] text-muted">{sub}</span>}
-        </span>
-        <ChevronDown className={cn('h-[18px] w-[18px] shrink-0 text-ink-soft transition-transform duration-300', open && 'rotate-180')} />
-      </button>
-      <div id={id} hidden={!open} className="pb-4">
-        {open && children}
-      </div>
-    </div>
-  );
-}

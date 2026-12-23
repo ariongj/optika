@@ -14,6 +14,7 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimalno',
     material_warm: 'Kornjača',
     faces_wear: '{face} lice — {shape} okvir',
+    pd_title: 'Dve tačke.\nJedno rastojanje.',
   },
   sq: {
     lens_move: 'Lente — lëvizeni me shigjeta',
@@ -26,6 +27,7 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimaliste',
     material_warm: 'Breshkë',
     faces_wear: 'Fytyrë: {face} — korniza: {shape}',
+    pd_title: 'Dy pika.\nNjë distancë.',
   },
   en: {
     lens_move: 'Lens — move it with the arrow keys',
@@ -38,5 +40,6 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimal',
     material_warm: 'Tortoise',
     faces_wear: 'Face: {face} — frame: {shape}',
+    pd_title: 'Two points.\nOne distance.',
   },
 });
