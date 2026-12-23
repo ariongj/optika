@@ -14,6 +14,7 @@ import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
 import type { L10n } from '@/lib/types';
+import '@/site/look/visit/visit.css';
 import '@/site/look/visit/about.css';
 
 const T = defineDict({
@@ -110,6 +111,13 @@ const VALUES = [
 /** The figure about years, whichever place it has in the CMS block */
 const isYears = (label: L10n) => /vjet|vite|godin|year/i.test(`${label.sq} ${label.me} ${label.en}`);
 
+/** The family's sentence may begin with the headline of this page word for word; here it stands only once. */
+function without(quote: string, title: string) {
+  const plain = (s: string) => s.toLocaleLowerCase().replace(/[\s.,!?*]+/g, ' ').trim();
+  const [first = ''] = /^.*?[.!?](?=\s)/.exec(quote) ?? [];
+  return first && plain(first) === plain(title) ? quote.slice(first.length).trim() : quote;
+}
+
 /** /rreth-nesh: a family. Mother and daughter, the photo parts, and the years stand between them. */
 export default function About() {
   const ts = useDict(site);
@@ -152,7 +160,7 @@ export default function About() {
         <section data-ground="dark" className="lk-ground lk-visit-hands on-dark">
           <img src={stats.image} alt="" loading="lazy" decoding="async" />
           <div>
-            <p>{l(stats.quote)}</p>
+            <p>{without(l(stats.quote), title)}</p>
             {others.length > 0 && (
               <p>
                 {others.map((x, i) => (
@@ -166,22 +174,24 @@ export default function About() {
         </section>
       )}
 
-      <Band className="lk-visit-values">
-        <Title text={t('valuesTitle')} />
-        <p>{t('valuesText')}</p>
-        <ul>
-          {VALUES.map((v) => (
-            <li key={v.title}>
-              <h3>{t(v.title)}.</h3> <p>{t(v.text)}</p>
-            </li>
-          ))}
-        </ul>
-      </Band>
-      <div className="lk-visit-bench" aria-hidden>
-        <img src="/images/lookbook/craft.webp" alt="" loading="lazy" decoding="async" />
+      <div className="lk-visit-craft">
+        <Band className="lk-visit-values">
+          <Title text={t('valuesTitle')} />
+          <p>{t('valuesText')}</p>
+          <ul>
+            {VALUES.map((v) => (
+              <li key={v.title}>
+                <h3>{t(v.title)}.</h3> <p>{t(v.text)}</p>
+              </li>
+            ))}
+          </ul>
+        </Band>
+        <div className="lk-visit-bench" aria-hidden>
+          <img src="/images/lookbook/craft.webp" alt="" loading="lazy" decoding="async" />
+        </div>
       </div>
 
-      {/* the three houses: every strip is one link */}
+      {/* the three houses: strips on a phone, three doors beside each other on a computer; every one is a single link */}
       <Band ground="dark" className="lk-visit-group">
         <Title text={t('groupTitle')} />
         <p>{t('groupText')}</p>
