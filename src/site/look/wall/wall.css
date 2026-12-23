@@ -2511,8 +2511,13 @@
   .lk-wall-stand .lk-tile-open > img {
     transform: translateY(8%);
   }
+  /* dozens of photos come at once here: each one shows as soon as it is loaded, fading them all in cost pauses of up to 0.18 s while scrolling */
+  .lk-wall-stand .lk-tile-open > img:first-child {
+    transition: none !important; /* (the fade is a utility class of Img, which stands above this layer) */
+  }
   .lk-wall-stand > .lk-wall-busy .lk-tile-open {
-    mask-image: linear-gradient(transparent 24%, #000 56%), linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+    /* (the bar of the light box falls from the right to the left, just above the nearer temple) */
+    mask-image: linear-gradient(transparent 29%, #000 50%), linear-gradient(169deg, transparent 36%, #000 51%), linear-gradient(90deg, transparent, #000 10% 90%, transparent);
   }
   .lk-wall-stand > .lk-wall-busy .lk-tile-open::after {
     content: none;
@@ -2520,6 +2525,9 @@
   /* (its greys become the white of the page, and with them the edges between them) */
   .lk-wall-stand > .lk-wall-busy .lk-tile-open > img {
     filter: brightness(1.2) contrast(1.16);
+  }
+  .lk-wall-stand > .lk-wall-busy .lk-tile-open > img[data-second] {
+    filter: brightness(1.04) contrast(1.06);
   }
   .lk-wall-stand .lk-tile-text {
     padding: 14px 12px 4px;
