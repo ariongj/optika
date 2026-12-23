@@ -15,6 +15,7 @@ import {
   filtersToParams,
   passes,
   productColors,
+  shapeOf,
   sortFromParam,
   sortProducts,
   sortToParam,
@@ -124,6 +125,8 @@ export function useShop(slug: string | undefined, phone = PAGE) {
   const results = useMemo(() => sortProducts(scope.filter((p) => passes(p, filters, ctx)), sort, l, lang), [scope, filters, ctx, sort, l, lang]);
   const facets = useMemo(() => computeFacets(scope, filters, ctx, categories), [scope, filters, ctx, categories]);
   const nActive = activeCount(filters, sale);
+  /** how many of a shape there are here at all */
+  const shapeTotal = (id: string) => scope.reduce((n, p) => (shapeOf(p)?.key === id ? n + 1 : n), 0);
 
   // "Show more" pagination — resets whenever the result set changes; Back from a product returns to the same depth
   const [start] = useState(() => (phone !== PAGE && matchMedia('(max-width: 767px)').matches ? phone : PAGE));
@@ -153,6 +156,7 @@ export function useShop(slug: string | undefined, phone = PAGE) {
     filters,
     setFilters,
     facets,
+    shapeTotal,
     ctx,
     results,
     shown,

@@ -15,3 +15,20 @@ export function pairOfShape(list: Product[], shape: string): Product | undefined
 }
 
 export const byPopularity = (a: Product, b: Product) => b.sold - a.sold || Number(b.featured) - Number(a.featured);
+
+/** Dark pairs seen straight from the front: they read best where a shape stands for itself, without its ground. */
+const SHOWPIECES: Record<string, string> = {
+  'cat-eye': 'gjiovani-cat-eye-o080',
+  rectangle: 'como-rectangle-o165',
+  square: 'renk-square-o091',
+  round: 'matrix-tr9520-o095',
+  aviator: 'como-yy8010-o167',
+  geometric: 'como-mg3874a-o059',
+  panto: 'tom-davies-panto-o086',
+  oval: 'como-oval-o194',
+  browline: 'prada-browline-o033',
+};
+
+/** The showpiece of a shape while the shop has it, otherwise its most popular pair. */
+export const bestOfShape = (list: Product[], shape: string) =>
+  list.find((p) => SHOWPIECES[shape] && p.images[0]?.includes(`/${SHOWPIECES[shape]}-`) && shapeOf(p)?.key === shape) ?? pairOfShape(list, shape);

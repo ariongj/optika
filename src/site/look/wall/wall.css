@@ -20,7 +20,7 @@
   }
   .lk-wall-sentence {
     font-size: min(38px, 9.2vw);
-    line-height: 1.18;
+    line-height: 1.24;
     text-wrap: wrap;
   }
   .lk-wall-sentence[data-long='1'] {
@@ -810,5 +810,253 @@
     .lk-wall-kinds .lk-row-in {
       min-height: 104px;
     }
+  }
+}
+@layer components {
+  /* ==== the poster: two words in two lenses ==== */
+  .lk-wall-poster {
+    /* the photo's width; its lenses stand on the line `--eye` of the section's height */
+    --w: 112vw;
+    --h: max(72svh, 540px);
+    --eye: 0.47;
+    position: relative;
+    display: flex;
+    height: var(--h);
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: clip;
+    isolation: isolate;
+    color: var(--lk-ink);
+  }
+  .lk-wall-poster[data-words='under'] {
+    --h: max(80svh, 620px);
+    --eye: 0.4;
+  }
+  .lk-wall-poster-photo {
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--h) * var(--eye) - var(--w) * 0.6806);
+    left: calc(50% - var(--w) / 2);
+    width: var(--w);
+    aspect-ratio: 4 / 5;
+  }
+  .lk-wall-poster-photo > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* its ground goes on above and below it */
+  .lk-wall-poster-photo::before,
+  .lk-wall-poster-photo::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    left: 0;
+    height: 100vh;
+    bottom: calc(100% - 1px);
+    background: linear-gradient(90deg, #939391, #9c9a99 25%, #a3a1a0 50%, #a8a8a6 75%, #acadaa);
+  }
+  .lk-wall-poster-photo::after {
+    top: calc(100% - 1px);
+    bottom: auto;
+    background: linear-gradient(90deg, #e1e1e1, #e8e8e8 25%, #ebebeb 50%, #efefef 75%, #f1f1f1);
+  }
+  .lk-wall-poster-photo > .lk-title {
+    position: absolute;
+    inset: 0;
+    font-size: calc(var(--w) * 0.27 / var(--em, 3.2));
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .lk-wall-poster-word {
+    position: absolute;
+    translate: -50% -58%;
+  }
+  .lk-wall-poster-word > span {
+    display: block;
+    animation: lk-wall-clear 0.4s 0.28s linear both;
+  }
+  .lk-wall-poster-word > [data-blur] {
+    position: absolute;
+    inset: 0;
+    filter: blur(0.16em);
+    animation: lk-wall-blur 0.4s 0.36s linear both;
+  }
+  @keyframes lk-wall-clear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes lk-wall-blur {
+    to {
+      opacity: 0;
+    }
+  }
+  .lk-wall-poster-foot {
+    display: grid;
+    width: 100%;
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+  .lk-wall-poster-foot > .lk-title {
+    margin-bottom: 8px;
+  }
+  .lk-wall-poster-foot > .lk-lead {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .lk-wall-poster-foot > p {
+    font-size: 16px;
+  }
+  .lk-wall-poster .lk-crumbs {
+    color: var(--lk-text);
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-poster {
+      --w: 100vw;
+      --h: max(86svh, 36vw, 600px);
+      --eye: 0.46;
+    }
+    .lk-wall-poster[data-words='under'] {
+      --h: max(92svh, 46vw, 680px);
+      --eye: 0.42;
+    }
+    .lk-wall-poster-foot {
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 0 40px;
+    }
+    .lk-wall-poster-foot > :is(.lk-title, .lk-crumbs) {
+      grid-column: 1 / -1;
+    }
+    .lk-wall-poster-foot > .lk-lead {
+      font-size: 28px;
+      max-width: none;
+      letter-spacing: -0.025em;
+    }
+    .lk-wall-poster-foot > p {
+      font-size: 17px;
+    }
+  }
+
+  /* ==== every shape on one line ==== */
+  .lk-wall-lineup {
+    padding-top: 36px;
+    background: var(--lk-white);
+  }
+  .lk-wall-lineup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .lk-wall-lineup-row {
+    margin-top: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .lk-wall-lineup-row > button {
+    width: 62vw;
+    max-width: 300px;
+    flex: none;
+    scroll-snap-align: start;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* a real pair without its ground: the light grey of the photo becomes the white of the page */
+  .lk-wall-lineup-photo {
+    position: relative;
+    display: block;
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    background: #fff;
+    mask-image: linear-gradient(transparent 4%, #000 30%);
+  }
+  .lk-wall-lineup-photo > img {
+    filter: brightness(1.24) contrast(1.22);
+  }
+  .lk-wall-lineup-name {
+    display: block;
+    padding: 4px 0 14px;
+    color: var(--lk-ink);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  .lk-wall-lineup-name > i {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--lk-quiet);
+  }
+  .lk-wall-lineup-row > [aria-pressed='true'] > .lk-wall-lineup-name {
+    text-decoration: underline 5px var(--lk-gold);
+    text-underline-offset: 0.2em;
+  }
+  .lk-wall-lineup-row > button:focus-visible {
+    outline: 3px solid var(--lk-ink);
+    outline-offset: -3px;
+  }
+  @media (hover: hover) {
+    .lk-wall-lineup-row > button:hover .lk-wall-lineup-name {
+      text-decoration: underline 3px;
+      text-underline-offset: 0.2em;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-lineup {
+      padding-top: 72px;
+    }
+    .lk-wall-lineup-row {
+      margin-top: 12px;
+    }
+    .lk-wall-lineup-row > button {
+      width: 25vw;
+      max-width: none;
+    }
+    .lk-wall-lineup-name {
+      padding: 6px 0 20px;
+      font-size: 32px;
+    }
+    .lk-wall-lineup-name > i {
+      font-size: 18px;
+    }
+  }
+  .lk-wall-from {
+    padding-top: 28px;
+    scroll-margin-top: var(--head);
+  }
+  .lk-wall-about {
+    padding-block: 36px 40px;
+    color: var(--lk-ink);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.34;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  @media (min-width: 1024px) {
+    .lk-wall-from {
+      padding-top: 72px;
+    }
+    .lk-wall-about {
+      padding-block: 96px 104px;
+      font-size: clamp(32px, 2.9vw, 48px);
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-wall-poster-word > span,
+  .lk-wall-new {
+    animation: none;
+  }
+  .lk-wall-poster-word > [data-blur] {
+    display: none;
   }
 }
