@@ -1,0 +1,410 @@
+/* /te-preferuarat: frames under each other on one line (Tray.tsx), and the page when nothing is saved yet. */
+
+/* ---- the words above ---- */
+.lk-tray-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding-block: 26px 18px;
+}
+.lk-tray-head .lk-title {
+  --max: 44px;
+  line-height: 1;
+}
+.lk-tray-head > div {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* ---- the strips ---- */
+.lk-tray-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 390 / 152;
+  background: var(--lk-grey);
+  container-type: size;
+}
+/* the photo is 4:5 and --s times as wide as the strip; the point --x, --y of it comes to the middle, a little above it, so
+   that the lower rim is always seen */
+.lk-tray-photo > img {
+  --w: calc(var(--s) * 100cqw);
+  --h: calc(var(--w) * 1.25);
+  position: absolute;
+  top: clamp(100cqh - var(--h), 46cqh - var(--y) * var(--h), 0px);
+  left: calc(50cqw - var(--x) * var(--w));
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
+  object-fit: cover;
+}
+/* (a lens, or a photo nobody has measured) */
+.lk-tray-any > img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 42%;
+}
+@media (max-width: 359.98px) {
+  .lk-tray-price > div {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    line-height: 1.15;
+  }
+}
+.lk-tray-words {
+  display: grid;
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) auto 44px 44px;
+  align-items: center;
+  padding: 0 6px 0 var(--lk-gutter);
+  background: var(--lk-white);
+}
+.lk-tray-words h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.lk-tray-words h3 a {
+  display: block;
+  padding-block: 4px;
+}
+.lk-tray-words h3 :is(span, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* a name without a colour has both lines */
+.lk-tray-words h3 span:only-child {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.lk-tray-words h3 small {
+  color: var(--lk-quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lk-tray-words dl,
+.lk-tray-add > span {
+  display: none;
+}
+.lk-tray-price {
+  max-width: 116px;
+  padding-inline: 8px 4px;
+  text-align: right;
+}
+.lk-tray-price > div {
+  justify-content: flex-end;
+}
+.lk-tray-price span {
+  color: var(--lk-quiet);
+  font-size: 14px;
+}
+.lk-tray-price .font-bold {
+  color: var(--lk-ink);
+  font-size: 17px;
+}
+.lk-tray-price .font-semibold {
+  color: var(--lk-ink);
+  line-height: 1.2;
+}
+.lk-tray-add,
+.lk-tray-heart {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--lk-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-tray-add > svg {
+  width: 24px;
+  height: 24px;
+}
+.lk-tray-heart > svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+}
+.lk-tray :is(a, button):focus-visible {
+  outline: 3px solid var(--lk-ink);
+  outline-offset: -3px;
+}
+.lk-tray-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  padding-block: 14px 26px;
+}
+
+/* ---- nothing saved yet ---- */
+.lk-tray-none {
+  padding-block: 26px 0;
+}
+.lk-tray-none .lk-title {
+  --max: 52px;
+  line-height: 1;
+}
+/* one strip of the tray, still without a pair */
+.lk-tray-empty {
+  position: relative;
+  display: grid;
+  aspect-ratio: 390 / 180;
+  place-items: center;
+  margin-top: 24px;
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+}
+.lk-tray-empty > svg:first-child {
+  width: 66%;
+  height: auto;
+}
+.lk-tray-empty > svg:last-child {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+}
+.lk-tray-press {
+  padding-block: 20px 0;
+  color: var(--lk-ink);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.lk-tray-press + p {
+  max-width: 52ch;
+  margin-top: 8px;
+}
+.lk-tray-shapes {
+  display: flex;
+  margin-top: 26px;
+  padding-bottom: 34px;
+  overflow-x: auto;
+}
+.lk-tray-shapes > a {
+  display: grid;
+  min-width: 132px;
+  flex: 1 0 auto;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 14px 16px;
+  color: var(--lk-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.lk-tray-shapes > a:first-child {
+  margin-left: calc(var(--lk-gutter) - 14px);
+}
+.lk-tray-shapes svg {
+  width: 96px;
+  height: 40px;
+}
+@media (hover: hover) {
+  .lk-tray-shapes > a:hover {
+    background: var(--lk-paper);
+  }
+  .lk-tray-photo > img {
+    transition: scale var(--lk-clear) var(--lk-ease);
+  }
+}
+
+/* ---- computers: the photo at the left, what can be compared in columns beside it ---- */
+@media (min-width: 1024px) {
+  .lk-tray-head {
+    align-items: center;
+    padding-block: 56px 36px;
+  }
+  .lk-tray-head .lk-title {
+    --max: clamp(72px, 7.6vw, 120px);
+  }
+  .lk-tray {
+    display: grid;
+    gap: 2px;
+  }
+  .lk-tray-one {
+    display: grid;
+    grid-template-columns: 38vw minmax(0, 1fr);
+    background: var(--lk-paper);
+  }
+  .lk-tray-photo {
+    aspect-ratio: 2.62;
+  }
+  .lk-tray-words {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    grid-template-rows: 1fr auto;
+    gap: 0 14px;
+    padding: 20px var(--lk-gutter) 18px 28px;
+    background: none;
+  }
+  .lk-tray-words h3 {
+    grid-column: 1 / 4;
+    align-self: start;
+    font-size: clamp(24px, 2.15vw, 34px);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .lk-tray-words h3 a {
+    padding: 0;
+  }
+  .lk-tray-words h3 :is(span, small) {
+    white-space: normal;
+  }
+  /* (the colour has its own column here) */
+  .lk-tray-words h3 small[data-again] {
+    display: none;
+  }
+  .lk-tray-words h3 small {
+    margin-top: 4px;
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+  .lk-tray-words dl {
+    display: grid;
+    grid-row: 2;
+    grid-column: 1 / 4;
+    grid-template-columns: subgrid;
+    align-self: end;
+  }
+  .lk-tray-words dt {
+    color: var(--lk-quiet);
+    font-size: 15px;
+  }
+  .lk-tray-words dd {
+    color: var(--lk-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .lk-tray-price {
+    grid-row: 1;
+    grid-column: 4 / 6;
+    max-width: 190px;
+    align-self: start;
+    justify-self: end;
+    padding: 0;
+  }
+  .lk-tray-price span {
+    font-size: 16px;
+  }
+  .lk-tray-price .font-bold {
+    font-size: clamp(26px, 2.3vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .lk-tray-add,
+  .lk-tray-heart {
+    height: 52px;
+    align-self: end;
+    grid-row: 2;
+  }
+  .lk-tray-heart {
+    grid-column: 5;
+  }
+  .lk-tray-add {
+    grid-column: 4;
+    display: inline-flex;
+    width: auto;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 20px 26px;
+    background: var(--lk-ink);
+    color: var(--lk-white);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .lk-tray-add > span {
+    display: inline;
+  }
+  .lk-tray-heart {
+    width: 52px;
+    margin-inline: -8px -14px;
+  }
+  .lk-tray-heart > svg {
+    width: 28px;
+    height: 28px;
+  }
+  .lk-tray-end {
+    padding-block: 32px 72px;
+  }
+
+  .lk-tray-none {
+    padding-block: 56px 0;
+  }
+  .lk-tray-none .lk-title {
+    --max: clamp(84px, 8.6vw, 140px);
+  }
+  .lk-tray-empty {
+    aspect-ratio: auto;
+    height: min(38vw, 52svh);
+    margin-top: 48px;
+  }
+  .lk-tray-empty > svg:first-child {
+    width: min(44vw, 84svh);
+  }
+  .lk-tray-empty > svg:last-child {
+    top: 32px;
+    right: var(--lk-gutter);
+    width: 48px;
+    height: 48px;
+  }
+  .lk-tray-press {
+    padding-top: 32px;
+    font-size: 34px;
+  }
+  .lk-tray-shapes {
+    margin-top: 40px;
+    padding: 0 calc(var(--lk-gutter) - 14px) 72px;
+  }
+  .lk-tray-shapes > a {
+    padding-block: 28px 24px;
+    font-size: 18px;
+  }
+  .lk-tray-shapes > a:first-child {
+    margin-left: 0;
+  }
+  .lk-tray-shapes svg {
+    width: 128px;
+    height: 52px;
+  }
+}
+@media (min-width: 1280px) {
+  .lk-tray-one {
+    grid-template-columns: 46vw minmax(0, 1fr);
+  }
+  .lk-tray-words {
+    column-gap: 20px;
+    padding: 28px var(--lk-gutter) 26px 40px;
+  }
+  .lk-tray-words dd {
+    font-size: 17px;
+  }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .lk-tray-add:hover {
+    background: var(--lk-text);
+  }
+  .lk-tray-one:hover .lk-tray-photo > img {
+    scale: 1.03;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-tray-photo > img {
+    transition: none;
+  }
+}
