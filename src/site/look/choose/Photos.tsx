@@ -13,7 +13,23 @@ import { PD } from '@/site/components/product/dict';
 import { RenderChip, isRender } from '@/site/components/smart/render';
 import { pairStyle } from './pair';
 
-export function Photos({ images, alt }: { images: string[]; alt: string }) {
+/** One small photo that opens them all on the whole screen (a lens on a phone: its picture stands at the top already). */
+export function SmallPhoto({ images, alt }: { images: string[]; alt: string }) {
+  const t = useDict(PD);
+  const [full, setFull] = useState(false);
+  const [index, setIndex] = useState(0);
+  if (!images[0]) return null;
+  return (
+    <>
+      <button type="button" onClick={() => setFull(true)} aria-label={t('zoom')} className="lk-choose-small lk-small">
+        <Img src={images[0]} small alt="" />
+      </button>
+      <Lightbox open={full} onClose={() => setFull(false)} images={images} index={index} onIndex={setIndex} alt={alt} />
+    </>
+  );
+}
+
+export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /** not what the page opens on */ lazy?: boolean }) {
   const t = useDict(PD);
   const altOf = usePhotoAlt();
   const [index, setIndex] = useState(0);
@@ -78,7 +94,7 @@ export function Photos({ images, alt }: { images: string[]; alt: string }) {
               <span className="lk-choose-pair" style={at} data-plain={at ? undefined : ''}>
                 {i === 0 && carried && <img src={carried} alt="" aria-hidden />}
                 {/* the first photo is what the page opens on: fetched first, and decoded before it is shown so it never blinks */}
-                {src && <Img src={src} eager={i === 0} fetchPriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} />}
+                {src && <Img src={src} eager={i === 0 && !lazy} fetchPriority={i === 0 && !lazy ? 'high' : undefined} decoding={i === 0 && !lazy ? 'sync' : 'async'} alt={altOf(src, i === 0 ? alt : '')} />}
               </span>
             </button>
           );

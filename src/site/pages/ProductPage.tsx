@@ -15,18 +15,20 @@ import { SmartProduct } from '@/site/look/machine/SmartProduct';
 import { Bill, NameLine } from '@/site/look/choose/Bill';
 import { CloseUps } from '@/site/look/choose/CloseUps';
 import { Details } from '@/site/look/choose/Details';
-import { Photos } from '@/site/look/choose/Photos';
+import { Photos, SmallPhoto } from '@/site/look/choose/Photos';
 import { ProductRow } from '@/site/look/choose/ProductRow';
-import { TryOn } from '@/site/look/choose/TryOn';
+import { BigLink, TryOn } from '@/site/look/choose/TryOn';
+import { LensFacts } from '@/site/look/choose/LensFacts';
+import { LensOpening, lensKind } from '@/site/look/choose/LensOpening';
 import { CHOOSE } from '@/site/look/choose/texts';
 import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
 import { optionsLabel, priceOnRequest } from '@/lib/pricing';
-import { inShop } from '@/lib/inventory';
+import { canOrder, inShop } from '@/lib/inventory';
 import { num } from '@/lib/format';
 import { PD, eur } from '@/site/components/product/dict';
-import { isFrame } from '@/site/components/product/optical';
+import { isFrame, isLensPackage, rxReady } from '@/site/components/product/optical';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { openBooking } from '@/site/components/utility/Booking';
 import { useCartFull } from '@/site/components/product/useCartFull';
@@ -116,6 +118,14 @@ function ProductView({ product }: { product: Product }) {
         .slice(0, 10),
     [all, product.categoryId, product.id, shape],
   );
+  // a lens needs a frame: those that take it, sunglasses for a sun lens
+  const kind = lensKind(product);
+  const frames = useCategory(kind === 'sun' ? 'cat-dielli' : 'cat-optike')?.slug;
+  const forLenses = useMemo(() => {
+    if (!isLensPackage(product)) return null;
+    const list = all.filter((p) => isFrame(p) && rxReady(p) && canOrder(p) && (p.categoryId === 'cat-dielli') === (kind === 'sun'));
+    return list.length && frames ? list.sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold).slice(0, 10) : null;
+  }, [all, product, kind, frames]);
   const recent = useMemo(
     () => recentAtMount.filter((id) => id !== product.id).map((id) => all.find((p) => p.id === id)).filter((p): p is Product => !!p).slice(0, 10),
     [recentAtMount, all, product.id],
@@ -144,28 +154,50 @@ function ProductView({ product }: { product: Product }) {
   const quoteMessage = onReq
     ? t('sg_msg', { name: l(product.name), opts: opts ? ` · ${opts}` : '' })
     : t('quoteMsg', { name: l(product.name), opts: opts ? ` (${opts})` : '' });
+  const crumbs = [...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }];
+  const bill = <Bill cfg={cfg} onAdd={add} onQuote={() => setQuoteOpen(true)} onBook={() => openBooking('exam')} photo={kind && <SmallPhoto images={product.images} alt={l(product.name)} />} />;
   const alike = !!shape && related.length > 0 && shapeOf(related[0]) === shape;
 
   return (
     <div className="lk-choose">
+      {kind ? (
+        <>
+          <LensOpening kind={kind} product={product} options={cfg.options} crumbs={crumbs} />
+          {/* the picture above is what the lens does; its own photo stands beside the bill */}
+          <section data-ground="white" className="lk-ground lk-choose-buy">
+            <div className="lk-beside" data-under="false">
+              <div className="lk-beside-content">
+                <NameLine product={product} category={category} />
+                {bill}
+              </div>
+              <div className="lk-beside-figure">
+                <Photos images={product.images} alt={l(product.name)} lazy />
+              </div>
+            </div>
+          </section>
+          <LensFacts product={product} />
+        </>
+      ) : (
       <Beside
         className="lk-choose-opening"
         figure={<Photos images={product.images} alt={l(product.name)} />}
         title={twoParts(l(product.name))}
         max={0}
-        crumbs={[...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }]}
+        crumbs={crumbs}
       >
         <NameLine product={product} category={category} />
-        <Bill cfg={cfg} onAdd={add} onQuote={() => setQuoteOpen(true)} onBook={() => openBooking('exam')} />
+        {bill}
       </Beside>
+      )}
 
       {isFrame(product) && <TryOn product={product} />}
-      <CloseUps product={product} />
+      {!kind && <CloseUps product={product} />}
       <Details product={product} category={category} />
+      {isLensPackage(product) && <BigLink to="/lentet#zgjedhesi" title={tn('whichTitle')} text={tn('whichText')} />}
 
-      <ProductRow title={alike ? tn('similar') : t('relatedTitle')} products={related}>
+      <ProductRow title={forLenses ? tn('forLenses') : alike ? tn('similar') : t('relatedTitle')} products={forLenses ?? related}>
         {category && (
-          <ButtonLink to={`/produktet/${category.slug}`} variant="outline" size="sm" className="lk-large">
+          <ButtonLink to={`/produktet/${forLenses ? frames : category.slug}`} variant="outline" size="sm" className="lk-large">
             {t('seeCategory')}
           </ButtonLink>
         )}

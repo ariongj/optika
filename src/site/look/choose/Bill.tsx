@@ -92,10 +92,11 @@ export const specOf = (p: Product, label: RegExp) => p.specs.find((s) => label.t
 
 /* ------------------------------------------------------------------ */
 /** One line of the bill. */
-function Line({ title, note, value, children, className }: { title: ReactNode; note?: ReactNode; value?: ReactNode; children?: ReactNode; className?: string }) {
+function Line({ lead, title, note, value, children, className }: { /** before the words: a small photo */ lead?: ReactNode; title: ReactNode; note?: ReactNode; value?: ReactNode; children?: ReactNode; className?: string }) {
   return (
     <div className={cn('lk-choose-row', className)}>
       <div className="lk-choose-row-in">
+        {lead}
         <span>
           <b>{title}</b>
           {note && <small>{note}</small>}
@@ -229,7 +230,7 @@ function Prescription({ cfg, onBook }: { cfg: Configurator; onBook: () => void }
 
 /* ------------------------------------------------------------------ */
 /** The lines of a product: the frame with its colour, the lenses, everything else that can be chosen, Care+. */
-function Lines({ cfg, onBook, onRequest }: { cfg: Configurator; onBook: () => void; onRequest?: boolean }) {
+function Lines({ cfg, onBook, onRequest, photo }: { cfg: Configurator; onBook: () => void; onRequest?: boolean; photo?: ReactNode }) {
   const t = useDict(PD);
   const tc = useDict(CHOOSE);
   const l = useL();
@@ -251,6 +252,7 @@ function Lines({ cfg, onBook, onRequest }: { cfg: Configurator; onBook: () => vo
   return (
     <>
       <Line
+        lead={photo}
         title={frame ? tc('frame') : lens ? t('unit_set') : t('goods')}
         note={
           colour ? (
@@ -392,14 +394,14 @@ function useStockText(p: Product) {
 }
 
 /* ------------------------------------------------------------------ */
-export function Bill({ cfg, onAdd, onQuote, onBook }: { cfg: Configurator; onAdd: () => void; onQuote: () => void; onBook: () => void }) {
+export function Bill({ cfg, onAdd, onQuote, onBook, photo }: { cfg: Configurator; onAdd: () => void; onQuote: () => void; onBook: () => void; /** a small photo at the first line */ photo?: ReactNode }) {
   const p = cfg.product;
-  if (priceOnRequest(p)) return <OnRequest cfg={cfg} onRequest={onQuote} onBook={onBook} />;
-  if (p.quoteOnly) return <Quote cfg={cfg} onQuote={onQuote} onBook={onBook} />;
-  return <Buy cfg={cfg} onAdd={onAdd} onBook={onBook} />;
+  if (priceOnRequest(p)) return <OnRequest cfg={cfg} onRequest={onQuote} onBook={onBook} photo={photo} />;
+  if (p.quoteOnly) return <Quote cfg={cfg} onQuote={onQuote} onBook={onBook} photo={photo} />;
+  return <Buy cfg={cfg} onAdd={onAdd} onBook={onBook} photo={photo} />;
 }
 
-function Buy({ cfg, onAdd, onBook }: { cfg: Configurator; onAdd: () => void; onBook: () => void }) {
+function Buy({ cfg, onAdd, onBook, photo }: { cfg: Configurator; onAdd: () => void; onBook: () => void; photo?: ReactNode }) {
   const t = useDict(PD);
   const lang = useLang();
   const p = cfg.product;
@@ -411,7 +413,7 @@ function Buy({ cfg, onAdd, onBook }: { cfg: Configurator; onAdd: () => void; onB
     : `${num(cfg.qty, lang)} ${unitLabel(p.unit, lang)} × ${eur(round2(cfg.unitPrice + cfg.installationUnit), lang)}`;
   return (
     <div className="lk-choose-bill">
-      <Lines cfg={cfg} onBook={onBook} />
+      <Lines cfg={cfg} onBook={onBook} photo={photo} />
       {packs && <Area cfg={cfg} />}
       {/* on computers it stays at the foot of the screen while the lenses are being chosen */}
       <div className="lk-choose-pay">
@@ -440,7 +442,8 @@ function Buy({ cfg, onAdd, onBook }: { cfg: Configurator; onAdd: () => void; onB
         </Button>
       </div>
       <p className="lk-choose-stock">
-        <b>{stock}</b>
+        {/* (how long the lab takes stands at the first line of a lens already) */}
+        {!(isLensPackage(p) && stock === t('lensDays', { days: daysText(labDays(p), lang, true) })) && <b>{stock}</b>}
         {p.unit === 'set' && <span>{t('pairNote')}</span>}
       </p>
       <Promises product={p} onBook={onBook} />
@@ -462,7 +465,8 @@ function Promises({ product: p, onBook }: { product: Product; onBook: () => void
   ].filter(Boolean);
   return (
     <div className="lk-choose-promises">
-      <ul>
+      {/* (on the page of a lens, on a phone: only in the folds) */}
+      <ul className={isLensPackage(p) ? 'lk-large' : undefined}>
         {lines.map((x) => (
           <li key={x}>{x}</li>
         ))}
@@ -475,9 +479,12 @@ function Promises({ product: p, onBook }: { product: Product; onBook: () => void
             WhatsApp
           </a>
         )}
-        <button type="button" onClick={onBook}>
-          {t('rxBook')}
-        </button>
+        {/* (with a lens it stands at the prescription already) */}
+        {!isLensPackage(p) && (
+          <button type="button" onClick={onBook}>
+            {t('rxBook')}
+          </button>
+        )}
       </p>
     </div>
   );
@@ -493,13 +500,13 @@ const Steps = ({ steps }: { steps: string[] }) => (
 );
 
 /** Priced to the prescription: the price it starts at, and a request instead of the bag. */
-function Quote({ cfg, onQuote, onBook }: { cfg: Configurator; onQuote: () => void; onBook: () => void }) {
+function Quote({ cfg, onQuote, onBook, photo }: { cfg: Configurator; onQuote: () => void; onBook: () => void; photo?: ReactNode }) {
   const t = useDict(PD);
   const lang = useLang();
   const p = cfg.product;
   return (
     <div className="lk-choose-bill">
-      <Lines cfg={cfg} onBook={onBook} />
+      <Lines cfg={cfg} onBook={onBook} photo={photo} />
       <div className="lk-choose-total">
         <span>
           <b>{t('quoteOnly')}</b>
@@ -523,12 +530,12 @@ function Quote({ cfg, onQuote, onBook }: { cfg: Configurator; onQuote: () => voi
 }
 
 /** Listed without a price: the choices are a wish, the next step is a question to the shop. */
-function OnRequest({ cfg, onRequest, onBook }: { cfg: Configurator; onRequest: () => void; onBook: () => void }) {
+function OnRequest({ cfg, onRequest, onBook, photo }: { cfg: Configurator; onRequest: () => void; onBook: () => void; photo?: ReactNode }) {
   const t = useDict(PD);
   const p = cfg.product;
   return (
     <div className="lk-choose-bill">
-      {p.options.length > 0 && <Lines cfg={cfg} onBook={onBook} onRequest />}
+      {p.options.length > 0 && <Lines cfg={cfg} onBook={onBook} photo={photo} onRequest />}
       <div className="lk-choose-total">
         <span>
           <b>{t('sg_eyebrow')}</b>
