@@ -1,4 +1,4 @@
-// The menu: one black layer over the whole screen, on phones and computers alike. Every entry of the CMS menu "main" is a
+// The menu: one layer over the whole screen, black on phones and white on computers. Every entry of the CMS menu "main" is a
 // huge word; its links open in place under it. On computers a round window shows the photo of the word under the mouse or
 // the keyboard.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -17,6 +17,7 @@ import { usePromoFigure } from '@/admin/components/menus/useNav';
 import { useSettings } from '@/store/hooks';
 import { useUi } from '@/store/ui';
 import { isBookingHref } from '@/site/components/utility/Booking';
+import { useWide } from '@/site/look/ground';
 import { useMenu } from '@/site/look/menu';
 import { LK } from '@/site/look/texts';
 import { useOpenLine } from '@/site/look/time';
@@ -127,6 +128,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
   const here = useMemo(() => nav.find((n) => inSection(n, pathname)), [nav, pathname]);
   const [photo, setPhoto] = useState<string | undefined>(() => (nav.find((n) => n.id === at) ?? here)?.image ?? nav.find((n) => n.image)?.image);
   const [wide] = useState(() => matchMedia(WIDE).matches);
+  const day = useWide();
 
   // As large as the longest word allows, 40 px at most on a phone; on a computer all of them on one screen, between 40 and 88 px.
   const list = useRef<HTMLUListElement>(null);
@@ -173,7 +175,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
     <>
       <div className="lk-menu-top">
         <Link to="/" aria-label={settings.companyName} className="lk-head-logo" onClick={leave}>
-          <SiteLogo header tone="light" />
+          <SiteLogo header tone={day ? 'dark' : 'light'} />
         </Link>
         <LangWords className="lk-small" />
         <HeartLink className="lk-icon lk-small" onClick={leave} />
@@ -233,6 +235,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
 
 export function SiteMenu() {
   const tk = useDict(LK);
+  const day = useWide();
   const { open, at, hide } = useMenu();
   const { pathname, search } = useLocation();
   useLockBody(open);
@@ -242,7 +245,7 @@ export function SiteMenu() {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="look lk-menu on-dark">
+        <div data-ground={day ? 'light' : 'dark'} className={cn('look lk-menu', !day && 'on-dark')}>
           <Guard panel={panel} />
           <motion.div
             ref={panel}

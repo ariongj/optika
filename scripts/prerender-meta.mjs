@@ -38,12 +38,13 @@ await build({
   publicDir: false,
   build: {
     ssr: true, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false,
-    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/components/anatomy/texts.ts'] },
+    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/look/photos.ts', 'src/site/components/anatomy/texts.ts'] },
   },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
 const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
 const { offerState } = await import(pathToFileURL(path.resolve(tmp, 'offers.js')).href);
+const { knownPhoto, besideAt } = await import(pathToFileURL(path.resolve(tmp, 'photos.js')).href);
 const anatomyTexts = await import(pathToFileURL(path.resolve(tmp, 'texts.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
@@ -119,9 +120,13 @@ const hero = db.home.find((h) => h.enabled && h.type === 'hero');
 const firstSlide = db.placements
   .filter((p) => p.position === 'home-hero' && p.status === 'active' && !p.offerId && !p.startsAt && !p.endsAt)
   .sort((a, b) => a.order - b.order)[0];
-const heroImg = hero && (firstSlide ?? hero.data.slides?.[0])?.image;
-const heroRel = heroImg ? (BASE !== '/' && heroImg.startsWith(BASE) ? heroImg.slice(BASE.length) : heroImg).replace(/^\/+/, '') : '';
-const heroPortrait = /^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '';
+const heroSlide = hero && (firstSlide ?? hero.data.slides?.[0]);
+const heroImg = heroSlide?.image;
+const relative = (src) => (src ? (BASE !== '/' && src.startsWith(BASE) ? src.slice(BASE.length) : src).replace(/^\/+/, '') : '');
+const heroRel = relative(heroImg);
+// (as in src/site/sections/Hero.tsx: the slide's own photo for phones, else the portrait crop of a bundled one)
+const heroPortrait = relative(heroSlide?.imageMobile) || (/^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '');
+const heroFocal = heroSlide?.focal && `${Math.round(heroSlide.focal.x)}% ${Math.round(heroSlide.focal.y)}%`;
 const heroPreload = heroRel
   ? heroPortrait && fs.existsSync(path.join(DIST, heroPortrait))
     ? [
@@ -322,12 +327,15 @@ const relOf = (src) => {
   const rel = src ? (BASE !== '/' && src.startsWith(BASE) ? src.slice(BASE.length) : src).replace(/^\/+/, '') : '';
   return rel && fs.existsSync(path.join(DIST, rel)) ? rel : '';
 };
+/** Which part of a photo is shown beside the words of an opening, from 1024 px (object-position; src/site/look/photos.ts). */
+const atBeside = (src) => (knownPhoto(src) ? besideAt(knownPhoto(src)) : '50% 20%');
 /** What the modules in scripts/openings get to know about the shop. */
 const ctx = {
   base: BASE,
   db,
   esc,
   page: frame.page,
+  beside: atBeside,
   img: (src) => (relOf(src) ? `${BASE}${relOf(src)}` : ''),
   /** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
   preloadImage: (src, media) => (relOf(src) ? [`<link rel="preload" as="image" href="${BASE}${relOf(src)}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`] : []),
@@ -346,7 +354,7 @@ function firstScreen(route) {
   if (route === '' && heroRel)
     return {
       css: frame.css + frame.homeCss,
-      html: frame.home({ src: `${BASE}${heroRel}`, portrait: heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `${BASE}${heroPortrait}` : '', after: withoutScript() }),
+      html: frame.home({ src: `${BASE}${heroRel}`, portrait: heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `${BASE}${heroPortrait}` : '', at: heroFocal, atWide: heroFocal ?? atBeside(heroImg), across: !!knownPhoto(heroImg)?.quiet, quiet: heroFocal ?? knownPhoto(heroImg)?.quiet, after: withoutScript() }),
     };
   // the CMS has a frame of its own: nothing of the shop's is drawn before it
   if (route === 'admin' || route.startsWith('admin/')) return { css: frame.css, html: frame.load };
@@ -376,7 +384,7 @@ function withoutScript() {
     '.sh-n1 h1{max-width:12ch;font-size:clamp(48px,8.6vw,150px);line-height:.98;letter-spacing:-.04em;font-weight:800}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
     '.sh-n2{display:grid;gap:40px;max-width:1680px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(34px,5.6vw,80px);line-height:1.02;letter-spacing:-.04em;font-weight:800}',
     '.sh-n2 ul{list-style:none;padding:0;margin-top:20px}.sh-n2 li{padding:14px 0;border-top:1px solid #e5e5e5}.sh-n2 p{margin:12px 0}',
-    '@media(min-width:768px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}}@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:48px;padding-right:48px}.sh-n1{padding-bottom:64px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
+    '@media(min-width:1024px){.sh-n1{color:#0d0d0d}.sh-n1 h1{font-size:clamp(48px,6.4vw,110px)}.sh-n1 em{color:inherit;border-bottom:.08em solid #d4af37}.sh-n1 p{max-width:34ch}.sh-n1 h1{max-width:7ch}}@media(min-width:768px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}}@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:48px;padding-right:48px}.sh-n1{padding-bottom:64px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
   ].join('');
   return (
     `<noscript><style>${css}</style><div class="sh-n"><div class="sh-n1">${slide ? `<h1>${rich(slide.title)}</h1><p>${rich(slide.text ?? slide.subtitle)}</p>` : ''}<a href="tel:${tel(s.phone)}">${t(s.phone)}</a></div><div class="sh-n2">` +

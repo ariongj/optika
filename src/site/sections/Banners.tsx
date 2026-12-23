@@ -13,6 +13,7 @@ import { offerState } from '@/lib/offers';
 import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
 import { EyePhoto } from '@/site/look/EyePhoto';
+import { useWide } from '@/site/look/ground';
 import { knownPhoto } from '@/site/look/photos';
 import { Lead, ROOM, SectionHead } from '@/site/look/SectionHead';
 import { Title } from '@/site/look/Title';
@@ -55,9 +56,13 @@ function SmallPhoto({ p }: { p: PlacementX }) {
 function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; className?: string }) {
   const l = useL();
   const center = p.textAlign === 'center';
+  // (on computers the words stand in black under or beside the photo: banners.css)
+  const day = useWide();
+  const ground = { 'data-ground': day ? 'grey' : 'dark' };
+  const tone = day ? 'lk-day' : 'on-dark';
   if (small)
     return (
-      <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark lk-banner', className)} data-center={center || undefined}>
+      <div data-placement={p.id} {...ground} className={cn('lk-ground lk-banner', tone, className)} data-center={center || undefined}>
         <div className="lk-banner-photo">
           <SmallPhoto p={p} />
         </div>
@@ -74,8 +79,8 @@ function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; cl
       </div>
     );
   return (
-    <div data-placement={p.id} data-ground="dark" className={cn('lk-ground on-dark group relative isolate flex flex-col justify-end overflow-hidden px-4 py-8 md:p-8 lg:px-(--lk-edge) lg:py-16', center && 'items-center text-center', className)}>
-      <div className="absolute inset-0 -z-10">
+    <div data-placement={p.id} {...ground} className={cn('lk-ground lk-banner-one group relative isolate flex flex-col justify-end overflow-hidden px-4 py-8 md:p-8 lg:px-(--lk-edge) lg:py-16', center && 'items-center text-center', tone, className)}>
+      <div className="lk-banner-side absolute inset-0 -z-10 overflow-hidden">
         <PlacementPhoto p={p} className="transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
         <Shade overlay={p.overlay} center={center} />
       </div>

@@ -1,4 +1,5 @@
-// The black line above the header: what the CMS announces, one line at a time. It scrolls away with the page. On the demo
+// The line above the header: what the CMS announces, one line at a time. Black on phones; on computers it goes with the ground of
+// the page, light over a light one. It scrolls away with the page. On the demo
 // build it also says that this is a demo shop (the shop's server never shows that: orders there are real).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
@@ -9,6 +10,7 @@ import { site } from '@/i18n/site';
 import { BACKEND } from '@/lib/backend/api';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { usePlacements, useSettings } from '@/store/hooks';
+import { useWide, type Ground } from '@/site/look/ground';
 import { LK } from '@/site/look/texts';
 
 /** "This is a demo shop", with the way into the CMS. */
@@ -53,7 +55,8 @@ function Say({ children }: { children: ReactNode }) {
   );
 }
 
-export function AnnouncementLine() {
+export function AnnouncementLine({ ground }: { ground: Ground }) {
+  const light = useWide() && ground === 'light';
   const settings = useSettings();
   const bar = usePlacements('bar');
   const l = useL();
@@ -81,7 +84,7 @@ export function AnnouncementLine() {
   if (none) return null;
   const cur = items.length ? items[i % items.length] : null;
   return (
-    <div className="lk-line on-dark z-50">
+    <div data-ground={light ? 'light' : 'dark'} className={light ? 'lk-line z-50' : 'lk-line on-dark z-50'}>
       <div className="lk-line-say" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
         {cur && (
           <AnimatePresence mode="wait">
@@ -119,7 +122,7 @@ export function AnnouncementLine() {
           {settings.phone}
         </a>
         <span className="lk-lang lk-large">
-          <LangSwitcher tone="light" compact />
+          <LangSwitcher tone={light ? 'dark' : 'light'} compact />
         </span>
       </div>
     </div>
