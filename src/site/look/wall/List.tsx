@@ -65,6 +65,9 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
   const { results, shown, sale, onSale } = list;
   const wide = density ? list.density : 4;
   const sizes = wide === 6 ? '(min-width: 1440px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 46vw' : undefined;
+  // the first view, before anybody has asked for anything: six across, two of the first pairs stand four times as large
+  const lead = wide === 6 && list.sort === 'mixed' && list.nActive === 0 && shown.length >= 12;
+  const sizeOf = (i: number) => (lead && (i === 0 || i === 3) ? sizes!.replace('17vw', '40vw') : sizes);
   return (
     // (the line stays on screen as long as its wall)
     <div className="lk-wall-listing">
@@ -76,7 +79,7 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
       </div>
       {results.length > 0 ? (
         <>
-          <Wall wide={wide}>
+          <Wall wide={wide} className={lead ? 'lk-wall-lead' : undefined}>
             {/* a list shorter than that has them at its end */}
             {[...shown, null].map((p, i) => [
               ...bands
@@ -87,7 +90,7 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
                     {b.band}
                   </div>
                 )),
-              p && <Tile key={p.id} product={p} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizes} />,
+              p && <Tile key={p.id} product={p} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizeOf(i)} />,
             ])}
           </Wall>
           {results.length > shown.length && (
