@@ -1,9 +1,11 @@
-// The opening of /klinika: the eye microscope in a dark room, and a slit of light that shows it in its colours. The photo is
-// there twice, dark and bright; the bright one stands in a window (the slit). Window and picture move against each other:
+// The opening of /klinika: the eye microscope, and a slit of light that shows it as it is. The photo is there twice: once dark
+// (on phones) or bright and out of focus (on computers), once clear, in a window (the slit). Window and picture move against each other:
 // two transforms, nothing is painted again. The slit stands on one of three places, one for every kind of visit; it can be
 // dragged from one to the next, and on computers it follows the mouse over the picture and goes back.
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { useGround } from '@/site/look/ground';
+import { useDay } from './useDay';
 import './clinic.css';
 
 export interface Place {
@@ -17,7 +19,8 @@ export interface Place {
 const SRC = '/images/s/klinika.webp';
 
 export function Beam({ places, value, onChange, label, children }: { places: Place[]; value: string; onChange: (id: string) => void; label: string; children: ReactNode }) {
-  useGround('dark');
+  useGround('dark', { wide: 'light' });
+  const { ground, tone } = useDay();
   const box = useRef<HTMLDivElement>(null);
   const held = useRef(false);
   const place = places.find((p) => p.id === value) ?? places[0];
@@ -57,7 +60,7 @@ export function Beam({ places, value, onChange, label, children }: { places: Pla
   };
 
   return (
-    <section data-ground="dark" className="lk-ground lk-opening lk-visit-clinic on-dark">
+    <section data-ground={ground} className={cn('lk-ground lk-opening lk-visit-clinic', tone)}>
       <div ref={box} aria-hidden className="lk-visit-beam" style={{ '--at': place.at } as CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onPointerLeave={() => !held.current && back()}>
         <img src={SRC} alt="" fetchPriority="high" decoding="async" draggable={false} />
         <div className="lk-visit-slit">
