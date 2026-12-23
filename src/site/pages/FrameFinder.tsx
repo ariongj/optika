@@ -50,14 +50,14 @@ export default function FrameFinder() {
         </Band>
       )}
 
-      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-6! max-lg:pt-10!">
+      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-4! max-lg:pt-7!">
         <p aria-hidden className="lk-mirror-temple">
           <span>52</span>
           <i />
           <span>18</span>
           <span>145</span>
         </p>
-        <Fold title={t('sizeTitle').replaceAll('*', '')} as="h2" size="l" className="mt-6 border-t-0! lg:mt-14">
+        <Fold title={t('sizeTitle').replaceAll('*', '')} as="h2" size="l" className="mt-2 border-t-0! lg:mt-14">
           <div className="lk-mirror-size">
             <SizeDiagram />
             <div className="grid gap-6">
@@ -86,10 +86,8 @@ export default function FrameFinder() {
         <Rows size="l" className="[&>li:first-child]:border-t-0">
           <Row title={t('guidePost')} to="/keshilla/korniza-sipas-fytyres" />
           <Row title={t('measureCta')} note={ts('bookMeasure')} onClick={() => openBooking('fitting')} />
-          {/* (the answer has its own way there, for each of its three frames) */}
-          {!done && <Row title={ts('nav_tryon')} to="/provo-virtualisht" />}
         </Rows>
-        <Crumbs items={[{ label: t('title') }]} className="mt-3 pb-0! lg:mt-8" />
+        <Crumbs items={[{ label: t('title') }]} className="mt-1 pb-0! lg:mt-8" />
       </Band>
     </>
   );

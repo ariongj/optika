@@ -853,12 +853,15 @@
 
   /* ---- the shapes of a face: each wears a frame from the shop that suits it ---- */
   .lk-mirror-faces-band.lk-band {
-    padding-block: 8px 48px;
+    padding-block: 4px 24px;
   }
   .lk-mirror-faces {
-    display: flex;
-    gap: 0 20px;
-    margin-top: 28px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    justify-content: start;
+    gap: 0 16px;
+    margin-top: 20px;
     overflow-x: auto;
     padding-inline: var(--lk-edge);
     padding-top: 6px;
@@ -868,8 +871,10 @@
   }
   .lk-mirror-faces > li {
     display: grid;
-    width: 63vw;
-    max-width: 320px;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    width: max(46vw, 164px);
+    max-width: 280px;
     flex: none;
     align-content: start;
     scroll-snap-align: start;
@@ -887,7 +892,7 @@
   .lk-mirror-faces h3 {
     margin-top: 18px;
     color: var(--lk-white);
-    font-size: 26px;
+    font-size: min(24px, 5.9vw);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
@@ -897,7 +902,7 @@
     margin-top: 6px;
     color: var(--lk-on-dark);
     font-size: 16px;
-    line-height: 1.45;
+    line-height: 1.35;
   }
   .lk-mirror-face-shapes {
     display: grid;
@@ -945,7 +950,7 @@
       padding-block: 40px var(--lk-section);
     }
     .lk-mirror-faces {
-      display: grid;
+      grid-auto-flow: row;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0 2vw;
       margin-top: 56px;
@@ -954,8 +959,6 @@
     .lk-mirror-faces > li {
       width: auto;
       max-width: none;
-      grid-row: span 5;
-      grid-template-rows: subgrid;
     }
     .lk-mirror-faces h3 {
       font-size: clamp(22px, 2vw, 36px);

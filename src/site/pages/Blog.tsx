@@ -4,11 +4,13 @@ import type { Post } from '@/lib/types';
 import { ButtonLink } from '@/components/ui/Button';
 import { tagKey, telHref, usePublishedPosts } from '@/site/components/content/posts';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { Band } from '@/site/look/Band';
 import { useGround } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
 import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import { Chart } from '@/site/look/mirror/Chart';
+import { MIRROR } from '@/site/look/mirror/texts';
 import { defineDict, useDict, useL } from '@/i18n';
 import { useSettings } from '@/store/hooks';
 
@@ -74,6 +76,7 @@ const T = defineDict({
 
 export default function Blog() {
   const t = useDict(T);
+  const m = useDict(MIRROR);
   const l = useL();
   const settings = useSettings();
   const posts = usePublishedPosts();
@@ -97,40 +100,55 @@ export default function Blog() {
 
   const select = (key: string) => setParams(key ? { tag: key } : {}, { replace: true, preventScrollReset: true });
 
+  // right below the word: whoever looks for one topic need not pass all articles first
+  const topics = tags.length > 1 && (
+    <>
+      <div className="lk-mirror-words lk-mirror-topics" role="group" aria-label={t('topics')}>
+        {[{ key: '', label: t('all'), n: posts.length }, ...tags.map((x) => ({ key: x.key, label: l(x.post.tag), n: x.n }))].map((chip) => (
+          <button key={chip.key || 'all'} type="button" aria-pressed={active === chip.key} onClick={() => select(chip.key)}>
+            <span>{chip.label}</span>
+            <small>{chip.n}</small>
+          </button>
+        ))}
+      </div>
+      <p role="status" className="sr-only">
+        {m('chart_count', { n: list.length })}
+      </p>
+    </>
+  );
+
   return (
-    <section data-ground="white" className="lk-ground pb-10 pt-[calc(var(--head)+20px)] lg:pb-24 lg:pt-[calc(var(--head)+36px)]">
-      <div className="lk-wrap">
-        {list.length ? (
-          <Chart posts={list} head={<Title as="h1" text={t('title')} max={160} className="mb-3 text-center lg:mb-6" />} />
-        ) : (
-          <div className="mx-auto max-w-[640px] pb-14 text-center">
-            <Title as="h1" text={t('title')} max={160} className="mb-12" />
-            <Title size="h3" text={t('emptyTitle')} />
-            <p className="mt-4">{t('emptyText')}</p>
-            <ButtonLink to="/kontakt" variant="dark" className="mt-7">
-              {t('contact')}
-            </ButtonLink>
-          </div>
-        )}
-
-        {tags.length > 1 && (
-          <div className="lk-mirror-words mt-6 justify-center border-t border-(--lk-line) pt-4 lg:mt-12 lg:pt-6" role="tablist" aria-label={t('topics')}>
-            {[{ key: '', label: t('all'), n: posts.length }, ...tags.map((x) => ({ key: x.key, label: l(x.post.tag), n: x.n }))].map((chip) => (
-              <button key={chip.key || 'all'} type="button" role="tab" aria-selected={active === chip.key} onClick={() => select(chip.key)}>
-                <span>{chip.label}</span>
-                <small>{chip.n}</small>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-8 grid gap-x-12 gap-y-4 border-t border-(--lk-line) pt-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pt-14">
-          <div className="grid gap-3">
-            <Title size="h3" text={t('ask_title')} />
-            <p className="max-w-[56ch] text-(--lk-quiet)">{t('ask_text')}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            <ButtonLink to="/kontakt" variant="dark">
+    <>
+      <section data-ground="white" className="lk-ground pb-8 pt-[calc(var(--head)+12px)] lg:pb-20 lg:pt-[calc(var(--head)+28px)]">
+        <div className="lk-wrap">
+          {list.length ? (
+            <Chart
+              posts={list}
+              head={
+                <>
+                  <Title as="h1" text={t('title')} max={160} className="text-center" />
+                  {topics}
+                </>
+              }
+            />
+          ) : (
+            <div className="mx-auto max-w-[640px] pb-14 text-center">
+              <Title as="h1" text={t('title')} max={160} className="mb-12" />
+              <Title size="h3" text={t('emptyTitle')} />
+              <p className="mt-4">{t('emptyText')}</p>
+              <ButtonLink to="/kontakt" variant="dark" className="mt-7">
+                {t('contact')}
+              </ButtonLink>
+            </div>
+          )}
+        </div>
+      </section>
+      <Band ground="photo" photo="/images/misc/contact.webp" className="lk-mirror-ask">
+        <Title text={t('ask_title')} />
+        <div className="lk-mirror-ask-row">
+          <p>{t('ask_text')}</p>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 max-sm:gap-x-4 max-sm:[&>.btn]:px-5!">
+            <ButtonLink to="/kontakt" variant="light">
               {t('ask_button')}
             </ButtonLink>
             <More href={telHref(settings.phone)} arrow={false}>
@@ -138,8 +156,8 @@ export default function Blog() {
             </More>
           </div>
         </div>
-        <Crumbs items={[{ label: t('title') }]} className="mt-4 pb-0!" />
-      </div>
-    </section>
+        <Crumbs items={[{ label: t('title') }]} ground="dark" className="pb-0!" />
+      </Band>
+    </>
   );
 }

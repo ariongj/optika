@@ -23,12 +23,12 @@
     display: grid;
     align-items: center;
   }
-  .lk-mirror-lines > li:nth-child(1) { --s: 38px; }
-  .lk-mirror-lines > li:nth-child(2) { --s: 33px; }
-  .lk-mirror-lines > li:nth-child(3) { --s: 29px; }
-  .lk-mirror-lines > li:nth-child(4) { --s: 26px; }
-  .lk-mirror-lines > li:nth-child(5) { --s: 23px; }
-  .lk-mirror-lines > li:nth-child(6) { --s: 21px; }
+  .lk-mirror-lines > li:nth-child(1) { --s: 34px; }
+  .lk-mirror-lines > li:nth-child(2) { --s: 30px; }
+  .lk-mirror-lines > li:nth-child(3) { --s: 27px; }
+  .lk-mirror-lines > li:nth-child(4) { --s: 24px; }
+  .lk-mirror-lines > li:nth-child(5) { --s: 22px; }
+  .lk-mirror-lines > li:nth-child(6) { --s: 20px; }
   .lk-mirror-lines > li:nth-child(7) { --s: 19px; }
   .lk-mirror-lines[data-size='three'] > li:nth-child(2) { --s: 28px; }
   .lk-mirror-lines[data-size='three'] > li:nth-child(3) { --s: 21px; }
@@ -75,7 +75,14 @@
       visibility: visible;
     }
   }
-  .lk-mirror-lines > li > p {
+  /* what a large line is about, right below it */
+  .lk-mirror-line-about {
+    margin: -4px 0 8px;
+    color: var(--lk-quiet);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lk-mirror-lines > li > .lk-mirror-line-no {
     position: absolute;
     right: 0;
     top: 50%;
@@ -136,13 +143,73 @@
     .lk-mirror-lines a {
       padding-inline: 112px;
     }
-    .lk-mirror-lines > li > p {
+    .lk-mirror-lines > li > .lk-mirror-line-no {
       flex-direction: column-reverse;
       align-items: flex-end;
       line-height: 1.35;
     }
     .lk-mirror-line-min {
       display: inline;
+    }
+  }
+  .lk-mirror-chart-photo {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 2px;
+  }
+  /* the topics: one line that is swiped, on computers in the middle below the word */
+  .lk-mirror-words.lk-mirror-topics {
+    flex-wrap: nowrap;
+    gap: 0 22px;
+    margin: 8px calc(var(--lk-edge) * -1) 0;
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+    > button {
+      flex: none;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-words.lk-mirror-topics {
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 14px 0 26px;
+      padding: 0;
+      > button {
+        font-size: 18px;
+      }
+    }
+  }
+  /* the question to the optician, on a photo */
+  .lk-mirror-ask {
+    .lk-title {
+      max-width: 14ch;
+    }
+    .lk-mirror-ask-row {
+      display: grid;
+      gap: 20px 48px;
+      margin-top: 18px;
+      > p {
+        max-width: 52ch;
+      }
+    }
+    .lk-crumbs {
+      margin-top: 14px;
+    }
+  }
+  .lk-mirror-ask.lk-band {
+    padding-block: 40px 12px;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-ask.lk-band {
+      padding-block: 96px 40px;
+    }
+    .lk-mirror-ask .lk-mirror-ask-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      margin-top: 32px;
     }
   }
   .lk-mirror-chart-lens {

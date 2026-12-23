@@ -17,6 +17,7 @@ export const MIRROR = defineDict({
     calc_range: 'Računamo sa sočivom 38–64 mm i mostom 12–26 mm.',
     try_measures: 'Mere',
     try_close: 'Zatvori podešavanja',
+    chart_count: 'Broj članaka: {n}',
     pd_title: 'Dve tačke.\nJedno rastojanje.',
   },
   sq: {
@@ -33,6 +34,7 @@ export const MIRROR = defineDict({
     calc_range: 'Llogaritja vlen për lente 38–64 mm dhe urë 12–26 mm.',
     try_measures: 'Masat',
     try_close: 'Mbyll rregullimet',
+    chart_count: 'Artikuj: {n}',
     pd_title: 'Dy pika.\nNjë distancë.',
   },
   en: {
@@ -49,6 +51,7 @@ export const MIRROR = defineDict({
     calc_range: 'This works for lenses of 38–64 mm and bridges of 12–26 mm.',
     try_measures: 'Measures',
     try_close: 'Close the controls',
+    chart_count: 'Articles: {n}',
     pd_title: 'Two points.\nOne distance.',
   },
 });

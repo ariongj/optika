@@ -1,6 +1,7 @@
 // Articles as the lines of an eye chart: every title one line, each smaller than the one above it, numbered at the right.
 // The lines come into focus from the top to the bottom once. On a computer a round window beside the chart shows the photo
-// of the line under the mouse or the keyboard, and glides along with it.
+// of the line under the mouse or the keyboard, and glides along with it. On a phone the window stands above the first line, and
+// the three large lines say what they are about and how long they take.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PostCover } from '@/site/components/content/PostCard';
 import { C } from '@/site/components/content/dict';
@@ -30,7 +31,12 @@ export function ChartLines({ posts, size = 'eight', as: H = 'h2', onLine }: { po
                 <span>{title}</span>
               </Link>
             </H>
-            <p>
+            {size === 'eight' && i < 3 && (
+              <p className="lk-mirror-line-about lk-small">
+                {l(p.tag)} · {c('minRead', { n: p.readMinutes })}
+              </p>
+            )}
+            <p className="lk-mirror-line-no">
               <span className="lk-mirror-line-min">{c('minRead', { n: p.readMinutes })}</span>
               <span aria-hidden>{i + 1}</span>
             </p>
@@ -83,6 +89,11 @@ export function Chart({ posts, head }: { posts: Post[]; head?: ReactNode }) {
       </div>
       <div className="min-w-0">
         {head}
+        <Link to={postHref(post)} tabIndex={-1} aria-hidden className="lk-mirror-chart-photo lk-small">
+          <LensWindow size="min(31vw, 200px)" className="bg-ink">
+            <PostCover key={posts[0].id} post={posts[0]} small eager className="lk-mirror-in absolute inset-0 h-full w-full object-cover" />
+          </LensWindow>
+        </Link>
         <ChartLines key={posts[0]?.id + posts.length} posts={posts} onLine={line} />
       </div>
     </div>
