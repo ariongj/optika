@@ -272,7 +272,6 @@
   flex: none;
   border-radius: 999px;
 }
-.lk-head-end > .lk-icon.lk-small,
 .lk-menu-top > .lk-icon.lk-small,
 .lk-head-end > .lk-icon:nth-child(3) {
   margin-right: -11px;
