@@ -1,22 +1,21 @@
-import { useState } from 'react';
-import { ArrowRight, FileText, FlaskConical, Globe2, Info, MapPin, Route, ShieldCheck, Workflow } from 'lucide-react';
-import { CoverGround } from '@/components/brand/Logo';
-import { Accent, Reveal } from '@/components/ui/misc';
-import { Button } from '@/components/ui/Button';
-import { SectionHeading } from '@/site/components/SectionHeading';
-import { pad2, scrollToId } from '@/site/components/company/data';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useLocation } from 'react-router';
+import { ArrowRight } from 'lucide-react';
+import { Img } from '@/components/ui/misc';
+import { scrollToId } from '@/site/components/company/data';
 import { LB } from '@/site/components/group/labDict';
 import { PartnerForm, type Interest, type Market } from '@/site/components/group/PartnerForm';
+import { Band } from '@/site/look/Band';
+import { useDockOver } from '@/site/look/dock';
+import { Fold } from '@/site/look/Fold';
+import { Title } from '@/site/look/Title';
 import { useDict } from '@/i18n';
-import { cn } from '@/lib/utils';
 
 type Key = keyof typeof LB.sq;
+type Pair = { t: Key; d: Key };
 
 /** Per-market copy keys (Kosovo first — the home market; EU = cross-border partners). */
-const MARKETS: Record<
-  Market,
-  { tab: Key; code: string; title: Key; text: Key; caps: { t: Key; d: Key }[]; steps: { t: Key; d: Key }[]; docs: { t: Key; d: Key }[] }
-> = {
+const MARKETS: Record<Market, { tab: Key; code: string; title: Key; text: Key; caps: Pair[]; steps: Pair[]; docs: Pair[] }> = {
   xk: {
     tab: 'tabXk',
     code: 'XK',
@@ -62,137 +61,89 @@ const MARKETS: Record<
   },
 };
 
-const CAP_ICONS = { xk: [FlaskConical, ShieldCheck, Workflow], eu: [FlaskConical, ShieldCheck, Route] } as const;
-
-/** Anchor of the partner application (`/optical-lab#partneritet`). */
+/** Anchor of the offer to other opticians (`/optical-lab#partneritet`) and of the application itself. */
 export const PARTNER_ID = 'partneritet';
+export const PARTNER_FORM_ID = `${PARTNER_ID}-form`;
 
-/** "For opticians (B2B)": market tabs (Kosovo / EU), how the partnership starts, documents and the application form. */
-export function LabPartners() {
+/** "For opticians (B2B)": the two markets, how the partnership starts, documents; then the application on white. */
+export function LabPartners({ apply }: { /** opens the application and brings it on screen */ apply?: Ref<() => void> }) {
   const t = useDict(LB);
   const [market, setMarket] = useState<Market>('xk');
   const [interests, setInterests] = useState<Interest[]>([]);
   const m = MARKETS[market];
-  const formId = `${PARTNER_ID}-form`;
+  // on a phone the form begins with its first question; the others come with it, with the gold button or with a link to it
+  const { hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  if (hash === `#${PARTNER_FORM_ID}` && !open) setOpen(true);
+  const rest = useRef<HTMLDivElement>(null);
+  useDockOver(rest, false);
+  const go = () => {
+    setOpen(true);
+    scrollToId(PARTNER_FORM_ID);
+  };
+  useImperativeHandle(apply, () => go);
 
   const requestDocs = () => {
     if (!interests.includes('docs')) setInterests([...interests, 'docs']);
-    scrollToId(formId);
+    go();
   };
 
   return (
-    <section id={PARTNER_ID} className="relative isolate scroll-mt-20 overflow-hidden bg-ink py-24 text-white sm:py-32">
-      <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
-      <CoverGround className="-z-10" />
-      <div className="container-x">
-        <Reveal>
-          <SectionHeading tone="light" eyebrow={t('b2bEyebrow')} title={t('b2bTitle')} subtitle={t('b2bText')} />
-        </Reveal>
-
-        {/* Market tabs */}
-        <Reveal delay={80}>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <span className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('market')}</span>
-            <div role="tablist" aria-label={t('market')} className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/12">
-              {(Object.keys(MARKETS) as Market[]).map((k) => {
-                const on = market === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    role="tab"
-                    id={`treg-${k}`}
-                    aria-selected={on}
-                    aria-controls="treg-panel"
-                    onClick={() => setMarket(k)}
-                    className={cn('inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-semibold transition-colors sm:px-5', on ? 'bg-white text-ink shadow-sm' : 'text-paper/75 hover:text-white')}
-                  >
-                    <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wider', on ? 'bg-brand-600 text-on-brand' : 'bg-white/10 text-paper/80')}>{MARKETS[k].code}</span>
-                    {t(MARKETS[k].tab)}
-                  </button>
-                );
-              })}
-            </div>
+    <>
+      <Band id={PARTNER_ID} ground="dark" wide className="lk-machine-offer">
+        <div className="lk-machine-offer-photo">
+          <Img src="/images/s/b2b.webp" alt="" />
+        </div>
+        <div className="lk-machine-offer-in">
+          <Title text={t('b2bTitle')} className="lk-machine-offer-title" />
+          <p>{t('b2bText')}</p>
+          <div role="tablist" aria-label={t('market')} className="lk-machine-offer-tabs">
+            {(Object.keys(MARKETS) as Market[]).map((k) => (
+              <button key={k} type="button" role="tab" id={`treg-${k}`} aria-selected={market === k} aria-controls="treg-panel" onClick={() => setMarket(k)}>
+                <small>{MARKETS[k].code}</small> {t(MARKETS[k].tab)}
+              </button>
+            ))}
           </div>
-        </Reveal>
-
-        <div id="treg-panel" role="tabpanel" aria-labelledby={`treg-${market}`} className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
-          <div key={market} className="animate-fade-in">
-            <div className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-brand-400">
-              {market === 'xk' ? <MapPin className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />} {t(m.tab)}
-            </div>
-            <h3 className="display mt-3 text-[32px] leading-[1.06] sm:text-[42px]">
-              <Accent text={t(m.title)} accentClassName="text-brand-400!" />
-            </h3>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-paper/70">{t(m.text)}</p>
-
-            <ul className="mt-8 grid gap-3">
-              {m.caps.map((c, i) => {
-                const Icon = CAP_ICONS[market][i];
-                return (
-                  <li key={c.t} className="flex gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10 sm:p-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/15">
-                      <Icon className="h-[18px] w-[18px]" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[15.5px] font-semibold text-white">{t(c.t)}</span>
-                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/65">{t(c.d)}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <div className="mt-10 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('howItStarts')}</div>
-            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
-              {m.steps.map((s, i) => (
-                <li key={s.t} className="border-t border-white/15 pt-4">
-                  <span className="display text-[30px] leading-none text-brand-400">{pad2(i + 1)}</span>
-                  <span className="mt-3 block text-[15px] font-semibold text-white">{t(s.t)}</span>
-                  <span className="mt-1 block text-[13.5px] leading-relaxed text-paper/60">{t(s.d)}</span>
+          <div id="treg-panel" role="tabpanel" aria-labelledby={`treg-${market}`} key={market} className="lk-machine-offer-panel">
+            <Title as="h3" text={t(m.title)} />
+            <p>{t(m.text)}</p>
+            <ul className="lk-machine-offer-caps">
+              {m.caps.map((c) => (
+                <li key={c.t}>
+                  <h4>{t(c.t)}</h4>
+                  <p>{t(c.d)}</p>
                 </li>
               ))}
-            </ol>
-          </div>
-
-          <div id={formId} className="scroll-mt-24">
-            <PartnerForm market={market} marketLabel={t(m.tab)} interests={interests} onInterests={setInterests} />
-          </div>
-        </div>
-
-        {/* Documentation — honest about what is (not) published */}
-        <Reveal>
-          <div className="mt-16 grid gap-8 rounded-[32px] p-6 ring-1 ring-white/12 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-            <div>
-              <div className="eyebrow eyebrow-dark">{t('docsEyebrow')}</div>
-              <h3 className="display mt-3 text-[30px] leading-[1.06] sm:text-[38px]">
-                <Accent text={t('docsTitle')} accentClassName="text-brand-400!" />
-              </h3>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-paper/70">{t('docsText')}</p>
-              <Button variant="light" className="mt-7" onClick={requestDocs} icon={<FileText className="h-4 w-4" />} iconRight={<ArrowRight className="h-4 w-4" />}>
-                {t('requestDocs')}
-              </Button>
-            </div>
-            <div key={market} className="animate-fade-in">
-              <ul className="divide-y divide-white/10 border-y border-white/10">
+            </ul>
+            <Fold size="s" title={t('howItStarts')}>
+              <ol className="lk-machine-offer-list">
+                {m.steps.map((s) => (
+                  <li key={s.t}>
+                    <b>{t(s.t)}.</b> {t(s.d)}
+                  </li>
+                ))}
+              </ol>
+            </Fold>
+            <Fold size="s" title={t('docsTitle').replace(/\*/g, '')}>
+              <p>{t('docsText')}</p>
+              <ul className="lk-machine-offer-list">
                 {m.docs.map((d) => (
-                  <li key={d.t} className="flex gap-4 py-4">
-                    <FileText className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-400" />
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold text-white">{t(d.t)}</span>
-                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/65">{t(d.d)}</span>
-                    </span>
+                  <li key={d.t}>
+                    <b>{t(d.t)}.</b> {t(d.d)}
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 flex items-start gap-3 rounded-2xl bg-white/[0.06] px-4 py-3.5 text-[13.5px] leading-relaxed text-paper/80 ring-1 ring-white/10">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
-                {t('docNote')}
-              </p>
-            </div>
+              <p>{t('docNote')}</p>
+            </Fold>
+            <button type="button" className="lk-more" onClick={requestDocs}>
+              {t('requestDocs')} <ArrowRight aria-hidden />
+            </button>
           </div>
-        </Reveal>
-      </div>
-    </section>
+        </div>
+      </Band>
+      <Band id={PARTNER_FORM_ID} className="lk-machine-apply">
+        <PartnerForm market={market} marketLabel={t(m.tab)} interests={interests} onInterests={setInterests} open={open} onOpen={() => setOpen(true)} rest={rest} />
+      </Band>
+    </>
   );
 }
