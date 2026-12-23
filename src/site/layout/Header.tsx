@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
-import { Heart, Search } from 'lucide-react';
+import { Heart, Menu, Search } from 'lucide-react';
 import { Link } from '@/lib/router-links';
 import { LangSwitcher } from '@/components/LangSwitcher';
 import { useDict, useLang } from '@/i18n';
@@ -14,6 +14,7 @@ import { inWideHeader } from '@/admin/components/menus/links';
 import { useActiveProducts, useSettings } from '@/store/hooks';
 import { useUi } from '@/store/ui';
 import type { PageGround } from '@/site/look/ground';
+import { useDockWish } from '@/site/look/dock';
 import { useMenu } from '@/site/look/menu';
 import { LK } from '@/site/look/texts';
 import { BagMark } from './Dock';
@@ -110,6 +111,9 @@ export function Header({ ground, under, own }: PageGround & { own: boolean }) {
   const setCartOpen = useUi((s) => s.setCartOpen);
   const setSearchOpen = useUi((s) => s.setSearchOpen);
   const showMenu = useMenu((s) => s.show);
+  // over a camera picture or a simulator there is no black bar: the way to the menu (and in it to the search, the bag and the
+  // languages) is up here for as long
+  const barAway = useDockWish() === null;
   const nav = useMainNav();
   const wide = useMemo(() => nav.filter(inWideHeader), [nav]);
   const { room, copy, fits } = useFitting(wide.length, wide.findIndex(isSmart));
@@ -149,9 +153,15 @@ export function Header({ ground, under, own }: PageGround & { own: boolean }) {
           </div>
         </div>
         <div className="lk-head-end">
-          <span className="lk-lang lk-small">
-            <LangSwitcher tone={tone} compact />
-          </span>
+          {barAway ? (
+            <button type="button" className="lk-icon lk-small" aria-haspopup="dialog" aria-label={tk('menu')} onClick={() => showMenu()}>
+              <Menu aria-hidden className="lk-ico" />
+            </button>
+          ) : (
+            <span className="lk-lang lk-small">
+              <LangSwitcher tone={tone} compact />
+            </span>
+          )}
           <button type="button" className="lk-icon lk-large" onClick={() => setSearchOpen(true)} aria-label={t('searchPlaceholder')}>
             <Search aria-hidden className="lk-ico" />
           </button>

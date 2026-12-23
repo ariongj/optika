@@ -272,7 +272,6 @@
   flex: none;
   border-radius: 999px;
 }
-.lk-head-end > .lk-icon.lk-small,
 .lk-menu-top > .lk-icon.lk-small,
 .lk-head-end > .lk-icon:nth-child(3) {
   margin-right: -11px;
@@ -312,11 +311,21 @@
   }
 }
 .lk-bag-photo {
-  width: 38px;
-  height: 38px;
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
   border-radius: 999px;
-  object-fit: cover;
-  object-position: 50% 42%;
+  background: var(--lk-paper);
+}
+/* the edge of the window, so that a pale photo is round on a pale header too */
+.lk-bag-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgb(17 17 17 / 0.28);
 }
 @media (min-width: 1024px) {
   .lk-head-nav {
@@ -759,7 +768,8 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   display: block;
   margin: 10px 0 14px;
   color: var(--lk-white);
-  font-size: clamp(42px, 12.3vw, 64px);
+  /* as large as the number fits on one line (a longer one takes a second) */
+  font-size: min(64px, (100vw - 2 * var(--lk-gutter)) / 8.5);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.045em;
