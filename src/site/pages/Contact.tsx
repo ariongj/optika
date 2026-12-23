@@ -154,24 +154,11 @@ export default function Contact() {
   return (
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText', { address: settings.address })} crumbs={[{ label: t('title') }]}>
-        <div className="mt-8 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            {t('replyBadge')}
-          </span>
-          <button
-            type="button"
-            onClick={() => openBooking('exam')}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line transition hover:ring-ink/30"
-          >
-            <Eye className="h-3.5 w-3.5 text-brand-600" />
-            {t('measureBadge')}
-            <ArrowRight className="h-3.5 w-3.5 text-muted" />
-          </button>
-        </div>
+        <button type="button" onClick={() => openBooking('exam')} className="lk-more justify-self-start">
+          {t('measureBadge')}
+          <ArrowRight />
+        </button>
+        <p className="lk-past-facts">{t('replyBadge')}</p>
       </PageHero>
 
       {/* Contact cards */}
@@ -186,7 +173,9 @@ export default function Contact() {
             </Reveal>
             <Reveal delay={70} className="h-full">
               <ContactCard icon={Mail} label={t('email')} hint={t('emailHint')} href={`mailto:${settings.email}`}>
-                {settings.email}
+                {/* on the narrowest phones the address goes on after its @ */}
+                {settings.email.split('@')[0]}@<wbr />
+                {settings.email.split('@')[1]}
               </ContactCard>
             </Reveal>
             <Reveal delay={140} className="h-full">

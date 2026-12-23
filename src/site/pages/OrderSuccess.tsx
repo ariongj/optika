@@ -412,7 +412,7 @@ function Success({ order }: { order: Order }) {
         : null;
 
   return (
-    <div className="pb-4">
+    <div className="lk-past-ink pb-4">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-white/80 to-paper">
         <Confetti />

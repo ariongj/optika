@@ -56,7 +56,7 @@ export interface OpenNow {
   /** Open: until when today ("19:30") */
   until?: string;
   /** Closed: the next opening, looked for up to two weeks ahead. `inDays` 0 = later today, 1 = tomorrow; `weekday` Monday = 0 */
-  next?: { inDays: number; weekday: number; from: string };
+  next?: { inDays: number; weekday: number; from: string; day: Date };
   /** Today's hours, null on a day the shop stays closed */
   today: { from: string; to: string } | null;
 }
@@ -64,7 +64,9 @@ export interface OpenNow {
 /** On the shop's clock (settings.timezone), from the booking rules of the CMS: weekly hours, holidays and shortened days. */
 export function openAt(settings: Parameters<typeof readRules>[0], now: number): OpenNow {
   const start = startOfDay(now);
-  const rules = readRules(settings, start);
+  const all = readRules(settings, start);
+  // the sample shop's "staff training" is not a real day of the shop: nothing visitors read is taken from it
+  const rules = { ...all, exceptions: all.exceptions.filter((e) => e.id !== 'ex-trajnim') };
   const at = minutesOf(now);
   const w = windowFor(rules, start);
   const today = w.open ? { from: fromMin(w.from), to: fromMin(w.to) } : null;
@@ -72,7 +74,7 @@ export function openAt(settings: Parameters<typeof readRules>[0], now: number): 
   for (let i = w.open && at < w.from ? 0 : 1; i < 15; i++) {
     const day = addDays(start, i);
     const d = windowFor(rules, day);
-    if (d.open) return { open: false, next: { inDays: i, weekday: weekdayIndex(day), from: fromMin(d.from) }, today };
+    if (d.open) return { open: false, next: { inDays: i, weekday: weekdayIndex(day), from: fromMin(d.from), day }, today };
   }
   return { open: false, today };
 }
@@ -84,21 +86,29 @@ export function useOpenNow(): OpenNow {
   return useMemo(() => openAt(settings, now), [settings, now]);
 }
 
-/** The day inside "we open … at 10:00". */
+/** The day inside "we open … at 10:00": its name within a week, its date from then on ("Tuesday" would be the next one). */
 const ON_DAY: Record<Lang, string[]> = {
   me: ['u ponedeljak', 'u utorak', 'u sredu', 'u četvrtak', 'u petak', 'u subotu', 'u nedelju'],
   sq: ['të hënën', 'të martën', 'të mërkurën', 'të enjten', 'të premten', 'të shtunën', 'të dielën'],
   en: ['on Monday', 'on Tuesday', 'on Wednesday', 'on Thursday', 'on Friday', 'on Saturday', 'on Sunday'],
 };
 
-/** "Hapur tani · deri 19:30" / "Mbyllur · hapim nesër në 10:00" */
+/** Serbian puts the month in the genitive here ("otvaramo 5. januara") */
+const MONTHS_ME = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
+function onDay({ inDays, weekday, day }: NonNullable<OpenNow['next']>, lang: Lang) {
+  if (inDays < 7) return ON_DAY[lang][weekday];
+  if (lang === 'me') return `${day.getDate()}. ${MONTHS_ME[day.getMonth()]}`;
+  return `${lang === 'sq' ? 'më' : 'on'} ${date(day, lang, { day: 'numeric', month: 'long' })}`;
+}
+
+/** "Hapur tani · deri 19:30" / "Mbyllur · hapim nesër në 10:00" / "Mbyllur · hapim më 5 janar në 10:00" */
 export function useOpenLine(): { open: boolean; text: string } {
   const t = useDict(LK);
   const lang = useLang();
   const o = useOpenNow();
   if (o.open) return { open: true, text: t('openNow', { to: o.until! }) };
   if (!o.next) return { open: false, text: t('closedNow') };
-  const { inDays, weekday, from } = o.next;
-  const text = inDays === 0 ? t('openLater', { from }) : inDays === 1 ? t('openTomorrow', { from }) : t('openOn', { day: ON_DAY[lang][weekday], from });
+  const { inDays, from } = o.next;
+  const text = inDays === 0 ? t('openLater', { from }) : inDays === 1 ? t('openTomorrow', { from }) : t('openOn', { day: onDay(o.next, lang), from });
   return { open: false, text };
 }

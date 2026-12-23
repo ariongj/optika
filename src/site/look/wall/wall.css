@@ -2578,15 +2578,20 @@
     aspect-ratio: 1;
     flex: none;
     align-items: flex-end;
-    overflow: clip;
     scroll-snap-align: start;
     background: #1c1c1c;
     color: #fff;
   }
+  /* (the photo is cut in a box of its own, the words are not) */
+  .lk-wall-others-row > a > i {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
   .lk-wall-others-row > a::after {
     content: '';
     position: absolute;
-    inset: 40% 0 0;
+    inset: 22% 0 0;
     background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.8) 44%, rgb(13 13 13 / 0.88));
   }
   .lk-wall-others-row > a > span {

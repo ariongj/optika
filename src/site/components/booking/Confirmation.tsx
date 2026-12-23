@@ -11,6 +11,7 @@ import type { Booking, Service } from '@/lib/types';
 import { dayKey, hhmm, timeRange, toStoreWall } from '@/admin/components/appointments/dates';
 import { readRules } from '@/admin/components/appointments/rules';
 import { telHref } from '@/site/components/content/posts';
+import { useDock } from '@/site/look/dock';
 import { SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { BRING, BRING_DEFAULT, bk } from './dict';
 import { buildIcs, downloadIcs, locationOf } from './availability';
@@ -26,6 +27,8 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
   const lang = useLang();
   const settings = useSettings();
   const cancelH = readRules(settings).cancelNoticeHours;
+  // (booked: no gold button that asks for another booking)
+  useDock(null);
   // manual confirmation switched off in the booking rules: the appointment is confirmed already
   const auto = booking.status === 'confirmed';
   const loc = locationOf(service, settings);

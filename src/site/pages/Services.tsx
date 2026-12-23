@@ -11,7 +11,7 @@ import { BOOK_ID, openBooking } from '@/site/components/utility/Booking';
 import { FaqAnswer, useExamPrice, useServicePrice } from '@/site/components/booking/price';
 import { resolveService } from '@/site/components/booking/availability';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { C, ProcessSteps, StatsBand } from '@/site/components/company/Blocks';
+import { C } from '@/site/components/company/Blocks';
 import { pad2, scrollToId, telHref, useHomeData, waHref } from '@/site/components/company/data';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -183,9 +183,9 @@ const BOOK_SERVICE: Partial<Record<Kind, string>> = { exam: 'exam', fitting: 'fi
 const LAB_ID = 'optical-lab';
 
 const HERO_FACTS = [
-  { icon: Eye, key: 'exam' },
-  { icon: FlaskConical, key: 'heroFact2' },
-  { icon: ShieldCheck, key: 'heroFact3' },
+  { key: 'exam' },
+  { key: 'heroFact2' },
+  { key: 'heroFact3' },
 ] as const;
 
 export default function Services() {
@@ -203,8 +203,6 @@ export default function Services() {
   };
   const cats = useCategories();
   const services = useHomeData('services');
-  const process = useHomeData('process');
-  const stats = useHomeData('stats');
   const faq = useHomeData('faq');
   usePageTitle(ts('nav_services'));
 
@@ -220,26 +218,20 @@ export default function Services() {
         title={services ? l(services.title) : ts('nav_services')}
         subtitle={services ? l(services.subtitle) : undefined}
       >
-        <div className="mt-9 flex flex-wrap items-center gap-3">
-          <Button size="lg" onClick={() => openBooking('exam')} icon={<Eye className="h-4 w-4" />}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Button size="lg" onClick={() => openBooking('exam')} className="lk-large" icon={<Eye className="h-4 w-4" />}>
             {tc('bookFree')}
           </Button>
-          <a href={telHref(settings.phone)} className="inline-flex h-13 items-center gap-2.5 rounded-full border border-white/40 px-6 text-[15px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/10">
-            <Phone className="h-4 w-4" /> {settings.phone}
+          <a href={telHref(settings.phone)} className="lk-more">
+            {settings.phone}
           </a>
         </div>
-        <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[13.5px] font-medium text-paper/75">
-          {HERO_FACTS.map(({ icon: Icon, key }) => (
-            <li key={key} className="inline-flex items-center gap-2">
-              <Icon className="h-4 w-4 text-brand-400" /> {key === 'exam' ? exam('fact') : t(key)}
-            </li>
-          ))}
-        </ul>
+        <p className="lk-past-facts">{HERO_FACTS.map(({ key }) => (key === 'exam' ? exam('fact') : t(key))).join(' · ')}</p>
       </PageHero>
 
       {/* Index — quick jump to each service */}
       {items.length > 0 && (
-        <div className="container-x relative z-10 -mt-8 sm:-mt-10">
+        <div className="container-x pt-10">
           <nav
             aria-label={t('index')}
             style={{ '--n': items.length } as CSSProperties}
@@ -275,22 +267,15 @@ export default function Services() {
             return (
               <article key={i} id={`sherbimi-${i + 1}`} className="grid scroll-mt-32 items-center gap-10 lg:grid-cols-2 lg:gap-20">
                 <Reveal className={cn('relative', flip && 'lg:order-2')}>
-                  <div className={cn('absolute inset-0 rounded-[32px] bg-sand', flip ? '-translate-x-4 translate-y-4 sm:-translate-x-6 sm:translate-y-6' : 'translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-6')} />
                   <div className="group relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand-2 lg:aspect-[5/4]">
                     <Img src={it.image} alt={l(it.title)} className="h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-                    <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-ink backdrop-blur-md">
-                      {pad2(i + 1)} / {pad2(items.length)}
-                    </span>
                     {chip && (
                       <span className="absolute bottom-5 left-5 rounded-full bg-ink/80 px-3.5 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">{chip}</span>
                     )}
                   </div>
                 </Reveal>
                 <Reveal delay={120} className={cn(flip && 'lg:order-1')}>
-                  <div className="display select-none text-[88px] leading-[0.8] text-ink/10 sm:text-[120px]" aria-hidden>
-                    {pad2(i + 1)}
-                  </div>
-                  <h2 className="display -mt-5 text-[34px] leading-[1.05] text-ink sm:-mt-8 sm:text-[46px]">
+                  <h2 className="display text-[34px] leading-[1.05] text-ink sm:text-[46px]">
                     <Accent text={l(it.title)} />
                   </h2>
                   <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">{l(it.text)}</p>
@@ -347,17 +332,6 @@ export default function Services() {
         </div>
       </section>
 
-      {process && (
-        <ProcessSteps
-          data={process}
-          action={
-            <Button variant="outline" onClick={() => openBooking('exam')} icon={<Eye className="h-4 w-4" />}>
-              {tc('bookFree')}
-            </Button>
-          }
-        />
-      )}
-
       {/* Optical Lab — B2B lens partnership */}
       <section id={LAB_ID} className="scroll-mt-24 py-24 sm:py-28">
         <div className="container-x">
@@ -407,8 +381,6 @@ export default function Services() {
           </Reveal>
         </div>
       </section>
-
-      {stats && <StatsBand data={stats} />}
 
       {/* FAQ */}
       {faq && faq.items.length > 0 && (

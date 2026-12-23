@@ -37,22 +37,33 @@
 .lk-line-say > p {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+/* (a text that glides past: no letter is cut at the edges) */
+.lk-line-say[data-glides] {
+  mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent);
 }
 .lk-line-say :is(a, button) {
-  display: block;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
   max-width: 100%;
+  text-align: left;
   font-weight: 500;
 }
 .lk-line-text {
   display: inline-block;
   white-space: nowrap;
 }
-.lk-line-text[data-two] {
-  display: block;
-  font-size: 13px;
-  line-height: calc(var(--line) / 2);
-  white-space: normal;
+@media (max-width: 1023.98px) {
+  .lk-line-text:not([data-long]) {
+    display: block;
+    font-size: 13px;
+    line-height: 16px;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 .lk-line-side {
   display: flex;
@@ -65,18 +76,28 @@
   color: var(--lk-gold);
 }
 .lk-line-long,
-.lk-line-short + b {
+.lk-line-short,
+.lk-line-tiny + b {
   display: none;
 }
-.lk-line-short {
+.lk-line-short,
+.lk-line-tiny {
   font-weight: 600;
   color: var(--lk-gold);
+}
+@media (min-width: 640px) {
+  .lk-line-short {
+    display: inline;
+  }
+  .lk-line-tiny {
+    display: none;
+  }
 }
 @media (min-width: 1024px) {
   .lk-line-side {
     gap: 28px;
   }
-  .lk-line-short + b {
+  .lk-line-tiny + b {
     display: inline;
     margin-left: 10px;
   }
@@ -159,7 +180,7 @@
 /* white words stay readable on the brightest photo */
 .lk-head-shade {
   bottom: calc(var(--head) * -0.45);
-  background: linear-gradient(rgb(13 13 13 / 0.64), rgb(13 13 13 / 0.52) 45%, rgb(13 13 13 / 0));
+  background: linear-gradient(rgb(13 13 13 / 0.72), rgb(13 13 13 / 0.6) 45%, rgb(13 13 13 / 0));
 }
 .lk-head[data-ground='dark'][data-under]:not([data-solid]) > .lk-head-shade {
   opacity: 1;
@@ -226,8 +247,7 @@
   transform-origin: 0 50%;
   transition: transform var(--lk-fast) var(--lk-ease);
 }
-.lk-word[aria-current] > span::after,
-.lk-book > span::after {
+.lk-word[aria-current] > span::after {
   transform: none;
 }
 @media (hover: hover) {
@@ -287,7 +307,7 @@
   padding-inline: 5px;
   border-radius: 999px;
   background: var(--lk-gold);
-  color: var(--lk-night);
+  color: var(--lk-on-gold);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -342,7 +362,20 @@
     margin-right: 0;
   }
   .lk-book {
-    margin-left: 6px;
+    margin-inline: 10px 6px;
+    padding-inline: 22px;
+    border-radius: 999px;
+    background: var(--lk-gold);
+    color: var(--lk-on-gold);
+    font-weight: 700;
+    transition: background-color var(--lk-fast) linear;
+  }
+  .lk-book:hover {
+    background: var(--lk-gold-over);
+  }
+  /* (its line only says that this is the page one is on) */
+  .lk-book:not([aria-current]) > span::after {
+    display: none;
   }
   .lk-menu-top > .lk-menu-open {
     margin-left: auto;
@@ -407,7 +440,7 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
   padding-inline: 16px;
   border-radius: 999px;
   background: var(--lk-gold);
-  color: var(--lk-night);
+  color: var(--lk-on-gold);
   font-size: 16px;
   font-weight: 700;
   /* a long label takes a second line on a narrow phone; it is never cut */
@@ -429,7 +462,7 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
   outline-offset: -4px;
 }
 .lk-dock .lk-gold:focus-visible {
-  outline-color: var(--lk-night);
+  outline-color: var(--lk-on-gold);
 }
 @media (max-width: 359.98px) {
   .lk-dock-btn {
@@ -969,9 +1002,10 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
-  .lk-foot-phone:hover {
-    text-decoration-thickness: 4px !important;
-    text-underline-offset: 10px !important;
+  /* (its digits stand in two parts: a line under them would show in the gap only) */
+  .lk-foot .lk-foot-phone:hover {
+    color: var(--lk-gold);
+    text-decoration: none;
   }
 }
 @media (min-width: 768px) {

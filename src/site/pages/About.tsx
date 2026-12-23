@@ -2,12 +2,11 @@ import { ArrowRight, ArrowUpRight, Clock, Eye, FlaskConical, HeartHandshake, Mai
 import { Link } from '@/lib/router-links';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
-import { BrandPattern, LogoMark } from '@/components/brand/Logo';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
+import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { CtaBand, ProcessSteps, StatsBand } from '@/site/components/company/Blocks';
-import { pad2, telHref, useHomeData } from '@/site/components/company/data';
+import { CtaBand } from '@/site/components/company/Blocks';
+import { telHref } from '@/site/components/company/data';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
@@ -157,8 +156,6 @@ export default function About() {
   const t = useDict(T);
   const l = useL();
   const settings = useSettings();
-  const stats = useHomeData('stats');
-  const process = useHomeData('process');
   usePageTitle(ts('nav_about'));
 
   const hours = l(settings.hours)
@@ -181,50 +178,19 @@ export default function About() {
 
   return (
     <>
-      {/* Split hero */}
-      <section className="overflow-hidden border-b border-line bg-paper">
-        <div className="container-x grid items-center gap-14 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-24">
-          <div className="animate-fade-up">
-            <Breadcrumbs items={[{ label: ts('nav_about') }]} />
-            <div className="eyebrow mb-4 mt-10">{t('eyebrow')}</div>
-            <h1 className="display max-w-xl text-[44px] leading-[1.02] text-ink sm:text-[64px]">
-              <Accent text={t('title')} />
-            </h1>
-            <p className="mt-7 max-w-xl text-[17.5px] leading-[1.7] text-ink-soft">{l(settings.about)}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink to="/lookbook" variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
-                {t('ourWork')}
-              </ButtonLink>
-              <ButtonLink to="/kontakt" variant="outline" size="lg">
-                {ts('nav_contact')}
-              </ButtonLink>
-            </div>
-            <div className="mt-10 flex items-center gap-3 border-t border-line pt-6 text-[13px] text-muted">
-              <MapPin className="h-4 w-4 text-brand-600" />
-              <span>
-                <span className="font-semibold text-ink">{settings.legalName}</span> · {settings.city}, {t('country')}
-              </span>
-            </div>
-          </div>
-          <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
-              <Img src="/images/misc/about.webp" eager alt={settings.companyName} className="h-full w-full object-cover object-[50%_35%]" />
-            </div>
-            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-paper ring-1 ring-line">
-                <LogoMark className="h-9" />
-              </span>
-              <div className="min-w-0">
-                <div className="display text-[22px] leading-tight text-ink">{l(settings.tagline)}</div>
-                <div className="mt-0.5 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('floatSub')}</div>
-              </div>
-            </div>
-          </div>
+      <PageHero image="/images/hero/family.webp" crumbs={[{ label: ts('nav_about') }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={l(settings.about)}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <ButtonLink to="/lookbook" variant="light" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
+            {t('ourWork')}
+          </ButtonLink>
+          <Link to="/kontakt" className="lk-more">
+            {ts('nav_contact')}
+          </Link>
         </div>
-      </section>
+      </PageHero>
 
       {/* Story */}
-      <section className="pt-28 sm:pt-32">
+      <section className="pt-20 sm:pt-28">
         <div className="container-x grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <Reveal className="relative order-2 lg:order-1">
             <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:gap-4">
@@ -293,8 +259,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* Values, opened by the brand pattern */}
-      <BrandPattern className="mb-24 sm:mb-32" />
+      {/* Values */}
       <section className="pb-24 sm:pb-32">
         <div className="container-x grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <Reveal className="lg:sticky lg:top-32 lg:self-start">
@@ -306,13 +271,12 @@ export default function About() {
               const tone = i === 1 || i === 2;
               return (
                 <Reveal key={v.title} delay={(i % 2) * 110} className="h-full">
-                  <div className={cn('h-full', i % 2 === 1 && 'sm:translate-y-12')}>
+                  <div className="h-full">
                     <div className={cn('group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)] sm:p-8', tone ? 'bg-sand/70 ring-sand-2' : 'bg-white ring-line')}>
                       <div className="flex items-center justify-between">
                         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper transition-transform duration-500 group-hover:-rotate-6">
                           <Icon className="h-5 w-5" />
                         </span>
-                        <span className="display text-[15px] text-muted">{pad2(i + 1)}</span>
                       </div>
                       <h3 className="display mt-10 text-[30px] leading-tight text-ink">{t(v.title)}</h3>
                       <p className="mt-3 text-[15px] leading-relaxed text-muted">{t(v.text)}</p>
@@ -324,19 +288,6 @@ export default function About() {
           </div>
         </div>
       </section>
-
-      {stats && <StatsBand data={stats} />}
-
-      {process && (
-        <ProcessSteps
-          data={process}
-          action={
-            <ButtonLink to="/sherbimet" variant="outline" iconRight={<ArrowRight className="h-4 w-4" />}>
-              {t('allServices')}
-            </ButtonLink>
-          }
-        />
-      )}
 
       {/* The store */}
       <section className="pt-24 sm:pt-28">

@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
-import { ArrowRight, ChevronRight, Clock, FileSearch, FileText, Mail, Phone, RefreshCw, Send } from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, FileSearch, FileText, Mail, Phone, Send } from 'lucide-react';
 import { CoverGround } from '@/components/brand/Logo';
 import { Markdown } from '@/components/ui/Markdown';
 import { ButtonLink } from '@/components/ui/Button';
@@ -140,10 +140,9 @@ export default function CmsPageView() {
     <>
       {preview && <PreviewBar editTo={`/admin/stranice/${page.id}`} />}
       <PageHero eyebrow={t('eyebrow')} title={title} crumbs={[{ label: title }]}>
-        <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-muted ring-1 ring-line">
-          <RefreshCw className="h-3.5 w-3.5 text-brand-600" />
+        <p className="lk-past-facts">
           <time dateTime={page.updatedAt}>{t('updated', { date: date(page.updatedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' }) })}</time>
-        </div>
+        </p>
       </PageHero>
 
       <section className="py-14 sm:py-20">

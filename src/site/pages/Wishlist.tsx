@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import * as motion from 'motion/react-client';
 import { AnimatePresence } from '@/lib/motion';
 import { toast } from 'sonner';
-import { ArrowRight, CalendarCheck, Heart, Phone, ScanFace, Trash2 } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Heart, Phone, ScanFace } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { PageHero } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Tile } from '@/site/look/Tile';
@@ -17,11 +17,12 @@ import { defineDict, useDict, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useSettings } from '@/store/hooks';
 import type { Product } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 /** When a heart is toggled off, the other cards glide into place. The one page that needs Motion's layout animation (see lib/motion.ts). */
 function GlidingGrid({ products }: { products: Product[] }) {
   return (
-    <Wall bleed>
+    <Wall bleed few={products.length < 3}>
       <AnimatePresence mode="popLayout" initial={false}>
         {products.map((p, i) => (
           <motion.div
@@ -136,37 +137,14 @@ export default function Wishlist() {
 
   return (
     <>
-      <section className="border-b border-line bg-paper">
-        <div className="container-x pb-10 pt-8 sm:pb-14 sm:pt-12">
-          <Breadcrumbs items={[{ label: t('pageTitle') }]} />
-          <div className="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <div className="eyebrow mb-3">{t('eyebrow')}</div>
-              <h1 className="display flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[40px] leading-[1.04] text-ink sm:text-[56px]">
-                <Accent text={t('title')} />
-                {!empty && (
-                  <span className="translate-y-[-0.35em] rounded-full bg-ink px-3 py-1 font-sans text-[13px] font-bold tracking-normal text-paper sm:text-[14px]">
-                    {t(pluralOne(items.length, lang) ? 'productOne' : 'productMany', { n: items.length })}
-                  </span>
-                )}
-              </h1>
-              <p className="mt-4 text-[16.5px] leading-relaxed text-muted">{t('subtitle')}</p>
-            </div>
-            {!empty && (
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <Button variant="ghost" onClick={clearAll} icon={<Trash2 className="h-4 w-4" />} className="text-ink-soft hover:text-brand-700 max-md:-ml-4">
-                  {t('clearAll')}
-                </Button>
-                <ButtonLink to="/produktet" variant="outline" iconRight={<ArrowRight className="h-4 w-4" />}>
-                  {t('continue')}
-                </ButtonLink>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ label: t('pageTitle') }]}
+        eyebrow={empty ? t('eyebrow') : t(pluralOne(items.length, lang) ? 'productOne' : 'productMany', { n: items.length })}
+        title={t('title')}
+        subtitle={empty ? t('subtitle') : undefined}
+      />
 
-      <div className="container-x pt-12 sm:pt-16">
+      <div className={cn('container-x', empty ? 'pt-12 sm:pt-16' : 'pt-6 sm:pt-10')}>
         {empty ? (
           <div className="mx-auto flex max-w-xl animate-fade-up flex-col items-center py-6 text-center sm:py-10">
             <span className="relative grid h-24 w-24 place-items-center">
@@ -183,7 +161,12 @@ export default function Wishlist() {
             </ButtonLink>
           </div>
         ) : (
-          <GlidingGrid products={items} />
+          <>
+            <GlidingGrid products={items} />
+            <button type="button" className="lk-more mt-8 text-[16px]!" onClick={clearAll}>
+              {t('clearAll')}
+            </button>
+          </>
         )}
 
         {empty && suggestions.length > 0 && (

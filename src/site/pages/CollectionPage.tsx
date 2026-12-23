@@ -255,7 +255,7 @@ function OtherCollections({ current }: { current?: string }) {
           const pair = frameFocus(src);
           return (
             <Link key={c.id} to={`/koleksioni/${c.slug}`}>
-              {src && <Img src={thumb(src)} alt="" style={pair ? focusStyle(src, { ratio: 0.8, fill: 0.9 }) : { objectPosition: at(src) }} className={pair ? undefined : 'absolute inset-0 h-full w-full object-cover'} />}
+              <i>{src && <Img src={thumb(src)} alt="" style={pair ? focusStyle(src, { ratio: 0.8, fill: 0.9 }) : { objectPosition: at(src) }} className={pair ? undefined : 'absolute inset-0 h-full w-full object-cover'} />}</i>
               <span>
                 <b>{l(c.title)}</b>
                 <small>{countLabel(t, lang, items.length)}</small>

@@ -341,10 +341,10 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
                 label={
                   <span className="inline-flex flex-wrap items-center gap-1.5">
                     {d.label}
-                    {d.code && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-emerald-700">{d.code}</span>}
+                    {d.code && <span className="font-bold text-ink">{d.code}</span>}
                   </span>
                 }
-                value={<span className="text-emerald-700">−{money(d.amount, lang)}</span>}
+                value={<span className="font-semibold text-brand-700">−{money(d.amount, lang)}</span>}
               />
             ))
           : v.discount > 0 && (
@@ -352,10 +352,10 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
             label={
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 {tc('discount')}
-                {v.couponCode && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-emerald-700">{v.couponCode}</span>}
+                {v.couponCode && <span className="font-bold text-ink">{v.couponCode}</span>}
               </span>
             }
-            value={<span className="text-emerald-700">−{money(v.discount, lang)}</span>}
+            value={<span className="font-semibold text-brand-700">−{money(v.discount, lang)}</span>}
           />
         )}
         <Row
@@ -502,8 +502,8 @@ export function LineDiscounts({ line, className }: { line: PricedLine; className
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)}>
       {rows.map(({ a, d }) => (
-        <span key={a.discountId} className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-          <TicketPercent className="h-3 w-3 shrink-0" />
+        <span key={a.discountId} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand-700">
+          <TicketPercent className="h-3.5 w-3.5 shrink-0" />
           {label({ id: d!.id, code: d!.code })} · −{money(a.amount, lang)}
         </span>
       ))}

@@ -3,8 +3,7 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, Check, Clock, FileText, Glasses, Info, Package, Pill, ScanEye, ShieldCheck, Stethoscope } from 'lucide-react';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
-import { DivisionLockup } from '@/components/brand/Logo';
-import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
+import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { ProcessSteps } from '@/site/components/company/Blocks';
 import { pad2, scrollToId } from '@/site/components/company/data';
@@ -13,6 +12,7 @@ import { useServicePrice } from '@/site/components/booking/price';
 import { ContactButtons, FaqSection, GroupFamily, l10nOf } from '@/site/components/group/shared';
 import { CL } from '@/site/components/group/clinicDict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
+import { useDock } from '@/site/look/dock';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
@@ -76,52 +76,29 @@ export default function Clinic() {
     if (next) setTopic(next);
     scrollToId(BOOK);
   };
+  useDock({ label: t('ctaBook'), onClick: () => book() });
 
   return (
     <>
-      {/* Hero — split, on paper */}
-      <section className="overflow-hidden border-b border-line bg-paper">
-        <div className="container-x grid items-center gap-14 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-24">
-          <div className="animate-fade-up">
-            <Breadcrumbs items={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Klinika Miftari' }]} />
-            <div className="eyebrow mb-4 mt-10">{t('eyebrow')}</div>
-            <h1 className="display max-w-xl text-[44px] leading-[1.02] text-ink sm:text-[64px]">
-              <Accent text={t('title')} />
-            </h1>
-            <p className="mt-7 max-w-xl text-[17.5px] leading-[1.7] text-ink-soft">{t('subtitle')}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Button size="lg" onClick={() => book()} icon={<CalendarCheck className="h-4 w-4" />}>
-                {t('ctaBook')}
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => scrollToId('perfshin')} iconRight={<ArrowRight className="h-4 w-4 rotate-90" />}>
-                {t('covEyebrow')}
-              </Button>
-            </div>
-            <p className="mt-10 flex items-start gap-3 border-t border-line pt-6 text-[13.5px] leading-relaxed text-muted">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-              {t('heroNote')}
-            </p>
-          </div>
-          <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
-              <Img src="/images/s/klinika.webp" eager alt="Klinika Miftari" className="h-full w-full object-cover object-[40%_50%]" />
-              <div className="absolute left-5 top-5 flex flex-wrap gap-1.5">
-                {[t('tag1'), t('tag2'), t('tag3')].map((tag) => (
-                  <span key={tag} className="rounded-full bg-white/90 px-3 py-1 text-[11.5px] font-bold text-ink shadow-sm backdrop-blur-md">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
-              <DivisionLockup division={t('floatText')} />
-            </div>
-          </div>
+      <PageHero image="/images/s/klinika.webp" crumbs={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Klinika Miftari' }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Button size="lg" onClick={() => book()} className="lk-large" icon={<CalendarCheck className="h-4 w-4" />}>
+            {t('ctaBook')}
+          </Button>
+          <button type="button" className="lk-more" onClick={() => scrollToId('perfshin')}>
+            {t('covEyebrow')}
+          </button>
         </div>
-      </section>
+        <p className="lk-past-facts">{[t('tag1'), t('tag2'), t('tag3')].join(' · ')}</p>
+      </PageHero>
+
+      <p className="container-x flex items-start gap-3 pt-8 text-[15px] leading-relaxed text-ink-soft">
+        <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
+        {t('heroNote')}
+      </p>
 
       {/* What a consultation covers */}
-      <section id="perfshin" className="scroll-mt-24 pb-24 pt-28 sm:pb-28 sm:pt-32">
+      <section id="perfshin" className="scroll-mt-24 pb-24 pt-16 sm:pb-28 sm:pt-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('covEyebrow')} title={t('covTitle')} subtitle={t('covText')} />

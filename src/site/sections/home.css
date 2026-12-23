@@ -57,24 +57,52 @@
   }
 }
 
-/* The words of the slideshow: fitted by their longest word and by the height of the screen (a phone with the browser's bars
-   on it is short), one weight, their accent in gold */
+/* The words of the slideshow, one weight, their accent in gold. On phones they stand in as few lines as they can be read in,
+   below the glasses in the photo (--w, --l: phoneLines in look/Title.tsx); from 768 px they are fitted by their longest word and
+   by the height of the screen */
 .hero-words {
   font-family: var(--font-sans);
-  font-size: min(84px, 8.4svh, calc((100vw - 32px) / (var(--n, 8) * 0.62)));
+  font-size: min(68px, calc(17svh / var(--l, 3)), calc((100vw - 32px) / var(--w, 7)));
   font-weight: var(--heading-weight, 800);
   letter-spacing: var(--heading-tracking, -0.04em);
   line-height: 0.98;
   text-wrap: balance;
 }
-/* the dark the words stand on: it belongs to them, so the rest of the photo keeps its light and every photo the CMS is given
-   leaves them readable */
+/* the dark the words stand on: it belongs to them and begins just above them, so the rest of the photo keeps its light and
+   every photo the CMS is given leaves them readable */
 .hero-ink {
   position: absolute;
   z-index: -10;
-  inset: -84px -100vw -220px;
+  inset: -96px -100vw -240px;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(10 10 10 / 0), rgb(10 10 10 / 0.51) 88px, rgb(10 10 10 / 0.55) 44%, rgb(10 10 10 / 0.58) 60%, rgb(10 10 10 / 0.7));
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0), rgb(10 10 10 / 0.42) 48px, rgb(10 10 10 / 0.72) 94px, rgb(10 10 10 / 0.76) 60%, rgb(10 10 10 / 0.88));
+}
+@media (max-width: 1023.98px) {
+  .hero-pics [data-shade='side'] {
+    display: none;
+  }
+  .hero-pics [data-shade='foot'] {
+    background: linear-gradient(to top, rgb(17 17 17 / 0.6), rgb(17 17 17 / 0) 46%);
+  }
+}
+/* on a phone the two actions stand on one line, without their signs */
+@media (max-width: 639.98px) {
+  .hero-acts {
+    gap: 0 12px;
+    margin-top: 20px;
+  }
+  .look .hero-acts > .btn.btn {
+    font-size: 15px;
+  }
+  .hero-acts svg {
+    display: none;
+  }
+  .look .hero-acts > .btn.btn:first-child {
+    padding-inline: 16px;
+  }
+  .hero-lead {
+    margin-top: 14px;
+  }
 }
 @media (min-width: 1024px) {
   .hero-ink {
@@ -93,17 +121,11 @@
   color: var(--lk-gold);
 }
 .hero-words-card {
-  font-size: min(56px, 8svh, calc((100vw - 90px) / (var(--n, 8) * 0.62)));
+  font-size: min(56px, calc(18svh / var(--l, 3)), calc((100vw - 90px) / var(--w, 7)));
 }
 /* a short phone: everything a little closer, so that the words begin below the header; on the smallest the second link stays
    in the menu */
 @media (max-width: 639.98px) and (max-height: 719.98px) {
-  .hero-words {
-    font-size: min(84px, 7svh, calc((100vw - 32px) / (var(--n, 8) * 0.62)));
-  }
-  .hero-words-card {
-    font-size: min(44px, 6svh, calc((100vw - 90px) / (var(--n, 8) * 0.62)));
-  }
   .hero-room {
     padding-bottom: 136px;
   }
@@ -127,6 +149,42 @@
   }
   .hero-words-card {
     font-size: 64px;
+  }
+}
+/* a phone held sideways: as high as the screen, the words small enough to stand above the black bar */
+@media (max-width: 1023.98px) and (max-height: 480px) {
+  .hero-exit {
+    min-height: 300px;
+  }
+  .hero-room {
+    padding-bottom: 88px;
+  }
+  .hero-room > div {
+    max-width: none;
+  }
+  .hero-words,
+  .hero-words-card {
+    font-size: min(40px, 10.5svh, 4.6vw);
+  }
+  .hero-lead {
+    max-width: 74ch;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .hero-acts {
+    margin-top: 10px;
+    --lk-btn: 44px;
+  }
+  /* (of the indicators only the two arrows: there is no room for more) */
+  .hero-count {
+    justify-content: flex-end;
+  }
+  .hero-count > :not(:last-child) {
+    display: none;
+  }
+  .hero-count > :last-child {
+    display: flex;
   }
 }
 @media (min-width: 1024px) {

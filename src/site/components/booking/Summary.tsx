@@ -28,8 +28,8 @@ function Row({ icon: Icon, label, children, muted }: { icon: ComponentType<{ cla
   );
 }
 
-/** What is being booked: service, day + time, duration, store. */
-export function SummaryCard({ service, day, start, compact }: { service?: Service; day?: Date; start?: string; compact?: boolean }) {
+/** What is being booked: service, day + time, duration, store. Before a service is chosen: the first free time, on black. */
+export function SummaryCard({ service, day, start, next, compact }: { service?: Service; day?: Date; start?: string; /** the first free time, shown while no service is chosen */ next?: string; compact?: boolean }) {
   const t = useDict(bk);
   const l = useL();
   const lang = useLang();
@@ -58,21 +58,31 @@ export function SummaryCard({ service, day, start, compact }: { service?: Servic
     );
   }
 
+  if (!service)
+    return (
+      <div className="lk-past-slip on-dark">
+        <div>{t('summary')}</div>
+        {next && (
+          <p>
+            <span>{t('heroNext')}</span>
+            <b>{next}</b>
+          </p>
+        )}
+        <p>{t('sumEmpty')}</p>
+      </div>
+    );
+
   return (
     <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
-      <div className="relative aspect-[2/1] overflow-hidden bg-sand">
-        {img ? <Img src={img} alt="" className="h-full w-full object-cover" /> : <div className="bg-grain absolute inset-0" />}
+      <div className="relative aspect-[2/1] overflow-hidden bg-ink">
+        {img && <Img src={img} alt="" className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5">
           <div className="eyebrow eyebrow-dark">{t('summary')}</div>
-          <div className="display mt-1 text-[24px] leading-tight text-white">{service ? l(service.name) : '—'}</div>
+          <div className="display mt-1 text-[24px] leading-tight text-white">{l(service.name)}</div>
         </div>
       </div>
       <div className="divide-y divide-line px-5">
-        {!service ? (
-          <p className="py-5 text-[13.5px] text-muted">{t('sumEmpty')}</p>
-        ) : (
-          <>
             <Row icon={CalendarDays} label={t('sumWhen')} muted={!when}>
               {when || '—'}
             </Row>
@@ -96,8 +106,6 @@ export function SummaryCard({ service, day, start, compact }: { service?: Servic
                 )}
               </Row>
             )}
-          </>
-        )}
       </div>
     </div>
   );

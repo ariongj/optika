@@ -24,6 +24,8 @@
   --color-brand-900: #4a3800;
   /* text on a gold (brand-600) fill: charcoal on the brand gold, white when the CMS sets a darker colour */
   --color-on-brand: #111111;
+  /* the same on the lighter shade (brand-400) */
+  --color-on-brand-400: #111111;
 
   --color-ink: #111111;
   --color-ink-soft: #2b2b2b;
@@ -119,7 +121,7 @@
 html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) {
   --color-brand-600: var(--color-brand-400);
   --color-brand-500: var(--color-brand-300);
-  --color-on-brand: #111111;
+  --color-on-brand: var(--color-on-brand-400, #111111);
 }
 html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-paper) {
   --color-brand-600: var(--gold-light);
