@@ -113,7 +113,8 @@ export default function Wishlist() {
     [wishlist, products],
   );
   const suggestions = useMemo(
-    () => diverseBestsellers(products.filter((p) => !wishlist.includes(p.id)), 8),
+    // (the page speaks of frames: they come first)
+    () => diverseBestsellers(products.filter((p) => !wishlist.includes(p.id)), 8).sort((a, b) => Number(isFrame(b)) - Number(isFrame(a))),
     [products, wishlist],
   );
 
@@ -186,6 +187,8 @@ export default function Wishlist() {
         </div>
       </div>
 
+      {/* (the frames below have third-level names) */}
+      <h2 className="sr-only">{t('pageTitle')}</h2>
       <Tray products={items} />
 
       <div className="lk-wrap">

@@ -1,6 +1,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router';
 import type { Product } from '@/lib/types';
+import { returnsToPlace } from '@/lib/scrollPlace';
 import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useActiveProducts } from '@/store/hooks';
@@ -96,9 +97,32 @@ export default function LensGuide() {
   useDock({ label: tn('whichOne'), onClick: () => scrollToId('zgjedhesi') });
   useDockOver(simulator);
   // the chooser sits below the simulator: a link that pre-answers it should land on it
-  const toChooser = !!(params.get('per') || params.get('fuqia'));
+  // (back, forward and a reload lead to where the visitor was)
+  const type = useNavigationType();
+  const location = useLocation();
+  const [returns] = useState(() => returnsToPlace(type, location));
+  const toChooser = !!(params.get('per') || params.get('fuqia')) && !returns;
   useEffect(() => {
-    if (toChooser) scrollToId('zgjedhesi');
+    const el = simulator.current;
+    if (!toChooser || !el) return;
+    scrollToId('zgjedhesi');
+    // on a phone the simulator above still grows while it starts: the place is found again, until the visitor moves
+    let tall = el.offsetHeight;
+    const grows = new ResizeObserver(() => {
+      if (el.offsetHeight === tall) return;
+      tall = el.offsetHeight;
+      scrollToId('zgjedhesi');
+    });
+    grows.observe(el);
+    const enough = () => grows.disconnect();
+    const late = window.setTimeout(enough, 4000);
+    const moves = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
+    for (const m of moves) window.addEventListener(m, enough, { passive: true });
+    return () => {
+      enough();
+      window.clearTimeout(late);
+      for (const m of moves) window.removeEventListener(m, enough);
+    };
   }, [toChooser]);
 
   return (
