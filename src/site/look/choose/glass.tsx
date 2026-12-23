@@ -12,6 +12,9 @@ const FIT: LensFit = { shape: 'round', lensWidth: 50, lensHeight: 50, bridge: 14
 const WIDE = 11.5;
 const HIGH = 53;
 
+/** The thickest place of the lens in this material, in mm. */
+export const thickOf = (power: number, label: string) => slice(power, label).thick;
+
 function slice(power: number, label: string) {
   const m = INDICES.find((x) => x.label === label) ?? INDICES[0];
   const cut = crossSection(solveLens(power, m.n, m.centre, FIT), 40);

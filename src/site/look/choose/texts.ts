@@ -39,6 +39,12 @@ export const CHOOSE = defineDict({
     whichTitle: 'Koja sočiva su vam potrebna?',
     whichText: 'Dva pitanja i jedan odgovor.',
     forLenses: 'Okviri za ova sočiva',
+    // ---- the lens guide
+    edges: 'Ista dioptrija. *Četiri debljine.*',
+    whichOne: 'Koje sočivo mi treba?',
+    kinds: 'Vrste sočiva',
+    more: 'Detaljnije',
+    pdNote: 'Razmak zenica za nekoliko sekundi',
   },
   sq: {
     frame: 'Korniza',
@@ -71,6 +77,11 @@ export const CHOOSE = defineDict({
     whichTitle: 'Cilat lente ju duhen?',
     whichText: 'Dy pyetje dhe një përgjigje.',
     forLenses: 'Korniza për këto lente',
+    edges: 'E njëjta dioptri. *Katër trashësi.*',
+    whichOne: 'Cila lente më duhet?',
+    kinds: 'Llojet e lenteve',
+    more: 'Më hollësisht',
+    pdNote: 'Distanca pupilare për pak sekonda',
   },
   en: {
     frame: 'Frame',
@@ -103,5 +114,10 @@ export const CHOOSE = defineDict({
     whichTitle: 'Which lenses do you need?',
     whichText: 'Two questions, one answer.',
     forLenses: 'Frames for these lenses',
+    edges: 'Same prescription. *Four thicknesses.*',
+    whichOne: 'Which lens do I need?',
+    kinds: 'Kinds of lenses',
+    more: 'In detail',
+    pdNote: 'Your pupillary distance in a few seconds',
   },
 });
