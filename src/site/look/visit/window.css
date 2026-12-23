@@ -109,7 +109,7 @@
   .lk-visit-window-done > h2 {
     max-width: calc(100% - 44px);
     color: var(--lk-ink);
-    font-size: min(58px, 14.4vw);
+    font-size: min(58px, 14.4vw, calc((100vw - 78px) / (var(--w) * 0.6)));
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 0.98;

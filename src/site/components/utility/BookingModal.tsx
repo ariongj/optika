@@ -156,7 +156,7 @@ function Done({ booking, service, onClose }: Booked & { onClose: () => void }) {
     <div className="lk-visit-window-in" data-step="done">
       <Close onClose={onClose} />
       <div ref={head} tabIndex={-1} role="status" className="lk-visit-window-done outline-none">
-        <h2>{c.title}</h2>
+        <h2 style={c.fit}>{c.title}</h2>
         <p className="lk-visit-ok-lead">
           <b>{c.thanks}</b> {c.text}
         </p>

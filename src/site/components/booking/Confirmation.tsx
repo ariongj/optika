@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { BACKEND } from '@/lib/backend/api';
 import { Button } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
@@ -39,14 +39,17 @@ export function useConfirmation({ booking, service }: { booking: Booking; servic
   // the shop's date and time (a wall date), also for a visitor in another time zone
   const start = toStoreWall(booking.start);
   const wa = waDigits(settings.whatsapp);
+  const title = tv('seeYou', { when: `${onDay(start, Date.now(), lang)}, ${hhmm(start)}` });
   const waText = t('waMsg', { service: svc, when: `${midDay(start, lang)}, ${hhmm(start)}`, name: booking.customerName });
   return {
     auto,
-    title: tv('seeYou', { when: `${onDay(start, Date.now(), lang)}, ${hhmm(start)}` }),
+    title,
+    /** Letters of its longest part that stays on one line ("më 8 janar,"): its size on a narrow screen */
+    fit: { '--w': Math.max(...title.split(' ').map((x) => [...x].length)) } as CSSProperties,
     thanks: t('okTitle', { name }).replace(/\*/g, ''),
     text: t(auto ? 'okTextAuto' : 'okText', { phone: booking.phone.replace(/ /g, '\u00a0') }),
     state: t(auto ? 'okPendingAuto' : 'okPending'),
-    what: `${svc} · ${longDay(start, lang)}, ${timeRange(booking.start, booking.durationMin)}`,
+    what: `${svc} · ${longDay(start, lang).replace(/(\d\.?) /, '$1\u00a0')}, ${timeRange(booking.start, booking.durationMin)}`,
     place: loc ? [loc.name, address].filter(Boolean).join(', ') : address,
     streetByPhone: byPhone ? t('streetByPhone') : '',
     map: isMain ? settings.mapUrl : '',
@@ -83,7 +86,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
   return (
     <>
       <section data-ground="white" className="lk-ground lk-visit-book">
-        <div ref={head} tabIndex={-1} role="status" className="lk-wrap lk-visit-ok outline-none">
+        <div ref={head} tabIndex={-1} role="status" className="lk-wrap lk-visit-ok outline-none" style={c.fit}>
           <Title as="h1" text={c.title} max={140} />
           <div>
             <p className="lk-visit-ok-lead">

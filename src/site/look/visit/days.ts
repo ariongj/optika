@@ -42,7 +42,7 @@ export const dayMonth = (d: Date | string, lang: Lang) => date(wallDate(d), lang
 export function onDay(d: Date | string, now: number, lang: Lang) {
   if (!far(d, now)) return near(d, now, lang) ?? ON_DAY[lang][weekdayIndex(wallDate(d))];
   const day = wallDate(d);
-  return lang === 'me' ? `${day.getDate()}.\u00a0${OF_MONTH[day.getMonth()]}` : `${lang === 'sq' ? 'më' : 'on'} ${dayMonth(d, lang)}`;
+  return lang === 'me' ? `${day.getDate()}.\u00a0${OF_MONTH[day.getMonth()]}` : `${lang === 'sq' ? 'më' : 'on'}\u00a0${dayMonth(d, lang)}`;
 }
 
 /** Letters of the longest name of a day, for a board whose words stand below each other */

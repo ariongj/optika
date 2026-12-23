@@ -612,6 +612,9 @@
     gap: 28px;
     padding-bottom: var(--lk-section);
   }
+  .lk-visit-ok > .lk-title {
+    font-size: min(var(--max), calc((100vw - 2 * var(--lk-edge)) / (var(--w) * 0.6)));
+  }
   .lk-visit-ok-lead {
     max-width: 44ch;
     font-size: 19px;
