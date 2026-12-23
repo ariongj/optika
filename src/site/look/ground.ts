@@ -25,8 +25,11 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/lentet$/, DARK],
   [/^\/optical-lab$/, DARK],
   // (/rezervo, /kontakt and /rreth-nesh are white and start below the header: they need no line here)
-  [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|keshilla|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DARK],
+  [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DARK],
   [/^\/produktet\/[^/]+$/, DARK],
+  [/^\/provo-virtualisht$/, { ground: 'dark', under: false }],
+  // advice and its articles: white from the top edge (without this the page moved up by the header while loading)
+  [/^\/keshilla(?:\/[^/]+)?$/, { ground: 'light', under: true }],
 ];
 
 export const groundOf = (pathname: string): PageGround => {

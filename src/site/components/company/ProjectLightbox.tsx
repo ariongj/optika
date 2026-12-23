@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Eye, MapPin, ScanFace, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
+import { ChevronLeft, ChevronRight, ScanFace, X } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { Modal } from '@/components/ui/Overlay';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { openBooking } from '@/site/components/utility/Booking';
+import { More } from '@/site/look/Rows';
+import { longestWord } from '@/site/look/Title';
+import { storyPhoto } from '@/site/look/mirror/Story';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { cn, scrollMotion } from '@/lib/utils';
@@ -56,12 +59,15 @@ export function ProjectLightbox({
   index,
   open,
   onClose,
+  onLeave = onClose,
   onIndex,
 }: {
   projects: Project[];
   index: number;
   open: boolean;
   onClose: () => void;
+  /** Closes it because something else opens over the page */
+  onLeave?: () => void;
   onIndex: (i: number) => void;
 }) {
   const t = useDict(T);
@@ -102,15 +108,15 @@ export function ProjectLightbox({
 
   const touchX = useRef<number | null>(null);
 
-  const arrow = 'grid h-12 w-12 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white';
+  const arrow = 'absolute top-1/2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80 focus-visible:outline-white';
 
   return (
-    <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)}>
+    <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)} className="lk-mirror-box shrink-0 bg-(--lk-black)! text-white">
       {p && (
-        <div className="grid grid-cols-1 lg:h-[min(84vh,760px)] lg:grid-cols-[1.62fr_1fr]">
+        <div data-ground="dark" className="on-dark grid min-h-full grid-cols-1 lg:h-full lg:grid-cols-[1.7fr_1fr]">
           {/* Image */}
           <div
-            className="relative aspect-[4/3] overflow-hidden bg-ink lg:aspect-auto lg:h-full"
+            className="relative h-[58svh] overflow-hidden bg-(--lk-black) lg:h-full"
             onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               if (touchX.current === null) return;
@@ -119,95 +125,67 @@ export function ProjectLightbox({
               if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
             }}
           >
-            <Img key={p.id} src={p.image} eager alt={l(p.title)} className="absolute inset-0 h-full w-full object-cover" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/60 to-transparent" />
+            <Img key={p.id} src={p.image} eager alt={l(p.title)} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${storyPhoto(p.image).photo.eyes[0].x * 100}% 35%` }} />
             {n > 1 && (
               <>
-                <button type="button" onClick={() => go(-1)} aria-label={t('prev')} title={t('prev')} className={cn(arrow, 'absolute left-4 top-1/2 -translate-y-1/2')}>
-                  <ChevronLeft className="h-5 w-5" />
+                <button type="button" onClick={() => go(-1)} aria-label={t('prev')} title={t('prev')} className={cn(arrow, 'left-4')}>
+                  <ChevronLeft className="h-6 w-6" />
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label={t('next')} title={t('next')} className={cn(arrow, 'absolute right-4 top-1/2 -translate-y-1/2')}>
-                  <ChevronRight className="h-5 w-5" />
+                <button type="button" onClick={() => go(1)} aria-label={t('next')} title={t('next')} className={cn(arrow, 'right-4')}>
+                  <ChevronRight className="h-6 w-6" />
                 </button>
               </>
             )}
-            <div className="absolute bottom-4 left-4 rounded-full bg-ink/55 px-3 py-1.5 text-[12px] font-bold tabular-nums tracking-[0.16em] text-white ring-1 ring-white/15 backdrop-blur-md">
-              {pad2(i + 1)} / {pad2(n)}
-            </div>
           </div>
 
           {/* Details */}
-          <div className="flex min-h-0 flex-col p-6 sm:p-8 lg:overflow-y-auto lg:p-10">
-            <div key={p.id} className="animate-fade-in">
-              <div className="flex flex-wrap gap-1.5 pr-12">
-                {p.tags.map((tg, k) => (
-                  <span key={k} className="rounded-full bg-sand px-3 py-1 text-[12px] font-semibold text-ink-soft">
-                    {l(tg)}
-                  </span>
-                ))}
-              </div>
-              <h2 className="display mt-4 text-[30px] leading-[1.06] text-ink sm:text-[38px]">{l(p.title)}</h2>
-              <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5">
-                <div>
-                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('location')}</dt>
-                  <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-                    <MapPin className="h-4 w-4 text-brand-600" /> {p.location || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('year')}</dt>
-                  <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-                    <CalendarDays className="h-4 w-4 text-brand-600" /> {p.year}
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-6 text-[16px] leading-relaxed text-ink-soft">{l(p.summary)}</p>
+          <div className="flex min-h-0 flex-col px-(--lk-gutter) pb-[calc(24px+env(safe-area-inset-bottom))] pt-6 lg:overflow-y-auto lg:p-12">
+            <div className="flex min-h-11 items-center font-mono text-[15px] tabular-nums text-white/80">
+              {pad2(i + 1)} / {pad2(n)}
+            </div>
+            <div key={p.id} className="lk-mirror-in">
+              <h2 className="lk-title mt-2 text-white" data-size="h2" style={{ '--n': longestWord(l(p.title)), '--max': 'clamp(38px, 4.2vw, 64px)' } as CSSProperties}>
+                {l(p.title)}
+              </h2>
+              <p className="mt-4 text-[16px] font-semibold text-white">
+                <span className="sr-only">{t('location')}: </span>
+                {p.location || '—'} · <span className="sr-only">{t('year')}: </span>
+                {p.year}
+                {p.tags.length > 0 && ` · ${p.tags.map((tg) => l(tg)).join(', ')}`}
+              </p>
+              <p className="mt-5 max-w-[46ch] text-[18px] leading-normal text-white/85">{l(p.summary)}</p>
             </div>
 
-            <div className="mt-8 rounded-2xl bg-sand/70 p-5">
-              <div className="font-bold text-ink">{t('similar')}</div>
-              <p className="mt-1 text-[14px] leading-relaxed text-muted">{t('similarText')}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ButtonLink to="/provo-virtualisht" onClick={onClose} size="sm" icon={<ScanFace className="h-3.5 w-3.5" />}>
+            <div className="mt-8 border-t border-white/20 pt-6">
+              <p className="text-[20px] font-bold tracking-tight">{t('similar')}</p>
+              <p className="mt-1 max-w-[46ch] text-[16px] leading-normal text-white/80">{t('similarText')}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <ButtonLink to="/provo-virtualisht" icon={<ScanFace className="h-[18px] w-[18px]" />}>
                   {ts('nav_tryon')}
                 </ButtonLink>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  icon={<Eye className="h-3.5 w-3.5" />}
+                <More
                   onClick={() => {
-                    onClose();
+                    onLeave();
                     openBooking();
                   }}
                 >
                   {tc('bookFree')}
-                </Button>
+                </More>
+                <More to="/produktet">
+                  {t('shop')}
+                </More>
               </div>
-              <ButtonLink to="/produktet" onClick={onClose} variant="ghost" size="sm" className="-ml-3 mt-2" iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
-                {t('shop')}
-              </ButtonLink>
             </div>
 
             {n > 1 && (
               <div className="mt-auto pt-8">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
-                  <span className="hidden text-[12px] text-muted lg:inline">{t('keys')}</span>
+                <div className="mb-3 flex items-center justify-between gap-3 text-[15px]">
+                  <span className="font-bold">{t('more')}</span>
+                  <span className="hidden text-white/75 lg:inline">{t('keys')}</span>
                 </div>
-                <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+                <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-1 overflow-x-auto px-1 py-1">
                   {projects.map((x, k) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      data-i={k}
-                      onClick={() => onIndex(k)}
-                      aria-label={l(x.title)}
-                      aria-current={k === i}
-                      className={cn(
-                        'relative h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-sand transition',
-                        k === i ? 'ring-2 ring-brand-600 ring-offset-2 ring-offset-white' : 'opacity-55 hover:opacity-100',
-                      )}
-                    >
+                    <button key={x.id} type="button" data-i={k} onClick={() => onIndex(k)} aria-label={l(x.title)} aria-current={k === i} className={cn('relative h-16 w-20 shrink-0 overflow-hidden transition-opacity focus-visible:outline-white', k === i ? 'outline-3 -outline-offset-3 outline-(--lk-gold)' : 'opacity-60 hover:opacity-100')}>
                       <Img src={x.image} small alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -217,14 +195,8 @@ export function ProjectLightbox({
           </div>
         </div>
       )}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t('close')}
-        title={t('close')}
-        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur transition hover:bg-white lg:right-4 lg:top-4"
-      >
-        <X className="h-5 w-5" />
+      <button type="button" onClick={onClose} aria-label={t('close')} title={t('close')} className="absolute right-3 top-3 z-10 grid h-14 w-14 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80 focus-visible:outline-white lg:right-5 lg:top-5">
+        <X className="h-6 w-6" />
       </button>
     </Modal>
   );

@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { frameFocus, UNKNOWN } from '@/site/look/frameFocus';
 import type { FrameShape } from '@/site/tryon/frames';
-import { cn } from '@/lib/utils';
+import { cn, thumb } from '@/lib/utils';
 import type { Face, Fit, Material } from './finderData';
 
 /* ------------------------------------------------------------------ */
@@ -78,6 +79,45 @@ export function FrameGlyph({ shape, build = 'acetate', tint = 'clear', className
   );
 }
 
+/* the box all five faces lie in, so that they keep their proportions to each other */
+const BOX = { x: 13, y: 7, w: 54, h: 82 };
+/** The width of each face at its eyes, in the units of FACE_PATH */
+const AT_EYES: Record<keyof typeof FACE_PATH, number> = { oval: 48, round: 54, square: 47, heart: 52, long: 38 };
+
+/**
+ * A light window with the outline of a face, and in it a real frame from the shop at the height of the eyes, as wide as the
+ * face. A shape, not a person: nobody's face is shown or judged. `children` instead of a photo: a drawing of the frame.
+ */
+export function FaceWindow({ face, src, sizes, eager, className, children }: { face: Exclude<Face, 'unknown'>; src?: string; sizes: string; eager?: boolean; className?: string; children?: ReactNode }) {
+  const f = (src && frameFocus(src)) || UNKNOWN;
+  // the photo is w of the box wide; its glasses are 0.95 of the face
+  const w = (0.95 * AT_EYES[face]) / BOX.w / f.w;
+  const h = (w * 1.25 * BOX.w) / BOX.h;
+  const eyes = ((face === 'long' ? 42 : 44) - BOX.y) / BOX.h;
+  const pc = (n: number) => `${+(n * 100).toFixed(2)}%`;
+  return (
+    <span className={cn('lk-face', className)}>
+      <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} aria-hidden>
+        <defs>
+          <clipPath id={`lk-face-${face}`} clipPathUnits="objectBoundingBox">
+            <path d={FACE_PATH[face]} transform={`scale(${1 / BOX.w} ${1 / BOX.h}) translate(${-BOX.x} ${-BOX.y})`} />
+          </clipPath>
+        </defs>
+        <path d={FACE_PATH[face]} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="lk-face-in" style={{ clipPath: `url("#lk-face-${face}")` }}>
+        {src ? (
+          <img key={src} src={thumb(src)} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} style={{ width: pc(w), left: pc(0.5 - f.x * w), top: pc(eyes - f.y * h), '--y': pc(f.y) } as CSSProperties} />
+        ) : (
+          <span className="lk-face-drawn" style={{ top: pc(eyes), width: pc((0.95 * AT_EYES[face]) / BOX.w) }}>
+            {children}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Material swatches                                                    */
 /* ------------------------------------------------------------------ */
@@ -132,26 +172,5 @@ export function WidthGlyph({ fit, className }: { fit: Fit; className?: string })
       <rect x={60 + 4} y="10" width={w / 2 - 4} height="16" rx="5" stroke="currentColor" strokeWidth="2.4" />
       <path d={`M${x0} 38H${x1}M${x0} 34v8M${x1} 34v8`} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.4" />
     </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Match ring                                                           */
-/* ------------------------------------------------------------------ */
-export function MatchRing({ pct, label, className }: { pct: number; label: string; className?: string }) {
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  return (
-    <span className={cn('grid h-14 w-14 place-items-center rounded-full bg-white/95 shadow-md backdrop-blur', className ?? 'relative')} title={label}>
-      <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#f2f2f2" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#a67c00" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
-      </svg>
-      <span aria-hidden className="relative text-[13px] font-bold tabular-nums text-ink">
-        {pct}
-        <span className="text-[10px]">%</span>
-      </span>
-      <span className="sr-only">{label}</span>
-    </span>
   );
 }
