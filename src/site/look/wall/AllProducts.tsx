@@ -25,10 +25,10 @@ export function AllProducts({ list }: { list: ShopList }) {
   const w = useDict(WALL);
   const l = useL();
   const lang = useLang();
-  const { panel, show } = useFilterPanel(list);
-  const { sale, products, onSale, categories, params, nActive } = list;
+  const { panel, show, wish } = useFilterPanel(list);
+  const { sale, products, onSale, categories, params } = list;
   useGround('light');
-  useDock({ label: nActive ? `${t('filters')} · ${nActive}` : t('filters'), onClick: show });
+  useDock(wish);
   const banners = usePlacements('catalog') as PlacementX[];
   const reduced = useMemo(() => products.filter((p) => onSale.has(p.id)), [products, onSale]);
   const pct = maxSalePct(reduced, onSale);

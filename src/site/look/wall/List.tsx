@@ -13,6 +13,7 @@ import { T, countLabel } from '@/site/components/shop/dict';
 import { Tile } from '@/site/look/Tile';
 import { Title } from '@/site/look/Title';
 import { Wall } from '@/site/look/Wall';
+import { Sentence } from './Sentence';
 import { PAGE, shopHref, type ShopList } from './useShop';
 
 /** The panel with every filter, for all pages of this group. */
@@ -42,7 +43,20 @@ export function useFilterPanel(list: ShopList) {
       <FilterPanel filters={list.filters} setFilters={list.setFilters} sale={list.sale} setSale={list.setSale} facets={list.facets} categories={list.categories} showCategories={!list.category} />
     </Drawer>
   );
-  return { panel, show: () => setOpen(true) };
+  const show = () => setOpen(true);
+  /** what the bar of phones offers while the list is on screen */
+  const wish = { label: nActive ? `${t('filters')} · ${nActive}` : t('filters'), onClick: show };
+  return { panel, show, wish };
+}
+
+/** Where the list of a category begins: its sentence. */
+export function ListHead({ list, onFilters, facts }: { list: ShopList; onFilters: () => void; facts?: string }) {
+  return (
+    <section id="lista" className="lk-wrap lk-wall-from">
+      {facts && <p className="lk-wall-facts">{facts}</p>}
+      <Sentence as="h2" list={list} onMore={onFilters} />
+    </section>
+  );
 }
 
 /** `bands`: something across the whole width after so many tiles (12 fits walls of 2, 3, 4 and 6 across). */
@@ -52,7 +66,8 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
   const wide = density ? list.density : 4;
   const sizes = wide === 6 ? '(min-width: 1440px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 46vw' : undefined;
   return (
-    <>
+    // (the line stays on screen as long as its wall)
+    <div className="lk-wall-listing">
       <div className="lk-wrap lk-wall-barbox">
         <Toolbar count={results.length} active={list.nActive} onFilters={onFilters}>
           <SortSelect value={list.sort} onChange={list.setSort} sorts={list.sorts} />
@@ -62,13 +77,17 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
       {results.length > 0 ? (
         <>
           <Wall wide={wide}>
-            {shown.map((p, i) => [
-              ...bands.filter((b) => b.after === i).map((b) => (
-                <div key={`band-${i}`} className="lk-wall-band">
-                  {b.band}
-                </div>
-              )),
-              <Tile key={p.id} product={p} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizes} />,
+            {/* a list shorter than that has them at its end */}
+            {[...shown, null].map((p, i) => [
+              ...bands
+                .map((b, k) => ({ ...b, k }))
+                .filter((b) => Math.min(b.after, shown.length) === i)
+                .map((b) => (
+                  <div key={`band-${b.k}`} className="lk-wall-band">
+                    {b.band}
+                  </div>
+                )),
+              p && <Tile key={p.id} product={p} priority={i < eager} inBag={sale ? onSale.get(p.id)?.cart : undefined} sizes={sizes} />,
             ])}
           </Wall>
           {results.length > shown.length && (
@@ -85,7 +104,7 @@ export function ProductWall({ list, onFilters, bands = [], eager = 6, density = 
       ) : (
         <Nothing list={list} />
       )}
-    </>
+    </div>
   );
 }
 

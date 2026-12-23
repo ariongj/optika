@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { Category } from '@/lib/types';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
+import { asset } from '@/lib/paths';
 import { cn, scrollToSection, thumb } from '@/lib/utils';
 import { Img } from '@/components/ui/misc';
 import { useShapeLabel } from '@/site/components/shop/FilterPanel';
@@ -21,20 +22,18 @@ export function Poster({ category, facts }: { category: Category; facts: string 
   const ts = useDict(site);
   const l = useL();
   useGround('light');
+  const src = asset(POSTER.src);
   const name = l(category.name);
   const fit = posterWords(name);
   const word = (i: number, at: [number, number]) => (
-    <span className="lk-wall-poster-word" style={{ left: `${at[0] * 100}%`, top: `${at[1] * 100}%` }}>
-      <span aria-hidden data-blur>
-        {fit!.words[i]}
-      </span>
+    <span className="lk-wall-poster-word" data-soft={fit!.words[i]} style={{ left: `${at[0] * 100}%`, top: `${at[1] * 100}%` }}>
       <span>{fit!.words[i]}</span>
     </span>
   );
   return (
     <section data-ground="white" data-words={fit ? 'in' : 'under'} className="lk-ground lk-wall-poster">
       <div className="lk-wall-poster-photo">
-        <img src={POSTER.src} srcSet={`${thumb(POSTER.src)} 640w, ${POSTER.src} 1536w`} sizes="(min-width: 1024px) 100vw, 112vw" alt="" fetchPriority="high" decoding="async" />
+        <img src={src} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes="(min-width: 1024px) 100vw, 112vw" alt="" fetchPriority="high" decoding="async" />
         {fit && (
           <h1 className="lk-title" style={{ '--em': fit.em } as CSSProperties}>
             {word(0, POSTER.left)} {word(1, POSTER.right)}
