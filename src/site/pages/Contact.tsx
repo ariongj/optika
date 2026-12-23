@@ -111,20 +111,20 @@ export default function Contact() {
       <Message />
 
       {/* every other way to reach the shop */}
-      <Band>
+      <Band className="lk-visit-reach">
         <h2 className="sr-only">{tv('otherWays')}</h2>
         <Rows size="l" className="lk-visit-ways">
           <Row title={settings.email} note={`${t('email')} · ${t('emailHint')}`} href={`mailto:${settings.email}`} />
           {settings.phone2 && <Row title={settings.phone2} note={t('phone')} href={telHref(settings.phone2)} />}
           <Row title={hours} note={[...otherHours, t('hoursHint')].join(' · ')} onClick={() => openBooking('exam')} />
           {igHandle && <Row title={`@${igHandle}`} note={`Instagram · ${t('socialText')}`} href={`https://www.instagram.com/${igHandle}/`} />}
-          {wa && <Row title="WhatsApp" note={settings.whatsapp} href={`https://wa.me/${wa}`} />}
-          {wa && <Row title="Viber" note={settings.whatsapp} href={`viber://chat?number=%2B${wa}`} />}
+          {wa && <Row className="lk-visit-chat" title="WhatsApp" note={settings.whatsapp} href={`https://wa.me/${wa}`} />}
+          {wa && <Row className="lk-visit-chat" title="Viber" note={settings.whatsapp} href={`viber://chat?number=%2B${wa}`} />}
         </Rows>
       </Band>
 
       {faq && faq.data.items.length > 0 && (
-        <Band ground="grey">
+        <Band ground="grey" className="lk-visit-reach">
           <Title text={l(faq.data.title)} />
           <div className="lk-visit-faq">
             {[faq.data.items.slice(0, half), faq.data.items.slice(half)].map((list, k) => (
@@ -221,7 +221,7 @@ function Message() {
   const [topic, setTopic] = useState(-1);
   const first = TOPICS[topic]?.[1];
   return (
-    <Band ground="grey" id="mesazhi">
+    <Band ground="grey" id="mesazhi" className="lk-visit-reach">
       <Title text={tv('aboutWhat')} />
       <div role="group" aria-label={tv('aboutWhat')} className="lk-visit-topics">
         {TOPICS.map(([label], i) => (

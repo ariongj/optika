@@ -312,15 +312,15 @@
 
   /* ---- the page ---- */
   .lk-visit-book {
-    padding-top: calc(var(--head) + 22px);
+    padding-top: calc(var(--head) + 16px);
   }
   .lk-visit-book-top {
     display: grid;
-    gap: 12px;
-    padding-bottom: 24px;
+    gap: 10px;
+    padding-bottom: 18px;
   }
   .lk-visit-book-day {
-    padding-block: 36px 44px;
+    padding-block: 26px 24px;
     background: var(--lk-paper);
   }
 
