@@ -1,7 +1,7 @@
 // The bill of a product page: what is chosen adds up line by line, and the total rolls to its new figure. The lenses are
 // chosen in place, under their own line. On phones the gold button is the one of the black bar (ProductPage.tsx); on
 // computers it stands under the total.
-import { Fragment, useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Heart, Minus, Plus, Share2 } from 'lucide-react';
 import { Link } from '@/lib/router-links';
@@ -422,7 +422,8 @@ function Buy({ cfg, onAdd, onBook, photo }: { cfg: Configurator; onAdd: () => vo
             <b>{t('total')}</b>
             <Quantity cfg={cfg} label={label} />
           </span>
-          <strong aria-live="polite">
+          {/* (a long sum gets smaller, so that it stays on its line) */}
+          <strong aria-live="polite" style={{ '--n': Math.max(5, eur(cfg.total, lang).length) } as CSSProperties}>
             <Roll value={eur(cfg.total, lang)} />
           </strong>
           <small>

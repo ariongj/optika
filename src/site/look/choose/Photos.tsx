@@ -11,6 +11,7 @@ import { carriedPhoto } from '@/lib/photoTravel';
 import { cn, scrollMotion, thumb } from '@/lib/utils';
 import { PD } from '@/site/components/product/dict';
 import { RenderChip, isRender } from '@/site/components/smart/render';
+import { FrameGlyph } from '@/site/components/guides/FinderVisuals';
 import { pairStyle } from './pair';
 
 /** One small photo that opens them all on the whole screen (a lens on a phone: its picture stands at the top already). */
@@ -37,7 +38,8 @@ export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /
   // opened from a card: the card's small photo, there at once, until the large one has arrived over it
   const [carried] = useState(carriedPhoto);
   const track = useRef<HTMLDivElement>(null);
-  const list = images.length ? images : [''];
+  const none = !images.length;
+  const list = none ? [''] : images;
   const many = list.length > 1;
 
   const go = useCallback(
@@ -90,6 +92,7 @@ export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /
               onMouseLeave={zoomEnd}
               aria-label={t('zoom')}
               className="lk-choose-slide"
+              disabled={none}
             >
               <span className="lk-choose-pair" style={at} data-plain={at ? undefined : ''}>
                 {i === 0 && carried && <img src={carried} alt="" aria-hidden />}
@@ -101,6 +104,7 @@ export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /
         })}
       </div>
 
+      {none && <FrameGlyph shape="round" build="metal" />}
       {isRender(list[index]) && <RenderChip tone={/-dark\.webp$/.test(list[index] ?? '') ? 'dark' : 'light'} className="absolute left-4 top-4" />}
       {many && (
         <div className="lk-choose-minis lk-large">
@@ -129,9 +133,11 @@ export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /
             {index + 1} / {list.length}
           </span>
         )}
-        <button type="button" onClick={() => setFull(true)} aria-label={t('zoom')}>
-          <Expand />
-        </button>
+        {!none && (
+          <button type="button" onClick={() => setFull(true)} aria-label={t('zoom')}>
+            <Expand />
+          </button>
+        )}
       </div>
 
       <Lightbox open={full} onClose={() => setFull(false)} images={list} index={index} onIndex={(i) => go(i, false)} alt={alt} />

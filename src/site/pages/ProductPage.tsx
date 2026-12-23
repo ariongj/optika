@@ -64,10 +64,11 @@ export default function ProductPage() {
 /** Nothing (any more) under this address: a sentence and the two ways on. */
 function NotFoundProduct() {
   const t = useDict(PD);
+  useDock({ label: t('browse'), to: '/produktet' });
   return (
     <Words title={t('notFoundTitle')} lead={t('notFoundText')} max={110} className="lk-choose-none">
       <div className="flex flex-wrap gap-3">
-        <ButtonLink to="/produktet" iconRight={<ArrowRight className="h-4 w-4" />}>
+        <ButtonLink to="/produktet" iconRight={<ArrowRight className="h-4 w-4" />} className="lk-large">
           {t('browse')}
         </ButtonLink>
         <ButtonLink to="/" variant="outline">
@@ -179,7 +180,7 @@ function ProductView({ product }: { product: Product }) {
         </>
       ) : (
       <Beside
-        className="lk-choose-opening"
+        className={l(product.name).includes(' · ') ? 'lk-choose-opening lk-choose-colour' : 'lk-choose-opening'}
         figure={<Photos images={product.images} alt={l(product.name)} />}
         title={twoParts(l(product.name))}
         max={0}

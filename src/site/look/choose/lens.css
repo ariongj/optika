@@ -232,7 +232,7 @@
 
 /* ---- the bill beside the lens's own photo ---- */
 .lk-choose-buy .lk-beside-content {
-  padding-block: 8px 32px;
+  padding-block: 8px 24px;
 }
 .lk-choose-small {
   width: 76px;
@@ -252,7 +252,7 @@
 
 /* ---- what it is for ---- */
 .lk-choose-facts-of {
-  padding-block: 40px 36px;
+  padding-block: 34px 28px;
 }
 .lk-choose-facts-of .lk-title {
   --max: 30px;
@@ -261,7 +261,7 @@
 }
 /* (the page of a lens goes on more closely than that of a frame) */
 .lk-choose-facts-of + .lk-choose-folds {
-  padding-block: 20px 36px;
+  padding-block: 12px 28px;
 }
 .lk-choose-facts-of dl {
   margin-top: 24px;
