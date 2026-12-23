@@ -259,6 +259,12 @@
     font-weight: 700;
     letter-spacing: 0.06em;
   }
+  /* (the river runs along the upper edge of the small map: its name would be cut in half) */
+  @media (max-width: 1023.98px) {
+    .lk-visit-map text {
+      display: none;
+    }
+  }
   .lk-visit-map::after {
     content: '';
     position: absolute;
