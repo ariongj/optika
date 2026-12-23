@@ -158,7 +158,7 @@
 }
 /* white words stay readable on the brightest photo */
 .lk-head-shade {
-  bottom: calc(var(--head) * -0.9);
+  bottom: calc(var(--head) * -0.45);
   background: linear-gradient(rgb(13 13 13 / 0.64), rgb(13 13 13 / 0.52) 45%, rgb(13 13 13 / 0));
 }
 .lk-head[data-ground='dark'][data-under]:not([data-solid]) > .lk-head-shade {
