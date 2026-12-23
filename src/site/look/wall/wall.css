@@ -1855,7 +1855,7 @@
 @layer components {
   /* ==== a collection: its photo, then shelves ==== */
   .lk-wall-cover {
-    min-height: 70svh;
+    min-height: max(70svh, 560px);
   }
   .lk-wall-cover .lk-title {
     font-size: min(56px, calc((100vw - 32px) / (var(--n) * 0.64)));

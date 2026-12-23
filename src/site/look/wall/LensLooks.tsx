@@ -67,7 +67,7 @@ function Edges() {
           </linearGradient>
         </defs>
         <path d={thick.d} fill="url(#lk-wall-pane)" stroke="#fff" strokeWidth="0.35" />
-        <path d={thin.d} fill="url(#lk-wall-pane)" stroke="#d4af37" strokeWidth="0.6" />
+        <path d={thin.d} fill="url(#lk-wall-pane)" strokeWidth="0.6" style={{ stroke: 'var(--lk-gold)' }} />
       </svg>
       <p aria-hidden>
         <span>1.50</span>
