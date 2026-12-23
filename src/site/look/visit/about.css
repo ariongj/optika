@@ -1,0 +1,508 @@
+/* /rreth-nesh */
+@layer components {
+  /* ---- the photo that parts, the years between, the headline ---- */
+  .lk-visit-about {
+    display: grid;
+    grid-template-rows: minmax(430px, 1fr) auto;
+    /* down to the black bar of the phone */
+    min-height: calc(100svh - var(--line) - var(--lk-dock) - 30px);
+    padding-top: var(--head);
+    background: #fff;
+  }
+  .lk-visit-about h1 {
+    padding-block: 18px 0.14em;
+    font-size: min(52px, calc((100vw - 32px) / 7.6), calc((100vw - 32px) * 4.1 / var(--l)));
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+    color: var(--lk-ink);
+  }
+  .lk-visit-thirty {
+    --fig: min(54cqw, 42cqh);
+    --gap: calc(var(--fig) * 0.78 + 46px);
+    --half: calc((100cqh - var(--gap)) / 2);
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+  }
+  .lk-visit-thirty > p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 12px;
+    text-align: center;
+    color: #000;
+  }
+  .lk-visit-thirty > p > b {
+    height: 0.71em;
+    font-size: var(--fig);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.71;
+  }
+  .lk-visit-thirty > p > span {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .lk-visit-half {
+    position: absolute;
+    overflow: hidden;
+    background: var(--lk-grey);
+  }
+  .lk-visit-half > img {
+    position: absolute;
+    max-width: none;
+  }
+
+  /* one above the other: every window shows its own half of the photo */
+  @media (max-width: 639.98px) {
+    .lk-visit-thirty:not([data-whole]) > .lk-visit-half {
+      /* wide enough that the other face stays out, high enough for the whole face */
+      --w: max(192cqw, calc(var(--half) * 3.1));
+      --h: calc(var(--w) / 1.5);
+      left: 0;
+      width: 100%;
+      height: var(--half);
+      animation: lk-visit-part-up 900ms 120ms var(--lk-ease) backwards;
+    }
+    .lk-visit-thirty:not([data-whole]) > .lk-visit-half > img {
+      top: calc(var(--half) / 2 - var(--h) * 0.285);
+      left: min(0px, calc(50cqw - var(--w) * 0.3));
+      width: var(--w);
+      height: var(--h);
+    }
+    .lk-visit-thirty:not([data-whole]) > p + .lk-visit-half {
+      top: 0;
+    }
+    .lk-visit-thirty:not([data-whole]) > p + .lk-visit-half + .lk-visit-half {
+      bottom: 0;
+      animation-name: lk-visit-part-down;
+    }
+    .lk-visit-thirty:not([data-whole]) > p + .lk-visit-half + .lk-visit-half > img {
+      right: min(0px, calc(50cqw - var(--w) * 0.27));
+      left: auto;
+    }
+    .lk-visit-thirty[data-whole] > .lk-visit-half {
+      inset: 0;
+    }
+    .lk-visit-thirty[data-whole] > .lk-visit-half + .lk-visit-half {
+      display: none;
+    }
+    .lk-visit-thirty[data-whole] > .lk-visit-half > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 52% 30%;
+    }
+  }
+  @keyframes lk-visit-part-up {
+    from {
+      transform: translateY(calc(var(--gap) / 2));
+    }
+  }
+  @keyframes lk-visit-part-down {
+    from {
+      transform: translateY(calc(var(--gap) / -2));
+    }
+  }
+
+  /* beside each other: closed they are one photo, open the outer edge leaves the screen */
+  @media (min-width: 640px) {
+    .lk-visit-about {
+      grid-template-rows: min(62vw, calc(100svh - var(--line) - var(--head) - var(--lk-dock) - 150px)) auto;
+      min-height: 0;
+    }
+    .lk-visit-about h1 {
+      padding-top: 26px;
+      font-size: min(140px, calc((100vw - 2 * var(--lk-edge)) / (var(--l) * 0.55)));
+      line-height: 1;
+    }
+    .lk-visit-thirty {
+      --fig: 27cqw;
+      --cut: 51.5cqw;
+      --out: 18.2cqw;
+    }
+    .lk-visit-thirty > p {
+      left: calc(var(--cut) - var(--out));
+      right: calc(100cqw - var(--cut) - var(--out) + 1cqw);
+      gap: 2.2cqw;
+    }
+    .lk-visit-thirty > p > span {
+      max-width: 12em;
+      font-size: clamp(17px, 1.9cqw, 34px);
+    }
+    .lk-visit-half {
+      top: 0;
+      left: 0;
+      width: var(--cut);
+      height: 100%;
+      transform: translateX(calc(var(--out) * -1));
+      animation: lk-visit-part 900ms 120ms var(--lk-ease) backwards;
+    }
+    .lk-visit-half + .lk-visit-half {
+      left: var(--cut);
+      width: calc(100cqw - var(--cut));
+      transform: translateX(calc(var(--out) - 1cqw));
+    }
+    .lk-visit-half > img {
+      top: calc((100cqh - 66.67cqw) * 0.04);
+      left: 0;
+      width: 100cqw;
+      height: 66.67cqw;
+    }
+    .lk-visit-half + .lk-visit-half > img {
+      left: calc(var(--cut) * -1);
+    }
+    .lk-visit-thirty[data-whole] > .lk-visit-half {
+      transform: none;
+      animation: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-about {
+      grid-template-rows: max(380px, min(62vw, calc(100svh - var(--line) - var(--head) - min(150px, (100vw - 2 * var(--lk-edge)) / 14) - 64px))) auto;
+    }
+  }
+  @keyframes lk-visit-part {
+    from {
+      transform: none;
+    }
+  }
+
+  /* ---- the story ---- */
+  @media (max-width: 767.98px) {
+    .lk-visit-story,
+    .lk-visit-values,
+    .lk-visit-group,
+    .lk-visit-come {
+      --lk-section: 42px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-story,
+    .lk-visit-values,
+    .lk-visit-come {
+      --lk-section: 100px;
+    }
+  }
+  .lk-visit-story > .lk-wrap {
+    display: grid;
+    gap: 18px;
+  }
+  .lk-visit-story > .lk-wrap > p {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.32;
+    color: var(--lk-ink);
+    text-wrap: pretty;
+  }
+  .lk-visit-story > .lk-wrap > div {
+    display: grid;
+    gap: 14px;
+  }
+  .lk-visit-story > .lk-wrap > div > p {
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .lk-visit-story .lk-more {
+    justify-self: start;
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-story > .lk-wrap {
+      gap: 56px;
+    }
+    .lk-visit-story > .lk-wrap > p {
+      max-width: 27em;
+      font-size: clamp(34px, 3.1vw, 52px);
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .lk-visit-story > .lk-wrap > div {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 80px;
+    }
+    .lk-visit-story > .lk-wrap > div > p {
+      max-width: 34em;
+      font-size: 22px;
+    }
+  }
+
+  /* ---- the family's sentence beside the hands ---- */
+  .lk-visit-hands {
+    position: relative;
+    display: grid;
+    background: var(--lk-black);
+    color: #fff;
+  }
+  .lk-visit-hands > img {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  .lk-visit-hands > div {
+    padding: 28px var(--lk-edge) 44px;
+  }
+  .lk-visit-hands > div > p:first-child {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    text-wrap: pretty;
+  }
+  .lk-visit-hands > div > p + p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--lk-on-dark);
+  }
+  .lk-visit-hands > div > p + p b {
+    color: var(--lk-gold);
+  }
+  @media (min-width: 768px) {
+    .lk-visit-hands {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: min(100svh, 1000px);
+    }
+    .lk-visit-hands > img {
+      position: absolute;
+      inset: 0 50% 0 0;
+      width: 50%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 50% 70%;
+    }
+    .lk-visit-hands > div {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 80px var(--lk-edge) 80px 5vw;
+    }
+    .lk-visit-hands > div > p:first-child {
+      font-size: clamp(36px, 4.4vw, 84px);
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+    }
+    .lk-visit-hands > div > p + p {
+      flex-direction: column;
+      margin-top: 40px;
+      font-size: 20px;
+    }
+  }
+
+  /* ---- what we stand for ---- */
+  .lk-visit-values > .lk-wrap > p {
+    max-width: 44ch;
+    margin-top: 14px;
+  }
+  .lk-visit-values ul {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .lk-visit-values li {
+    font-size: 20px;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .lk-visit-values li > :is(h3, p) {
+    display: inline;
+  }
+  .lk-visit-values li > h3 {
+    font-weight: 800;
+    color: #000;
+  }
+  .lk-visit-values li > p {
+    font-weight: 500;
+    color: var(--lk-text);
+  }
+  .lk-visit-bench > img {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-values > .lk-wrap > p {
+      margin-top: 24px;
+      font-size: 20px;
+    }
+    .lk-visit-values ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px 80px;
+      margin-top: 64px;
+    }
+    .lk-visit-values li {
+      font-size: clamp(26px, 2.3vw, 40px);
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+    }
+    .lk-visit-bench > img {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  /* ---- the three houses ---- */
+  .lk-visit-group > .lk-wrap > p {
+    max-width: 52ch;
+    margin-top: 14px;
+  }
+  .lk-visit-houses {
+    background: var(--lk-black);
+  }
+  .lk-visit-houses > a {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: 256px;
+    overflow: hidden;
+    color: #fff;
+  }
+  .lk-visit-houses > a > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--lk-ease);
+  }
+  .lk-visit-houses > a::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(13 13 13 / 0.94), rgb(13 13 13 / 0.8) 42%, rgb(13 13 13 / 0.4) 60%, rgb(13 13 13 / 0) 78%);
+  }
+  .lk-visit-houses > a > .lk-wrap {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 6px;
+    padding-block: 90px 22px;
+  }
+  .lk-visit-houses h3 {
+    font-size: min(46px, calc((100vw - 32px) / 7.6));
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .lk-visit-houses .lk-wrap > span {
+    max-width: 44ch;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--lk-on-dark);
+  }
+  .lk-visit-houses b {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .lk-visit-houses b > svg {
+    transition: transform var(--lk-fast) var(--lk-ease);
+  }
+  .lk-visit-houses > a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+  @media (hover: hover) {
+    .lk-visit-houses > a:hover > img {
+      transform: scale(1.03);
+    }
+    .lk-visit-houses > a:hover b > svg {
+      transform: translateX(6px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-group {
+      --lk-section: 88px;
+    }
+    .lk-visit-group > .lk-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: 80px;
+    }
+    .lk-visit-group > .lk-wrap > p {
+      margin: 0;
+      font-size: 20px;
+    }
+    .lk-visit-houses > a {
+      min-height: max(38svh, 320px);
+    }
+    .lk-visit-houses > a::before {
+      background: linear-gradient(90deg, rgb(13 13 13 / 0.88) 20%, rgb(13 13 13 / 0.62) 48%, rgb(13 13 13 / 0) 80%);
+    }
+    .lk-visit-houses > a > .lk-wrap {
+      gap: 14px;
+      padding-block: 48px;
+    }
+    .lk-visit-houses h3 {
+      font-size: clamp(64px, 6.6vw, 120px);
+    }
+    .lk-visit-houses .lk-wrap > span {
+      font-size: 20px;
+    }
+    .lk-visit-houses b {
+      font-size: 18px;
+    }
+  }
+
+  /* ---- the shop ---- */
+  .lk-visit-come > .lk-wrap > div:first-child > p {
+    max-width: 44ch;
+    margin-top: 14px;
+  }
+  .lk-visit-come .lk-rows {
+    margin-top: 22px;
+  }
+  .lk-visit-legal {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+  @media (max-width: 1023.98px) {
+    .lk-visit-come .lk-row-in {
+      min-height: 60px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-come > .lk-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 0 80px;
+    }
+    .lk-visit-come > .lk-wrap > div:first-child > p {
+      margin-block: 24px 36px;
+      font-size: 20px;
+    }
+    .lk-visit-come .lk-rows {
+      grid-row: span 3;
+      margin-top: 0;
+    }
+    .lk-visit-come .lk-crumbs {
+      align-self: end;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lk-visit-half {
+      animation: none !important;
+    }
+    .lk-visit-houses > a > img {
+      transition: none;
+    }
+  }
+}
