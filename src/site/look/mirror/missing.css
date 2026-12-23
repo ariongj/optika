@@ -3,8 +3,9 @@
 @layer components {
   .lk-missing {
     --lens: min(39vw, 26svh);
-    --digit: min(46vw, 31svh);
-    --view: max(calc(100svh - 32px), 560px);
+    --digit: min(43vw, 31svh);
+    --view: max(calc(100svh - 32px), 520px);
+    --cx: 0.5;
     --eye: 0.27;
     position: relative;
     isolation: isolate;
@@ -37,7 +38,7 @@
     left: 0;
     z-index: -1;
     display: flex;
-    width: 100%;
+    width: calc(var(--cx) * 200%);
     justify-content: center;
     gap: calc(var(--lens) * 0.98);
     color: #fff;
@@ -46,7 +47,7 @@
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 0.72;
-    translate: 0 -50%;
+    translate: -0.018em -50%;
     user-select: none;
     pointer-events: none;
   }
@@ -76,12 +77,22 @@
   .lk-missing .lk-title em {
     color: inherit;
   }
-  @media (min-width: 768px) {
-    .lk-missing {
-      --lens: min(24vw, 43svh);
-      --digit: min(32vw, 56svh);
-      --eye: 0.38;
+  @media (max-width: 767px) and (max-height: 620px) {
+    .lk-missing-rest {
+      display: none;
     }
+    .lk-missing-words,
+    .lk-missing-words > div {
+      gap: 12px;
+    }
+  }
+  .lk-missing[data-shape='tall'] {
+    --eye: 0.31;
+  }
+  .lk-missing[data-shape='wide'] {
+    --lens: min(24vw, 43svh);
+    --digit: min(32vw, 56svh);
+    --eye: 0.38;
   }
   @media (min-width: 1024px) {
     .lk-missing {
@@ -99,6 +110,35 @@
     }
     .lk-missing .lk-title {
       --max: min(6.2vw, 11svh, 104px);
+    }
+  }
+  /* phones on their side and very low windows: the words left, the scene right */
+  .lk-missing[data-shape='low'] {
+    --lens: min(20vw, 46svh);
+    --digit: min(22vw, 50svh);
+    --view: max(calc(100svh - 32px), 320px);
+    --cx: 0.72;
+    --eye: 0.5;
+    .lk-missing-view::before {
+      inset: 0;
+      background: linear-gradient(90deg, #0d0d0d 8%, rgb(13 13 13 / 0.86) 40%, rgb(13 13 13 / 0) 66%), linear-gradient(rgb(13 13 13 / 0) 70%, #0d0d0d);
+    }
+    .lk-missing-words {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      width: 47%;
+      margin: 0 auto auto 0;
+      padding-top: calc(var(--head, 58px) + 20px);
+      padding-right: 0;
+      > div {
+        gap: 12px;
+      }
+    }
+    .lk-title {
+      --max: clamp(28px, min(4vw, 10svh), 44px);
+    }
+    .lk-missing-rest {
+      display: none;
     }
   }
 }

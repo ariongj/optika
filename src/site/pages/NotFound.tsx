@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict } from '@/i18n';
 import { More } from '@/site/look/Rows';
-import { Missing } from '@/site/look/mirror/Missing';
+import { Lead, Missing } from '@/site/look/mirror/Missing';
 import { MIRROR } from '@/site/look/mirror/texts';
 
 const T = defineDict({
@@ -50,7 +50,7 @@ export default function NotFound() {
 
   return (
     <Missing title={t('title')} lens={m('lens_move')}>
-      <p className="max-w-[46ch] leading-normal text-white/85">{t('text')}</p>
+      <Lead text={t('text')} />
       <p className="flex min-w-0 gap-2 text-[15px] text-white/80">
         <span className="shrink-0">{t('requested')}:</span>
         <code className="truncate font-mono text-white">{pathname}</code>

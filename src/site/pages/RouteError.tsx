@@ -44,8 +44,8 @@ export default function RouteError() {
   const status = isRouteErrorResponse(error) ? error.status : null;
   return (
     <main className="relative bg-ink">
-      <a href={href('/')} className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center text-white sm:left-8" aria-label={t('home')}>
-        <Logo className="h-8 max-w-full" />
+      <a href={href('/')} className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center text-white sm:left-6 lg:left-12" aria-label={t('home')}>
+        <Logo tone="light" className="h-8 max-w-full" />
       </a>
       <Missing title={t('title')} lens={t('lens')} fours={status === 404} className="min-h-svh!">
         <p className="max-w-[46ch] leading-normal text-white/85">{t('text')}</p>
