@@ -413,6 +413,161 @@
     }
   }
 
+  /* ---- Pages of information: a photo of what they are about, their name on it ---- */
+  .lk-mirror-info {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: max(50svh, 380px);
+    overflow: clip;
+    background: var(--lk-black);
+    color: var(--lk-white);
+  }
+  .lk-mirror-info::after {
+    content: '';
+    position: absolute;
+    inset: 22% 0 0;
+    z-index: -1;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.6) 45%, rgb(13 13 13 / 0.82));
+    pointer-events: none;
+  }
+  .lk-mirror-info-in {
+    width: 100%;
+    padding-top: calc(var(--head) + 70px);
+    padding-bottom: 4px;
+    .lk-title {
+      color: var(--lk-white);
+      text-wrap: balance;
+    }
+    @media (max-width: 1023.98px) {
+      .lk-title {
+        max-width: 9.4em;
+        font-size: min(16.2vw, calc((100vw - 32px) / (var(--n) * 0.66)), 96px);
+      }
+    }
+    .lk-crumbs {
+      margin-top: 6px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-info {
+      min-height: max(68svh, 480px);
+    }
+    .lk-mirror-info::after {
+      inset: 0;
+      background: radial-gradient(74% 96% at 6% 92%, rgb(13 13 13 / 0.84), rgb(13 13 13 / 0.6) 50%, rgb(13 13 13 / 0));
+    }
+    .lk-mirror-info-in {
+      padding-bottom: 22px;
+      .lk-title {
+        max-width: 11ch;
+      }
+      .lk-crumbs {
+        margin-top: 22px;
+      }
+    }
+  }
+  .lk-mirror-words.lk-mirror-parts {
+    flex-wrap: nowrap;
+    gap: 0 24px;
+    margin-inline: calc(var(--lk-edge) * -1);
+    padding-inline: var(--lk-edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+    > button {
+      flex: none;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-words.lk-mirror-parts {
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+      padding: 0;
+    }
+  }
+  .lk-mirror-help.lk-band {
+    padding-block: 32px 20px;
+    > .lk-wrap {
+      display: grid;
+      gap: 12px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-help.lk-band {
+      padding-block: 88px;
+      > .lk-wrap {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6vw;
+      }
+    }
+  }
+  /* the other pages, from edge to edge */
+  .lk-mirror-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--lk-white);
+    > li:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+  .lk-mirror-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    height: max(27vw, 108px);
+    padding: 12px var(--lk-edge) 13px;
+    overflow: hidden;
+    background: var(--lk-black);
+    color: var(--lk-white);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    > img {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--lk-open) var(--lk-ease);
+    }
+    &.has-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(rgb(13 13 13 / 0.1), rgb(13 13 13 / 0.62) 55%, rgb(13 13 13 / 0.8));
+    }
+    &:focus-visible {
+      outline: 3px solid var(--lk-white);
+      outline-offset: -6px;
+    }
+  }
+  @media (min-width: 768px) {
+    .lk-mirror-tiles {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      > li:last-child:nth-child(odd) {
+        grid-column: auto;
+      }
+    }
+    .lk-mirror-tile {
+      height: clamp(200px, 20vw, 320px);
+      padding: 24px;
+      font-size: 24px;
+    }
+  }
+  @media (hover: hover) {
+    .lk-mirror-tile:hover > img {
+      transform: scale(1.05);
+    }
+  }
+
   /* ---- The lookbook: photos that stand still while the page moves over them ---- */
   .lk-mirror-story {
     position: relative;

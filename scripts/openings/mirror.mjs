@@ -22,6 +22,8 @@ export const css = [
   // /matja-pd
   '.sh-mirror-pd{height:max(78svh,480px)}@media(min-width:1024px){.sh-mirror-pd{height:max(85svh,480px)}}',
   '.sh-mirror-pd>i{top:auto;height:62%;background:linear-gradient(rgb(247 243 236/0),rgb(247 243 236/.9) 46%,rgb(247 243 236/.97))}@media(min-width:1024px){.sh-mirror-pd>i{display:none}}',
+  // /faqe/…: a photo of what the page is about
+  '.sh-mirror-info{height:max(50svh,380px)}.sh-mirror-info>i{inset:22% 0 0;height:auto;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 45%,rgb(13 13 13/.82))}@media(min-width:1024px){.sh-mirror-info{height:max(68svh,480px)}.sh-mirror-info>i{inset:0;background:radial-gradient(74% 96% at 6% 92%,rgb(13 13 13/.84),rgb(13 13 13/.6) 50%,rgb(13 13 13/0))}}',
   // /lookbook: the photo stands still in the window, the section shows what lies behind it
   '.sh-mirror-story{height:max(100svh - 32px,580px)}.sh-mirror-story .sh-mirror-eye{position:absolute;inset:-32px 0 auto;height:100lvh}@media(prefers-reduced-motion:reduce){.sh-mirror-story .sh-mirror-eye{inset:0;height:auto}}',
   '.sh-mirror-story>i{top:auto;height:52%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 55%,rgb(13 13 13/.82))}.sh-mirror-story>i+i{inset:0 0 auto;height:46%;background:linear-gradient(rgb(13 13 13/.78),rgb(13 13 13/.6) 62%,rgb(13 13 13/0))}',
@@ -55,7 +57,7 @@ function eye(ctx, photo, { at, atPhone, zoom, zoomPhone }) {
   const em = m.eyes[0];
   const vars = { er: photo.ratio, ex: e.x, ey: e.y, ax: at[0], ay: at[1], ez: zoom, 'er-m': m.ratio, 'ex-m': em.x, 'ey-m': em.y, 'ax-m': atPhone[0], 'ay-m': atPhone[1], 'ez-m': zoomPhone };
   const phone = photo.phone && ctx.img(photo.phone.src);
-  return `<div style="${Object.entries(vars).map(([k, v]) => `--${k}:${+(+v).toFixed(5)}`).join(';')}"><picture>${phone ? `<source media="(max-width: 767px)" srcset="${phone}">` : ''}<img src="${ctx.img(photo.src)}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture></div>`;
+  return `<div style="${Object.entries(vars).map(([k, v]) => `--${k}:${+(+v).toFixed(5)}`).join(';')}"><picture>${phone ? `<source media="(max-width: 767px)" srcset="${phone}">` : ''}<img src="${photo.src.startsWith('data:') ? photo.src : ctx.img(photo.src)}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture></div>`;
 }
 
 /** The first story of the lookbook (Story.tsx: storyOrder, storyPhoto, near) */
@@ -81,6 +83,16 @@ function lookbook(ctx) {
 }
 
 const EDITORIAL = '/images/lookbook/editorial.webp';
+/** The photos of the pages of information: the same table as the page's (info-photos.ts), one line for each address */
+const info = (() => {
+  const out = new Map();
+  const pair = (s) => s.split(',').map(Number);
+  for (const [, slug, src, ratio, e, at, atPhone, zoom, zoomPhone] of fs.readFileSync('src/site/look/mirror/info-photos.ts', 'utf8').matchAll(/'([\w-]+)': \{ src: '([^']+)', ratio: ([\d.]+), eye: \[([^\]]+)\], at: \[([^\]]+)\], atPhone: \[([^\]]+)\], zoom: ([\d.]+), zoomPhone: ([\d.]+) \}/g))
+    out.set(slug, { photo: { src, ratio: +ratio, eyes: [{ x: pair(e)[0], y: pair(e)[1] }] }, at: pair(at), atPhone: pair(atPhone), zoom: +zoom, zoomPhone: +zoomPhone });
+  return out;
+})();
+const infoOf = (route) => (route.startsWith('faqe/') ? info.get(route.slice(5)) : null);
+
 const paper = (ctx) => ctx.page({ under: true }, '<div class="sh-mirror-paper"></div>');
 
 export function html(route, ctx) {
@@ -89,6 +101,8 @@ export function html(route, ctx) {
   if (route === 'matja-pd')
     return ctx.page({ bar: false }, `<div class="sh-box sh-mirror-eye sh-mirror-pd" aria-hidden="true">${eye(ctx, photoOf(ctx, EDITORIAL), { at: [0.78, 0.36], atPhone: [0.5, 0.29], zoom: 1.1, zoomPhone: 1.16 })}<i></i></div>`);
   if (route === 'lookbook') return ctx.page({ ground: 'dark', under: true }, lookbook(ctx));
+  const about = infoOf(route);
+  if (about) return ctx.page({ ground: 'dark', under: true }, `<div class="sh-box sh-mirror-eye sh-mirror-info" aria-hidden="true">${eye(ctx, about.photo, about)}<i></i></div><div class="sh-mirror-paper"></div>`);
   if (route === 'keshilla' || route.startsWith('keshilla/') || route.startsWith('faqe/')) return paper(ctx);
   // it may become any page of the CMS, or none: only the frame
   return route === '404' ? ctx.page() : null;
@@ -102,6 +116,8 @@ export function preload(route, ctx) {
     if (!p) return [];
     return p.phone && p.eyes.length === 1 && ctx.img(p.phone.src) ? [...ctx.preloadImage(p.phone.src, '(max-width: 767px)'), ...ctx.preloadImage(p.src, '(min-width: 768px)')] : ctx.preloadImage(p.src);
   }
+  const about = infoOf(route);
+  if (about) return about.photo.src.startsWith('data:') ? [] : ctx.preloadImage(about.photo.src);
   const post = route.startsWith('keshilla/') ? ctx.db.posts.find((p) => `keshilla/${p.slug}` === route) : null;
   return post ? ctx.preloadImage(post.cover) : [];
 }

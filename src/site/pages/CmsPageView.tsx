@@ -8,18 +8,17 @@ import { telHref, useLive, useOpenRecord } from '@/site/components/content/posts
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Band } from '@/site/look/Band';
 import { Fold } from '@/site/look/Fold';
-import { Words } from '@/site/look/openings';
 import { ReadingSize, useReadingSize } from '@/site/look/ReadingSize';
-import { More, Row, Rows } from '@/site/look/Rows';
+import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
-import '@/site/look/mirror/mirror.css';
+import { InfoOpening, InfoTiles } from '@/site/look/mirror/Info';
 import { MIRROR } from '@/site/look/mirror/texts';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { date, waDigits } from '@/lib/format';
 import { leadsLive } from '@/lib/leads';
-import { slugify } from '@/lib/utils';
+import { scrollMotion, slugify } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
 
 const T = defineDict({
@@ -89,6 +88,13 @@ function Body({ source, open }: { source: string; open: boolean }) {
   const { lead, parts } = useMemo(() => partsOf(source), [source]);
   const [all, setAll] = useState(open);
   const size = { fontSize: style.fontSize };
+  const go = (id: string) => {
+    const part = document.getElementById(id) as HTMLDetailsElement | null;
+    if (!part) return;
+    part.open = true;
+    part.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
+    part.querySelector('summary')?.focus({ preventScroll: true });
+  };
   return (
     <>
       <div className="mb-6 grid gap-x-12 gap-y-3 lg:mb-10 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -106,6 +112,17 @@ function Body({ source, open }: { source: string; open: boolean }) {
           <ReadingSize className="-mr-3" />
         </div>
       </div>
+      {/* long texts that stand open: one line with their parts, to be swiped */}
+      {open && parts.length > 3 && (
+        <nav aria-label={m('info_parts')} className="lk-mirror-words lk-mirror-parts">
+          {parts.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => go(p.id)}>
+              <small aria-hidden>{i + 1}</small>
+              <span>{p.title}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       {parts.map((p) => (
         <Fold key={p.id} id={p.id} title={p.title} as="h2" size="l" open={all || parts.length === 1} className="scroll-mt-[calc(var(--head)+16px)]">
           <div style={size}>
@@ -131,19 +148,12 @@ export default function CmsPageView() {
   const others = live.filter((p) => p.id !== page?.id);
   const wa = waDigits(settings.whatsapp);
 
-  const pages = (
-    <nav aria-label={t('pages')}>
-      <Rows>
-        {others.map((p) => (
-          <Row key={p.id} title={l(p.title)} to={`/faqe/${p.slug}`} />
-        ))}
-      </Rows>
-    </nav>
-  );
+  const pages = <InfoTiles pages={others} label={t('pages')} />;
 
   if (!page) {
     return (
       <NotFoundBlock
+        bare
         title={t('nf_title')}
         text={t('nf_text')}
         actions={
@@ -158,52 +168,50 @@ export default function CmsPageView() {
     );
   }
 
-  const title = l(page.title);
-
   return (
     <>
       {preview && <PreviewBar editTo={`/admin/stranice/${page.id}`} />}
-      <Words title={title} max={112} crumbs={[{ label: title }]} className="lk-mirror-page" />
+      <InfoOpening page={page} />
 
-      <section data-ground="white" className="lk-ground pb-10 pt-3 lg:pb-(--lk-section) lg:pt-10">
+      <section data-ground="white" className="lk-ground pb-6 pt-4 lg:pb-(--lk-section) lg:pt-16">
         <div className="lk-wrap">
           <article>
             <Body key={page.id} source={l(page.body)} open={OPEN.has(page.slug)} />
             {/* the privacy notice says whether forms are actually delivered (a Web3Forms key in the build) */}
             {/* (the server-backed shop receives its forms itself: its notice says so in the text) */}
             {page.slug === 'privatesia' && !BACKEND && <p className="mt-8 max-w-[760px] font-bold leading-normal text-(--lk-ink)">{t(leadsLive ? 'forms_on' : 'forms_off')}</p>}
-            <p className="mt-8 text-[16px] text-(--lk-quiet)">
+            <p className="mt-5 text-[16px] text-(--lk-quiet) lg:mt-8">
               <time dateTime={page.updatedAt}>{t('updated', { date: date(page.updatedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' }) })}</time>
             </p>
           </article>
         </div>
       </section>
 
-      <Band ground="grey" className="max-lg:py-11!">
-        <div className="grid gap-x-[6vw] gap-y-7 lg:grid-cols-2">
-          <div className="grid content-start gap-4">
-            <Title text={t('help_title')} />
-            <p className="max-w-[46ch]">{t('help_text')}</p>
-            <div className="flex flex-wrap gap-x-8 gap-y-1">
-              <More href={telHref(settings.phone)} arrow={false}>
-                {settings.phone}
+      <Band ground="grey" className="lk-mirror-help">
+        <Title text={t('help_title')} />
+        <div className="grid content-end gap-3 lg:gap-5">
+          <p className="max-w-[46ch]">{t('help_text')}</p>
+          <div className="flex flex-wrap gap-x-8 gap-y-1">
+            <More href={telHref(settings.phone)} arrow={false}>
+              {settings.phone}
+            </More>
+            {wa && (
+              <More href={`https://wa.me/${wa}`} arrow={false}>
+                WhatsApp
               </More>
-              {wa && (
-                <More href={`https://wa.me/${wa}`} arrow={false}>
-                  WhatsApp
-                </More>
-              )}
-              <More href={`mailto:${settings.email}`} arrow={false}>
-                {settings.email}
-              </More>
-              <More to="/kontakt">{t('contact')}</More>
-            </div>
+            )}
             {/* (on phones the footer says it again right below) */}
-            <p className="text-(--lk-quiet) max-lg:hidden">{l(settings.hours)}</p>
+            <span className="max-lg:hidden">
+            <More href={`mailto:${settings.email}`} arrow={false}>
+              {settings.email}
+            </More>
+            </span>
+            <More to="/kontakt">{t('contact')}</More>
           </div>
-          {others.length > 0 && pages}
+          <p className="text-(--lk-quiet) max-lg:hidden">{l(settings.hours)}</p>
         </div>
       </Band>
+      {others.length > 0 && pages}
     </>
   );
 }

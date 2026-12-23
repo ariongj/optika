@@ -18,6 +18,7 @@ export const MIRROR = defineDict({
     try_measures: 'Mere',
     try_close: 'Zatvori podešavanja',
     chart_count: 'Broj članaka: {n}',
+    info_parts: 'Delovi teksta',
     pd_title: 'Dve tačke.\nJedno rastojanje.',
   },
   sq: {
@@ -35,6 +36,7 @@ export const MIRROR = defineDict({
     try_measures: 'Masat',
     try_close: 'Mbyll rregullimet',
     chart_count: 'Artikuj: {n}',
+    info_parts: 'Pjesët e tekstit',
     pd_title: 'Dy pika.\nNjë distancë.',
   },
   en: {
@@ -52,6 +54,7 @@ export const MIRROR = defineDict({
     try_measures: 'Measures',
     try_close: 'Close the controls',
     chart_count: 'Articles: {n}',
+    info_parts: 'Parts of the text',
     pd_title: 'Two points.\nOne distance.',
   },
 });
