@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from '@/lib/router-links';
-import { AlertCircle, CalendarCheck, Info } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, FieldError, Input, Textarea } from '@/components/ui/Field';
 import { useDict } from '@/i18n';
-import { cn } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
 import { validEmail, validPhone } from './availability';
 import { bk } from './dict';
@@ -19,25 +18,24 @@ export interface DetailsValues {
 }
 
 /**
- * Step 4 — contact details. `onSubmit` returns false when the slot was taken in the meantime (the page then
- * sends the visitor back to the time step). `error`: the booking could not be sent for another reason (server-backed
- * build) — shown above the button until the next attempt.
+ * Who is coming. What is typed belongs to the booking (`value`), so that it survives another day, another time and a closed
+ * sheet. `onSubmit` returns false when the time was taken in the meantime (the visitor is then sent back to the ruler).
+ * `error`: the booking could not be sent for another reason (server-backed build); shown above the button until the next attempt.
  */
-export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: boolean; auto?: boolean; summary?: ReactNode; error?: string; onSubmit: (v: DetailsValues) => Promise<boolean> }) {
+export function DetailsForm({ value: v, onChange, askRx, auto, error, onSubmit, group = 'bk', button = 'primary' }: { group?: string; button?: 'primary' | 'dark'; value: DetailsValues; onChange: (v: DetailsValues) => void; askRx: boolean; auto?: boolean; error?: string; onSubmit: (v: DetailsValues) => Promise<boolean> }) {
   const t = useDict(bk);
-  const [v, setV] = useState<DetailsValues>({ name: '', phone: '', email: '', rx: '', note: '' });
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof DetailsValues | 'consent', string>>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: 'name' | 'phone' | 'email' | 'note') => (e: { target: { value: string } }) => {
-    setV((x) => ({ ...x, [k]: e.target.value }));
+    onChange({ ...v, [k]: e.target.value });
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     // one request at a time (the demo's submit button is disabled while busy; Enter in a field must not send twice)
-    if (BACKEND && busy) return;
+    if (busy) return;
     const err: typeof errors = {};
     if (!v.name.trim()) err.name = t('required');
     if (!v.phone.trim()) err.phone = t('required');
@@ -47,7 +45,7 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
     setErrors(err);
     const first = (['name', 'phone', 'email', 'consent'] as const).find((k) => err[k]);
     if (first) {
-      document.getElementById(`bk-f-${first}`)?.focus();
+      document.getElementById(`${group}-f-${first}`)?.focus();
       return;
     }
     setBusy(true);
@@ -57,103 +55,78 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
     if (!ok) setBusy(false);
   };
 
-  const rxOptions = [
-    { id: 'yes', label: t('rx_yes') },
-    { id: 'no', label: t('rx_no') },
-    { id: 'unsure', label: t('rx_unsure') },
-  ] as const;
-
   return (
-    <form onSubmit={submit} noValidate>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input id="bk-f-name" label={t('name')} required value={v.name} onChange={set('name')} error={errors.name} autoComplete="name" />
-        <Input
-          id="bk-f-phone"
-          label={t('phone')}
-          required
-          type="tel"
-          inputMode="tel"
-          value={v.phone}
-          onChange={set('phone')}
-          error={errors.phone}
-          hint={t(auto ? 'phoneHintAuto' : 'phoneHint')}
-          placeholder="+383 4_ ___ ___"
-          autoComplete="tel"
-        />
-        <Input
-          id="bk-f-email"
-          label={
-            <>
-              {t('email')} <span className="font-normal text-muted">· {t('optional')}</span>
-            </>
-          }
-          type="email"
-          value={v.email}
-          onChange={set('email')}
-          error={errors.email}
-          hint={t('emailHint')}
-          autoComplete="email"
-          wrapClassName="sm:col-span-2"
-        />
-        {askRx && (
-          <fieldset className="min-w-0 sm:col-span-2">
-            <legend className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('rx')}</legend>
-            <div className="inline-flex flex-wrap gap-1 rounded-full bg-paper p-1 ring-1 ring-line">
-              {rxOptions.map((o) => {
-                const on = v.rx === o.id;
-                return (
-                  <label
-                    key={o.id}
-                    className={cn(
-                      'cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25',
-                      on ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink',
-                    )}
-                  >
-                    <input type="radio" name="bk-rx" value={o.id} checked={on} onChange={() => setV((x) => ({ ...x, rx: o.id }))} className="sr-only" />
-                    {o.label}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-        <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} wrapClassName="sm:col-span-2" maxLength={600} />
-        <div className="sm:col-span-2">
-          <div id="bk-f-consent" tabIndex={-1} className="rounded-2xl bg-paper/70 px-4 py-3.5 outline-none ring-1 ring-inset ring-line">
-            <Checkbox
-              checked={consent}
-              onChange={(c) => {
-                setConsent(c);
-                if (c) setErrors((x) => ({ ...x, consent: undefined }));
-              }}
-              label={<span className="font-medium text-ink-soft">{t('consent')}</span>}
-            />
-            {/* a new tab: following it here would throw away the chosen slot and the details typed so far */}
-            <Link to="/faqe/privatesia" target="_blank" rel="noopener" className="ml-8 mt-1 inline-block text-[12.5px] font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
-              {t('privacy')}
-            </Link>
+    <form onSubmit={submit} noValidate className="grid gap-7">
+      <Input id={`${group}-f-name`} label={t('name')} required value={v.name} onChange={set('name')} error={errors.name} autoComplete="name" />
+      <Input
+        id={`${group}-f-phone`}
+        label={t('phone')}
+        required
+        type="tel"
+        inputMode="tel"
+        value={v.phone}
+        onChange={set('phone')}
+        error={errors.phone}
+        hint={t(auto ? 'phoneHintAuto' : 'phoneHint')}
+        placeholder="+383 4_ ___ ___"
+        autoComplete="tel"
+      />
+      <Input
+        id={`${group}-f-email`}
+        label={
+          <>
+            {t('email')} <span className="font-medium">· {t('optional')}</span>
+          </>
+        }
+        type="email"
+        value={v.email}
+        onChange={set('email')}
+        error={errors.email}
+        hint={t('emailHint')}
+        autoComplete="email"
+      />
+      {askRx && (
+        <fieldset className="min-w-0">
+          <legend className="field-label">{t('rx')}</legend>
+          <div className="lk-visit-chips">
+            {(['yes', 'no', 'unsure'] as const).map((id) => (
+              <label key={id}>
+                <input type="radio" name={`${group}-rx`} value={id} checked={v.rx === id} onChange={() => onChange({ ...v, rx: id })} className="sr-only" />
+                {t(`rx_${id}`)}
+              </label>
+            ))}
           </div>
-          <FieldError>{errors.consent}</FieldError>
-        </div>
-      </div>
-
-      {summary && <div className="mt-6 lg:hidden">{summary}</div>}
-
-      {error && (
-        <p role="alert" className="mt-6 flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium text-red-700 ring-1 ring-inset ring-red-600/15">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          {error}
-        </p>
+        </fieldset>
       )}
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-start gap-2 text-[12.5px] leading-snug text-muted sm:max-w-[55%]">
-          <Info className="mt-px h-3.5 w-3.5 shrink-0" />
-          {t(auto ? 'pendingNoteAuto' : 'pendingNote')}
-        </p>
-        <Button type="submit" size="lg" loading={busy} icon={<CalendarCheck className="h-4 w-4" />} className="w-full sm:w-auto">
+      <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} maxLength={600} />
+      <div>
+        <div id={`${group}-f-consent`} tabIndex={-1} className="outline-none">
+          <Checkbox
+            checked={consent}
+            onChange={(c) => {
+              setConsent(c);
+              if (c) setErrors((x) => ({ ...x, consent: undefined }));
+            }}
+            label={<span className="font-medium">{t('consent')}</span>}
+          />
+          {/* a new tab: following it here would throw away the chosen time and the details typed so far */}
+          <Link to="/faqe/privatesia" target="_blank" rel="noopener" className="ml-[42px] inline-flex min-h-11 items-center text-[15px] font-bold underline underline-offset-4">
+            {t('privacy')}
+          </Link>
+        </div>
+        <FieldError>{errors.consent}</FieldError>
+      </div>
+      <div className="grid gap-4">
+        {error && (
+          <p role="alert" className="flex items-start gap-2.5 text-[16px] font-semibold leading-snug text-[var(--lk-error)]">
+            <CircleAlert aria-hidden className="mt-px h-5 w-5 shrink-0" />
+            {error}
+          </p>
+        )}
+        <Button type="submit" variant={button} size="lg" loading={busy} className="w-full">
           {t('submit')}
         </Button>
+        <p className="field-hint mt-0!">{t(auto ? 'pendingNoteAuto' : 'pendingNote')}</p>
       </div>
     </form>
   );

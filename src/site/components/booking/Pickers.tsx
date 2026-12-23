@@ -1,278 +1,202 @@
-import { useMemo } from 'react';
-import { ArrowRight, CalendarX2, ChevronLeft, ChevronRight, Clock, Eye, MapPin, Phone, Tag } from 'lucide-react';
-import { Img } from '@/components/ui/misc';
-import { WhatsAppIcon } from '@/components/brand/Social';
+// What is chosen for a visit: the service as rows, the days as round buttons, the time on an optician's ruler. All three are
+// groups of radio buttons (arrow keys, screen readers) that are only drawn that way; `group` begins their names, because the
+// booking window can lie over /rezervo. Used by /rezervo and the booking window.
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
 import { useSettings } from '@/store/hooks';
-import { date, waDigits } from '@/lib/format';
+import { waDigits } from '@/lib/format';
 import type { Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { addDays, dayKey, fromMin, sameClock, startOfDay } from '@/admin/components/appointments/dates';
-import type { DaySlot } from '@/admin/components/appointments/rules';
+import { dayKey, dayName, fromMin, sameClock, weekdayIndex } from '@/admin/components/appointments/dates';
 import { telHref } from '@/site/components/content/posts';
-import { SERVICE_IMAGE, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
-import { bk } from './dict';
+import { More } from '@/site/look/Rows';
 import { longDay, midDay, shortDay } from '@/site/look/time';
-import { Meta } from './parts';
+import { MAX_OFFSET, WINDOW } from '@/site/look/visit/useBookingFlow';
+import { isFree, locationOf, type DayInfo } from './availability';
+import { bk } from './dict';
 import { useServicePrice } from './price';
+import '@/site/look/visit/ruler.css';
 
 // (moved to look/time.ts, where the whole site finds them)
 export { longDay, midDay, shortDay };
 
-const focusRing = 'has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25';
-
 /* ------------------------------------------------------------------ */
-/* 1 · Service                                                         */
+/* Service                                                             */
 /* ------------------------------------------------------------------ */
-export function ServicePicker({ services, value, onChange, ctx }: { services: Service[]; value: string; onChange: (id: string) => void; ctx: Ctx }) {
+export function ServicePicker({ id, services, value, onChange, group = 'bk' }: { id?: string; group?: string; services: Service[]; value: string; onChange: (id: string) => void }) {
   const t = useDict(bk);
   const l = useL();
-  const lang = useLang();
   const settings = useSettings();
   const price = useServicePrice();
-  const firsts = useMemo(() => new Map(services.map((s) => [s.id, firstFree(s, ctx)] as const)), [services, ctx]);
   return (
-    <fieldset className="min-w-0">
+    <fieldset id={id} className="lk-visit-services">
       <legend className="sr-only">{t('s1')}</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {services.map((s) => {
-          const on = s.id === value;
-          const first = firsts.get(s.id);
-          const img = SERVICE_IMAGE[s.id];
-          const loc = locationOf(s, settings);
-          return (
-            <label
-              key={s.id}
-              className={cn(
-                'relative flex cursor-pointer gap-3.5 rounded-2xl border bg-white p-3.5 transition-[border-color,box-shadow,background-color] duration-200',
-                on ? 'border-ink bg-paper/40 shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line hover:border-ink/30',
-                focusRing,
-              )}
-            >
-              <input type="radio" name="bk-service" value={s.id} checked={on} onChange={() => onChange(s.id)} className="sr-only" />
-              <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand sm:h-20 sm:w-20">
-                {img ? (
-                  <Img src={img} small alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="grid h-full w-full place-items-center text-brand-700">
-                    <Eye className="h-6 w-6" strokeWidth={1.6} />
-                  </span>
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block pr-7 text-[15px] font-semibold leading-snug text-ink">{l(s.name)}</span>
-                {s.description && <span className="mt-1 block text-[12.5px] leading-snug text-muted">{l(s.description)}</span>}
-                <span className="mt-2.5 flex flex-wrap gap-1.5">
-                  <Meta icon={<Clock className="h-3 w-3" />}>{t('min', { n: s.durationMin })}</Meta>
-                  <Meta icon={<Tag className="h-3 w-3" />}>{price(s)}</Meta>
-                  {loc && <Meta icon={<MapPin className="h-3 w-3" />}>{loc.name}</Meta>}
-                </span>
-                <span className={cn('mt-2 flex items-center gap-1.5 text-[12px] font-semibold', first ? 'text-emerald-700' : 'text-muted')}>
-                  <span className={cn('h-1.5 w-1.5 rounded-full', first ? 'bg-emerald-500' : 'bg-muted/50')} />
-                  {first ? t('firstFree', { when: `${shortDay(first.start, ctx.now, lang, t)} · ${first.label}` }) : t('noneSoon')}
-                </span>
-              </span>
-              <span aria-hidden className={cn('absolute right-3.5 top-3.5 grid h-5 w-5 place-items-center rounded-full border-2 transition-colors', on ? 'border-ink' : 'border-ink/20')}>
-                <span className={cn('h-2.5 w-2.5 rounded-full bg-ink transition-transform', on ? 'scale-100' : 'scale-0')} />
-              </span>
-            </label>
-          );
-        })}
-      </div>
+      {services.map((s) => {
+        const loc = locationOf(s, settings);
+        return (
+          <label key={s.id}>
+            {/* (a press on the chosen one closes the list as well) */}
+            <input type="radio" name={`${group}-service`} value={s.id} checked={s.id === value} onChange={() => onChange(s.id)} onClick={() => s.id === value && onChange(s.id)} className="sr-only" />
+            <span>
+              <b>{l(s.name)}</b>
+              {s.description && <span>{l(s.description)}</span>}
+            </span>
+            <span>
+              {t('min', { n: s.durationMin })} · {price(s)}
+              {loc && !loc.isDefault && <span>{loc.name}</span>}
+            </span>
+          </label>
+        );
+      })}
     </fieldset>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 2 · Day                                                             */
+/* Day                                                                 */
 /* ------------------------------------------------------------------ */
-export function DayNav({ days, offset, maxOffset, onOffset }: { days: DayInfo[]; offset: number; maxOffset: number; onOffset: (o: number) => void }) {
-  const t = useDict(bk);
-  const lang = useLang();
-  if (!days.length) return null;
-  const range = `${date(days[0].date, lang, { day: 'numeric', month: 'short' })} – ${date(days[days.length - 1].date, lang, { day: 'numeric', month: 'short' })}`;
-  const btn = 'grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-ink/30 disabled:pointer-events-none disabled:opacity-35';
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="hidden text-[13px] font-semibold tabular-nums text-ink-soft sm:inline">{range}</span>
-      <button type="button" className={cn(btn, 'sm:ml-2')} disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - 14))} aria-label={t('prevDays')} title={t('prevDays')}>
-        <ChevronLeft className="h-4 w-4" />
-      </button>
-      <button type="button" className={btn} disabled={offset >= maxOffset} onClick={() => onOffset(Math.min(maxOffset, offset + 14))} aria-label={t('nextDays')} title={t('nextDays')}>
-        <ChevronRight className="h-4 w-4" />
-      </button>
-    </div>
-  );
-}
-
-export function DayPicker({ days, value, onChange, now }: { days: DayInfo[]; value: string; onChange: (key: string) => void; now: number }) {
+export function DayPicker({ days, value, onChange, now, offset, onOffset, group = 'bk' }: { group?: string; days: DayInfo[]; value: string; onChange: (key: string) => void; now: number; offset: number; onOffset: (o: number) => void }) {
   const t = useDict(bk);
   const l = useL();
   const lang = useLang();
   const today = dayKey(now);
+  const row = useRef<HTMLDivElement>(null);
+  // the chosen day is in sight when the row is swiped (also after a change that nobody made here)
+  useLayoutEffect(() => {
+    const box = row.current;
+    const on = box?.querySelector<HTMLElement>('label:has(:checked)');
+    if (!box || !on) return;
+    const pad = parseFloat(getComputedStyle(box).paddingLeft);
+    const left = on.offsetLeft - box.scrollLeft;
+    if (left < pad || left + on.offsetWidth > box.clientWidth - pad) box.scrollTo({ left: on.offsetLeft - pad, behavior: 'instant' });
+  }, [value, days]);
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="lk-visit-days">
       <legend className="sr-only">{t('daysLabel')}</legend>
-      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:px-0 sm:pb-0">
+      <div ref={row} className="no-scrollbar">
         {days.map((d) => {
-          const on = d.key === value;
           const off = d.free === 0;
-          const status = !d.open ? (d.exception ? l(d.exception.label) : t('closed')) : !d.slots.length ? t('none') : off ? t('full') : t('freeShort', { n: d.free });
-          const full = `${longDay(d.date, lang)} — ${off ? status : d.free === 1 ? t('freeOne') : t('freeN', { n: d.free })}`;
-          const relative = d.key === today ? t('today') : d.key === dayKey(addDays(startOfDay(now), 1)) ? t('tomorrow') : date(d.date, lang, { weekday: 'short' });
+          const status = !d.open ? (d.exception ? l(d.exception.label) : t('closed')) : !d.slots.length ? t('none') : off ? t('full') : d.free === 1 ? t('freeOne') : t('freeN', { n: d.free });
+          const full = `${longDay(d.date, lang)} — ${status}`;
           return (
-            <label
-              key={d.key}
-              title={full}
-              className={cn(
-                'relative flex w-[76px] shrink-0 snap-start flex-col items-center rounded-2xl border px-1.5 pb-2.5 pt-2 text-center transition-[border-color,background-color,box-shadow] sm:w-auto',
-                off ? 'cursor-not-allowed border-dashed border-line bg-paper/60 text-muted' : 'cursor-pointer',
-                on ? 'border-ink bg-ink text-paper shadow-[0_10px_24px_-14px_rgba(17,17,17,0.7)]' : !off && 'border-line bg-white text-ink hover:border-ink/35',
-                focusRing,
-              )}
-            >
-              <input type="radio" name="bk-day" value={d.key} checked={on} disabled={off} onChange={() => onChange(d.key)} className="sr-only" aria-label={full} />
-              <span className={cn('max-w-full truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em]', on ? 'text-paper/70' : 'text-muted')}>{relative}</span>
-              <span className={cn('display mt-0.5 text-[26px] leading-none', off && !on && 'text-muted/70')}>{d.date.getDate()}</span>
-              <span className={cn('mt-0.5 text-[11px]', on ? 'text-paper/70' : 'text-muted')}>{date(d.date, lang, { month: 'short' })}</span>
-              <span
-                className={cn(
-                  'mt-1.5 line-clamp-1 max-w-full text-[10.5px] font-semibold leading-tight',
-                  on ? 'text-brand-400' : off ? 'text-muted/80' : 'text-emerald-700',
-                )}
-              >
-                {status}
-              </span>
-              {d.exception && d.open && <span aria-hidden className={cn('absolute right-2 top-2 h-1.5 w-1.5 rounded-full', on ? 'bg-amber-300' : 'bg-amber-500')} />}
+            <label key={d.key} title={full}>
+              <input type="radio" name={`${group}-day`} value={d.key} checked={d.key === value} disabled={off} onChange={() => onChange(d.key)} className="sr-only" aria-label={full} />
+              <span aria-hidden>{d.key === today ? t('today') : dayName(weekdayIndex(d.date), lang, true)}</span>
+              <b aria-hidden>{d.date.getDate()}</b>
             </label>
           );
         })}
+        <button type="button" disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - WINDOW))} aria-label={t('prevDays')} title={t('prevDays')}>
+          <ChevronLeft aria-hidden />
+        </button>
+        <button type="button" disabled={offset >= MAX_OFFSET} onClick={() => onOffset(Math.min(MAX_OFFSET, offset + WINDOW))} aria-label={t('nextDays')} title={t('nextDays')}>
+          <ChevronRight aria-hidden />
+        </button>
       </div>
     </fieldset>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* 3 · Time                                                            */
+/* Time                                                                */
 /* ------------------------------------------------------------------ */
-const GROUPS = [
-  { key: 'morning', to: 12 * 60 },
-  { key: 'afternoon', to: 17 * 60 },
-  { key: 'evening', to: 24 * 60 },
-] as const;
+/** Minutes that share one line of the ruler: half an hour, unless the calendar's own steps do not fit into that. */
+const lineOf = (step: number) => (step % 30 === 0 || step === 15 || step === 10 ? 30 : step === 20 ? 60 : step === 5 ? 15 : step);
 
-export function TimePicker({
-  info,
-  value,
-  onChange,
-  nextFree,
-  onJump,
-}: {
-  info: DayInfo;
-  value: string;
-  onChange: (start: string) => void;
-  nextFree?: DayInfo;
-  onJump: (key: string) => void;
-}) {
+/**
+ * The day as a ruler from opening to closing time. The gold tongue is the visit, as long as it takes. `flat`: lies across the
+ * page on computers (it stands upright on phones, and in the booking window).
+ */
+export function TimePicker({ info, step, duration, value, onChange, nextFree, onJump, flat, group = 'bk' }: { group?: string; info: DayInfo; step: number; duration: number; value: string; onChange: (start: string) => void; nextFree?: DayInfo; onJump: (key: string) => void; flat?: boolean }) {
   const t = useDict(bk);
   const l = useL();
   const lang = useLang();
   const reduced = info.exception && info.open && info.slots.length ? info.exception : undefined;
+  const line = lineOf(step);
+  const lines = useMemo(() => {
+    const first = info.slots[0]?.minutes ?? 0;
+    const from = first - (first % step === 0 ? first % line : 0);
+    const last = info.slots[info.slots.length - 1]?.minutes ?? 0;
+    const out: { at: number; slots: typeof info.slots }[] = [];
+    for (let m = from; m <= last; m += line) out.push({ at: m, slots: info.slots.filter((s) => s.minutes >= m && s.minutes < m + line) });
+    return out;
+  }, [info, step, line]);
 
-  if (!info.free) {
+  if (!info.free)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-2xl bg-paper px-4 py-4 ring-1 ring-inset ring-line sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2.5 text-[14px] text-ink-soft">
-          <CalendarX2 className="h-4 w-4 shrink-0 text-muted" />
-          {!info.open ? t('dayClosed') : info.slots.length ? t('dayFull') : t('none')}
-        </p>
+      <div className="lk-visit-noday">
+        <p>{!info.open ? t('dayClosed') : info.slots.length ? t('dayFull') : t('none')}</p>
         {nextFree && (
-          <button type="button" onClick={() => onJump(nextFree.key)} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-700 hover:underline">
-            {t('nextFree', { day: longDay(nextFree.date, lang) })} <ArrowRight className="h-3.5 w-3.5" />
+          <button type="button" onClick={() => onJump(nextFree.key)} className="lk-more">
+            <span>{t('nextFree', { day: longDay(nextFree.date, lang) })}</span> <ArrowRight aria-hidden />
           </button>
         )}
       </div>
     );
-  }
 
-  let from = 0;
-  const groups = GROUPS.map((g) => {
-    const slots = info.slots.filter((s) => s.minutes >= from && s.minutes < g.to);
-    from = g.to;
-    return { key: g.key, slots };
-  }).filter((g) => g.slots.length);
-
+  const on = info.slots.find((s) => s.start === value);
+  const many = Math.max(...lines.map((x) => x.slots.length));
+  const vars = { '--lines': lines.length, '--many': many, '--at': on ? (on.minutes - lines[0].at) / line : 0, '--long': duration / line } as CSSProperties;
   return (
-    <fieldset className="min-w-0">
-      <legend className="sr-only">{t('timesLabel')}</legend>
+    <fieldset className="lk-visit-ruler" data-flat={flat || undefined} data-many={many > 1 || undefined} style={vars}>
+      <legend className="sr-only">
+        {t('timesLabel')}: {midDay(info.date, lang)}
+      </legend>
       {reduced && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900 ring-1 ring-inset ring-amber-600/20">
+        <p className="lk-visit-ruler-note">
           {l(reduced.label)} · {t('reducedHours', { from: reduced.from ?? '', to: reduced.to ?? '' })}
         </p>
       )}
-      <div className="space-y-5">
-        {groups.map((g) => (
-          <div key={g.key}>
-            <div className="mb-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t(g.key)}</div>
-            <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5 xl:grid-cols-6">
-              {g.slots.map((s) => (
-                <SlotButton key={s.start} slot={s} on={s.start === value} onChange={onChange} />
-              ))}
-            </div>
+      <div className="lk-visit-ruler-in">
+        {on && (
+          <span aria-hidden className="lk-visit-tongue">
+            <span>
+              {on.label} – {fromMin(on.minutes + duration)}
+            </span>
+          </span>
+        )}
+        {lines.map((x) => (
+          <div key={x.at} data-hour={x.at % 60 === 0 || undefined}>
+            {x.slots.map((s) => {
+              const free = isFree(s);
+              return (
+                <label key={s.start} title={free ? undefined : t('taken')}>
+                  <input type="radio" name={`${group}-time`} value={s.start} checked={s === on} disabled={!free} onChange={() => onChange(s.start)} className="sr-only" aria-label={free ? s.label : `${s.label} — ${t('taken')}`} />
+                  <span aria-hidden>{s.label}</span>
+                </label>
+              );
+            })}
           </div>
         ))}
       </div>
       {/* visitors abroad (diaspora): the times are the shop's, not their own clock */}
-      {info.slots.length > 0 && !sameClock(info.slots[0].start) && <p className="mt-4 text-[12.5px] leading-snug text-muted">{t('tzNote')}</p>}
+      {!sameClock(info.slots[0].start) && <p className="lk-visit-ruler-note">{t('tzNote')}</p>}
     </fieldset>
-  );
-}
-
-function SlotButton({ slot, on, onChange }: { slot: DaySlot; on: boolean; onChange: (start: string) => void }) {
-  const t = useDict(bk);
-  const free = isFree(slot);
-  return (
-    <label
-      className={cn(
-        'relative grid h-11 place-items-center rounded-xl border text-[14.5px] font-semibold tabular-nums transition-[border-color,background-color,color,box-shadow]',
-        !free ? 'cursor-not-allowed border-transparent bg-paper text-muted/60 line-through decoration-muted/40' : 'cursor-pointer',
-        on ? 'border-ink bg-ink text-paper shadow-[0_10px_22px_-12px_rgb(17 17 17/0.6)]' : free && 'border-line bg-white text-ink hover:border-ink/35',
-        focusRing,
-      )}
-      title={free ? undefined : t('taken')}
-    >
-      <input type="radio" name="bk-time" value={slot.start} checked={on} disabled={!free} onChange={() => onChange(slot.start)} className="sr-only" aria-label={free ? slot.label : `${slot.label} — ${t('taken')}`} />
-      {slot.label || fromMin(slot.minutes)}
-    </label>
   );
 }
 
 /* ------------------------------------------------------------------ */
 /* No free time in the whole window                                    */
 /* ------------------------------------------------------------------ */
-export function NoSlots({ onNext, canNext }: { onNext: () => void; canNext: boolean }) {
+export function NoSlots({ offset, onOffset, className }: { offset: number; onOffset: (o: number) => void; className?: string }) {
   const t = useDict(bk);
   const settings = useSettings();
   const wa = waDigits(settings.whatsapp);
   return (
-    <div className="mt-4 rounded-2xl bg-paper p-5 text-center ring-1 ring-inset ring-line sm:p-6">
-      <CalendarX2 className="mx-auto h-7 w-7 text-muted" strokeWidth={1.6} />
-      <h3 className="mt-3 text-[16px] font-semibold text-ink">{t('noSlotsTitle')}</h3>
-      <p className="mx-auto mt-1 max-w-md text-[13.5px] text-muted">{t('noSlotsText')}</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
-        {canNext && (
-          <button type="button" onClick={onNext} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-paper transition hover:bg-ink-soft">
-            {t('nextDays')} <ChevronRight className="h-4 w-4" />
-          </button>
+    <div className={cn('lk-visit-noday', className)}>
+      <p>{t('noSlotsText')}</p>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        {offset < MAX_OFFSET && (
+          <Button variant="dark" onClick={() => onOffset(offset + WINDOW)}>
+            {t('nextDays')}
+          </Button>
         )}
-        <a href={telHref(settings.phone)} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-ink transition hover:border-ink/30">
-          <Phone className="h-4 w-4" /> {settings.phone}
-        </a>
-        {wa && (
-          <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#111111] transition hover:brightness-95">
-            <WhatsAppIcon className="h-4 w-4" /> {t('whatsapp')}
-          </a>
-        )}
+        <More href={telHref(settings.phone)} arrow={false}>
+          {settings.phone}
+        </More>
+        {wa && <More href={`https://wa.me/${wa}`}>{t('whatsapp')}</More>}
       </div>
     </div>
   );
