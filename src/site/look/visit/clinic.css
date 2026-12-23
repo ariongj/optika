@@ -117,6 +117,24 @@
     font-family: var(--font-mono);
     font-size: 16px;
   }
+  /* ---- from the consultation to the glasses, inside a fold ---- */
+  .lk-visit-flow {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+  .lk-visit-flow b {
+    color: var(--lk-ink);
+  }
+  .lk-visit-flow-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 10px;
+  }
+
   .lk-visit-places {
     display: flex;
     flex-wrap: wrap;

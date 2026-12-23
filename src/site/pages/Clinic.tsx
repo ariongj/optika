@@ -179,6 +179,24 @@ export default function Clinic() {
                   <p>{answer(n)}</p>
                 </Fold>
               ))}
+              {/* from the consultation to the finished glasses, for those who need some */}
+              {k === 1 && (
+                <Fold title={t('flowTitle').replace(/\*/g, '')}>
+                  <p>{t('flowText')}</p>
+                  <ol className="lk-visit-flow">
+                    {([1, 2, 3, 4] as const).map((n) => (
+                      <li key={n}>
+                        <b>{t(`f${n}t`)}.</b> {t(`f${n}`)}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="lk-visit-flow-more">
+                    <More to="/sherbimet">{t('f1link')}</More>
+                    <More to="/optical-lab">{t('f3link')}</More>
+                    <More to="/produktet">{t('f4link')}</More>
+                  </p>
+                </Fold>
+              )}
             </div>
           ))}
         </div>
