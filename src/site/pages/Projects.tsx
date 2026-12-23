@@ -138,7 +138,7 @@ function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Siz
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+      <div className="lk-tab absolute inset-x-0 bottom-0 p-5 sm:p-7">
         <div className="flex items-center gap-1.5 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/70">
           <MapPin className="h-3.5 w-3.5" />
           {p.location} · {p.year}

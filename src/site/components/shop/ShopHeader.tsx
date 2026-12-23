@@ -181,10 +181,11 @@ export function AllHeader({ products, categories, sale, onSale, params }: { prod
         <div className="lk-all-cats" style={{ '--c': categories.length } as CSSProperties}>
           {categories.map((c) => {
             const n = shown.filter((p) => p.categoryId === c.id).length;
-            const photo = knownPhoto(c.image);
+            const known = knownPhoto(c.image);
+            const photo = known && dayPhoto(known);
             return (
               <Link key={c.id} to={shopHref(c.slug, params)} data-none={(sale && n === 0) || undefined}>
-                {photo ? <EyePhoto photo={photo} at={[0.5, 0.4]} zoom={1.02} className="absolute inset-0" /> : <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover" />}
+                {photo ? <EyePhoto photo={photo} at={photo !== known ? [0.5, 0.36] : [0.5, 0.4]} zoom={1.02} className="absolute inset-0" /> : <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover" />}
                 <span>
                   <b>{l(c.name)}</b> {sale ? t('saleCount', { n }) : countLabel(t, lang, n)}
                 </span>

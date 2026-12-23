@@ -60,7 +60,7 @@ export function SummaryCard({ service, day, start, next, compact }: { service?: 
 
   if (!service)
     return (
-      <div className="lk-past-slip on-dark">
+      <div className="lk-past-slip lk-day on-dark">
         <div>{t('summary')}</div>
         {next && (
           <p>
@@ -77,7 +77,7 @@ export function SummaryCard({ service, day, start, next, compact }: { service?: 
       <div className="relative aspect-[2/1] overflow-hidden bg-ink">
         {img && <Img src={img} alt="" className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5">
+        <div className="lk-tab lk-day absolute inset-x-0 bottom-0 p-5">
           <div className="eyebrow eyebrow-dark">{t('summary')}</div>
           <div className="display mt-1 text-[24px] leading-tight text-white">{l(service.name)}</div>
         </div>

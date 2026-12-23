@@ -57,7 +57,9 @@ const CSS = [
 // a photo beside the words, from 1024 px: `sh-beside` on the .sh-box, `sh-across` too where it lies under them (look/light.css)
 const BESIDE =
   '@media(min-width:1024px){.sh-beside{background:#fff}.sh-beside picture{position:absolute;inset:var(--sh-head) 0 0 43%}.sh-beside img{object-position:var(--at-w,50% 35%)}.sh-beside i{display:none}}' +
-  '@media(min-width:1024px) and (min-aspect-ratio:5/4){.sh-across picture{left:0}.sh-across img{object-position:var(--at-q,60% 14%)}}';
+  '@media(min-width:1024px) and (min-aspect-ratio:5/4){.sh-across picture{left:0}.sh-across img{object-position:var(--at-q,60% 14%)}}' +
+  // (a picture that glows in the dark: upright and narrower)
+  '@media(min-width:1024px){.sh-slim picture{left:60%}}';
 
 // the openings of src/site/look/openings.tsx: `Cover` (one photo to the edges; from 1024 px on the right of a white column, or over
 // the whole width where its left half is light) and `Words` (as high as measured; black on phones, white from 1024 px)
@@ -94,13 +96,13 @@ export function makeFrame({ logo }) {
 
 /**
  * The opening `Cover`: `photo` { src, at, phone?, atPhone?, atWide?, across? } with the points of look/photos.ts ("50% 40%": the
- * glasses in the photo). `atWide`: the middle between two people; `across`: the photo's `quiet`.
+ * glasses in the photo). `atWide`: the middle between two people; `across`: the photo's `quiet`; `slim`: its `night`.
  */
-export const cover = (ctx, { src, at, phone, atPhone = at, atWide = at, across }) => {
+export const cover = (ctx, { src, at, phone, atPhone = at, atWide = at, across, slim }) => {
   const url = ctx.img(src);
   const small = phone && ctx.img(phone);
   const pic = url && `<picture>${small ? `<source media="(max-width: 1023.98px)" srcset="${small}">` : ''}<img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture><i></i>`;
-  return ctx.page({ ground: 'dark', wide: 'light', under: true }, `<div class="sh-box sh-cover sh-beside${across ? ' sh-across' : ''}" style="--at-m:${atPhone};--at-w:${atWide}${across ? `;--at-q:${across}` : ''}" aria-hidden="true">${pic || ''}</div>`);
+  return ctx.page({ ground: 'dark', wide: 'light', under: true }, `<div class="sh-box sh-cover sh-beside${across ? ' sh-across' : slim ? ' sh-slim' : ''}" style="--at-m:${atPhone};--at-w:${atWide}${across ? `;--at-q:${across}` : ''}" aria-hidden="true">${pic || ''}</div>`);
 };
 /** … and its picture, asked for in the head */
 export const coverPreload = (ctx, { src, phone }) =>

@@ -76,7 +76,7 @@ export default function BookingModal() {
   return (
     <Modal open={open} onClose={hide} size="xl" className="sm:max-w-[1040px]" label={title}>
       <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
-        <div className="relative isolate hidden flex-col justify-end overflow-hidden bg-ink p-8 text-white lg:flex">
+        <div className="lk-panel lk-day relative isolate hidden flex-col justify-end overflow-hidden bg-ink p-8 text-white lg:flex">
           <Img src="/images/s/kontrolli.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/5" />
           <ul className="space-y-3">

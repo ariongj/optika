@@ -54,7 +54,7 @@ export function LabProcess({ id }: { id?: string }) {
                   <Img key={s.image} src={s.image} alt="" className={cn('absolute inset-0 h-full w-full object-cover duration-[900ms]!', i === active ? 'scale-100' : 'scale-[1.04] opacity-0!')} />
                 ))}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-7">
+                <div className="lk-tab absolute inset-x-0 bottom-0 p-7">
                   <div className="flex items-center gap-3">
                     <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
                       <ActiveIcon className="h-5 w-5" />

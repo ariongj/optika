@@ -247,7 +247,7 @@ function CollectionTiles({ list }: { list: { c: Collection; items: Product[] }[]
           <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-all duration-300 group-hover:opacity-100">
             <ArrowRight className="h-4 w-4" />
           </span>
-          <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+          <div className="lk-tab absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
             <div className="text-[15px] font-semibold leading-tight text-white sm:text-[17px]">{l(c.title)}</div>
             <div className="mt-0.5 text-[12px] text-white/70">{countLabel(t, lang, items.length)}</div>
           </div>

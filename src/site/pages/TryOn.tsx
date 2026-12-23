@@ -80,7 +80,7 @@ export default function TryOn() {
 
           {/* Honest note */}
           <Reveal className="mt-8">
-            <div className="grid grid-cols-[1.4fr_1fr] items-center gap-16 rounded-[32px] bg-ink p-12 text-paper">
+            <div className="lk-night grid grid-cols-[1.4fr_1fr] items-center gap-16 rounded-[32px] bg-ink p-12 text-paper">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">
                   <Box className="h-3.5 w-3.5" /> {t('approx')}

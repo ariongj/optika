@@ -97,11 +97,13 @@ const lineHeight = (title: string) => {
  *   beside   (standard) the words in black on white, the photo beside them in its own light, to the right edge
  *   across   the photo over the whole width, black words on its light left half; standard for photos that have such a half
  *            (`quiet` in photos.ts); a window that is taller than wide goes back to "beside"
+ *   slim     as "beside", the photo upright and narrower; standard for pictures that glow in the dark (`night` in photos.ts)
  *   dark     white words on the darkened photo, as on phones: for a stage only
  */
-export function Cover({ photo, photoPhone, eye, eyePhone, alt = '', wide, title, lead, crumbs, max, className, children }: Common & { photo: string; photoPhone?: string; eye?: [number, number]; eyePhone?: [number, number]; alt?: string; wide?: 'beside' | 'across' | 'dark' }) {
-  const quiet = knownPhoto(photo)?.quiet;
-  const how = wide ?? (quiet ? 'across' : 'beside');
+export function Cover({ photo, photoPhone, eye, eyePhone, alt = '', wide, title, lead, crumbs, max, className, children }: Common & { photo: string; photoPhone?: string; eye?: [number, number]; eyePhone?: [number, number]; alt?: string; wide?: 'beside' | 'across' | 'slim' | 'dark' }) {
+  const known = knownPhoto(photo);
+  const quiet = known?.quiet;
+  const how = wide ?? (quiet ? 'across' : known?.night ? 'slim' : 'beside');
   useGround('dark', { wide: how === 'dark' ? undefined : 'light' });
   const { ground, tone } = dayGround(useWide() && how !== 'dark');
   return (

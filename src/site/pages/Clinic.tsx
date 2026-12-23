@@ -225,7 +225,7 @@ export default function Clinic() {
         <div className="container-x">
           <Reveal>
             <div className="grid gap-4 rounded-[36px] bg-sand/80 p-3 sm:p-4 lg:grid-cols-[0.9fr_1.1fr]">
-              <div className="relative isolate flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
+              <div className="lk-panel relative isolate flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
                 <Img src="/images/hero/exam.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[30%_50%]" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/80 to-ink/30 sm:via-ink/65 sm:to-ink/10" />
                 <div className="eyebrow eyebrow-dark">{t('bookEyebrow')}</div>

@@ -337,7 +337,7 @@ export default function Services() {
         <div className="container-x">
           <Reveal>
             <div className="relative isolate grid gap-10 overflow-hidden rounded-[36px] bg-ink p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:p-14">
-              <Img src="/images/s/lab-polish.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35" />
+              <Img src="/images/s/lab-polish.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35 lg:hidden" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-br from-ink via-ink/90 to-ink/60" />
               <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
               <div className="flex flex-col">
@@ -405,7 +405,7 @@ export default function Services() {
         <div className="container-x">
           <Reveal>
             <div className="grid gap-4 rounded-[36px] bg-sand/80 p-3 sm:p-4 lg:grid-cols-[0.9fr_1.1fr]">
-              <div className="relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
+              <div className="lk-panel relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
                 <Img src="/images/s/kontrolli.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
                 <div className="eyebrow eyebrow-dark">{t('bookEyebrow')}</div>
