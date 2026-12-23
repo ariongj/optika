@@ -21,6 +21,7 @@ import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useCategories, useSettings } from '@/store/hooks';
 import { bySlug } from '@/lib/utils';
+import '@/site/look/visit/visit.css';
 
 const T = defineDict({
   me: {
@@ -196,7 +197,9 @@ export default function Services() {
         </div>
         <div className="lk-visit-ask">
           <p>{t('faqHelp')}</p>
-          <a href={telHref(settings.phone)}>{settings.phone}</a>
+          <More href={telHref(settings.phone)} arrow={false}>
+            {settings.phone}
+          </More>
         </div>
       </Band>
     </>

@@ -287,7 +287,7 @@
       font-size: 15px;
     }
     .lk-visit-line > h2 > button {
-      min-height: 92px;
+      min-height: 86px;
       grid-template-columns: var(--grid);
       align-items: center;
       column-gap: 24px;
@@ -355,6 +355,32 @@
     }
     .lk-visit-panel-go {
       align-self: start;
+    }
+  }
+  /* a small computer: narrower flaps and columns, so that every name keeps its room */
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    .lk-visit-board {
+      --when: calc((var(--cells) + 5) * 20px + 10px);
+      --grid: minmax(0, 1fr) 90px 146px var(--when);
+    }
+    .lk-visit-board-cols,
+    .lk-visit-line > h2 > button {
+      column-gap: 18px;
+    }
+    .lk-visit-line-name {
+      font-size: 25px;
+      overflow-wrap: break-word;
+    }
+    .lk-visit-board-cols {
+      font-size: 13px;
+    }
+    .lk-visit-line-facts {
+      font-size: 15px;
+    }
+    .lk-visit-line-when > .lk-visit-flaps {
+      --fw: 18px;
+      --fh: 34px;
+      --fs: 20px;
     }
   }
   @media (hover: hover) and (min-width: 1024px) {
@@ -438,7 +464,7 @@
   }
   @media (min-width: 1024px) {
     .lk-visit-way-photo {
-      min-height: min(78svh, 900px);
+      min-height: min(60svh, 760px);
     }
     .lk-visit-way-photo > img {
       object-position: 50% 30%;
@@ -454,14 +480,14 @@
     .lk-visit-steps {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 48px;
-      padding-block: 56px 96px;
+      padding-block: 44px 64px;
     }
     .lk-visit-steps h3 {
       font-size: clamp(26px, 2.1vw, 36px);
       text-wrap: balance;
     }
     .lk-visit-steps p {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 18px;
     }
   }
@@ -470,53 +496,31 @@
     margin-bottom: 24px;
   }
   @media (min-width: 1024px) {
+    .lk-visit-asks {
+      --lk-section: 72px;
+    }
     .lk-visit-asks > .lk-wrap {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
       gap: 0 80px;
     }
+    .lk-visit-asks > .lk-wrap > :nth-child(2) {
+      grid-area: 1 / 2 / span 2;
+    }
     .lk-visit-asks .lk-title {
-      position: sticky;
-      top: calc(var(--head) + 40px);
-      align-self: start;
       margin: 0;
     }
     .lk-visit-asks .lk-fold > summary > :first-child {
       font-size: 24px;
     }
-    .lk-visit-asks .lk-visit-ask {
-      grid-column: 1 / -1;
-    }
   }
 
-  /* ---- the way to a person, at the end of the questions ---- */
+  /* ---- the way to a person, at the end of the questions (the large number is in the footer right below) ---- */
   .lk-visit-ask {
-    display: grid;
-    gap: 6px;
-    margin-top: 40px;
+    margin-top: 28px;
   }
   .lk-visit-ask > p {
-    max-width: 40ch;
-  }
-  .lk-visit-ask > a {
-    justify-self: start;
-    padding-block: 2px;
-    font-size: clamp(30px, 9.2vw, 40px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.2;
-    color: var(--lk-ink);
-    white-space: nowrap;
-  }
-  @media (min-width: 1024px) {
-    .lk-visit-ask {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-      margin-top: 72px;
-    }
-    .lk-visit-ask > a {
-      font-size: clamp(56px, 5vw, 80px);
-    }
+    max-width: 38ch;
   }
 
   /* the request form as a fold of the page */

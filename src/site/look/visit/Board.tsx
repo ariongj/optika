@@ -2,16 +2,19 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { useDict, useLang } from '@/i18n';
 import type { Service } from '@/lib/types';
+import { waDigits } from '@/lib/format';
 import { scrollMotion } from '@/lib/utils';
 import { bk } from '@/site/components/booking/dict';
 import { useServicePrice } from '@/site/components/booking/price';
+import { telHref } from '@/site/components/content/posts';
 import { openBooking } from '@/site/components/utility/Booking';
 import { More } from '@/site/look/Rows';
 import { pagePhoto } from '@/site/look/photos';
+import { useSettings } from '@/store/hooks';
 import { dayOrDate, longestDay } from './days';
 import { Flaps } from './Flaps';
 import { VISIT } from './texts';
@@ -112,6 +115,8 @@ function Line({ row, n, open, onToggle, time, bookTime, now, cells }: { row: Boa
   const tb = useDict(bk);
   const lang = useLang();
   const price = useServicePrice();
+  const settings = useSettings();
+  const wa = waDigits(settings.whatsapp);
   const { ref, seen } = useSeen();
   const { service } = row;
   // what the flaps say: undefined while the calendar is still being looked through
@@ -167,6 +172,15 @@ function Line({ row, n, open, onToggle, time, bookTime, now, cells }: { row: Boa
                     {bookTime ? t('bookAt', { when: `${dayOrDate(bookTime.start, now, lang)} ${bookTime.label}` }) : tb('crumb')}
                   </Button>
                 ))}
+              {/* the calendar does not have it: a person does */}
+              {!row.action && !books && (
+                <>
+                  <a href={telHref(settings.phone)} className={buttonClass({ variant: 'primary', size: 'lg', className: 'max-lg:bg-white!' })}>
+                    {t('callNow')} · {settings.phone}
+                  </a>
+                  {wa && <More href={`https://wa.me/${wa}`}>{t('writeWhatsApp')}</More>}
+                </>
+              )}
               {row.links?.map((x) => (
                 <More key={x.to} to={x.to}>
                   {x.label}

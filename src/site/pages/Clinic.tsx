@@ -96,37 +96,38 @@ export default function Clinic() {
         <Crumbs items={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Klinika Miftari' }]} />
       </Band>
 
-      {/* how a visit goes: every step is lit as it passes the middle of the screen */}
-      <Band ground="dark" className="lk-visit-steps-lit">
-        <Title text={t('stepsTitle')} />
-        <ol>
-          {([1, 2, 3, 4] as const).map((n) => (
-            <li key={n}>
-              <h3>{t(`s${n}t`)}</h3>
-              <p>{t(`s${n}`)}</p>
-            </li>
-          ))}
-        </ol>
-      </Band>
+      {/* how a visit goes (every step is lit as it passes the middle of the screen) and what to bring: side by side on a computer */}
+      <div className="lk-visit-pair">
+        <Band ground="dark" className="lk-visit-steps-lit">
+          <Title text={t('stepsTitle')} />
+          <ol>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n}>
+                <h3>{t(`s${n}t`)}</h3>
+                <p>{t(`s${n}`)}</p>
+              </li>
+            ))}
+          </ol>
+        </Band>
 
-      {/* what to bring */}
-      <Band ground="grey" className="lk-visit-carry">
-        <div>
-          <Title text={t('bringTitle')} />
-          <p>{t('bringText')}</p>
-          <p>
-            <b>{t('bringNote')}</b>
-          </p>
-        </div>
-        <ul>
-          {([1, 2, 3, 4] as const).map((n) => (
-            <li key={n}>
-              <h3>{t(`b${n}t`)}</h3>
-              <p>{t(`b${n}`)}</p>
-            </li>
-          ))}
-        </ul>
-      </Band>
+        <Band ground="grey" className="lk-visit-carry">
+          <div>
+            <Title text={t('bringTitle')} />
+            <p>{t('bringText')}</p>
+            <p>
+              <b>{t('bringNote')}</b>
+            </p>
+          </div>
+          <ul>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n}>
+                <h3>{t(`b${n}t`)}</h3>
+                <p>{t(`b${n}`)}</p>
+              </li>
+            ))}
+          </ul>
+        </Band>
+      </div>
 
       {/* the request: books the clinic's service */}
       <Band id={BOOK} className="lk-visit-request">

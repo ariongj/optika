@@ -251,7 +251,7 @@
   }
 
   @media (max-width: 767.98px) {
-    .lk-visit-clinic ~ .lk-band {
+    .lk-visit-clinic ~ :is(.lk-band, .lk-visit-pair) {
       --lk-section: 40px;
     }
     .lk-visit-clinic ~ .lk-band .lk-visit-faq .lk-fold > summary {
@@ -261,16 +261,23 @@
     }
   }
   @media (min-width: 1024px) {
-    .lk-visit-clinic ~ .lk-band {
-      --lk-section: 104px;
+    .lk-visit-clinic ~ :is(.lk-band, .lk-visit-pair) {
+      --lk-section: 72px;
     }
-    .lk-visit-urgent .lk-rows {
+    /* two halves of the screen, dark and light */
+    .lk-visit-pair {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 80px;
     }
-    .lk-visit-urgent .lk-rows > .lk-row:nth-child(2) {
-      border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    .lk-visit-pair > .lk-band > .lk-wrap {
+      /* (.lk-wrap stands outside the layers) */
+      padding-inline: var(--lk-edge) 4vw !important;
+    }
+    .lk-visit-pair > .lk-band + .lk-band > .lk-wrap {
+      padding-inline: 4vw var(--lk-edge) !important;
+    }
+    .lk-visit-pair .lk-title {
+      font-size: clamp(48px, 4.6vw, 88px);
     }
   }
 
@@ -304,17 +311,25 @@
     margin-bottom: calc(var(--lk-section) * -0.5);
   }
   @media (min-width: 1024px) {
-    .lk-visit-house > .lk-wrap > div {
+    .lk-visit-house > .lk-wrap {
+      display: grid;
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 80px;
-      margin-top: 56px;
+      align-items: end;
+      gap: 0 80px;
+    }
+    .lk-visit-house .lk-visit-house-title {
+      font-size: clamp(56px, 5.6vw, 108px);
+    }
+    .lk-visit-house > .lk-wrap > div {
+      gap: 18px;
+      margin-top: 0;
     }
     .lk-visit-house > .lk-wrap > div > p {
-      font-size: 28px;
-      line-height: 1.36;
+      font-size: 22px;
     }
     .lk-visit-house .lk-crumbs {
-      margin-top: 40px;
+      grid-column: 1 / -1;
+      margin-top: 32px;
     }
   }
 
@@ -342,7 +357,7 @@
   /* the light passes: a step is brightest in the middle of the screen, and always bright enough to read */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .lk-visit-steps-lit li {
+      .lk-visit-steps-lit li + li {
         animation: lk-visit-lit linear both;
         animation-timeline: view();
       }
@@ -350,34 +365,30 @@
   }
   @keyframes lk-visit-lit {
     0%,
-    30% {
-      opacity: 0.6;
+    16% {
+      opacity: 0.78;
     }
-    44%,
-    62% {
+    34%,
+    68% {
       opacity: 1;
     }
-    80%,
+    88%,
     100% {
-      opacity: 0.6;
+      opacity: 0.78;
     }
   }
   @media (min-width: 1024px) {
     .lk-visit-steps-lit ol {
-      margin-block: 40px -20px;
+      margin-block: 26px -16px;
     }
     .lk-visit-steps-lit li {
-      display: grid;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      align-items: baseline;
-      gap: 60px;
-      padding-block: 20px;
+      padding-block: 16px;
     }
     .lk-visit-steps-lit h3 {
-      font-size: clamp(48px, 4.6vw, 80px);
+      font-size: clamp(30px, 3vw, 58px);
     }
     .lk-visit-steps-lit li > p {
-      font-size: 21px;
+      font-size: 18px;
     }
   }
 
@@ -414,22 +425,32 @@
   }
   @media (min-width: 1024px) {
     .lk-visit-carry > .lk-wrap {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 80px;
+      gap: 32px;
+      height: 100%;
+      grid-template-rows: auto 1fr;
     }
     .lk-visit-carry > .lk-wrap > div > p {
-      margin-top: 24px;
-      font-size: 20px;
+      margin-top: 20px;
+      font-size: 19px;
+    }
+    .lk-visit-carry ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: end;
+      column-gap: 40px;
     }
     .lk-visit-carry li {
-      padding-block: 24px;
+      padding-block: 18px 28px;
+    }
+    .lk-visit-carry li:last-child {
+      border-bottom: 0;
     }
     .lk-visit-carry h3 {
-      font-size: clamp(32px, 3vw, 46px);
+      font-size: clamp(23px, 1.9vw, 34px);
     }
     .lk-visit-carry li > p {
       margin-top: 8px;
-      font-size: 19px;
+      font-size: 18px;
     }
   }
 
@@ -484,6 +505,10 @@
   .lk-visit-request-form {
     margin-top: 28px;
   }
+  /* the form's own list of services: here it is always the clinic's (sent as before), and the topic above says what for */
+  .lk-visit-request-form [role='group'][aria-labelledby$='-s'] {
+    display: none;
+  }
   @media (max-width: 1023.98px) {
     div:not([data-open]) > .lk-visit-request-form {
       display: none;
@@ -518,8 +543,8 @@
       gap: 80px;
     }
     .lk-visit-request > .lk-wrap > div:first-child > :is(p, ul) {
-      margin-top: 24px;
-      font-size: 20px;
+      margin-top: 20px;
+      font-size: 19px;
     }
     .lk-visit-request-topics {
       grid-template-columns: repeat(3, auto);
@@ -554,15 +579,24 @@
     text-wrap: pretty;
   }
   @media (min-width: 1024px) {
+    .lk-visit-urgent > .lk-wrap {
+      display: grid;
+      grid-template: auto 1fr / minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px 80px;
+    }
     .lk-visit-urgent h2 {
-      font-size: 32px;
+      font-size: 28px;
     }
     .lk-visit-urgent h2 + p {
-      max-width: 26em;
-      margin-block: 20px 72px;
-      font-size: clamp(44px, 3.8vw, 64px);
+      grid-row: 2;
+      margin: 0;
+      font-size: clamp(30px, 2.5vw, 46px);
       letter-spacing: -0.035em;
-      line-height: 1.1;
+      line-height: 1.12;
+    }
+    .lk-visit-urgent .lk-rows {
+      grid-area: 1 / 2 / span 2;
+      align-self: end;
     }
   }
 
