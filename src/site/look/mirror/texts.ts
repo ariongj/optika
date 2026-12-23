@@ -3,7 +3,13 @@
 import { defineDict } from '@/i18n';
 
 export const MIRROR = defineDict({
-  me: {},
-  sq: {},
-  en: {},
+  me: {
+    lens_move: 'Sočivo — pomera se strelicama',
+  },
+  sq: {
+    lens_move: 'Lente — lëvizeni me shigjeta',
+  },
+  en: {
+    lens_move: 'Lens — move it with the arrow keys',
+  },
 });

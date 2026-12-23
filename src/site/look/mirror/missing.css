@@ -1,0 +1,104 @@
+/* Missing.tsx: "page not found" and the error screen. A sheet of its own, because the error screen is part of the program's
+   first file and stands without the shop's frame: whatever it needs from there has its value here too. */
+@layer components {
+  .lk-missing {
+    --lens: min(39vw, 26svh);
+    --digit: min(46vw, 31svh);
+    --view: max(calc(100svh - 32px), 560px);
+    --eye: 0.27;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--view);
+    overflow: clip;
+    background: #0d0d0d;
+    color: rgb(255 255 255 / 0.92);
+    font-size: var(--lk-body, 17px);
+  }
+  .lk-missing-view {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--view);
+  }
+  /* the words have a dark of their own, the face keeps its light */
+  .lk-missing-view::before {
+    content: '';
+    position: absolute;
+    inset: 34% 0 0;
+    z-index: -9;
+    background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.72) 26%, rgb(13 13 13 / 0.9) 70%, #0d0d0d);
+    pointer-events: none;
+  }
+  .lk-missing-fours {
+    position: absolute;
+    top: calc(var(--eye) * 100%);
+    left: 0;
+    z-index: -1;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: calc(var(--lens) * 0.98);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: var(--digit);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.72;
+    translate: 0 -50%;
+    user-select: none;
+    pointer-events: none;
+  }
+  .lk-missing-fours > span {
+    width: 0.62em;
+  }
+  /* the arm of the four reaches as far to the right as its tip does to the left */
+  .lk-missing-fours > span:first-child {
+    translate: -0.045em 0;
+  }
+  .lk-missing-lens {
+    z-index: 1;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+  }
+  .lk-missing-words {
+    position: relative;
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    margin-top: calc(var(--view) * var(--eye) + var(--digit) * 0.36 + 28px);
+    padding: 0 max(var(--lk-gutter, 16px), calc((100% - 1680px) / 2)) calc(var(--lk-dock, 0px) + 36px + env(safe-area-inset-bottom));
+  }
+  .lk-missing .lk-title {
+    --max: clamp(34px, min(12vw, 6.2svh), 52px);
+    color: #fff;
+  }
+  .lk-missing .lk-title em {
+    color: inherit;
+  }
+  @media (min-width: 768px) {
+    .lk-missing {
+      --lens: min(24vw, 43svh);
+      --digit: min(32vw, 56svh);
+      --eye: 0.38;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-missing {
+      --view: max(calc(100svh - 32px), 660px);
+    }
+    .lk-missing-view::before {
+      inset: 46% 0 0;
+      background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.66) 40%, rgb(13 13 13 / 0.88) 90%, #0d0d0d);
+    }
+    .lk-missing-words {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px 6vw;
+      align-items: end;
+      padding-bottom: 48px;
+    }
+    .lk-missing .lk-title {
+      --max: min(6.2vw, 11svh, 104px);
+    }
+  }
+}
