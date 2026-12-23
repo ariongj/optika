@@ -1003,15 +1003,6 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
     margin: 8px 0;
     font-size: clamp(56px, 6.7vw, 96px);
   }
-  .lk-foot-where {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: start;
-    gap: 0 28px;
-  }
-  .lk-foot-where > li:nth-child(-n + 2) {
-    width: auto;
-  }
   .lk-foot-where :is(a, li > span) {
     min-height: 32px;
     font-size: 16px;
@@ -1021,6 +1012,18 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   }
 }
 @media (min-width: 1280px) {
+  .lk-foot-where {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+  .lk-foot-where > li:nth-child(-n + 2) {
+    width: auto;
+  }
+  /* (a column as wide as its longest entry needs) */
+  .lk-foot-menus[style*='--cols'] {
+    grid-template-columns: var(--cols);
+  }
   .lk-foot-menus [data-long] > ul {
     columns: 2;
     column-gap: 24px;

@@ -16,6 +16,7 @@ import { isPromo } from '@/admin/components/menus/links';
 import { usePromoFigure } from '@/admin/components/menus/useNav';
 import { useSettings } from '@/store/hooks';
 import { useUi } from '@/store/ui';
+import { isBookingHref } from '@/site/components/utility/Booking';
 import { useMenu } from '@/site/look/menu';
 import { LK } from '@/site/look/texts';
 import { useOpenLine } from '@/site/look/time';
@@ -36,19 +37,22 @@ function linksOf(n: NavItem, all: string): NavItem[] {
   return [{ ...n, id: `${n.id}-own`, label: pathOf(n.to) === '/produktet' ? all : n.label, children: [] }, ...rest];
 }
 
+/** What a click on an entry does to the menu: the booking window and other sites take its place at once, a page when it is there. */
+const leaving = (n: NavItem) => (n.external || isBookingHref(n.to) ? useMenu.getState().hide : useMenu.getState().leave);
+
 /** An offer the CMS put into the menu: a gold line under its parent, always in sight. */
-function Promo({ item, onClick }: { item: NavItem; onClick: () => void }) {
+function Promo({ item }: { item: NavItem }) {
   const l = useL();
   const figure = l(usePromoFigure(item.to));
   return (
-    <NavTarget item={item} onClick={onClick} className="lk-menu-promo">
+    <NavTarget item={item} onClick={leaving(item)} className="lk-menu-promo">
       {item.label}
       {figure && <b>{figure}</b>}
     </NavTarget>
   );
 }
 
-function Word({ item, open, onToggle, onPoint, onLeave, here }: { item: NavItem; open: boolean; onToggle: () => void; onPoint: (n: NavItem) => void; onLeave: () => void; here: boolean }) {
+function Word({ item, open, onToggle, onPoint, here }: { item: NavItem; open: boolean; onToggle: () => void; onPoint: (n: NavItem) => void; here: boolean }) {
   const t = useDict(site);
   const id = `lk-menu-${item.id}`;
   const links = item.children.length ? linksOf(item, t('allProducts')) : [];
@@ -62,7 +66,7 @@ function Word({ item, open, onToggle, onPoint, onLeave, here }: { item: NavItem;
           <Plus aria-hidden className="lk-menu-plus" strokeWidth={1.75} />
         </button>
       ) : (
-        <NavTarget item={item} current={here} onClick={onLeave} onPointerEnter={point} onFocus={point} className="lk-menu-word">
+        <NavTarget item={item} current={here} onClick={leaving(item)} onPointerEnter={point} onFocus={point} className="lk-menu-word">
           <span>{item.label}</span>
         </NavTarget>
       )}
@@ -70,7 +74,7 @@ function Word({ item, open, onToggle, onPoint, onLeave, here }: { item: NavItem;
         <ul id={id} hidden={!open} className="lk-menu-links">
           {links.map((c) => (
             <li key={c.id}>
-              <NavTarget item={c} onClick={onLeave} onPointerEnter={() => c.image && onPoint(c)} onFocus={() => c.image && onPoint(c)}>
+              <NavTarget item={c} onClick={leaving(c)} onPointerEnter={() => c.image && onPoint(c)} onFocus={() => c.image && onPoint(c)}>
                 {c.label}
               </NavTarget>
             </li>
@@ -78,7 +82,7 @@ function Word({ item, open, onToggle, onPoint, onLeave, here }: { item: NavItem;
         </ul>
       )}
       {promos.map((p) => (
-        <Promo key={p.id} item={p} onClick={onLeave} />
+        <Promo key={p.id} item={p} />
       ))}
     </li>
   );
@@ -112,7 +116,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
   const t = useDict(site);
   const tk = useDict(LK);
   const settings = useSettings();
-  const hide = useMenu((s) => s.hide);
+  const { hide, leave } = useMenu();
   const setCartOpen = useUi((s) => s.setCartOpen);
   const count = useUi((s) => s.cart.length);
   const { pathname } = useLocation();
@@ -168,11 +172,11 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
   return (
     <>
       <div className="lk-menu-top">
-        <Link to="/" aria-label={settings.companyName} className="lk-head-logo" onClick={hide}>
+        <Link to="/" aria-label={settings.companyName} className="lk-head-logo" onClick={leave}>
           <SiteLogo header tone="light" />
         </Link>
         <LangWords className="lk-small" />
-        <HeartLink className="lk-icon lk-small" onClick={hide} />
+        <HeartLink className="lk-icon lk-small" onClick={leave} />
         <button type="button" className="lk-word lk-menu-open lk-large" data-open onClick={hide}>
           <span>{tk('closeMenu')}</span>
           <i aria-hidden />
@@ -182,7 +186,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
         <nav aria-label={tk('menu')}>
           <ul ref={list} className="lk-menu-list" data-open={open ? '' : undefined}>
             {nav.map((n) => (
-              <Word key={n.id} item={n} open={open === n.id} here={n === here} onToggle={toggle(n.id)} onPoint={(x) => x.image && setPhoto(x.image)} onLeave={hide} />
+              <Word key={n.id} item={n} open={open === n.id} here={n === here} onToggle={toggle(n.id)} onPoint={(x) => x.image && setPhoto(x.image)} />
             ))}
           </ul>
         </nav>
@@ -209,7 +213,7 @@ function Layer({ at, children }: { at: string | null; children?: ReactNode }) {
         )}
         <span className="lk-menu-foot-end">
           <LangWords />
-          <HeartLink words onClick={hide} />
+          <HeartLink words onClick={leave} />
           <button
             type="button"
             onClick={() => {

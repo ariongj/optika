@@ -303,8 +303,10 @@ function Menus() {
       ))}
     </ul>
   );
+  const letters = (g: FooterGroup) => Math.min(26, Math.max(14, ...g.links.map((n) => [...n.label].length)));
+  const cols = groups.length < 2 || groups.length > 3 ? undefined : groups.map((g) => `minmax(0, ${letters(g)}fr)`).join(' ');
   return (
-    <div className="lk-foot-menus" style={{ '--groups': groups.length } as React.CSSProperties}>
+    <div className="lk-foot-menus" style={{ '--groups': groups.length, ...(cols && { '--cols': cols }) } as React.CSSProperties}>
       {groups.map((g) =>
         wide || !g.heading ? (
           <div key={g.id} data-long={g.links.length > 5 || undefined}>
