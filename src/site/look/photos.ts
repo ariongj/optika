@@ -91,6 +91,9 @@ export const knownPhoto = (src: string): PagePhoto | undefined => Object.values(
 /** … on its light ground, for a computer; the photo itself when it has none. */
 export const dayPhoto = (p: PagePhoto): PagePhoto => (p.day && knownPhoto(p.day)) || p;
 
+/** … for a picture address: `day` = the page is light there (useWide). */
+export const daySrc = (src: string, day: boolean): string => (day && knownPhoto(src)?.day) || src;
+
 /**
  * object-position for a photo beside the words: the glasses about two fifths down, so that the head above them stays whole.
  */

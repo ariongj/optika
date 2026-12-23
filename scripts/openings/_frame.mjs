@@ -11,6 +11,7 @@
 //   html(route, ctx)     the first screen of one of its routes, or null when the route is not its own
 //   preload(route, ctx)  <link rel="preload"> tags for the picture it opens with, [] when there is none
 // ctx has: base, db, esc, category(route), product(route), img(src), preloadImage(src, media),
+//   beside(src): object-position of a photo that stands beside the words,
 //   page({ ground: 'light' | 'dark', wide, under, bar }, body)   puts the frame around it. `under`: the opening starts at the
 //     top edge, behind the header (as useGround says it in the page); `bar: false`: no black bar (camera, simulator);
 //     `wide: 'light'`: dark on phones and light from 1024 px, as `wide` of useGround
@@ -67,7 +68,8 @@ const OPENINGS =
   BESIDE;
 
 const HOME_CSS =
-  '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}';
+  '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}' +
+  '@media(min-width:768px) and (max-width:1023.98px){.sh-home img{object-position:var(--at)}}';
 
 /** @param logo the inner paths of the shop's mark and name (src/components/brand/Logo.tsx) */
 export function makeFrame({ logo }) {
@@ -76,11 +78,14 @@ export function makeFrame({ logo }) {
   const page = ({ ground = 'light', wide = ground, under = false, bar = true } = {}, body = '') =>
     `${load}<div class="sh-line${wide === 'dark' ? ' sh-d' : ''}"></div><div class="sh-h${ground === 'dark' ? ' sh-d' : ''}${ground === 'dark' && wide === 'light' ? ' sh-w' : ''}${under ? ' sh-u' : ''}" aria-hidden="true">${LOGO}${bar ? '' : MENU.replace('<svg', '<svg class="sh-m"')}${HEART}<span class="sh-x"></span></div>${body}` +
     (bar ? `<div class="sh-k" aria-hidden="true"><span>${MENU}</span><span>${SEARCH}</span><span>${BAG}</span><b></b></div>` : '');
-  /** The home page: its first photo exactly where the slideshow draws it (portrait crop on phones), under the same shading. */
-  const home = ({ src, portrait, after = '' }) =>
+  /**
+   * The home page: its first photo exactly where the slideshow draws it. Phones: the portrait crop under the same shading;
+   * from 1024 px without any, beside the words, or (`across`) over the whole width.
+   */
+  const home = ({ src, portrait, at = '50% 50%', atWide = at, across, quiet, after = '' }) =>
     page(
-      { ground: 'dark', under: true },
-      `<div class="sh-box sh-home" aria-hidden="true"><picture>${portrait ? `<source media="(max-width: 767px)" srcset="${portrait}">` : ''}<img src="${src}" alt="" fetchpriority="high" decoding="sync"></picture>` +
+      { ground: 'dark', wide: 'light', under: true },
+      `<div class="sh-box sh-home sh-beside${across ? ' sh-across' : ''}" style="--at:${at};--at-w:${atWide}${quiet ? `;--at-q:${quiet}` : ''}" aria-hidden="true"><picture>${portrait ? `<source media="(max-width: 767px)" srcset="${portrait}">` : ''}<img src="${src}" alt="" fetchpriority="high" decoding="sync"></picture>` +
         '<i style="background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></i>' +
         `<i style="background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></i></div>${after}`,
     );

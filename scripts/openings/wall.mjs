@@ -14,8 +14,6 @@ const SHADE =
   '<i style="background:linear-gradient(90deg,rgb(17 17 17/.9) 0%,rgb(17 17 17/.62) 42%,rgb(17 17 17/.12) 100%)"></i><i style="background:linear-gradient(to top,rgb(17 17 17/.7),transparent,rgb(17 17 17/.3))"></i>';
 
 const SMART = /\/images\/(?:smart\/|cat\/smart)/;
-/** from 1024 px: which part of the photo stands beside the name (`besideAt` in src/site/look/photos.ts) */
-const AT = { optike: '47.0% 19.0%', dielli: '58.7% 16.5%', sport: '55.0% 50.0%', lente: '72.0% 50.0%' };
 /** the pair on a light ground, for computers (`day` in photos.ts) */
 const SMART_DAY = '/images/smart/rb-display.webp';
 
@@ -31,9 +29,8 @@ export function html(route, ctx) {
     return page(`<div class="sh-box sh-wall-smart sh-beside" aria-hidden="true">${day ? `<picture><source media="(min-width: 1024px)" srcset="${day}"><img alt=""></picture>` : ''}</div>`);
   }
   const url = ctx.img(cat.image);
-  const at = AT[/\/cat\/([\w-]+)\.webp$/.exec(cat.image)?.[1]] ?? '50% 20%';
   return page(
-    `<div class="sh-box sh-wall-cat sh-beside" style="--at-w:${at}" aria-hidden="true">${url ? `<picture><img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture>${SHADE}` : ''}</div>`,
+    `<div class="sh-box sh-wall-cat sh-beside" style="--at-w:${ctx.beside(cat.image)}" aria-hidden="true">${url ? `<picture><img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture>${SHADE}` : ''}</div>`,
   );
 }
 

@@ -53,7 +53,7 @@ const ROUTES: [RegExp, GroundRule][] = [
   [/^\/produktet\/[^/]+$/, DAY],
 ];
 /** The slideshow of the home page. */
-export const HOME_GROUND = DARK;
+export const HOME_GROUND = DAY;
 
 /** The ground of a rule on this screen. */
 export const groundFor = ({ ground, wide, under }: GroundRule, isWide: boolean): PageGround => ({ ground: isWide && wide ? wide : ground, under });
@@ -107,10 +107,10 @@ export function useStage(ref: RefObject<Element | null>) {
       if (on !== list.includes(me)) useStageUnder.setState({ list: on ? [...list, me] : list.filter((x) => x !== me) });
     };
     let io: IntersectionObserver | undefined;
-    // (a strip of one pixel in the middle of the header)
+    // (a strip of one pixel at the lower edge of the header)
     const watch = () => {
       io?.disconnect();
-      const y = Math.round((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head')) || 60) / 2);
+      const y = (document.querySelector('.lk-head')?.getBoundingClientRect().height ?? 60) + 2;
       io = new IntersectionObserver((entries) => set(entries[entries.length - 1].isIntersecting), { rootMargin: `-${y}px 0px -${Math.max(0, window.innerHeight - y - 1)}px 0px` });
       io.observe(el);
     };

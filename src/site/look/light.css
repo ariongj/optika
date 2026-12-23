@@ -118,6 +118,17 @@
     color: var(--lk-ink);
   }
 
+  /* ---- words on a white corner that is cut out of a photo's lower left (tiles of the home page, the lookbook, the categories) ---- */
+  .look .lk-tab.lk-tab {
+    inset: auto auto 0 0;
+    max-width: calc(100% - 32px);
+    padding: 22px 32px 6px 24px;
+    background: var(--lk-white);
+  }
+  .look .lk-tab.lk-tab-edge {
+    padding-left: var(--lk-edge);
+  }
+
   /* ---- the opening of a category (ShopHeader): the photo beside its name ---- */
   .look .lk-cat {
     background: var(--lk-white);
