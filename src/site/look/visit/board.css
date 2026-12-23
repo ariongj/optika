@@ -367,46 +367,125 @@
   }
 
   /* ---- how it goes on: a name and a sentence, line by line ---- */
+  .lk-visit-way-photo {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: 460px;
+    overflow: hidden;
+    background: var(--lk-black);
+  }
+  .lk-visit-way-photo > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 64% 20%;
+  }
+  .lk-visit-way-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(13 13 13 / 0.92), rgb(13 13 13 / 0.78) 32%, rgb(13 13 13 / 0) 58%);
+  }
+  .lk-visit-way-photo > .lk-wrap {
+    position: relative;
+    z-index: 1;
+    padding-block: 0 22px;
+  }
+  .lk-visit-way-photo .lk-title {
+    color: #fff;
+  }
+  @media (max-width: 1023.98px) {
+    .lk-visit-way-photo .lk-title {
+      font-size: min(38px, 10vw);
+    }
+  }
   .lk-visit-steps {
-    margin-top: 28px;
-    counter-reset: step;
+    padding-block: 10px 40px;
   }
   .lk-visit-steps > li {
-    display: grid;
-    gap: 6px;
-    padding-block: 22px;
-    border-top: 1px solid var(--lk-line);
-  }
-  .lk-visit-steps > li:last-child {
+    padding-block: 18px;
     border-bottom: 1px solid var(--lk-line);
   }
+  .lk-visit-steps > li:last-child {
+    border-bottom: 0;
+  }
   .lk-visit-steps h3 {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.08;
     color: var(--lk-ink);
   }
   .lk-visit-steps p {
-    font-size: 17px;
-    line-height: 1.5;
+    max-width: 46ch;
+    margin-top: 6px;
     text-wrap: pretty;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) {
     .lk-visit-steps {
-      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px;
+      padding-block: 48px 72px;
     }
     .lk-visit-steps > li {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: baseline;
+      padding: 0;
+      border: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-way-photo {
+      min-height: min(78svh, 900px);
+    }
+    .lk-visit-way-photo > img {
+      object-position: 50% 30%;
+    }
+    .lk-visit-way-photo > .lk-wrap {
+      padding-bottom: 44px;
+    }
+    /* two lines: the glasses above stay free */
+    .lk-visit-way-photo .lk-title {
+      max-width: 17em;
+      font-size: clamp(56px, 5.8vw, 104px);
+    }
+    .lk-visit-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 48px;
-      padding-block: 34px;
+      padding-block: 56px 96px;
     }
     .lk-visit-steps h3 {
-      font-size: clamp(36px, 3.4vw, 52px);
+      font-size: clamp(26px, 2.1vw, 36px);
+      text-wrap: balance;
     }
     .lk-visit-steps p {
-      font-size: 21px;
+      margin-top: 14px;
+      font-size: 18px;
+    }
+  }
+  /* the questions: their title stays beside them on a computer */
+  .lk-visit-asks .lk-title {
+    margin-bottom: 24px;
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-asks > .lk-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 0 80px;
+    }
+    .lk-visit-asks .lk-title {
+      position: sticky;
+      top: calc(var(--head) + 40px);
+      align-self: start;
+      margin: 0;
+    }
+    .lk-visit-asks .lk-fold > summary > :first-child {
+      font-size: 24px;
+    }
+    .lk-visit-asks .lk-visit-ask {
+      grid-column: 1 / -1;
     }
   }
 
@@ -454,8 +533,12 @@
   }
   @media (min-width: 1024px) {
     .lk-visit-lab-in {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 80px;
+      gap: 40px;
+    }
+    .lk-visit-lab-in ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
     }
   }
 

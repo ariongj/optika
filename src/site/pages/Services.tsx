@@ -145,9 +145,14 @@ export default function Services() {
       </section>
 
       {process && process.steps.length > 0 && (
-        <Band id="procesi">
-          <Title text={l(process.title)} />
-          <ol className="lk-visit-steps">
+        <section id="procesi" data-ground="white" className="lk-ground lk-visit-way scroll-mt-(--head)">
+          <div data-ground="dark" className="lk-visit-way-photo on-dark">
+            <img src="/images/s/pershtatja.webp" alt="" loading="lazy" decoding="async" />
+            <div className="lk-wrap">
+              <Title text={l(process.title)} max={104} />
+            </div>
+          </div>
+          <ol className="lk-wrap lk-visit-steps">
             {process.steps.map((s, i) => (
               <li key={i}>
                 <h3>{l(s.title)}</h3>
@@ -155,36 +160,40 @@ export default function Services() {
               </li>
             ))}
           </ol>
-        </Band>
+        </section>
       )}
 
-      <Band ground="grey">
-        <Title text={faq ? l(faq.title) : tb('preferPhone')} className="mb-7 lg:mb-14" />
-        {faq?.items.map((it, i) => (
-          <Fold key={i} title={l(it.q)}>
-            <FaqAnswer text={l(it.a)} />
+      <Band ground="grey" className="lk-visit-asks">
+        <div>
+          <Title text={faq ? l(faq.title) : tb('preferPhone')} />
+        </div>
+        <div>
+          {faq?.items.map((it, i) => (
+            <Fold key={i} title={l(it.q)}>
+              <FaqAnswer text={l(it.a)} />
+            </Fold>
+          ))}
+          {/* lenses for other opticians: the same request as on /optical-lab */}
+          <Fold id={LAB_ID} title={t('labFormTitle')} note="Optical Lab" className="lk-visit-lab scroll-mt-(--head)">
+            <div className="lk-visit-lab-in">
+              <div>
+                <p>{t('labText')}</p>
+                <ul className="mt-6">
+                  {(['lab1', 'lab2', 'lab3', 'lab4'] as const).map((k) => (
+                    <li key={k}>{t(k)}</li>
+                  ))}
+                </ul>
+                <More to="/optical-lab" className="mt-4">
+                  {t('moreLab')}
+                </More>
+              </div>
+              <div data-ground="white" className="bg-white">
+                <p className="px-5 pt-7 sm:px-9 sm:pt-9">{t('labFormText')}</p>
+                <MeasureForm type="quote" b2b defaultService="Optical Lab B2B" />
+              </div>
+            </div>
           </Fold>
-        ))}
-        {/* lenses for other opticians: the same request as on /optical-lab */}
-        <Fold id={LAB_ID} title={t('labFormTitle')} note="Optical Lab" className="lk-visit-lab scroll-mt-(--head)">
-          <div className="lk-visit-lab-in">
-            <div>
-              <p>{t('labText')}</p>
-              <ul className="mt-6">
-                {(['lab1', 'lab2', 'lab3', 'lab4'] as const).map((k) => (
-                  <li key={k}>{t(k)}</li>
-                ))}
-              </ul>
-              <More to="/optical-lab" className="mt-4">
-                {t('moreLab')}
-              </More>
-            </div>
-            <div data-ground="white" className="bg-white">
-              <p className="px-5 pt-7 sm:px-9 sm:pt-9">{t('labFormText')}</p>
-              <MeasureForm type="quote" b2b defaultService="Optical Lab B2B" />
-            </div>
-          </div>
-        </Fold>
+        </div>
         <div className="lk-visit-ask">
           <p>{t('faqHelp')}</p>
           <a href={telHref(settings.phone)}>{settings.phone}</a>
