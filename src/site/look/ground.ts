@@ -26,6 +26,8 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/optical-lab$/, DARK],
   [/^\/(?:sherbimet|klinika|rreth-nesh|kontakt|rezervo|gjej-kornizen|lookbook|keshilla|gjurmo-porosine|faqe\/[^/]+)$/, DARK],
   [/^\/produktet\/[^/]+$/, DARK],
+  // (the lenses of the shop; one that the CMS adds says it itself)
+  [/^\/produkt\/lente-/, DARK],
 ];
 
 export const groundOf = (pathname: string): PageGround => {
