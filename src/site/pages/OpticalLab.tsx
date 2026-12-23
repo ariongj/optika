@@ -15,6 +15,7 @@ import { MACHINE } from '@/site/look/machine/texts';
 import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
 import '@/site/look/machine/machine.css';
+import '@/site/look/machine/keys.css';
 
 const PROCESS_ID = 'procesi';
 const LENSES_ID = 'lentet';

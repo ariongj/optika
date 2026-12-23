@@ -12,6 +12,7 @@ import { RequestSection, SmartModels, SmartQuestions, WhyOptician } from '@/site
 import { useDock } from '@/site/look/dock';
 import { useDict } from '@/i18n';
 import '@/site/components/smart/smart.css';
+import '@/site/look/machine/keys.css';
 
 /** The sections below the opening, in page order. */
 const SECTIONS = 6;

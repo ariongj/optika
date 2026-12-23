@@ -82,6 +82,8 @@
 .lk-machine-days ul > li > a {
   grid-column: 1 / -1;
   justify-self: start;
+  margin-block: -10px;
+  padding-block: 10px;
   color: var(--lk-ink);
   font-size: 22px;
   font-weight: 700;
@@ -487,4 +489,8 @@
   .lk-machine-family .lk-rows {
     margin-top: 0;
   }
+}
+/* "from", "/ pair" beside a price: never under 14 px here */
+.lk-machine-days [class*='text-[13px]'] {
+  font-size: 14px;
 }

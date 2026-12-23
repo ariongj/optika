@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { scrollMotion } from '@/lib/utils';
 import { useDict } from '@/i18n';
 import { Title, longestWord } from '@/site/look/Title';
+import { useSwipeStop } from '@/site/look/machine/swipe';
 import { MACHINE } from '@/site/look/machine/texts';
 import { SG, type SGKey } from './dict';
 import { STORY_PARTS } from './data';
@@ -15,6 +16,7 @@ export function Inside({ open, part, onPart }: { open: boolean; /** 0: the title
   const tm = useDict(MACHINE);
   const row = useRef<HTMLOListElement>(null);
   const names = useRef<HTMLDivElement>(null);
+  useSwipeStop(row);
   /** the row is on its way to a part that was chosen by name: what it passes does not count */
   const going = useRef(false);
 

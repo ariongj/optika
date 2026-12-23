@@ -1,7 +1,7 @@
 // The page of one model of smart glasses: the pair in 3D turns under the finger and wears the colour and the lenses that are
 // chosen. It is listed without a price, so its next step is a request, never the bag. ProductPage sends every such product
 // here; this file travels with the page of every product, the 3D itself is fetched only when it is shown (Turn.tsx).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
 import { Modal } from '@/components/ui/Overlay';
@@ -27,9 +27,11 @@ import { optionsLabel } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 import { useActiveProducts, useCategory, usePhotoAlt, useSettings } from '@/store/hooks';
 import { useUi } from '@/store/ui';
+import { useSwipeStop } from './swipe';
 import { MACHINE } from './texts';
 import { ModelName, Turn } from './turn/Turn';
 import { lookFor, turnModel, turnPicture } from './turn/looks';
+import './keys.css';
 
 /** Give it `key={product.id}`: the chosen colour and lenses start anew with another model. */
 export function SmartProduct({ product }: { product: Product }) {
@@ -104,7 +106,8 @@ function Pictures({ product }: { product: Product }) {
   return (
     <section aria-label={tm('photos')} className="sm-pictures no-scrollbar" data-n={Math.min(list.length, 3)}>
       {list.map((src, i) => (
-        <button key={src + i} type="button" onClick={() => setOpen(i)} aria-label={`${t('zoom')} ${i + 1}`}>
+        <button key={src + i} type="button" onClick={() => setOpen(i)}>
+          <span className="sr-only">{`${t('zoom')} ${i + 1}`}</span>
           <Img src={src} alt={altOf(src, '')} />
           {isRender(src) && <RenderChip tone={/-dark\.webp$/.test(src) ? 'dark' : 'light'} className="sm-pictures-chip" />}
         </button>
@@ -152,7 +155,7 @@ function Inside({ product: p, options, categoryName }: { product: Product; optio
     `${t('spec_unit')}: ${p.unit === 'kom' ? t('unit_kom') : p.unit === 'set' ? t('unit_set') : unitLabel(p.unit, lang)}`,
   ].filter(Boolean);
   return (
-    <section id="detalji" data-ground="gold" className="sm-inside">
+    <section id="detalji" data-ground="gold" data-n={figures.length || undefined} className="sm-inside">
       <div className="lk-wrap">
         <Title text={tm('canDo')} />
         {figures.length > 0 && (
@@ -195,6 +198,8 @@ function Inside({ product: p, options, categoryName }: { product: Product; optio
 /** From the request to the pair on the nose, and what the shop does for it. */
 function Order() {
   const t = useDict(PD);
+  const steps = useRef<HTMLOListElement>(null);
+  useSwipeStop(steps);
   const items = [
     { title: t('sg_trust_try'), text: t('sg_trust_tryText'), to: BOOK_SMART },
     { title: t('sg_trust_lab'), text: t('sg_trust_labText'), to: '/optical-lab' },
@@ -204,7 +209,7 @@ function Order() {
   return (
     <Band ground="white" className="sm-order">
       <Title text={t('sg_orderTitle')} />
-      <ol className="no-scrollbar">
+      <ol ref={steps} className="no-scrollbar">
         {([1, 2, 3, 4] as const).map((n) => (
           <li key={n}>{t(`sg_order${n}`)}</li>
         ))}
