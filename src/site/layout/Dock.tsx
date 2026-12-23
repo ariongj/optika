@@ -17,6 +17,18 @@ import { useCart, useProduct } from '@/store/hooks';
 import { useUi } from '@/store/ui';
 import { cn } from '@/lib/utils';
 
+/** Where the glasses are in each photo of the shop: a table that only comes along once something lies in the bag. */
+let table: typeof import('@/site/look/frameFocus') | undefined;
+
+/** The photo in the round window of the bag: the glasses as large as they fit, not the table they lie on. */
+function BagPhoto({ src }: { src: string }) {
+  const [focus, setFocus] = useState(() => table);
+  useEffect(() => {
+    if (!focus) import('@/site/look/frameFocus').then((m) => setFocus(() => (table = m)), () => undefined);
+  }, [focus]);
+  return <span className="lk-bag-photo">{focus && <Img key={src} src={src} small eager alt="" style={focus.focusStyle(src, { ratio: 1, fill: 0.94, max: 1.9 })} />}</span>;
+}
+
 /** The bag: the photo of what went in last, with the number of things in it; an icon while it is empty. */
 export function BagMark({ className }: { className?: string }) {
   const lang = useLang();
@@ -25,7 +37,7 @@ export function BagMark({ className }: { className?: string }) {
   const photo = last?.images[0];
   return (
     <span className={cn('lk-bag', className)}>
-      {count > 0 && photo ? <Img key={photo} src={photo} small eager alt="" className="lk-bag-photo" /> : <ShoppingBag aria-hidden className="lk-ico" />}
+      {count > 0 && photo ? <BagPhoto src={photo} /> : <ShoppingBag aria-hidden className="lk-ico" />}
       {count > 0 && (
         <span key={count} className="lk-count">
           {num(count, lang)}
