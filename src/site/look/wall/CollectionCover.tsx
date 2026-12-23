@@ -9,6 +9,7 @@ import { useGround } from '@/site/look/ground';
 import { Cover, Crumbs, type Crumb } from '@/site/look/openings';
 import { coverOf, type CoverPhoto } from './coverOf';
 import { titleWidth } from './lensWords';
+import { isNear } from './samePhoto';
 
 export function CollectionCover({ src, title, lead, crumbs, children }: { src: string; title: string; lead?: string; crumbs: Crumb[]; children: ReactNode }) {
   const { kind, colour, ...photo } = coverOf(src);
@@ -18,7 +19,7 @@ export function CollectionCover({ src, title, lead, crumbs, children }: { src: s
   if (kind === 'pair' || kind === 'bright') return <Plain photo={photo} colour={colour} name={name} lead={lead} crumbs={crumbs} fit={fit} children={children} />;
   return (
     <div style={fit}>
-      <Cover {...photo} title={name} lead={lead} crumbs={crumbs} className={cn('lk-wall-cover', kind === 'other' && 'lk-wall-cover-above')}>
+      <Cover {...photo} title={name} lead={lead} crumbs={crumbs} className={cn('lk-wall-cover', kind === 'other' && 'lk-wall-cover-above', isNear(src) && 'lk-wall-cover-near')}>
         {children}
       </Cover>
     </div>

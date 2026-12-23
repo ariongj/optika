@@ -22,6 +22,8 @@ export const brightGround = (src) => BRIGHT[nameOf(src)] ?? null;
 /** Portraits whose face is noted in look/photos.ts: words can stand below it. */
 const PEOPLE = /^(?:hero\/(?:family|optical|sun)|lookbook\/(?:editorial|atelier-sun|atelier-optical|sun-portrait|sun-terrace|riviera|optical-portrait|generations)|cat\/(?:dielli|optike))$/;
 export const hasPeople = (src) => PEOPLE.test(nameOf(src));
+/** Portraits from so near that on a phone the words need a higher cover to stand below the mouth. */
+export const isNear = (src) => /^(?:hero\/optical|lookbook\/(?:atelier-optical|editorial|optical-portrait|sun-portrait)|cat\/(?:dielli|optike))$/.test(nameOf(src));
 
 /** The upright photos of the categories exist lying down too, the same picture with more to both sides: for a band across a computer. */
 const LYING = { 'cat/optike': 'lookbook/optical-portrait', 'cat/dielli': 'lookbook/sun-portrait', 'cat/lente': 'misc/lens' };

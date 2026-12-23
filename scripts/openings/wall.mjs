@@ -1,6 +1,6 @@
 // Static first screens of "finding a frame": /produktet, its categories, /koleksioni/… (rules: _frame.mjs)
 import fs from 'node:fs';
-import { brightGround, hasPeople, samePhoto } from '../../src/site/look/wall/samePhoto.js';
+import { brightGround, hasPeople, isNear, samePhoto } from '../../src/site/look/wall/samePhoto.js';
 import { busyGround, darkGround } from '../../src/site/look/wall/studio.js';
 import { mixed } from '../../src/site/look/wall/mix.js';
 import { hasPoster, POSTER, posterWords } from '../../src/site/look/wall/lensWords.js';
@@ -34,7 +34,7 @@ export const css = [
   '.sh-wall-p{height:max(63svh,520px);background:var(--g,linear-gradient(#dfd8da,#ebe5e7 24%,#f1ecee 60%))}.sh-wall-p img{--w:108vw;inset:auto;top:calc(198px - var(--y)*var(--w)*1.25);left:calc(50vw - var(--x)*var(--w));width:var(--w);max-width:none;height:calc(var(--w)*1.25);mask-image:linear-gradient(transparent 19%,#000 33% 60%,transparent 76%)}',
   '@media(min-width:1024px){.sh-wall-p{height:clamp(560px,74svh,900px);background:var(--g,linear-gradient(#dcd5d7,#e8e1e3 38%,#f1ecee 74%))}.sh-wall-p img{--w:58vw;top:calc(54% - var(--y)*var(--w)*1.25);right:0;left:auto;mask-image:linear-gradient(90deg,transparent,#000 10%),linear-gradient(transparent 19%,#000 33% 62%,transparent 80%);mask-composite:intersect}}',
   // (on phones their words stand below the photo and make them this high)
-  '@media(max-width:479.98px){.sh-wall-p,.sh-wall-a{height:max(63svh,690px)}}',
+  '@media(max-width:479.98px){.sh-wall-p,.sh-wall-a{height:max(63svh,690px)}}@media(max-width:1023.98px){.sh-wall-n{height:max(74svh,600px)}}',
   '.sh-wall-l img{top:var(--sh-head);right:0;left:auto;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 5% 95%,transparent)}@media(min-width:1024px){.sh-wall-l img{width:58vw;height:calc(100% - var(--sh-head));object-fit:contain;object-position:100% 50%;mask-image:linear-gradient(90deg,transparent,#000 4%),linear-gradient(transparent,#000 5% 95%,transparent)}}',
 ].join('');
 
@@ -108,7 +108,7 @@ export function html(route, ctx) {
     return ctx.page(
       dark,
       box(
-        kind === 'people' ? 'c' : 'c sh-wall-a',
+        kind === 'people' ? (isNear(c.image) ? 'c sh-wall-n' : 'c') : 'c sh-wall-a',
         `<picture>${phone ? `<source media="(max-width: 1023.98px)" srcset="${phone}">` : ''}<img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo style="--p:${eye?.wide ?? '50% 35%'};--m:${eye?.phone ?? '50% 35%'}"></picture><i></i>`,
       ),
     );

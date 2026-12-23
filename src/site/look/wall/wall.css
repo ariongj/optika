@@ -2193,6 +2193,11 @@
   :is(.lk-wall-cover, .lk-wall-plain) {
     min-height: max(63svh, 520px);
   }
+  @media (max-width: 1023.98px) {
+    .lk-wall-cover-near {
+      min-height: max(74svh, 600px);
+    }
+  }
   /* the name is fitted to the column it stands in, whatever the window */
   :is(.lk-wall-cover, .lk-wall-plain) .lk-opening-words {
     container-type: inline-size;
@@ -2429,8 +2434,8 @@
     margin-block: 24px;
   }
   .lk-wall-board {
-    --item: 56vw;
-    padding-top: 8px;
+    --item: 52vw;
+    padding-top: 6px;
   }
   .lk-wall-board > header {
     display: flex;
@@ -2557,8 +2562,8 @@
   }
 
   .lk-wall-others {
-    margin-top: 28px;
-    padding-block: 32px 8px;
+    margin-top: 16px;
+    padding-block: 28px 8px;
     background: var(--lk-black);
     color: #fff;
   }
