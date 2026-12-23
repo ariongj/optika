@@ -46,6 +46,13 @@
   .look :is(.lk-day, main .bg-ink) :is([class*='text-paper/4'], [class*='text-paper/5'], [class*='text-paper/6'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']):not([data-keep] *, .sg-page *, .lk-night *) {
     color: var(--lk-quiet);
   }
+  /* a band with a photo: the words keep to the left, the picture stands beside them to the edge */
+  .lk-band-beside > :first-child {
+    left: 54%;
+  }
+  .lk-band-beside > :nth-child(2) {
+    padding-right: 50%;
+  }
   /* the gold of a button is the gold of the look, also in a panel that was black */
   .look :is(.lk-day, main .bg-ink) :is(a, button).bg-brand-600:not([data-keep] *, .sg-page *, .lk-night *) {
     background: var(--lk-gold);

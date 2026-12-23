@@ -239,7 +239,7 @@ export default function Projects() {
         <>
           <h2 className="sr-only">{t('showing', { n: list.length, total: all.length })}</h2>
           {/* Filter bar */}
-          <div className="sticky top-(--head) z-30 border-b border-line bg-paper/90 backdrop-blur-xl">
+          <div className="sticky top-(--head) z-30 [--stick:-12px] border-b border-line bg-paper/90 backdrop-blur-xl">
             <div className="container-x flex items-center gap-4 py-3">
               <div role="group" aria-label={t('filter')} className="no-scrollbar -mx-4 flex flex-1 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 <button type="button" aria-pressed={!active} onClick={() => setSel(null)} className={chip(!active)}>
@@ -261,7 +261,7 @@ export default function Projects() {
           </div>
 
           {/* Bento grid */}
-          <section className="pb-4 pt-10 sm:pt-14">
+          <section className="pb-4 pt-10 [--stick:69px] sm:pt-14">
             <div className="container-x">
               <div key={active ?? '*'} className="grid grid-cols-1 gap-4 sm:grid-flow-row-dense sm:grid-cols-2 lg:auto-rows-[300px] lg:grid-flow-row lg:grid-cols-12 lg:gap-6">
                 {list.map((p, i) => (
@@ -282,7 +282,9 @@ export default function Projects() {
         </>
       )}
 
-      <CtaBand image="/images/hero/family.webp" />
+      <div className="contents [--stick:69px]">
+        <CtaBand image="/images/hero/family.webp" />
+      </div>
 
       <ProjectLightbox projects={list} index={index} open={open} onClose={close} onIndex={setIndex} />
     </>

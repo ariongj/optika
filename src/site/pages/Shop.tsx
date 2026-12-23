@@ -268,9 +268,9 @@ function ShopView({ slug }: { slug?: string }) {
             </div>
           </aside>
 
-          <div className="min-w-0">
-            {/* Mobile: sticky filter + sort bar */}
-            <div className="sticky top-(--head) z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+          <div className="min-w-0 max-lg:[--stick:69px]">
+            {/* Mobile: sticky filter + sort bar (69 px: what the keyboard reaches stays clear of it) */}
+            <div className="sticky top-(--head) z-30 -mx-4 [--stick:-12px] mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
               <FilterButton count={nActive} onClick={() => setDrawer(true)} />
               <SortSelect value={sort} onChange={setSort} compact className="flex-1" />
             </div>
