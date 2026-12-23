@@ -3,33 +3,60 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
-import { FaceGlyph, FrameGlyph, MaterialSwatch, WidthGlyph } from '@/site/components/guides/FinderVisuals';
+import { FaceGlyph, FaceWindow, FrameGlyph, MaterialSwatch, WidthGlyph } from '@/site/components/guides/FinderVisuals';
 import { FF } from '@/site/components/guides/finderDict';
 import { FIT_SIZE, OPTIONS, type Face, type Fit, type Material, type StepKey } from '@/site/components/guides/finderData';
 import { useDict, useL } from '@/i18n';
 import type { L10n } from '@/lib/types';
+import { thumb } from '@/lib/utils';
+import { focusStyle } from '../frameFocus';
 import { longestWord } from '../Title';
+import { MIRROR } from './texts';
 
-function visual(q: StepKey, id: string): ReactNode {
+/** The drawing for an answer, where the shop has no frame with a photo that shows it. */
+function drawing(q: StepKey, id: string): ReactNode {
   if (q === 'face') return <FaceGlyph face={id as Face} />;
   if (q === 'fit') return <WidthGlyph fit={id as Fit} />;
   if (q === 'material') return <MaterialSwatch material={id as Material} />;
   if (q === 'style') return { classic: <FrameGlyph shape="rectangle" />, minimal: <FrameGlyph shape="round" build="metal" />, bold: <FrameGlyph shape="square" />, sport: <FrameGlyph shape="wrap" tint="sun" /> }[id];
-  if (id === 'sun') return <FrameGlyph shape="square" tint="sun" />;
-  if (id === 'both')
-    return (
-      <span className="lk-mirror-both">
-        <FrameGlyph shape="rectangle" />
-        <FrameGlyph shape="aviator" tint="sun" build="metal" />
-      </span>
-    );
-  return <FrameGlyph shape="rectangle" />;
+  return <FrameGlyph shape={id === 'sun' ? 'square' : 'rectangle'} tint={id === 'sun' ? 'sun' : 'clear'} />;
 }
+
+const FACE_SIZES = '(max-width: 639.98px) 36vw, 300px';
+const PHOTO_SIZES = '(max-width: 639.98px) 130px, 340px';
+/** A frame in a round window. */
+const Round = ({ src }: { src: string }) => (
+  <span className="lk-mirror-choice-round">
+    <img src={thumb(src)} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes={PHOTO_SIZES} alt="" style={focusStyle(src, { ratio: 1, fill: 0.86 })} />
+  </span>
+);
+
+function visual(q: StepKey, id: string, photoOf: PhotoOf): ReactNode {
+  if (id === 'unknown') return <FaceGlyph face="unknown" />;
+  if (q === 'kind' && id === 'both') {
+    const [a, b] = [photoOf(q, 'optical'), photoOf(q, 'sun')];
+    if (a && b)
+      return (
+        <span className="lk-mirror-both">
+          <Round src={a} />
+          <Round src={b} />
+        </span>
+      );
+  }
+  const src = photoOf(q, id);
+  if (!src) return drawing(q, id);
+  if (q === 'face') return <FaceWindow face={id as Exclude<Face, 'unknown'>} src={src} sizes={FACE_SIZES} eager />;
+  if (q === 'fit') return <FaceWindow face="oval" src={src} sizes={FACE_SIZES} eager />;
+  return <Round src={src} />;
+}
+/** A photo from the shop that stands for an answer */
+export type PhotoOf = (q: StepKey, id: string) => string | undefined;
 
 export function Question({
   head,
   q,
   value,
+  photoOf,
   headingRef,
   onChange,
   onPick,
@@ -39,6 +66,7 @@ export function Question({
   head: ReactNode;
   q: StepKey;
   value?: string;
+  photoOf: PhotoOf;
   headingRef: (el: HTMLHeadingElement | null) => void;
   onChange: (v: string) => void;
   onPick: (v: string) => void;
@@ -60,7 +88,7 @@ export function Question({
     refs.current[k]?.focus();
   };
   return (
-    <div className="lk-mirror-question lk-wrap">
+    <div className="lk-mirror-question lk-wrap" data-steps={!!above || undefined}>
       {head}
       {above && <div className="lk-mirror-question-above">{above}</div>}
       <div className="lk-mirror-question-words">
@@ -78,6 +106,7 @@ export function Question({
             }}
             type="button"
             role="radio"
+            data-id={o.id}
             aria-checked={o.id === value}
             tabIndex={o.id === value || (current < 0 && i === 0) ? 0 : -1}
             onClick={() => {
@@ -87,7 +116,7 @@ export function Question({
             onKeyDown={(e) => onKey(e, i)}
           >
             <span aria-hidden className="lk-mirror-choice-picture">
-              {visual(q, o.id)}
+              {visual(q, o.id, photoOf)}
             </span>
             <span className="min-w-0">
               <b>{l(o.label)}</b>
@@ -112,12 +141,17 @@ export function Question({
 /** The width of a frame from the numbers on the temple of the glasses the visitor has. */
 function WidthCalculator({ onUse }: { onUse: (v: Fit) => void }) {
   const t = useDict(FF);
+  const m = useDict(MIRROR);
   const l = useL();
   const [lens, setLens] = useState('');
   const [bridge, setBridge] = useState('');
   const a = Number(lens);
   const b = Number(bridge);
-  const ok = a >= 38 && a <= 64 && b >= 12 && b <= 26;
+  const okLens = a >= 38 && a <= 64;
+  const okBridge = b >= 12 && b <= 26;
+  const ok = okLens && okBridge;
+  // told as soon as two figures stand there, not while the first one is being typed
+  const out = (lens.length > 1 && !okLens) || (bridge.length > 1 && !okBridge);
   const width = ok ? Math.round(2 * a + b + 16) : null;
   const fit: Fit | null = width == null ? null : width < 135 ? 'narrow' : width <= 140 ? 'medium' : 'wide';
   return (
@@ -126,10 +160,11 @@ function WidthCalculator({ onUse }: { onUse: (v: Fit) => void }) {
         <b>{t('calcTitle')}</b> {t('calcText')}
       </p>
       <div className="flex gap-6">
-        <Input label={t('calcLens')} type="number" inputMode="numeric" min={38} max={64} placeholder="52" value={lens} onChange={(e) => setLens(e.target.value)} wrapClassName="w-[120px]" />
-        <Input label={t('calcBridge')} type="number" inputMode="numeric" min={12} max={26} placeholder="18" value={bridge} onChange={(e) => setBridge(e.target.value)} wrapClassName="w-[120px]" />
+        <Input label={t('calcLens')} type="number" inputMode="numeric" min={38} max={64} placeholder="52" value={lens} aria-invalid={(lens.length > 1 && !okLens) || undefined} onChange={(e) => setLens(e.target.value)} wrapClassName="w-[120px]" />
+        <Input label={t('calcBridge')} type="number" inputMode="numeric" min={12} max={26} placeholder="18" value={bridge} aria-invalid={(bridge.length > 1 && !okBridge) || undefined} onChange={(e) => setBridge(e.target.value)} wrapClassName="w-[120px]" />
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-live="polite">
+        {out && <span className="text-white">{m('calc_range')}</span>}
         {width != null && fit && (
           <>
             <span className="font-bold text-white tabular-nums">{t('calcResult', { width, size: l(FIT_SIZE[fit]) })}</span>

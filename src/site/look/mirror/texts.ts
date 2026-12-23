@@ -14,6 +14,7 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimalno',
     material_warm: 'Kornjača',
     faces_wear: '{face} lice — {shape} okvir',
+    calc_range: 'Računamo sa sočivom 38–64 mm i mostom 12–26 mm.',
     pd_title: 'Dve tačke.\nJedno rastojanje.',
   },
   sq: {
@@ -27,6 +28,7 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimaliste',
     material_warm: 'Breshkë',
     faces_wear: 'Fytyrë: {face} — korniza: {shape}',
+    calc_range: 'Llogaritja vlen për lente 38–64 mm dhe urë 12–26 mm.',
     pd_title: 'Dy pika.\nNjë distancë.',
   },
   en: {
@@ -40,6 +42,7 @@ export const MIRROR = defineDict({
     style_minimal: 'Minimal',
     material_warm: 'Tortoise',
     faces_wear: 'Face: {face} — frame: {shape}',
+    calc_range: 'This works for lenses of 38–64 mm and bridges of 12–26 mm.',
     pd_title: 'Two points.\nOne distance.',
   },
 });

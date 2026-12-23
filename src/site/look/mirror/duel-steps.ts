@@ -4,8 +4,9 @@
 // Everything here follows from the choices alone, so going back shows exactly the pairs that were there.
 import type { Product } from '@/lib/types';
 import { scoreFrames, type FrameMatch } from '@/site/components/guides/finderScore';
-import { MATERIALS, STYLES, type Answers, type StepKey } from '@/site/components/guides/finderData';
-import { isAngled } from './angled';
+import { MATERIALS, STYLES, type Answers, type Face, type StepKey } from '@/site/components/guides/finderData';
+import { resolveTryOnFrame, type FrameShape } from '@/site/tryon/frames';
+import { isAngled, isPlain } from './angled';
 
 export type Duelled = 'style' | 'material';
 /** What was pressed in the comparisons, in their order: ids of styles, ids of materials */
@@ -42,8 +43,13 @@ function clear(p: Product, key: Duelled, id: string, colourId?: string) {
 export function rack(products: Product[], kind: Answers['kind']) {
   const of = (key: Duelled, id: string) => {
     const good = scoreFrames(products, { kind, [key]: id }).filter((m) => m.pct >= LEAST && clear(m.product, key, id, m.colourId));
-    const near = good.filter((m) => m.pct >= good[0].pct - NEAR && !isAngled(m.product.images[0]));
-    return near.length > 3 ? near : good;
+    const near = good.filter((m) => m.pct >= good[0].pct - NEAR);
+    // photos from the front without a price on the lens first; then at least from the front
+    for (const fine of [isPlain, (src: string) => !isAngled(src)]) {
+      const list = near.filter((m) => fine(m.product.images[0]));
+      if (list.length > 2) return list;
+    }
+    return good;
   };
   const all = { style: new Map<string, FrameMatch[]>(), material: new Map<string, FrameMatch[]>() };
   for (const key of ['style', 'material'] as const)
@@ -111,8 +117,32 @@ export function duelAt(r: Rack, products: Product[], answers: Answers, picks: Pi
 /** For the very first question: an optical frame against a pair of sunglasses. The screen everybody sees first: dark
     tortoise against thin metal, as far as the shop has them. */
 export function kindPair(products: Product[]): [Side, Side] | null {
-  const best = (a: Answers) => scoreFrames(products, a).find((m) => clear(m.product, 'style', '') && !isAngled(m.product.images[0]))?.product;
+  const best = (a: Answers) => scoreFrames(products, a).find((m) => clear(m.product, 'style', '') && isPlain(m.product.images[0]))?.product;
   const a = best({ kind: 'optical', style: 'bold', material: 'warm' });
   const b = best({ kind: 'sun', style: 'minimal', material: 'metal' });
   return a && b ? [{ id: 'optical', product: a }, { id: 'sun', product: b }] : null;
+}
+
+/** A frame of the shop to stand for an answer that is chosen in words: the best one with a photo that shows it well. */
+export function frameFor(r: Rack, key: StepKey, id: string, products: Product[]): Product | undefined {
+  if (key === 'kind') return kindPair(products)?.find((s) => s.id === id)?.product;
+  return key === 'style' || key === 'material' ? r[key].get(id)?.[0].product : undefined;
+}
+
+/** For the guide to the shapes of a face: a frame of each shape that suits the face, from the shop, no frame twice. */
+export function framesOnFaces(products: Product[], faces: readonly { face: Exclude<Face, 'unknown'>; shapes: readonly FrameShape[] }[]) {
+  const taken = new Set<string>();
+  const out = new Map<string, Product>();
+  // the first shape of every face first: those are seen before anybody presses anything
+  for (let i = 0; i < 3; i++)
+    for (const { face, shapes } of faces) {
+      const shape = shapes[i];
+      if (!shape) continue;
+      const list = scoreFrames(products, { face }).filter((m) => resolveTryOnFrame(m.product)?.shape === shape && clear(m.product, 'style', '') && isPlain(m.product.images[0]));
+      const p = (list.find((m) => !taken.has(m.product.id)) ?? list[0])?.product;
+      if (!p) continue;
+      taken.add(p.id);
+      out.set(`${face} ${shape}`, p);
+    }
+  return out;
 }

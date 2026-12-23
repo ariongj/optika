@@ -1,5 +1,5 @@
-// The answer of the frame finder: the best frame from edge to edge, then the second and the third, each with its reasons in
-// words. (The figures behind the order stay where they are used: nobody can say what 87 % of a suit would be.)
+// The answer of the frame finder: the best frame from edge to edge with its reasons in words, then the second and the third
+// beside each other, small enough to be compared at one glance. (The figures behind the order stay where they are used: nobody can say what 87 % of a suit would be.)
 import type { CSSProperties, ReactNode } from 'react';
 import { Pencil } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
@@ -17,6 +17,7 @@ import { thumb } from '@/lib/utils';
 import { focusStyle } from '../frameFocus';
 import { More } from '../Rows';
 import { longestWord } from '../Title';
+import { cleanPhoto } from './angled';
 import { MIRROR } from './texts';
 
 export function FinderResult({
@@ -42,7 +43,7 @@ export function FinderResult({
   const allHref = answers.kind === 'sun' ? '/produktet/syze-dielli' : answers.kind === 'optical' ? '/produktet/syze-optike' : '/produktet';
   const title = matches.length ? m('duel_result') : t('resEyebrow');
   const head = (
-    <h2 ref={headingRef} tabIndex={-1} className="lk-title lk-mirror-result-title outline-none" data-size="opening" style={{ '--n': longestWord(title) } as CSSProperties}>
+    <h2 ref={headingRef} tabIndex={-1} className="lk-title lk-mirror-result-title outline-none" data-size="opening" style={{ '--n': longestWord(title), '--len': title.length } as CSSProperties}>
       {title}
     </h2>
   );
@@ -105,15 +106,16 @@ function Match({ match, rank, head }: { match: FrameMatch; rank: number; head?: 
   const p = match.product;
   const to = `/produkt/${p.slug}`;
   const first = rank === 1;
-  const src = p.images[0];
+  const src = cleanPhoto(p.images);
+  const reasons = first ? match.reasons : match.reasons.slice(0, 1);
   return (
     <li className="lk-mirror-match" data-first={first || undefined}>
       <Link to={to} tabIndex={-1} aria-hidden className="lk-mirror-match-photo">
         {src && (
           <>
             {/* in a box that is nearly square, and in one that is wide: the glasses are equally large in both */}
-            <img className="lk-small" src={thumb(src)} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes="110vw" alt="" loading={first ? 'eager' : 'lazy'} style={focusStyle(src, { ratio: first ? 1 : 1.25, fill: 0.86 })} />
-            <img className="lk-large" src={src} alt="" loading={first ? 'eager' : 'lazy'} style={focusStyle(src, { ratio: first ? 1.12 : 1.5, fill: 0.74, max: 1.2 })} />
+            <img className="lk-small" src={thumb(src)} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes={first ? '110vw' : '56vw'} alt="" loading={first ? 'eager' : 'lazy'} style={focusStyle(src, { ratio: first ? 1.15 : 1, fill: first ? 0.86 : 0.9 })} />
+            <img className="lk-large" src={src} alt="" loading={first ? 'eager' : 'lazy'} style={focusStyle(src, { ratio: first ? 1.12 : 1.6, fill: first ? 0.74 : 0.66, max: 1.2 })} />
           </>
         )}
         <span aria-hidden className="lk-mirror-match-rank">
@@ -132,14 +134,14 @@ function Match({ match, rank, head }: { match: FrameMatch; rank: number; head?: 
           <Price product={p} size={first ? 'lg' : 'md'} />
         </div>
         <div>
-          <p className="font-bold text-(--lk-ink)">{t('why')}</p>
+          <p className={first ? 'font-bold text-(--lk-ink)' : 'sr-only'}>{t('why')}</p>
           <ul className="lk-mirror-match-why">
-            {match.reasons.map((r, i) => (
+            {reasons.map((r, i) => (
               <li key={i}>{l(r)}</li>
             ))}
           </ul>
         </div>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        <div className="lk-mirror-match-go">
           {first ? (
             <ButtonLink to={tryOnPath(p.slug)} size="lg">
               {t('tryOn')}

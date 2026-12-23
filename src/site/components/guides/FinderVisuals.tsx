@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { frameFocus, UNKNOWN } from '@/site/look/frameFocus';
 import type { FrameShape } from '@/site/tryon/frames';
-import { cn } from '@/lib/utils';
+import { cn, thumb } from '@/lib/utils';
 import type { Face, Fit, Material } from './finderData';
 
 /* ------------------------------------------------------------------ */
@@ -78,24 +79,42 @@ export function FrameGlyph({ shape, build = 'acetate', tint = 'clear', className
   );
 }
 
-/** The shape of a face and a frame of that shape on it, as wide as on a person. A plan, not a drawn person. */
-export function FaceWearing({ face, shape, build = 'acetate' }: { face: Exclude<Face, 'unknown'>; shape: FrameShape; build?: 'metal' | 'acetate' }) {
-  const eyes = face === 'long' ? 42 : 45;
-  const s = face === 'long' ? 0.4 : face === 'round' || face === 'heart' ? 0.5 : 0.46;
-  const d = shape === 'wrap' ? WRAP_PATH : LENS_PATH[shape];
-  const w = build === 'metal' ? 1.8 : 4.4;
+/* the box all five faces lie in, so that they keep their proportions to each other */
+const BOX = { x: 13, y: 7, w: 54, h: 82 };
+/** The width of each face at its eyes, in the units of FACE_PATH */
+const AT_EYES: Record<keyof typeof FACE_PATH, number> = { oval: 48, round: 54, square: 47, heart: 52, long: 38 };
+
+/**
+ * A light window with the outline of a face, and in it a real frame from the shop at the height of the eyes, as wide as the
+ * face. A shape, not a person: nobody's face is shown or judged. `children` instead of a photo: a drawing of the frame.
+ */
+export function FaceWindow({ face, src, sizes, eager, className, children }: { face: Exclude<Face, 'unknown'>; src?: string; sizes: string; eager?: boolean; className?: string; children?: ReactNode }) {
+  const f = (src && frameFocus(src)) || UNKNOWN;
+  // the photo is w of the box wide; its glasses are 0.95 of the face
+  const w = (0.95 * AT_EYES[face]) / BOX.w / f.w;
+  const h = (w * 1.25 * BOX.w) / BOX.h;
+  const eyes = ((face === 'long' ? 42 : 44) - BOX.y) / BOX.h;
+  const pc = (n: number) => `${+(n * 100).toFixed(2)}%`;
   return (
-    <svg viewBox="8 4 64 88" aria-hidden fill="none">
-      <path d={FACE_PATH[face]} fill="var(--lk-grey)" />
-      <g key={shape} className="lk-mirror-in" transform={`translate(${40 - 60 * s} ${eyes - 23 * s}) scale(${s})`} stroke="currentColor" strokeWidth={w} strokeLinejoin="round" strokeLinecap="round">
-        <g fill="#fff">
-          <path d={d} />
-          {shape !== 'wrap' && <path d={d} transform="translate(120 0) scale(-1 1)" />}
-        </g>
-        {shape !== 'wrap' && <path d="M52 17C56 14 64 14 68 17" />}
-        <path d="M12 14L6 13M108 14L114 13" />
-      </g>
-    </svg>
+    <span className={cn('lk-face', className)}>
+      <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} aria-hidden>
+        <defs>
+          <clipPath id={`lk-face-${face}`} clipPathUnits="objectBoundingBox">
+            <path d={FACE_PATH[face]} transform={`scale(${1 / BOX.w} ${1 / BOX.h}) translate(${-BOX.x} ${-BOX.y})`} />
+          </clipPath>
+        </defs>
+        <path d={FACE_PATH[face]} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="lk-face-in" style={{ clipPath: `url("#lk-face-${face}")` }}>
+        {src ? (
+          <img key={src} src={thumb(src)} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} style={{ width: pc(w), left: pc(0.5 - f.x * w), top: pc(eyes - f.y * h), '--y': pc(f.y) } as CSSProperties} />
+        ) : (
+          <span className="lk-face-drawn" style={{ top: pc(eyes), width: pc((0.95 * AT_EYES[face]) / BOX.w) }}>
+            {children}
+          </span>
+        )}
+      </span>
+    </span>
   );
 }
 

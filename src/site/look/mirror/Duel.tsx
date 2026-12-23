@@ -8,7 +8,6 @@ import type { L10n, Product } from '@/lib/types';
 import { thumb } from '@/lib/utils';
 import { focusStyle } from '../frameFocus';
 import { More } from '../Rows';
-import { longestWord } from '../Title';
 import type { Side, Step } from './duel-steps';
 import { MIRROR } from './texts';
 
@@ -27,6 +26,7 @@ export function Duel({
   onBack,
   onOwn,
   onNext,
+  headingRef,
 }: {
   head: ReactNode;
   step: Step;
@@ -41,6 +41,7 @@ export function Duel({
   onBack?: () => void;
   onOwn: () => void;
   onNext?: () => void;
+  headingRef: (el: HTMLHeadingElement | null) => void;
 }) {
   const t = useDict(FF);
   const m = useDict(MIRROR);
@@ -52,6 +53,8 @@ export function Duel({
   // two names are too long to stand beside a window; an article stays with its word
   const label = (id: string) =>
     (id === 'minimal' ? m('style_minimal') : id === 'warm' ? m('material_warm') : l((OPTIONS[step.key] as readonly { id: string; label: L10n }[]).find((o) => o.id === id)?.label)).replace(/^(\S{1,2}) /, '$1\u00a0');
+  // the longest piece that stays on one line: the size of the letters follows from it and from the room beside the window
+  const longest = (id: string) => Math.max(...label(id).split(' ').map((w) => w.length));
   const press = (id: string) => {
     if (picked) return;
     if (calm()) return onChoose(id);
@@ -84,16 +87,16 @@ export function Duel({
   return (
     <div className="lk-mirror-duel lk-wrap" data-picked={picked ? (picked === pair[0].id ? 1 : picked === pair[1].id ? 2 : 3) : undefined}>
       {head}
-      <p className="sr-only" aria-live="polite">
+      <h2 ref={headingRef} tabIndex={-1} className="sr-only outline-none" aria-live="polite">
         {t('step', { n: at + 1, total })}. 1: {label(pair[0].id)}. 2: {label(pair[1].id)}.
-      </p>
+      </h2>
       <div className="lk-mirror-duel-pair" role="group" aria-label={t(`q_${step.key}`)}>
         {pair.map(({ id, product }, i) => (
           <button key={i} type="button" className="lk-mirror-duel-side" data-side={i + 1} aria-pressed={chosen === id} aria-label={`${i + 1} ${label(id)}, ${l(product.name)}`} onClick={() => press(id)}>
             <Window product={product} eager={at === 0} />
             <span className="lk-mirror-duel-name">
               <b>{i + 1}</b>{' '}
-              <span style={{ '--n': longestWord(label(id)) } as React.CSSProperties}>{label(id)}</span>
+              <span style={{ '--n': longest(id) } as React.CSSProperties}>{label(id)}</span>
             </span>
           </button>
         ))}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { copyText } from '@/site/components/content/posts';
@@ -6,9 +6,9 @@ import { useDock } from '@/site/look/dock';
 import { useGround } from '@/site/look/ground';
 import { Title } from '@/site/look/Title';
 import { Duel } from '@/site/look/mirror/Duel';
-import { duelAt, kindPair, NO_PICKS, rack, rounds, stepsOf, type Duelled, type Picks } from '@/site/look/mirror/duel-steps';
+import { duelAt, frameFor, kindPair, NO_PICKS, rack, rounds, stepsOf, type Duelled, type Picks } from '@/site/look/mirror/duel-steps';
 import { FinderResult } from '@/site/look/mirror/FinderResult';
-import { Question } from '@/site/look/mirror/Question';
+import { Question, type PhotoOf } from '@/site/look/mirror/Question';
 import { MIRROR } from '@/site/look/mirror/texts';
 import { More } from '@/site/look/Rows';
 import { tryOnPath } from '@/site/components/product/optical';
@@ -55,7 +55,7 @@ function initialState(params: URLSearchParams): QuizState {
 }
 
 /** /gjej-kornizen: "Better 1 or 2?". Real frames are compared two by two until three are left; the five questions behind it can also be answered directly. */
-export function FrameQuiz() {
+export function FrameQuiz({ onDone }: { onDone?: (done: boolean) => void }) {
   const t = useDict(FF);
   const m = useDict(MIRROR);
   const all = useActiveProducts();
@@ -82,6 +82,7 @@ export function FrameQuiz() {
     setParams(next, { replace: true, preventScrollReset: true });
   }, [query, params, setParams]);
 
+  useLayoutEffect(() => onDone?.(done), [done, onDone]);
   const matches = useMemo(() => (done ? scoreFrames(all, answers).slice(0, 3) : []), [done, all, answers]);
 
   /* ---- the way by comparing ---- */
@@ -94,6 +95,11 @@ export function FrameQuiz() {
     if (here.key === 'kind') return kindPair(products);
     return here.round === undefined ? null : duelAt(shelf, products, answers, picks, here);
   }, [done, own, here, shelf, products, answers, picks]);
+  /** The frame that shows an answer chosen in words: on the faces always the same one, so that only they differ. */
+  const photoOf = useMemo<PhotoOf>(() => {
+    const worn = kindPair(products)?.[answers.kind === 'sun' ? 1 : 0].product.images[0];
+    return (q, id) => (q === 'face' || q === 'fit' ? worn : frameFor(shelf, q, id, products)?.images[0]);
+  }, [products, shelf, answers.kind]);
   const answered = here.round === undefined ? answers[here.key] : (picks[here.key as Duelled][here.round] ?? (picks[here.key as Duelled].length ? undefined : answers[here.key]));
 
   /** The state after `v` has been chosen at step `i` of the way. */
@@ -136,20 +142,28 @@ export function FrameQuiz() {
   }, [pair]);
 
   /** Keep the top of the quiz in view after a step (phones scroll past the choices), and tell screen readers where they are. */
-  const settle = () => {
-    focusPending.current = true;
+  const settle = (focus = true) => {
+    focusPending.current = focus;
     const el = rootRef.current;
     if (el && el.getBoundingClientRect().top < -40) el.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
   };
-  const choose = (v: string) => setState((s) => after(s, at, v));
+  const choose = (v: string) => {
+    const s = after(state, at, v);
+    setState(s);
+    // from pair to pair the pressed window keeps the focus, and the new pair is read out; any other step begins at its headline
+    settle(s.done || steps[s.at]?.round === undefined);
+  };
   const back = () => {
     if (done || own) return;
     setState((s) => ({ ...s, at: Math.max(0, at - 1) }));
+    settle();
   };
   const onward = () => {
     if (!answered) return;
-    if (at + 1 < steps.length) setState((s) => ({ ...s, at: at + 1 }));
-    else if (isComplete(answers)) finish();
+    if (at + 1 < steps.length) {
+      setState((s) => ({ ...s, at: at + 1 }));
+      settle();
+    } else if (isComplete(answers)) finish();
   };
   const finish = () => {
     setState((s) => ({ ...s, step: LAST, done: true, edit: false }));
@@ -180,6 +194,10 @@ export function FrameQuiz() {
       });
       settle();
     }, 260);
+  };
+  const byPairs = () => {
+    setState((s) => ({ ...s, own: false, at: 0 }));
+    settle();
   };
   const restart = () => {
     window.clearTimeout(timer.current);
@@ -236,6 +254,7 @@ export function FrameQuiz() {
           head={title}
           q={key}
           value={answers[key]}
+          photoOf={photoOf}
           headingRef={headingRef}
           onChange={(v) => set(key, v)}
           onPick={(v) => pick(key, v)}
@@ -256,7 +275,7 @@ export function FrameQuiz() {
           below={
             <>
               <div className="flex items-center gap-x-7">
-                {step > 0 ? <More arrow={false} onClick={() => goTo(step - 1, false, state.edit)}>{t('back')}</More> : <More arrow={false} onClick={() => setState((s) => ({ ...s, own: false, at: 0 }))}>{m('duel_title')}</More>}
+                {step > 0 ? <More arrow={false} onClick={() => goTo(step - 1, false, state.edit)}>{t('back')}</More> : <More arrow={false} onClick={byPairs}>{m('duel_title')}</More>}
               </div>
               <Button size="lg" variant="light" onClick={next} disabled={!answers[key]} className="max-lg:hidden">
                 {toResult || step >= LAST ? t('seeResult') : t('next')}
@@ -265,13 +284,14 @@ export function FrameQuiz() {
           }
         />
       ) : pair ? (
-        <Duel head={title} step={here} pair={pair} chosen={answered} at={at} total={steps.length} ahead={ahead} onChoose={choose} onBack={at > 0 ? back : undefined} onOwn={() => goTo(firstMissing(answers))} onNext={answered ? onward : undefined} />
+        <Duel head={title} step={here} pair={pair} chosen={answered} at={at} total={steps.length} ahead={ahead} headingRef={headingRef} onChoose={choose} onBack={at > 0 ? back : undefined} onOwn={() => goTo(firstMissing(answers))} onNext={answered ? onward : undefined} />
       ) : (
         <Question
           key={here.key}
           head={title}
           q={here.key}
           value={answers[here.key]}
+          photoOf={photoOf}
           headingRef={headingRef}
           onChange={(v) => setState((s) => ({ ...s, answers: { ...s.answers, [here.key]: v } }))}
           onPick={(v) => pick(here.key, v)}

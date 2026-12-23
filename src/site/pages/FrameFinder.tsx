@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { FrameQuiz } from '@/site/components/guides/FrameQuiz';
-import { FaceWearing } from '@/site/components/guides/FinderVisuals';
+import { FaceWindow, FrameGlyph } from '@/site/components/guides/FinderVisuals';
 import { FF } from '@/site/components/guides/finderDict';
 import { FACES, FACE_GUIDE, SHAPE_NAME } from '@/site/components/guides/finderData';
 import { Band } from '@/site/look/Band';
@@ -12,36 +12,52 @@ import { Row, Rows } from '@/site/look/Rows';
 import { SectionHead } from '@/site/look/SectionHead';
 import '@/site/look/mirror/mirror.css';
 import '@/site/look/mirror/finder.css';
-import { MIRROR } from '@/site/look/mirror/texts';
+import { framesOnFaces } from '@/site/look/mirror/duel-steps';
 import type { FrameShape } from '@/site/tryon/frames';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
+import { canOrder } from '@/lib/inventory';
+import { Link } from '@/lib/router-links';
+import type { Product } from '@/lib/types';
+import { useActiveProducts } from '@/store/hooks';
 
 /** /gjej-kornizen: "Better 1 or 2?" (FrameQuiz), the shapes of a face, the numbers on a temple. */
 export default function FrameFinder() {
   const t = useDict(FF);
   const ts = useDict(site);
   usePageTitle(t('title'));
+  const all = useActiveProducts();
+  const frames = useMemo(() => framesOnFaces(all.filter(canOrder), FACE_GUIDE), [all]);
+  // with the three frames on the page there is no more to explain about shapes
+  const [done, setDone] = useState(false);
 
   return (
     <>
       <section id="kuizi" aria-label={t('title')}>
-        <FrameQuiz />
+        <FrameQuiz onDone={setDone} />
       </section>
 
-      <Band ground="white" wide className="max-lg:pb-8! max-lg:pt-10!">
-        <div className="lk-wrap">
-          <SectionHead title={t('guideTitle')} text={t('guideText')} />
-        </div>
-        <ul className="lk-mirror-faces mt-5 lg:mt-14">
-          {FACE_GUIDE.map((g) => (
-            <FaceShape key={g.face} {...g} />
-          ))}
-        </ul>
-      </Band>
+      {!done && (
+        <Band ground="dark" wide className="lk-mirror-faces-band">
+          <div className="lk-wrap">
+            <SectionHead title={t('guideTitle')} text={t('guideText')} />
+          </div>
+          <ul className="lk-mirror-faces">
+            {FACE_GUIDE.map((g) => (
+              <FaceShape key={g.face} {...g} frames={frames} />
+            ))}
+          </ul>
+        </Band>
+      )}
 
-      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-6! max-lg:pt-2!">
-        <Fold title={t('sizeTitle').replaceAll('*', '')} note="52□18 145" as="h2" size="l">
+      <Band ground="grey" className="lk-mirror-finder-end max-lg:pb-6! max-lg:pt-10!">
+        <p aria-hidden className="lk-mirror-temple">
+          <span>52</span>
+          <i />
+          <span>18</span>
+          <span>145</span>
+        </p>
+        <Fold title={t('sizeTitle').replaceAll('*', '')} as="h2" size="l" className="mt-6 border-t-0! lg:mt-14">
           <div className="lk-mirror-size">
             <SizeDiagram />
             <div className="grid gap-6">
@@ -70,7 +86,8 @@ export default function FrameFinder() {
         <Rows size="l" className="[&>li:first-child]:border-t-0">
           <Row title={t('guidePost')} to="/keshilla/korniza-sipas-fytyres" />
           <Row title={t('measureCta')} note={ts('bookMeasure')} onClick={() => openBooking('fitting')} />
-          <Row title={ts('nav_tryon')} to="/provo-virtualisht" />
+          {/* (the answer has its own way there, for each of its three frames) */}
+          {!done && <Row title={ts('nav_tryon')} to="/provo-virtualisht" />}
         </Rows>
         <Crumbs items={[{ label: t('title') }]} className="mt-3 pb-0! lg:mt-8" />
       </Band>
@@ -78,27 +95,43 @@ export default function FrameFinder() {
   );
 }
 
-/** One shape of face with the three frames that suit it: pressing a name puts that frame on the face. */
-function FaceShape({ face, shapes }: (typeof FACE_GUIDE)[number]) {
+/** One shape of face with three frames from the shop that suit it: pressing a shape puts that frame on the face. */
+function FaceShape({ face, shapes, frames }: (typeof FACE_GUIDE)[number] & { frames: Map<string, Product> }) {
   const t = useDict(FF);
-  const m = useDict(MIRROR);
   const l = useL();
   const [on, setOn] = useState<FrameShape>(shapes[0]);
   const f = FACES.find((x) => x.id === face)!;
+  const p = frames.get(`${face} ${on}`);
+  const to = p && `/produkt/${p.slug}`;
+  const window = (
+    <FaceWindow face={face} src={p?.images[0]} sizes="(max-width: 1023.98px) 70vw, 24vw">
+      <FrameGlyph shape={on} build={on === 'aviator' || on === 'round' ? 'metal' : 'acetate'} />
+    </FaceWindow>
+  );
   return (
     <li>
-      <div role="img" aria-label={m('faces_wear', { face: l(f.label), shape: l(SHAPE_NAME[on]) })}>
-        <FaceWearing face={face} shape={on} build={on === 'aviator' || on === 'round' ? 'metal' : 'acetate'} />
-      </div>
+      {to ? (
+        <Link to={to} tabIndex={-1} aria-hidden>
+          {window}
+        </Link>
+      ) : (
+        window
+      )}
       <h3>{l(f.label)}</h3>
       <p>{l(f.hint)}</p>
-      <div role="group" aria-label={t('tryShapes')} className="lk-mirror-words">
+      <div role="group" aria-label={t('tryShapes')} className="lk-mirror-face-shapes">
         {shapes.map((s) => (
-          <button key={s} type="button" aria-pressed={s === on} onClick={() => setOn(s)}>
-            <span>{l(SHAPE_NAME[s])}</span>
+          <button key={s} type="button" aria-pressed={s === on} aria-label={l(SHAPE_NAME[s])} onClick={() => setOn(s)}>
+            <FrameGlyph shape={s} build={s === 'aviator' || s === 'round' ? 'metal' : 'acetate'} />
           </button>
         ))}
       </div>
+      <p className="lk-mirror-face-frame" aria-live="polite">
+        <b>{l(SHAPE_NAME[on])}</b>
+        {p && to && (
+          <Link to={to}>{l(p.name)}</Link>
+        )}
+      </p>
     </li>
   );
 }
