@@ -22,6 +22,7 @@ import { defineDict, useDict, useL } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import { waDigits } from '@/lib/format';
+import '@/site/look/visit/visit.css';
 import '@/site/look/visit/contact.css';
 
 const T = defineDict({

@@ -431,48 +431,6 @@
     }
   }
 
-  /* ---- the questions: one list on a phone, two side by side on a computer ---- */
-  .lk-visit-faq {
-    margin-top: 24px;
-  }
-  .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
-    border-top: 0;
-  }
-  .lk-visit-faq + p {
-    max-width: 60ch;
-    margin-top: 28px;
-  }
-  .lk-visit-faq + p > b {
-    color: var(--lk-ink);
-  }
-  @media (max-width: 1023.98px) {
-    .lk-visit-faq .lk-fold > summary {
-      min-height: 64px;
-      padding-block: 13px;
-    }
-    .lk-visit-faq .lk-fold > summary > :first-child {
-      font-size: 19px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .lk-visit-faq {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-      column-gap: 80px;
-      margin-top: 56px;
-    }
-    .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
-      border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    }
-    .lk-visit-faq .lk-fold > summary > :first-child {
-      font-size: 24px;
-    }
-    .lk-visit-faq + p {
-      margin-top: 44px;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .lk-visit-number::before,
     .lk-visit-lamp::before,
