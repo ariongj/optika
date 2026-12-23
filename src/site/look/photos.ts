@@ -8,6 +8,10 @@ export interface PagePhoto {
   ratio: number;
   /** the first one is where the page looks */
   eyes: Focus[];
+  /** its left half is light and calm: from 1024 px black words may stand on it. The part of the photo to show then ("60% 14%") */
+  quiet?: string;
+  /** the same thing on a light ground, for computers (the rendered smart glasses have both) */
+  day?: string;
   /** an upright version of its own for phones */
   phone?: { src: string; ratio: number; eyes: Focus[] };
 }
@@ -30,7 +34,7 @@ export const PHOTOS = {
   /** the page that does not exist, blurred, with a lens over her glasses */
   optical: both(wide('/images/hero/optical.webp', [0.65, 0.335, 0.28]), '/images/hero/optical-m.webp', [0.51, 0.34, 0.7]),
   /** /matja-pd; her pupils: PUPILS */
-  editorial: wide('/images/lookbook/editorial.webp', [0.725, 0.37, 0.27]),
+  editorial: { ...wide('/images/lookbook/editorial.webp', [0.725, 0.37, 0.27]), quiet: '60% 14%' },
   /** /lookbook, the first portrait */
   atelierSun: upright('/images/lookbook/atelier-sun.webp', [0.5, 0.262, 0.35]),
   sunPortrait: wide('/images/lookbook/sun-portrait.webp', [0.5, 0.31, 0.22]),
@@ -65,7 +69,11 @@ export const PHOTOS = {
   sixPairs: wide('/images/misc/sun-collection.webp', [0.5, 0.29, 0.96], [0.5, 0.76, 0.96]),
   atTheBench: upright('/images/misc/about.webp', [0.515, 0.575, 0.22]),
   /** the picture of a category: smart glasses, lenses */
-  smart: upright('/images/cat/smart.webp', [0.5, 0.31, 0.8]),
+  smart: { ...upright('/images/cat/smart.webp', [0.5, 0.31, 0.8]), day: '/images/smart/rb-display.webp' },
+  smartDay: upright('/images/smart/rb-display.webp', [0.53, 0.53, 0.8]),
+  /** the band about smart glasses on the home page */
+  smartHero: { ...wide('/images/smart/hero.webp', [0.67, 0.48, 0.5]), ratio: 16 / 9, day: '/images/smart/rb-wayfarer.webp' },
+  smartHeroDay: upright('/images/smart/rb-wayfarer.webp', [0.53, 0.53, 0.8]),
   lensBand: upright('/images/cat/lente.webp', [0.72, 0.5, 0.56]),
   /** the empty bag: the dark pair, the clear pair */
   stillLife: wide('/images/lookbook/still-life.webp', [0.65, 0.31, 0.39], [0.285, 0.73, 0.43]),
@@ -79,6 +87,18 @@ export const PUPILS = [
 
 /** The table's photo for a picture address, if the glasses in it are known. */
 export const knownPhoto = (src: string): PagePhoto | undefined => Object.values(PHOTOS as Record<string, PagePhoto>).find((p) => p.src === src);
+
+/** … on its light ground, for a computer; the photo itself when it has none. */
+export const dayPhoto = (p: PagePhoto): PagePhoto => (p.day && knownPhoto(p.day)) || p;
+
+/**
+ * object-position for a photo beside the words: the glasses about two fifths down, so that the head above them stays whole.
+ */
+export function besideAt(p: PagePhoto): string {
+  const xs = p.eyes.map((e) => e.x);
+  const y = p.eyes[0].y;
+  return `${((Math.min(...xs) + Math.max(...xs)) * 50).toFixed(1)}% ${(y < 0.4 ? y * 55 : y * 100).toFixed(1)}%`;
+}
 
 /** The table's photo for a picture address (as chosen in the CMS), or the picture alone, looked at in the upper middle. */
 export function pagePhoto(src: string): PagePhoto {

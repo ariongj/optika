@@ -7,8 +7,9 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { EyePhoto } from '@/site/look/EyePhoto';
 import { Crumbs } from '@/site/look/openings';
-import { knownPhoto } from '@/site/look/photos';
-import { Title } from '@/site/look/Title';
+import { useWide } from '@/site/look/ground';
+import { besideAt, dayPhoto, knownPhoto } from '@/site/look/photos';
+import { longestWord, Title } from '@/site/look/Title';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { basePrice, priceOnRequest } from '@/lib/pricing';
@@ -38,7 +39,7 @@ export function shopHref(slug: string | null, params: URLSearchParams, patch: Re
 // The category photo the static first screen already shows, standing still (scripts/prerender-meta.mjs). The app draws it
 // still too, rather than zooming it in again once its script has arrived. (Read when this chunk loads: main.tsx waits for
 // it before React replaces that first screen.)
-const shellSrc = typeof document === 'undefined' ? null : (document.querySelector('#root > .sh-hero.sh-cat img')?.getAttribute('src') ?? null);
+const shellSrc = typeof document === 'undefined' ? null : (document.querySelector('#root > .sh-wall-cat img')?.getAttribute('src') ?? null);
 const shellPhoto = shellSrc ? (shellSrc.startsWith(BASE) ? shellSrc : href(shellSrc)) : null;
 
 export function CategoryBanner({ category, products, sale, onSale }: { category: Category; products: Product[]; sale: boolean; onSale: SaleMap }) {
@@ -51,21 +52,27 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
   const lab = products.length > 0 && products.every(isLensPackage);
   const rx = !lab && products.some(rxReady);
   const maxPct = maxSalePct(products, onSale);
+  const photo = knownPhoto(category.image);
   const pill = 'inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur-md';
 
   // Smart glasses (rendered category picture, sold on request): the dark launch-style banner.
   if (isRender(category.image)) return <SmartBanner category={category} products={products} />;
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink">
-      <Img src={category.image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_24%]" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)]" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
-      <div className="container-x flex min-h-[560px] flex-col pb-10 pt-[calc(var(--head)+16px)] sm:min-h-[530px] sm:pb-14 sm:pt-[calc(var(--head)+24px)]">
+    // (from 1024 px the photo stands beside the words, in its own light: light.css)
+    <section className="lk-cat lk-day relative isolate overflow-hidden bg-ink">
+      <div className="lk-cat-photo absolute inset-0 -z-10 overflow-hidden" style={photo && ({ '--at-w': besideAt(photo) } as CSSProperties)}>
+        <Img src={category.image} eager alt="" className="h-full w-full object-cover object-[50%_24%]" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)] lg:hidden" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30 lg:hidden" />
+      <div className="lk-cat-in container-x flex min-h-[560px] flex-col pb-10 pt-[calc(var(--head)+16px)] sm:min-h-[530px] sm:pb-14 sm:pt-[calc(var(--head)+24px)]">
         <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <div className="mt-auto pt-14 animate-fade-up">
           <div className="eyebrow eyebrow-dark">{l(category.tagline)}</div>
-          <h1 className="display mt-3 text-[56px] leading-[0.95] text-white sm:text-[84px]">{l(category.name)}</h1>
+          <h1 className="lk-cat-name display mt-3 text-[56px] leading-[0.95] text-white sm:text-[84px]" style={{ '--n': Math.max(longestWord(l(category.name)), l(category.name).split(' ').length > 2 ? 8.4 : 0) } as CSSProperties}>
+            {l(category.name)}
+          </h1>
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-paper/75 sm:text-[17px]">{l(category.description)}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <span className={pill}>
@@ -106,7 +113,7 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
   );
 }
 
-/** Dark category banner for smart glasses (sold on request): the pair on black, without a frame around it. */
+/** Category banner for smart glasses (sold on request): the pair on black, without a frame around it; on computers on light grey. */
 function SmartBanner({ category, products }: { category: Category; products: Product[] }) {
   const t = useDict(T);
   const ts = useDict(site);
@@ -115,9 +122,11 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
   const lang = useLang();
   const onReq = products.length > 0 && products.every(priceOnRequest);
   const facts = [countLabel(t, lang, products.length), onReq && tc('priceOnRequest'), t('smartTry')].filter(Boolean);
-  const photo = knownPhoto(category.image);
+  const known = knownPhoto(category.image);
+  const day = useWide();
+  const photo = known && (day ? dayPhoto(known) : known);
   return (
-    <section className="lk-smart-top on-dark">
+    <section className={cn('lk-smart-top lk-day', !day && 'on-dark')}>
       <div className="lk-smart-pair" aria-hidden>
         {photo ? <EyePhoto photo={photo} at={[0.54, 0.46]} zoom={1.08} eager className="h-full w-full" /> : <Img src={category.image} eager alt="" className="h-full w-full object-contain" />}
       </div>
@@ -129,7 +138,7 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
             {l(category.description)}
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <ButtonLink to="/syze-inteligjente" size="lg" variant="light" iconRight={<ArrowRight className="h-4 w-4" />}>
+            <ButtonLink to="/syze-inteligjente" size="lg" variant={day ? 'primary' : 'light'} iconRight={<ArrowRight className="h-4 w-4" />}>
               {t('smartGuide')}
             </ButtonLink>
             <Link to="/rezervo?sherbimi=sv-smart" className="lk-more">
@@ -138,8 +147,8 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
           </div>
           <p className="lk-past-facts">{facts.join(' · ')}</p>
         </div>
-        <RenderChip tone="dark" className="mb-2 self-start" />
-        <Crumbs ground="dark" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
+        <RenderChip tone={day ? 'light' : 'dark'} className="mb-2 self-start" />
+        <Crumbs ground={day ? 'light' : 'dark'} items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <p className="pb-5 text-[14px] leading-snug text-white/75">
           {t('smartNote')}
         </p>

@@ -9,7 +9,7 @@ const MINE = /^(?:gjej-kornizen|provo-virtualisht|matja-pd|lookbook|keshilla|faq
 const STUDIO = new Set(['provo-virtualisht', 'matja-pd']);
 
 // (still their former build: PageHero in src/site/components/SectionHeading.tsx)
-const FINDER = { src: '/images/lookbook/editorial.webp', at: '72.5% 37%' };
+const FINDER = { src: '/images/lookbook/editorial.webp', at: '72.5% 37%', across: '60% 14%' };
 
 export function html(route, ctx) {
   if (!MINE.test(route)) return null;

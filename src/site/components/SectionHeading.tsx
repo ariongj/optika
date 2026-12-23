@@ -75,8 +75,8 @@ export function Breadcrumbs({ items, tone = 'dark', oneLine }: { items: { label:
 const plain = (s: string) => s.replace(/[*.:]/g, '').trim().toLowerCase();
 
 /**
- * The opening of the pages that still have their former build (their new form comes with their group, see api.md): black with
- * large white words, or one photo to the edges. `image` is best one of look/photos.ts, whose glasses are known. The label
+ * The opening of the pages that still have their former build (their new form comes with their group, see api.md): large words
+ * on black (from 1024 px: on white), or one photo to the edges (from 1024 px: beside the words). `image` is best one of look/photos.ts, whose glasses are known. The label
  * stands at the head of the sentence, unless it only repeats the last crumb.
  */
 export function PageHero({ eyebrow, title, subtitle, image, crumbs, children }: { eyebrow?: string; title: string; subtitle?: string; image?: string; crumbs?: { label: string; to?: string }[]; children?: ReactNode }) {
