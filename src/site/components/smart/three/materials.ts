@@ -333,8 +333,17 @@ export interface Look {
   uvScale: number;
 }
 
-export function createLook(colorway: SmartColorway, variant: SmartVariant, transparentBg: boolean): Look {
-  const cw = COLORWAYS[colorway];
+/** What a colour of the shop adds to the five materials: matt acetate, the metal of thin rims. */
+export type SmartFinish = 'matte' | 'gold' | 'silver' | 'black';
+const FINISH: Record<SmartFinish, Partial<ColorwaySpec>> = {
+  matte: { base: '#121213', roughness: 0.66, clearcoat: 0.06 },
+  gold: { wire: 'gold', hardware: 'gold' },
+  silver: { wire: 'silver', hardware: 'silver' },
+  black: { wire: 'blackChrome', hardware: 'gunmetal' },
+};
+
+export function createLook(colorway: SmartColorway, variant: SmartVariant, transparentBg: boolean, finish?: SmartFinish): Look {
+  const cw = { ...COLORWAYS[colorway], ...(finish && FINISH[finish]) };
   const tortoiseMap = cw.tortoise ? tortoiseTexture() : null;
   const crystal = !!cw.crystal;
   const acetate = new THREE.MeshPhysicalMaterial({

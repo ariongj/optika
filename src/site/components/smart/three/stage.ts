@@ -6,11 +6,13 @@ import { HorizontalBlurShader } from 'three/examples/jsm/shaders/HorizontalBlurS
 import { VerticalBlurShader } from 'three/examples/jsm/shaders/VerticalBlurShader.js';
 import { buildGlassesModel, createGlassesModel, type GlassesModel, type ModelFrameState, type ModelOptions } from './model';
 import { setGeometryDetail } from './geometry';
+import type { SmartFinish } from './materials';
 import { SHAPE_FOR_VARIANT, partsForVariant, type SmartBackground, type SmartColorway, type SmartPart, type SmartPartPoints, type SmartShape, type SmartVariant } from './types';
 
 export interface StageLook {
   variant: SmartVariant;
   colorway: SmartColorway;
+  finish?: SmartFinish;
   shape?: SmartShape;
   background: SmartBackground;
 }
@@ -294,7 +296,7 @@ export interface Stage {
    * Get other glasses ready (built, shaders compiled) so switching to it later is instant.
    * Returns null when it already is; otherwise call `step()` in idle time until it returns true.
    */
-  prepare(next: { variant: SmartVariant; colorway: SmartColorway }): { step(): boolean } | null;
+  prepare(next: { variant: SmartVariant; colorway: SmartColorway; finish?: SmartFinish }): { step(): boolean } | null;
   project(pose: StagePose): SmartPartPoints;
   /** Free everything (waits for a compile in flight) and release the WebGL context. */
   dispose(): void;
@@ -311,7 +313,7 @@ export interface Stage {
  */
 const MODEL_CACHE_MAX = 3;
 const modelCache = new Map<string, GlassesModel>();
-const modelKey = (m: ModelOptions, detail: number) => `${m.variant}|${m.colorway}|${m.shape}|${m.transparentBg ? 't' : 'o'}|${detail}`;
+const modelKey = (m: ModelOptions, detail: number) => `${m.variant}|${m.colorway}|${m.finish ?? ''}|${m.shape}|${m.transparentBg ? 't' : 'o'}|${detail}`;
 
 /** Builds being prepared bit by bit (Stage.prepare): a switch that can't wait finishes one instead of starting over. */
 const building = new Map<string, Generator<void, GlassesModel, void>>();
@@ -577,14 +579,14 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
         tuning = { ...STUDIO[next.background] };
         setEnv(next.background === 'light' ? 'light' : 'dark');
       }
-      if (!model || !prev || prev.variant !== next.variant || prev.colorway !== next.colorway || prevShape !== shape || transparentChanged) {
+      if (!model || !prev || prev.variant !== next.variant || prev.colorway !== next.colorway || prev.finish !== next.finish || prevShape !== shape || transparentChanged) {
         if (model && modelOpts) {
           pivot.remove(model.root);
           const old = model;
           const oldOpts = modelOpts;
           afterCompiles(() => keepModel(oldOpts, detail, old));
         }
-        modelOpts = { variant: next.variant, colorway: next.colorway, shape, transparentBg: next.background === 'transparent' };
+        modelOpts = { variant: next.variant, colorway: next.colorway, finish: next.finish, shape, transparentBg: next.background === 'transparent' };
         model = takeModel(modelOpts, detail);
         pivot.add(model.root);
         samples = collectSamples(model.root);
@@ -655,11 +657,12 @@ export function createStage(canvas: HTMLCanvasElement, opts: { antialias?: boole
       pending = all;
       return p;
     },
-    prepare({ variant, colorway }) {
+    prepare({ variant, colorway, finish }) {
       if (!look) return null;
       const m: ModelOptions = {
         variant,
         colorway,
+        finish,
         shape: requestedShape ?? SHAPE_FOR_VARIANT[variant],
         transparentBg: look.background === 'transparent',
       };

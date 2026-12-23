@@ -1,6 +1,7 @@
 // Live engine: owns the canvas, render loop (on demand: nothing is drawn while nothing moves), visibility / tab pausing,
 // pointer + touch rotation with inertia, eased explode / highlight transitions and throttled part projection. Loaded lazily by
 // SmartGlasses3D.
+import type { SmartFinish } from './materials';
 import { keepSpare, takeSpare } from './spare';
 import { createStage, DEFAULT_FRAMING, type Stage, type StageFraming, type StagePose } from './stage';
 import { SMART_PARTS, type SmartBackground, type SmartColorway, type SmartPart, type SmartPartPoints, type SmartShape, type SmartVariant } from './types';
@@ -8,6 +9,8 @@ import { SMART_PARTS, type SmartBackground, type SmartColorway, type SmartPart, 
 export interface EngineProps {
   variant: SmartVariant;
   colorway: SmartColorway;
+  /** matt acetate, or the metal of thin rims */
+  finish?: SmartFinish;
   shape?: SmartShape;
   exploded: number;
   spread: number;
@@ -23,7 +26,7 @@ export interface EngineProps {
   framing?: Partial<StageFraming>;
   wantParts: boolean;
   /** other glasses to get ready in idle time (see Stage.prepare) */
-  prepare: { variant: SmartVariant; colorway: SmartColorway }[];
+  prepare: { variant: SmartVariant; colorway: SmartColorway; finish?: SmartFinish }[];
   /** another number: the glasses swing into their place from the side */
   swing?: number;
 }
@@ -100,7 +103,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   let litUntil = 0;
   let litTime = 0;
 
-  const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.shape ?? ''}|${p.background}`;
+  const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.finish ?? ''}|${p.shape ?? ''}|${p.background}`;
   const framingKey = (f?: Partial<StageFraming>) => JSON.stringify(f ?? {});
   let currentLook = '';
   let currentFraming = '';
@@ -120,7 +123,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     const k = lookKey(props);
     if (k !== currentLook) {
       currentLook = k;
-      stage.setLook({ variant: props.variant, colorway: props.colorway, shape: props.shape, background: props.background });
+      stage.setLook({ variant: props.variant, colorway: props.colorway, finish: props.finish, shape: props.shape, background: props.background });
       precompile();
     }
     const fk = framingKey(props.framing);
@@ -277,7 +280,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     if (disposed || prepareHandle) return;
     if (!preparing) {
       for (const v of props.prepare) {
-        if (v.variant === props.variant && v.colorway === props.colorway) continue;
+        if (v.variant === props.variant && v.colorway === props.colorway && v.finish === props.finish) continue;
         preparing = stage.prepare(v);
         if (preparing) break;
       }

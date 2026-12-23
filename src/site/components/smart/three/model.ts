@@ -5,7 +5,7 @@
 // highlight materials so the stage can animate and project them.
 import * as THREE from 'three';
 import type { SmartColorway, SmartPart, SmartShape, SmartVariant } from './types';
-import { LIGHT, LED_WHITE, createLook, glowSprite, type Look } from './materials';
+import { LIGHT, LED_WHITE, createLook, glowSprite, type Look, type SmartFinish } from './materials';
 import {
   TAU,
   clamp01,
@@ -40,6 +40,7 @@ export const MM = 0.01;
 export interface ModelOptions {
   variant: SmartVariant;
   colorway: SmartColorway;
+  finish?: SmartFinish;
   shape: SmartShape;
   transparentBg: boolean;
 }
@@ -559,7 +560,7 @@ export function createGlassesModel(o: ModelOptions): GlassesModel {
  * with time to spare can spread it over several idle periods instead of blocking the page for all of it at once.
  */
 export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesModel, void> {
-  const look = createLook(o.colorway, o.variant, o.transparentBg);
+  const look = createLook(o.colorway, o.variant, o.transparentBg, o.finish);
   const b: Built = { look, movers: [], anchors: {}, emissive: [], glows: [], ghosts: [], rings: [] };
   yield;
   const spec = frontSpec(o.shape, o.variant);
