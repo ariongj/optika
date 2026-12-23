@@ -115,7 +115,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
           <div className="sg-mono inline-flex animate-fade-up items-center gap-2.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-[11px] text-white/75 ring-1 ring-inset ring-white/10">
             <LiveDot /> {t('kicker')}
           </div>
-          <h1 className="mt-6 animate-fade-up font-sans text-[44px] font-semibold leading-[1] tracking-[-0.045em] text-white [animation-delay:80ms] sm:text-[64px] lg:text-[68px] xl:text-[84px]">
+          <h1 className="mt-6 display animate-fade-up text-[44px] leading-[1] text-white [animation-delay:80ms] sm:text-[64px] lg:text-[68px] xl:text-[84px]">
             <HeadlineWords text={t('title')} />
           </h1>
         </div>

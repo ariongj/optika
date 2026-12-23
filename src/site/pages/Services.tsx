@@ -401,7 +401,7 @@ export default function Services() {
                   <h3 className="display text-[28px] leading-tight sm:text-[32px]">{t('labFormTitle')}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t('labFormText')}</p>
                 </div>
-                <MeasureForm type="quote" b2b defaultService="Optical Lab B2B" className="ring-0! sm:pt-6!" />
+                <MeasureForm type="quote" b2b defaultService="Optical Lab B2B" className="bg-transparent! sm:pt-6!" />
               </div>
             </div>
           </Reveal>
@@ -470,7 +470,7 @@ export default function Services() {
                   </div>
                 </div>
               </div>
-              <MeasureForm type="measurement" defaultService="exam" className="shadow-none ring-0! lg:p-10!" />
+              <MeasureForm type="measurement" defaultService="exam" className="rounded-3xl lg:p-10!" />
             </div>
           </Reveal>
         </div>

@@ -24,7 +24,7 @@ const BAG = icon('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/
 const CSS = [
   'body{margin:0;background:#fafafa}',
   '#root{--sh-line:32px;--sh-head:60px;--sh-g:16px}',
-  '@media(min-width:768px){#root{--sh-g:32px}}@media(min-width:1024px){#root{--sh-head:76px;--sh-g:48px}}',
+  '@media(min-width:640px){#root{--sh-g:24px}}@media(min-width:768px){#root{--sh-g:32px}}@media(min-width:1024px){#root{--sh-head:76px;--sh-g:48px}}',
   '.sh-line{height:32px;background:#0d0d0d}',
   '.sh-h{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;height:var(--sh-head);padding:0 max(var(--sh-g),calc((100% - 1680px)/2));color:#0d0d0d}',
   '.sh-h.sh-d{color:#fff}.sh-h.sh-d:not(.sh-u){background:#0d0d0d}',

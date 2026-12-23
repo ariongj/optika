@@ -4,7 +4,7 @@
 // see a non-live offer (offer editor device preview), with a notice.
 import { useParams } from 'react-router';
 import { ArrowRight, Eye, Info } from 'lucide-react';
-import { ProductCard } from '@/site/components/ProductCard';
+import { Wall } from '@/site/look/Wall';
 import { SectionHeading } from '@/site/components/SectionHeading';
 import { HelpBand } from '@/site/components/shop/HelpBand';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -81,14 +81,8 @@ export default function OfferPage() {
               {t('priceNote')}
             </p>
           )}
-          <div className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4">
-            {shown.map((p, i) => (
-              <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
-                <ProductCard product={p} priority={i < 4} />
-              </div>
-            ))}
-          </div>
         </div>
+        <Wall products={shown} className="mt-8" />
       </section>
 
       {/* Other live offers */}

@@ -30,10 +30,7 @@ import { useNowAt } from '@/lib/useNowAt';
 import { RenderChip, isRender } from '@/site/components/smart/render';
 import { Lead, ROOM, ROOM_TOP, SectionHead } from '@/site/look/SectionHead';
 import { Title } from '@/site/look/Title';
-import { Arrows, Count, MovingPicture, useNear, useRow } from './parts';
-
-/** A row that is swiped on a phone, running off the screen's edge so that the next card shows there is more. */
-const SWIPE = 'lk-swipe no-scrollbar flex snap-x snap-mandatory overflow-x-auto';
+import { Arrows, Count, MovingPicture, SWIPE, useNear, useRow } from '@/site/look/moving';
 
 type DataOf<T extends HomeSection['type']> = Extract<HomeSection, { type: T }>['data'];
 
@@ -299,16 +296,16 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
           <Arrows by={row.by} />
         </div>
       </div>
-      <div ref={row.ref} className={cn(SWIPE, 'mt-5 gap-3 pb-1 lg:mt-9 lg:gap-5')}>
+      <div ref={row.ref} className={cn(SWIPE, 'mt-5 gap-0.5 pb-1 lg:mt-9')}>
         {list.map((p) => (
-          <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-60px)/4)]">
+          <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-6px)/4)]">
             <ProductCard product={p} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
           </div>
         ))}
-        {/* the end of the row leads on */}
-        <Link to="/produktet" className="group/all flex aspect-[4/5] w-[44%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-5 text-white sm:w-[30%] lg:w-[calc((100%-60px)/4)] lg:p-8">
-          <span className="display text-[24px] leading-[1.05] lg:text-[40px]">{h('allProducts')}</span>
-          <ArrowRight aria-hidden className="h-8 w-8 transition-transform duration-200 group-hover/all:translate-x-1.5 lg:h-11 lg:w-11" />
+        {/* the end of the row leads on, as large as a photo of it */}
+        <Link to="/produktet" className="group/all flex aspect-[3/2] w-[58%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-4 text-white sm:w-[38%] sm:p-5 lg:w-[calc((100%-6px)/4)] lg:p-6">
+          <span className="display text-[22px] leading-[1.05] lg:text-[32px]">{h('allProducts')}</span>
+          <ArrowRight aria-hidden className="h-8 w-8 transition-transform duration-200 group-hover/all:translate-x-1.5 lg:h-10 lg:w-10" />
         </Link>
       </div>
     </section>

@@ -1,0 +1,47 @@
+/* Roll.tsx: a price that changes */
+@layer components {
+  .lk-roll {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* cut exactly at the line, without moving the letters around it */
+  .lk-roll-cell {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+  }
+  .lk-roll-cell > span {
+    display: inline-block;
+    animation: lk-roll-in var(--lk-open) var(--lk-ease);
+  }
+  .lk-roll-cell > i {
+    position: absolute;
+    inset: 0;
+    font-style: normal;
+    opacity: 0;
+    animation: lk-roll-out var(--lk-open) var(--lk-ease);
+  }
+  .lk-roll-cell[data-up] {
+    --dir: 1;
+  }
+  @keyframes lk-roll-in {
+    from {
+      transform: translateY(calc(var(--dir, -1) * 100%));
+    }
+  }
+  @keyframes lk-roll-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(calc(var(--dir, -1) * -100%));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lk-roll-cell > * {
+      animation: none;
+    }
+  }
+}

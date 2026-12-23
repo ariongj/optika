@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CalendarClock, CheckCircle2, Send } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Check, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { defineDict, lt, useDict, useLang } from '@/i18n';
@@ -150,6 +150,7 @@ export function MeasureForm({
   const [sent, setSent] = useState<{ name: string; phone: string; slot?: { start: string; durationMin: number } } | null>(null);
   const [busy, setBusy] = useState(false);
   const focus = useFormFocus(errors, sent);
+  const gid = useId();
   const suggested = defaultMessage ?? '';
   const [seen, setSeen] = useState({ text: suggested, lang });
   if (seen.text !== suggested) {
@@ -290,29 +291,25 @@ export function MeasureForm({
     onDone?.();
   };
 
-  const chip = (on: boolean) =>
-    cn('rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-[5px] pointer-coarse:after:content-[""]', on ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30');
-
   if (sent) {
+    // the number is not broken over two lines
+    const number = sent.phone.replace(/ /g, '\u00a0');
     return (
-      <div ref={focus.card} tabIndex={-1} role="status" className={cn('flex flex-col items-center justify-center rounded-3xl bg-white p-8 text-center outline-none ring-1 ring-line sm:p-10', className)}>
-        <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
-          <CheckCircle2 className="h-7 w-7" />
+      <div ref={focus.card} tabIndex={-1} role="status" className={cn('look flex flex-col items-start justify-center bg-white p-5 outline-none sm:p-9', className)}>
+        <span className="grid h-16 w-16 animate-pop place-items-center rounded-full bg-[var(--lk-gold)] text-[var(--lk-night)]">
+          <Check className="h-8 w-8" strokeWidth={2.75} />
         </span>
-        <h3 className="display mt-5 text-3xl">{t('f_successTitle', { name: sent.name })}</h3>
-        <p className="mt-2 max-w-sm text-muted">{exam ? f('successExam', { phone: sent.phone }) : t('f_successText', { phone: sent.phone })}</p>
+        <h3 className="mt-6 text-[34px] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[44px]">{t('f_successTitle', { name: sent.name })}</h3>
+        <p className="lk-form-text mt-4 max-w-md">{exam ? f('successExam', { phone: number }) : t('f_successText', { phone: number })}</p>
         {sent.slot && (
-          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left ring-1 ring-line">
-            <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-            <span className="text-sm">
-              <span className="block font-semibold text-ink">{f('slot', { when: `${longDate(sent.slot.start, lang)}, ${timeRange(sent.slot.start, sent.slot.durationMin)}` })}</span>
-              <span className="mt-0.5 block text-muted">{f('slotHint')}</span>
-            </span>
-          </div>
+          <p className="lk-form-text mt-5 max-w-md border-t border-current/20 pt-5">
+            <span className="block font-bold">{f('slot', { when: `${longDate(sent.slot.start, lang)}, ${timeRange(sent.slot.start, sent.slot.durationMin)}` })}</span>
+            <span className="mt-1 block">{f('slotHint')}</span>
+          </p>
         )}
         <Button
           variant="outline"
-          className="mt-6"
+          className="mt-7"
           onClick={() => {
             setSent(null);
             setForm({ ...blank, message: '' });
@@ -325,8 +322,8 @@ export function MeasureForm({
   }
 
   return (
-    <form ref={focus.form} onSubmit={submit} noValidate className={cn('rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8', className)}>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form ref={focus.form} onSubmit={submit} noValidate className={cn('look bg-white p-5 sm:p-9', className)}>
+      <div className="grid gap-x-9 gap-y-7 sm:grid-cols-2">
         <Input label={t('f_name')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <Input label={t('f_phone')} required type="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder="+383 4_ ___ ___" autoComplete="tel" />
         {type === 'contact' ? (
@@ -349,16 +346,18 @@ export function MeasureForm({
               <Input label={t('f_email')} type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" wrapClassName={b2b ? 'sm:col-span-2' : undefined} />
             )}
             {exam && (
-              <div className="sm:col-span-2">
-                <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('f_service')}</span>
-                <div className="flex flex-wrap gap-2">
+              <div className="sm:col-span-2" role="group" aria-labelledby={`${gid}-s`}>
+                <span id={`${gid}-s`} className="field-label block">
+                  {t('f_service')}
+                </span>
+                <div className="mt-2 flex flex-wrap gap-2">
                   {SERVICE_KEYS.map((k) => (
-                    <button key={k} type="button" aria-pressed={form.service === k} onClick={() => chooseService(form.service === k ? '' : k)} className={chip(form.service === k)}>
+                    <button key={k} type="button" aria-pressed={form.service === k} onClick={() => chooseService(form.service === k ? '' : k)} className="lk-chip">
                       {f(`sv_${k}`)}
                     </button>
                   ))}
                   {form.service && !isServiceKey(form.service) && (
-                    <button type="button" aria-pressed className={chip(true)} onClick={() => chooseService('')}>
+                    <button type="button" aria-pressed className="lk-chip" onClick={() => chooseService('')}>
                       {form.service}
                     </button>
                   )}
@@ -366,17 +365,13 @@ export function MeasureForm({
               </div>
             )}
             {exam && (
-              <div className="sm:col-span-2">
-                <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{f('rx')}</span>
-                <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-paper p-1 ring-1 ring-line">
+              <div className="sm:col-span-2" role="group" aria-labelledby={`${gid}-r`}>
+                <span id={`${gid}-r`} className="field-label block">
+                  {f('rx')}
+                </span>
+                <div className="mt-2 flex flex-wrap gap-2">
                   {(['yes', 'no'] as const).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      aria-pressed={form.rx === v}
-                      onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))}
-                      className={cn('min-h-11 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
-                    >
+                    <button key={v} type="button" aria-pressed={form.rx === v} onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))} className="lk-chip">
                       {f(v === 'yes' ? 'rx_yes' : 'rx_no')}
                     </button>
                   ))}
@@ -388,15 +383,15 @@ export function MeasureForm({
         <Textarea label={t('f_message')} required={type === 'contact'} rows={3} value={form.message} onChange={set('message')} placeholder={placeholder} error={errors.message} wrapClassName="sm:col-span-2" />
       </div>
       {sendError && (
-        <p role="alert" className="mt-5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium leading-snug text-red-700 ring-1 ring-inset ring-red-600/15">
-          {sendError}
+        <p role="alert" className="mt-7 flex items-start gap-2.5 text-[16px] font-semibold leading-snug text-[var(--lk-error)]">
+          <CircleAlert className="mt-px h-5 w-5 shrink-0" /> {sendError}
         </p>
       )}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted sm:max-w-[55%]">{t('f_privacy')}</p>
-        <Button type="submit" size="lg" loading={busy} iconRight={<Send className="h-4 w-4" />}>
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-8">
+        <Button type="submit" size="lg" loading={busy} className="max-sm:w-full">
           {t('f_submit')}
         </Button>
+        <p className="field-hint mt-0! sm:max-w-[52%]">{t('f_privacy')}</p>
       </div>
     </form>
   );

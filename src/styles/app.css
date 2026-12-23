@@ -172,17 +172,23 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
 ::view-transition-new(root) {
   animation-duration: 0.2s;
 }
-/* A product's photo between its card and its page: see lib/photoTravel.ts. */
+/* A product's photo between its card and its page: see lib/photoTravel.ts. The tile is wide (3:2) and the page's photo
+   upright (4:5), with the glasses in the middle of both: each keeps its shape and is as wide as the box on its way, so
+   the glasses stay equally large and the rest of the photo opens above and below them. */
 ::view-transition-group(product-photo) {
   animation-duration: 0.46s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 ::view-transition-old(product-photo),
 ::view-transition-new(product-photo) {
+  top: 50%;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  transform: translateY(-50%);
   animation-duration: 0.24s;
+}
+::view-transition-image-pair(product-photo) {
+  overflow: hidden;
 }
 ::view-transition-group(site-header),
 ::view-transition-old(site-header),

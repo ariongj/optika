@@ -258,7 +258,7 @@ export default function Contact() {
         <div className="container-x grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
           <Reveal>
             <SectionHeading eyebrow={t('formEyebrow')} title={t('formTitle')} subtitle={t('formText')} />
-            <MeasureForm type="contact" className="mt-10 shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)] lg:p-9" />
+            <MeasureForm type="contact" className="mt-10" />
           </Reveal>
           <Reveal delay={120} className="h-full">
             <MapCard className="h-full shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)]" />

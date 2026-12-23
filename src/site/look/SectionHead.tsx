@@ -1,9 +1,8 @@
 // The head of a section: a large title on its own, and under it one line that says more, with the way on at its end.
 // The small label the CMS has for a section leads that line in bold; nothing stands above a title.
 import type { ReactNode } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Link } from '@/lib/router-links';
 import { cn } from '@/lib/utils';
+import { More } from './Rows';
 import { Title } from './Title';
 
 /** Room above and below a section of the home page (on the spacing scale, so that the density chosen in the CMS moves it). */
@@ -52,9 +51,7 @@ export function SectionHead({
           {(link || children) && (
             <div className="lk-sh-go">
               {link && (
-                <Link to={link.to} className="lk-more">
-                  {link.label} <ArrowRight aria-hidden />
-                </Link>
+                <More to={link.to}>{link.label}</More>
               )}
               {children}
             </div>

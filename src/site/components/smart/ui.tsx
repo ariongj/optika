@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils';
 /* Small building blocks of the dark launch page                       */
 /* ------------------------------------------------------------------ */
 
-/** Bold headline with tight tracking; `*word*` becomes the medium-weight gold accent. */
+/** Bold headline with tight tracking; `*word*` becomes the gold accent. */
 export function Headline({ text, as: Tag = 'h2', className }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
   const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
   return (
-    <Tag className={cn('font-sans font-semibold tracking-[-0.035em] text-balance', className)}>
+    <Tag className={cn('display text-balance', className)}>
       {parts.map((p, i) =>
         p.startsWith('*') && p.endsWith('*') ? (
           <em key={i} className="sg-accent">

@@ -101,7 +101,7 @@ export function SmartCompare({ products }: { products: Product[] }) {
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={kind} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
                   <div className="sg-mono text-[11px] text-[#d4af37]">0{KINDS.indexOf(kind) + 1}</div>
-                  <h3 className="mt-2 text-[26px] font-semibold tracking-[-0.03em]">{t(NAME[kind])}</h3>
+                  <h3 className="display mt-2 text-[26px]">{t(NAME[kind])}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-white/60">{t(TEXT[kind])}</p>
                   {models.length > 0 && (
                     <div className="mt-5 flex flex-wrap gap-2">

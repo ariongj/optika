@@ -298,7 +298,7 @@ export default function Clinic() {
                     ))}
                   </div>
                 </div>
-                <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(TOPIC_MSG[topic])} className="flex-1 shadow-none ring-0! lg:p-10!" />
+                <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(TOPIC_MSG[topic])} className="flex-1 rounded-3xl lg:p-10!" />
               </div>
             </div>
           </Reveal>

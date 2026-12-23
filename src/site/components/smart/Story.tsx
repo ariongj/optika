@@ -262,7 +262,7 @@ export function SmartStory() {
               <span aria-hidden className="h-px w-12 bg-[#d4af37]" />
               {TAG[sp] && <span>{TAG[sp]}</span>}
             </div>
-            <h3 className="mt-3 text-[30px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[40px] lg:text-[56px]">{t(TITLE[sp])}</h3>
+            <h3 className="display mt-3 text-[30px] leading-[1.02] sm:text-[40px] lg:text-[56px]">{t(TITLE[sp])}</h3>
             <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70 sm:text-[17px]">{t(TEXT[sp])}</p>
           </li>
         );

@@ -36,6 +36,9 @@
   --lk-open: 450ms;
   --lk-clear: 900ms;
 }
+@media (min-width: 640px) {
+  :root { --lk-gutter: 24px; }
+}
 @media (min-width: 768px) {
   :root { --lk-gutter: 32px; --lk-section: 88px; }
 }

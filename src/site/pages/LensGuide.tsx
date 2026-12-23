@@ -193,7 +193,10 @@ export default function LensGuide() {
             <Accent text={ts('title')} accentClassName="text-brand-400!" />
           </h1>
           <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-paper/75 sm:text-base">{ts('text')}</p>
-          <LensSimulator strength={strength} onStrength={setStrength} lenses={lenses} />
+          {/* data-keep: the simulator keeps its own buttons (look/controls.css) */}
+          <div data-keep className="contents">
+            <LensSimulator strength={strength} onStrength={setStrength} lenses={lenses} />
+          </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-white/10 pt-7">
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[13.5px] font-medium text-paper/75">
               {FACTS.map(({ icon: Icon, key }) => (

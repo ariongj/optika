@@ -1,19 +1,16 @@
-// What the sections of the home page share: their heading, the headline that arrives line by line, numbers that count up
-// once, the row that is swiped on a phone, and the page's spacing. The movement itself is in home.css.
+// Pieces that move, for every page: the headline that arrives line by line, numbers that count up once, the picture that
+// travels in its frame, the row that is swiped on a phone. The movement itself is in sections/home.css (always loaded).
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link } from '@/lib/router-links';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
 import { common } from '@/i18n/common';
 import { cn, scrollMotion } from '@/lib/utils';
 
-/** Room above and below a section on the page's own ground (two neighbours add up), and of one with a ground of its own. */
-export const SEC = 'py-8 lg:py-14';
-export const BAND = 'py-10 lg:py-22'; // (88 px; on the spacing scale, so that the density chosen in the CMS moves it)
-
-/** A row that is swiped on a phone, running off the screen's edge so that the next card shows there is more. */
-export const SNAP_ROW = 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6';
+/** A row that is swiped, from edge to edge of the screen (it stands in no margins itself); the next card shows there is more. */
+export const SWIPE = 'lk-swipe no-scrollbar flex snap-x snap-mandatory overflow-x-auto';
+/** The same for a row inside `.lk-wrap` or `.container-x`: it runs out to the edges of the screen again. */
+export const SNAP_ROW = 'no-scrollbar -mx-(--lk-gutter) flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-(--lk-gutter) px-(--lk-gutter) sm:gap-4';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -21,7 +18,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
  * Calls `then` once, when the element comes up from below the screen. Not when it was on screen (or above it) from the
  * start, as after "back": what was there already must not start moving.
  */
-function useArrival(ref: RefObject<HTMLElement | null>, then: () => void, options: IntersectionObserverInit) {
+export function useArrival(ref: RefObject<HTMLElement | null>, then: () => void, options: IntersectionObserverInit) {
   const call = useRef(then);
   call.current = then;
   useEffect(() => {
@@ -161,71 +158,11 @@ export function Count({ value }: { value: string }) {
 /* ------------------------------------------------------------------ */
 /**
  * A picture that fills its frame and moves a little inside it as the page (`depth`) or its row (`pan`) goes by; the frame
- * carries the class of the same name, see home.css. Decoded together with the paint (sync): Chrome decodes large pictures
+ * carries the class of the same name (`depth` or `pan`), see home.css. Decoded together with the paint (sync): Chrome decodes large pictures
  * aside and then does not reliably repaint one that moves with the scroll position, which left its frame empty.
  */
 export function MovingPicture({ by = 'depth', className, ...props }: ComponentProps<typeof Img> & { by?: 'depth' | 'pan' }) {
   return <Img decoding="sync" {...props} className={cn('absolute inset-0 h-full w-full object-cover', by === 'pan' ? 'pan-img' : 'depth-img', className)} />;
-}
-
-/* ------------------------------------------------------------------ */
-/**
- * Label, headline, and beside them the introduction and the way on. On a phone the link sits in the label's row, so that
- * it takes no room of its own.
- */
-export function HomeHeading({
-  eyebrow,
-  title,
-  subtitle,
-  link,
-  tone = 'dark',
-  big,
-  children,
-  className,
-}: {
-  eyebrow?: string;
-  title: string;
-  subtitle?: string;
-  link?: { to: string; label: string };
-  tone?: 'dark' | 'light';
-  /** One of the page's large moments */
-  big?: boolean;
-  /** Controls for the right-hand side on a wide screen (arrows, tabs) */
-  children?: ReactNode;
-  className?: string;
-}) {
-  const light = tone === 'light';
-  return (
-    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 lg:grid-rows-[1fr_auto] lg:gap-x-12', className)}>
-      <div className={cn('eyebrow col-start-1 row-start-1 max-lg:self-center', light && 'eyebrow-dark')}>{eyebrow}</div>
-      <h2
-        className={cn(
-          'display col-span-2 col-start-1 row-start-2 mt-2.5 lg:mt-4',
-          !big && 'lg:col-span-1',
-          big ? 'text-[46px] leading-[0.98] sm:text-[72px] lg:text-[clamp(88px,8.6vw,136px)] lg:leading-[0.94]' : 'max-w-3xl text-[32px] leading-[1.06] sm:text-[44px] lg:text-[56px] lg:leading-[1.02]',
-          light ? 'text-white' : 'text-ink',
-        )}
-      >
-        <Lines text={title} accentClassName={light ? 'text-brand-400!' : undefined} />
-      </h2>
-      {/* beside the headline on a wide screen; on a phone the parts take their own places in the grid */}
-      <div className={cn('contents lg:flex lg:gap-5', big ? 'lg:col-span-2 lg:mt-8 lg:items-center' : 'lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[400px] lg:flex-col lg:items-start lg:pb-1.5')}>
-        {subtitle && <p className={cn('col-span-2 mt-3 max-w-xl text-[15px] leading-relaxed sm:text-[16px] lg:mt-0', big && 'lg:mr-auto lg:text-[18px]', light ? 'text-paper/75' : 'text-muted')}>{subtitle}</p>}
-        {link && (
-          <Link
-            to={link.to}
-            className={cn(
-              'group/more relative col-start-2 row-start-1 -my-3 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold lg:my-0 lg:rounded-full lg:border lg:px-5 lg:text-sm lg:transition-colors',
-              light ? 'text-white lg:border-white/45 lg:hover:bg-white lg:hover:text-ink' : 'text-ink lg:border-ink/20 lg:hover:border-ink lg:hover:bg-ink lg:hover:text-paper',
-            )}
-          >
-            {link.label} <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/more:translate-x-1" />
-          </Link>
-        )}
-        {children}
-      </div>
-    </div>
-  );
 }
 
 /* ------------------------------------------------------------------ */

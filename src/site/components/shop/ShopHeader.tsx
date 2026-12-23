@@ -121,7 +121,7 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
             <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37] shadow-[0_0_10px_2px_rgb(212_175_55/0.7)]" />
             {l(category.tagline)}
           </div>
-          <h1 className="mt-3 text-[46px] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[68px]">{l(category.name)}</h1>
+          <h1 className="display mt-3 text-[46px] leading-[0.98] text-white sm:text-[68px]">{l(category.name)}</h1>
           <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/60 sm:text-[17px]">{l(category.description)}</p>
           <div className="mt-6 flex flex-wrap gap-2">
             <span className={pill}>

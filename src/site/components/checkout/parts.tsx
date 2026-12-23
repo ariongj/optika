@@ -3,6 +3,7 @@ import { Link } from '@/lib/router-links';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { toast } from 'sonner';
 import { AlertCircle, Award, Check, ChevronDown, Eye, ShieldCheck, ShieldPlus, TicketPercent, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
@@ -211,31 +212,28 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
             className="overflow-hidden"
           >
             <div className={cn(collapsible && 'pt-3')}>
-              <div className="flex gap-2">
-                <input
-                  id="coupon-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      apply();
-                    }
-                  }}
-                  placeholder={t('couponPh')}
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-invalid={!!error || undefined}
-                  className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 text-[14px] font-semibold uppercase tracking-wider text-ink outline-none transition-colors placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-ink/40 focus:ring-4 focus:ring-ink/5 aria-[invalid=true]:border-red-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => apply()}
-                  disabled={!code.trim() || checking}
-                  className="h-11 shrink-0 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-paper transition-colors hover:bg-ink-soft disabled:opacity-40"
-                >
+              <div className="flex items-center gap-4">
+                <div className="field-box min-w-0 flex-1">
+                  <input
+                    id="coupon-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        apply();
+                      }
+                    }}
+                    placeholder={t('couponPh')}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={!!error || undefined}
+                    className="field-in w-full uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"
+                  />
+                </div>
+                <Button variant="dark" size="sm" onClick={() => apply()} disabled={!code.trim() || checking}>
                   {t('couponApply')}
-                </button>
+                </Button>
               </div>
               {error ? (
                 <p className="mt-2 text-[12.5px] font-medium leading-snug text-red-600" role="alert">

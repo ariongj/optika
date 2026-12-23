@@ -301,9 +301,19 @@
   width: 44px;
   height: 44px;
 }
+/* (the number stands at the edge of the photo, not on the glasses) */
+.lk-bag > .lk-bag-photo + .lk-count {
+  top: -3px;
+  right: -4px;
+}
+@media (min-width: 1024px) {
+  .lk-bag > .lk-bag-photo + .lk-count {
+    right: -8px;
+  }
+}
 .lk-bag-photo {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
   object-fit: cover;
   object-position: 50% 42%;

@@ -373,7 +373,6 @@
     }
   }
 
-  /* ---- The second action: an underlined word with an arrow ---- */
   /* ---- The head of a section ---- */
   .lk-sh {
     display: grid;
@@ -438,25 +437,5 @@
   .lk-swipe {
     padding-inline: var(--lk-edge);
     scroll-padding-inline: var(--lk-edge);
-  }
-
-  .lk-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    font-size: 17px;
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
-  }
-  .lk-more > svg {
-    width: 20px;
-    height: 20px;
-    transition: transform var(--lk-fast) var(--lk-ease);
-  }
-  .lk-more:hover > svg {
-    transform: translateX(4px);
   }
 }

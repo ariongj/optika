@@ -4,6 +4,7 @@
 @import './tokens.css';
 @import './frame.css';
 @import './pieces.css';
+@import './controls.css';
 
 :root {
   /* Online Store → Theme → colour: the golds of the look follow the colour of the shop, for dark and for light grounds */
@@ -50,12 +51,18 @@
 }
 
 /* ---- Rules of the look that reach the pages which still have their former build ---- */
-/* from tablets on their content begins where the header and the footer begin; as wide as ever where there is room */
-@media (min-width: 768px) {
-  .look .container-x {
-    max-width: calc(1256px + 2 * var(--lk-gutter));
-    padding-inline: var(--lk-gutter);
-  }
+/* their content begins where the header and the footer begin (up to a screen of 1536 px, then it stays 1440 px wide) */
+.look .container-x {
+  max-width: calc(1440px + 2 * var(--lk-gutter));
+  padding-inline: var(--lk-gutter);
+}
+/* round is what can be pressed or looked through: their photos and panels have square corners and no shadow. (Not the lens
+   simulator, which stands in data-keep.) */
+.look :is(.card, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3'], [class*='rounded-t-3xl'], [class*='rounded-r-'], [class*='rounded-l-'], [class*='rounded-xl']:is(img, [class*='overflow-hidden'])):not([data-keep] *) {
+  border-radius: 0;
+}
+.look main :is(.card, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not([data-keep] *) {
+  --tw-shadow: 0 0 #0000;
 }
 /* one weight in a headline: its accent is told apart by the colour on dark grounds, on light ones not at all */
 .look .display em {

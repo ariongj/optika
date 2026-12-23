@@ -14,7 +14,7 @@ import { useNowAt } from '@/lib/useNowAt';
 import { cn } from '@/lib/utils';
 import { Lead, ROOM, SectionHead } from '@/site/look/SectionHead';
 import { Title } from '@/site/look/Title';
-import { SNAP_ROW } from './parts';
+import { SNAP_ROW } from '@/site/look/moving';
 import { Shade } from './Shade';
 
 const T = defineDict({
