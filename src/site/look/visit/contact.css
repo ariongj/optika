@@ -1,0 +1,487 @@
+/* /kontakt: the number, the lamp, the map, the ways to reach the shop */
+@layer components {
+  .lk-visit-number {
+    --night: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  /* (only with DARK_WHEN_CLOSED in lights.ts) the light of the room: two grounds, one over the other */
+  .lk-visit-number::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--lk-black);
+    opacity: 0;
+    transition: opacity 600ms linear;
+  }
+  .lk-ground.lk-visit-number[data-ground='dark'] {
+    background: var(--lk-white);
+  }
+  .lk-visit-number[data-ground='dark']::before {
+    opacity: 1;
+  }
+  .lk-visit-number > .lk-wrap {
+    display: flex;
+    min-height: max(calc(100svh - var(--line)), 600px);
+    flex-direction: column;
+    padding-top: calc(var(--head) + 14px);
+    padding-bottom: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
+  }
+
+  /* ---- open or closed ---- */
+  .lk-visit-state > p:first-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--lk-ink);
+  }
+  .lk-visit-state > p:first-child > i {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 2.5px currentColor;
+  }
+  .lk-visit-state > p:first-child > i::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--lk-gold);
+    opacity: 0;
+    transition: opacity 600ms linear;
+  }
+  .lk-visit-state > p + p {
+    max-width: 36ch;
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---- the number ---- */
+  .lk-visit-tel {
+    --fs: min(29vw, calc((100vw - 2 * var(--lk-gutter)) / (var(--m) * 0.585)));
+    position: relative;
+    margin-block: auto;
+    padding-block: 18px;
+    font-size: var(--fs);
+  }
+  .lk-visit-tel > h1 {
+    font-size: inherit;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.94;
+    font-variant-numeric: lining-nums;
+    color: var(--lk-ink);
+  }
+  .lk-visit-tel > h1 > a > span {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+  }
+  .lk-visit-tel > h1 > a:focus-visible {
+    outline: 4px solid var(--lk-ink);
+    outline-offset: 6px;
+  }
+
+  /* ---- the lamp over the workbench ---- */
+  .lk-visit-lamp {
+    --size: 1.24em;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: var(--lk-night);
+  }
+  .lk-visit-tel[data-lamp='first'] > .lk-visit-lamp {
+    top: 0;
+    bottom: auto;
+  }
+  .lk-visit-tel[data-lamp='none'] > .lk-visit-lamp {
+    display: none;
+  }
+  .lk-visit-lamp > img {
+    position: absolute;
+    left: -138%;
+    top: -76%;
+    width: 246%;
+    max-width: none;
+  }
+  /* off: the same picture under the dark of the evening */
+  .lk-visit-lamp::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 999px;
+    background: rgb(13 13 13 / 0.8);
+    transition: opacity 600ms linear;
+  }
+  .lk-visit-number[data-on] .lk-visit-lamp::before {
+    opacity: 0;
+  }
+  .lk-visit-number[data-on] .lk-visit-state > p:first-child > i::before {
+    opacity: 1;
+  }
+
+  .lk-visit-number-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 36px;
+  }
+  .lk-visit-number .lk-crumbs {
+    margin-top: 4px;
+  }
+  .lk-visit-number[data-ground='dark'] :is(.lk-visit-state > p:first-child, .lk-visit-tel > h1) {
+    color: var(--lk-white);
+  }
+  @media (max-width: 1023.98px) {
+    /* the gold button of this screen is the one that calls, in the black bar */
+    .lk-visit-number-go > .btn.btn-lg {
+      background: var(--lk-ink) !important;
+      color: #fff !important;
+    }
+    .lk-visit-number[data-ground='dark'] .lk-visit-number-go > .btn.btn-lg {
+      background: #fff !important;
+      color: var(--lk-ink) !important;
+    }
+  }
+  @media (max-width: 639.98px) {
+    .lk-visit-number-go > .btn {
+      width: 100%;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .lk-visit-tel {
+      --fs: 21vw;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-number > .lk-wrap {
+      display: grid;
+      min-height: max(calc(100svh - var(--line)), 620px);
+      max-height: 1080px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: minmax(0, 1fr) auto auto auto;
+      padding-top: calc(var(--head) + 20px);
+      padding-bottom: 0;
+    }
+    .lk-visit-state {
+      grid-area: 1 / 1;
+      align-self: end;
+      padding-bottom: 12px;
+    }
+    .lk-visit-state > p:first-child {
+      gap: 18px;
+      font-size: clamp(30px, 2.8vw, 44px);
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    .lk-visit-state > p:first-child > i {
+      width: 0.62em;
+      height: 0.62em;
+      box-shadow: inset 0 0 0 4px currentColor;
+    }
+    .lk-visit-state > p + p {
+      max-width: 40ch;
+      margin-top: 20px;
+      font-size: 21px;
+    }
+    .lk-visit-tel {
+      --fs: min(calc((100vw - 2 * var(--lk-edge)) / (var(--l) * 0.553)), 26svh);
+      display: contents;
+    }
+    .lk-visit-tel > h1 {
+      grid-area: 2 / 1 / 3 / 3;
+      padding-block: 0.06em 0.1em;
+      font-size: var(--fs);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .lk-visit-tel > h1 > a > span {
+      display: inline;
+    }
+    .lk-visit-tel[data-lamp] > .lk-visit-lamp {
+      --size: min(50svh, 34vw, 560px);
+      display: block;
+      position: relative;
+      inset: auto;
+      grid-area: 1 / 2;
+      align-self: end;
+    }
+    .lk-visit-lamp > img {
+      left: -83%;
+      top: -62%;
+      width: 184%;
+    }
+    .lk-visit-number-go {
+      grid-area: 3 / 1 / 4 / 3;
+      padding-block: 12px 8px;
+    }
+    .lk-visit-number .lk-crumbs {
+      grid-area: 4 / 1 / 5 / 3;
+    }
+  }
+  @media (hover: hover) {
+    .lk-visit-tel > h1 > a:hover {
+      text-decoration: underline 0.05em var(--lk-gold);
+      text-underline-offset: 0.1em;
+    }
+  }
+
+  /* ---- the map ---- */
+  .lk-visit-map {
+    position: relative;
+    display: block;
+    height: clamp(400px, 52svh, 760px);
+    overflow: hidden;
+    background: #151515;
+    color: #fff;
+  }
+  .lk-visit-map > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .lk-visit-map text {
+    fill: #c4c4c4;
+    font-family: var(--font-sans);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .lk-visit-map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(13 13 13 / 0) 42%, rgb(13 13 13 / 0.86) 82%);
+  }
+  .lk-visit-map-pin {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+  }
+  .lk-visit-map-in {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    padding-bottom: 28px;
+  }
+  .lk-visit-map-in > h2 {
+    font-size: min(var(--max, 56px), calc((100vw - 32px) / (var(--n, 8) * 0.62)));
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .lk-visit-map-in > p {
+    margin-top: 10px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .lk-visit-map-in > p + p {
+    margin-top: 2px;
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-map {
+      height: clamp(500px, 64svh, 860px);
+    }
+    .lk-visit-map text {
+      font-size: 11px;
+    }
+    .lk-visit-map-in {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 60px;
+      padding-bottom: 52px;
+    }
+    .lk-visit-map-in > h2 {
+      grid-column: 1 / 3;
+      font-size: min(150px, calc((100vw - 2 * var(--lk-edge)) / (var(--l) * 0.575)));
+      white-space: nowrap;
+    }
+    .lk-visit-map-in > p {
+      margin-top: 18px;
+      font-size: 26px;
+    }
+  }
+
+  /* ---- "what is it about?" ---- */
+  .lk-visit-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .lk-visit-topics > button {
+    min-height: 60px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--lk-white);
+    color: var(--lk-ink);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    transition:
+      background-color var(--lk-fast) linear,
+      color var(--lk-fast) linear;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-visit-topics > button[aria-pressed='true'] {
+    background: var(--lk-ink);
+    color: #fff;
+  }
+  .lk-visit-topics > button:focus-visible {
+    outline: 3px solid var(--lk-ink);
+    outline-offset: 3px;
+  }
+  .lk-visit-message {
+    display: grid;
+    gap: 32px;
+    margin: 32px calc(var(--lk-edge) * -1) calc(var(--lk-section) * -1);
+    padding: 36px var(--lk-edge) 48px;
+    background: var(--lk-white);
+    animation: lk-visit-panel-in var(--lk-open) var(--lk-ease);
+    scroll-margin-top: calc(var(--head) + 12px);
+  }
+  .lk-visit-message > p {
+    max-width: 44ch;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--lk-ink);
+  }
+  @media (hover: hover) {
+    .lk-visit-topics > button:not([aria-pressed='true']):hover {
+      background: #dcdcdc;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-topics {
+      gap: 16px;
+      margin-top: 56px;
+    }
+    .lk-visit-topics > button {
+      min-height: 92px;
+      padding: 10px 44px;
+      font-size: clamp(26px, 2.3vw, 36px);
+      letter-spacing: -0.03em;
+    }
+    .lk-visit-message {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 80px;
+      margin-top: 72px;
+      padding-block: 88px 0;
+    }
+    .lk-visit-message > p {
+      font-size: 28px;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+  }
+
+  /* ---- the ways to reach the shop: what you type or press, very large ---- */
+  .lk-visit-ways .lk-row-title {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 639.98px) {
+    .lk-visit-ways .lk-row-title {
+      font-size: clamp(20px, 6.4vw, 26px);
+      letter-spacing: -0.03em;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-ways {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 80px;
+    }
+    .lk-visit-ways > .lk-row:nth-child(2) {
+      border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .lk-visit-ways[data-size='l'] .lk-row-title {
+      font-size: clamp(32px, 3vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .lk-visit-ways[data-size='l'] .lk-row-in {
+      min-height: 136px;
+    }
+    .lk-visit-ways .lk-row-note {
+      margin-top: 6px;
+      font-size: 18px;
+    }
+    .lk-visit-ways .lk-row-arrow {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  /* ---- the questions: one list on a phone, two side by side on a computer ---- */
+  .lk-visit-faq {
+    margin-top: 24px;
+  }
+  .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
+    border-top: 0;
+  }
+  .lk-visit-faq + p {
+    max-width: 60ch;
+    margin-top: 28px;
+  }
+  .lk-visit-faq + p > b {
+    color: var(--lk-ink);
+  }
+  @media (max-width: 1023.98px) {
+    .lk-visit-faq .lk-fold > summary {
+      min-height: 64px;
+      padding-block: 13px;
+    }
+    .lk-visit-faq .lk-fold > summary > :first-child {
+      font-size: 19px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-visit-faq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 80px;
+      margin-top: 56px;
+    }
+    .lk-visit-faq > :nth-child(2) > .lk-fold:first-child {
+      border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .lk-visit-faq .lk-fold > summary > :first-child {
+      font-size: 24px;
+    }
+    .lk-visit-faq + p {
+      margin-top: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lk-visit-number::before,
+    .lk-visit-lamp::before,
+    .lk-visit-state > p:first-child > i::before,
+    .lk-visit-topics > button {
+      transition: none;
+    }
+    .lk-visit-message {
+      animation: none;
+    }
+  }
+}
