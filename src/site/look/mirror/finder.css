@@ -1,0 +1,1061 @@
+/* /gjej-kornizen: "Better 1 or 2?" (FrameQuiz.tsx, Duel.tsx, Question.tsx, FinderResult.tsx) and what stands below it. */
+@layer components {
+  .lk-mirror-quiz {
+    display: flex;
+    min-height: max(calc(100svh - var(--line)), 560px);
+    /* the headline of a pair, and what is left for its two windows */
+    --t: min(48px, calc((100vw - 32px) / 8.6));
+    --room: calc(max(100svh, 592px) - var(--line) - var(--head) * 1.45 - var(--t) * 1.1);
+    /* (the header's shade ends at 1.45 of its height) */
+    padding: calc(var(--head) * 1.45) 0 calc(var(--lk-dock) + 26px + env(safe-area-inset-bottom));
+    overflow: clip;
+  }
+  .lk-mirror-quiz-foot {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .lk-mirror-dots {
+    display: inline-flex;
+    gap: min(9px, 1.7vw);
+  }
+  .lk-mirror-dots > i {
+    width: 9px;
+    height: 9px;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 0.32);
+  }
+  .lk-mirror-dots > i[data-on] {
+    background: var(--lk-white);
+  }
+
+  /* ---- two windows ---- */
+  .lk-mirror-duel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lk-mirror-duel .lk-title {
+    --max: 48px;
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--t);
+  }
+  .lk-mirror-duel-pair {
+    /* the diameter of a window: two of them one above the other, a little into each other's height */
+    --d: min(63vw, calc((var(--room) - var(--lk-dock) - 94px) / 1.86));
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .lk-mirror-duel-side {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: calc(100% + 2 * var(--lk-edge));
+    margin-inline: calc(var(--lk-edge) * -1);
+    text-align: left;
+    outline: none;
+    pointer-events: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-mirror-duel-side > * {
+    pointer-events: auto;
+  }
+  .lk-mirror-duel-side[data-side='2'] {
+    flex-direction: row-reverse;
+    margin-top: calc(var(--d) * -0.14);
+    text-align: right;
+  }
+  .lk-mirror-duel-window {
+    position: relative;
+    width: var(--d);
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: 999px;
+    background: #1d1d1d;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.24),
+      0 0 0 0 transparent;
+    transition:
+      opacity 380ms var(--lk-ease),
+      transform 380ms var(--lk-ease),
+      box-shadow var(--lk-fast) linear;
+  }
+  .lk-mirror-duel-side[data-side='1'] > .lk-mirror-duel-window {
+    margin-left: -12px;
+  }
+  .lk-mirror-duel-side[data-side='2'] > .lk-mirror-duel-window {
+    margin-right: -12px;
+  }
+  .lk-mirror-duel-photo {
+    position: absolute;
+    inset: 4%;
+    display: block;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d6d5d4;
+    isolation: isolate;
+  }
+  .lk-mirror-duel-soft {
+    filter: blur(14px);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lk-mirror-duel-soft {
+      animation: lk-mirror-duel-clear 760ms var(--lk-ease) backwards;
+    }
+  }
+  @keyframes lk-mirror-duel-clear {
+    from {
+      opacity: 1;
+    }
+  }
+  .lk-mirror-duel-name {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 6px;
+    color: var(--lk-white);
+    container-type: inline-size;
+    font-weight: 700;
+    line-height: 1.15;
+    transition: opacity 380ms var(--lk-ease);
+  }
+  .lk-mirror-duel-name > b {
+    font-size: min(104px, calc(var(--d) * 0.44));
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    transition: color var(--lk-fast) linear;
+  }
+  .lk-mirror-duel-name > span {
+    font-size: clamp(14px, calc(100cqi / (var(--n) * 0.69)), 19px);
+  }
+  /* (away from the middle, where the two windows meet) */
+  .lk-mirror-duel-side[data-side='1'] > .lk-mirror-duel-name {
+    padding: 0 16px calc(var(--d) * 0.12) 0;
+  }
+  .lk-mirror-duel-side[data-side='2'] > .lk-mirror-duel-name {
+    padding: calc(var(--d) * 0.12) 0 0 16px;
+  }
+  /* the one that was pressed: now, or before coming back */
+  .lk-mirror-duel-side[aria-pressed='true'] > .lk-mirror-duel-window,
+  .lk-mirror-duel[data-picked='1'] [data-side='1'] > .lk-mirror-duel-window,
+  .lk-mirror-duel[data-picked='2'] [data-side='2'] > .lk-mirror-duel-window,
+  .lk-mirror-duel[data-picked='3'] .lk-mirror-duel-window {
+    box-shadow:
+      inset 0 0 0 1px transparent,
+      0 0 0 4px var(--lk-gold);
+  }
+  .lk-mirror-duel-side[aria-pressed='true'] b,
+  .lk-mirror-duel[data-picked='1'] [data-side='1'] b,
+  .lk-mirror-duel[data-picked='2'] [data-side='2'] b,
+  .lk-mirror-duel[data-picked='3'] b {
+    color: var(--lk-gold);
+  }
+  .lk-mirror-duel[data-picked='1'] [data-side='2'],
+  .lk-mirror-duel[data-picked='2'] [data-side='1'] {
+    > .lk-mirror-duel-window {
+      opacity: 0;
+      transform: scale(0.84);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+    }
+    > .lk-mirror-duel-name {
+      opacity: 0;
+    }
+    b {
+      color: inherit;
+    }
+  }
+  .lk-mirror-duel-side:focus-visible > .lk-mirror-duel-window {
+    box-shadow:
+      0 0 0 4px var(--lk-black),
+      0 0 0 8px var(--lk-white);
+  }
+  @media (hover: hover) {
+    .lk-mirror-duel-side:hover > .lk-mirror-duel-window {
+      box-shadow:
+        inset 0 0 0 1px transparent,
+        0 0 0 4px var(--lk-white);
+    }
+  }
+  /* both: where the two windows meet */
+  .lk-mirror-duel-both {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: 99px;
+    background: var(--lk-white);
+    box-shadow: 0 0 0 8px var(--lk-black);
+    color: var(--lk-ink);
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    translate: -50% -50%;
+    transition: background-color var(--lk-fast) linear;
+  }
+  .lk-mirror-duel-both[aria-pressed='true'],
+  .lk-mirror-duel[data-picked='3'] .lk-mirror-duel-both {
+    background: var(--lk-gold);
+  }
+  .lk-mirror-duel-both:focus-visible {
+    outline: 3px solid var(--lk-white);
+    outline-offset: 10px;
+  }
+  @media (hover: hover) {
+    .lk-mirror-duel-both:hover {
+      background: var(--lk-gold);
+    }
+  }
+  @media (max-width: 639.98px) and (max-height: 600px) {
+    .lk-mirror-duel-both {
+      min-height: 44px;
+      padding: 0 18px;
+      box-shadow: 0 0 0 5px var(--lk-black);
+      font-size: 16px;
+    }
+    .lk-mirror-duel-side[data-side='2'] > .lk-mirror-duel-name {
+      padding-top: calc(var(--d) * 0.26);
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .lk-mirror-quiz {
+      --t: min(84px, 11vw);
+    }
+    .lk-mirror-duel-name > b {
+      font-size: 160px;
+    }
+    .lk-mirror-duel-name > span {
+      font-size: 24px;
+    }
+    .lk-mirror-duel-side {
+      gap: 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-quiz {
+      min-height: max(calc(100svh - var(--line)), 660px);
+      --t: min(calc(100vw / 12.6), 13.5svh, 150px);
+      --room: calc(max(100svh, 692px) - var(--line) - var(--head) * 1.45 - var(--t) * 1.1);
+      padding-bottom: 20px;
+    }
+    .lk-mirror-duel-pair {
+      --d: min(32vw, calc(var(--room) - 88px), 720px);
+      flex-direction: row;
+      align-items: center;
+      gap: 22px;
+    }
+    .lk-mirror-duel-side,
+    .lk-mirror-duel-side[data-side='2'] {
+      width: auto;
+      min-width: 0;
+      flex: 1 1 0;
+      margin: 0;
+      gap: 3vw;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .lk-mirror-duel-side[data-side='1'] {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .lk-mirror-duel-side[data-side='2'] {
+      flex-direction: row;
+      text-align: left;
+    }
+    .lk-mirror-duel-side > .lk-mirror-duel-window.lk-mirror-duel-window {
+      margin: 0;
+    }
+    .lk-mirror-duel-name.lk-mirror-duel-name {
+      gap: 14px;
+      padding: 0;
+    }
+    .lk-mirror-duel-name > b {
+      font-size: min(15vw, 26svh, 260px);
+    }
+    .lk-mirror-duel-name > span {
+      font-size: clamp(15px, calc(100cqi / (var(--n) * 0.69)), 26px);
+    }
+  }
+
+  /* ---- a question in large words ---- */
+  .lk-mirror-duel-small.lk-title {
+    --max: 22px;
+    color: var(--lk-white);
+    letter-spacing: -0.02em;
+  }
+  .lk-mirror-question {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: lk-mirror-in var(--lk-open) var(--lk-ease);
+  }
+  /* the five questions one by one: their names stand above them */
+  .lk-mirror-question[data-steps] {
+    --more: 68px;
+  }
+  .lk-mirror-quiz-step {
+    color: var(--lk-quiet-dark);
+    font-size: 16px;
+  }
+  .lk-mirror-question-above {
+    display: grid;
+    gap: 2px;
+  }
+  .lk-mirror-question-above .lk-mirror-words {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--lk-edge) * -1);
+    padding-inline: var(--lk-edge);
+    gap: 0 clamp(12px, 3.9vw, 22px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lk-mirror-question-above .lk-mirror-words button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--lk-quiet-dark);
+    font-size: clamp(14px, 4vw, 17px);
+    font-weight: 700;
+  }
+  .lk-mirror-question-above .lk-mirror-words button:disabled {
+    color: rgb(255 255 255 / 0.6);
+    font-weight: 500;
+  }
+  .lk-mirror-question-above .lk-mirror-words button[aria-current] {
+    color: var(--lk-white);
+  }
+  .lk-mirror-question-above .lk-mirror-words button > span {
+    padding-block: 4px;
+    border-bottom: 3px solid transparent;
+  }
+  .lk-mirror-question-above .lk-mirror-words button[aria-current] > span {
+    border-color: var(--lk-gold);
+  }
+  .lk-mirror-question-words {
+    display: grid;
+    gap: 8px;
+  }
+  .lk-mirror-question-words p {
+    max-width: 56ch;
+    color: var(--lk-quiet-dark);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  /* the answers. Two arrangements: faces beside each other with their word below (the shape and the width of the face), and
+     rows with a round window before large words (the rest); on computers all of them stand side by side. */
+  .lk-mirror-choices {
+    display: grid;
+    flex: 1 1 auto;
+    align-content: center;
+  }
+  .lk-mirror-choices > button {
+    display: grid;
+    min-width: 0;
+    align-items: center;
+    color: var(--lk-white);
+    text-align: left;
+    transition: color var(--lk-fast) linear;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lk-mirror-choices b {
+    display: block;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .lk-mirror-choices small {
+    display: block;
+    margin-top: 4px;
+    color: var(--lk-quiet-dark);
+    font-size: 14px;
+    line-height: 1.32;
+  }
+  .lk-mirror-choice-picture {
+    display: grid;
+    place-items: center;
+  }
+  .lk-mirror-choices > button[aria-checked='true'] {
+    color: var(--lk-gold);
+  }
+  .lk-mirror-choices > button:focus-visible {
+    outline: 3px solid var(--lk-white);
+    outline-offset: 4px;
+  }
+  /* a frame in a round window */
+  .lk-mirror-choice-round {
+    position: relative;
+    display: block;
+    width: var(--d);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d6d5d4;
+    isolation: isolate;
+  }
+  .lk-mirror-choice-round::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 4px var(--ring, transparent);
+    transition: box-shadow var(--lk-fast) linear;
+  }
+  .lk-mirror-choices > button[aria-checked='true'] {
+    --ring: var(--lk-gold);
+  }
+  .lk-mirror-both {
+    position: relative;
+    display: block;
+    width: var(--d);
+    aspect-ratio: 1;
+  }
+  .lk-mirror-both > .lk-mirror-choice-round {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 68%;
+  }
+  .lk-mirror-both > .lk-mirror-choice-round:last-child {
+    top: 32%;
+    left: 32%;
+    box-shadow: 0 0 0 4px var(--lk-black);
+  }
+  .lk-mirror-choice-picture > :is(svg, span[class*='rounded-full']) {
+    width: var(--d);
+    height: var(--d);
+  }
+  @media (hover: hover) {
+    .lk-mirror-choices > button:hover {
+      --ring: var(--lk-white);
+    }
+    .lk-mirror-choices > button:hover b {
+      text-decoration: underline 0.07em var(--lk-gold);
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  /* ---- a window with the outline of a face ---- */
+  .lk-face {
+    position: relative;
+    display: block;
+    height: var(--h);
+    aspect-ratio: 54 / 82;
+  }
+  .lk-face > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  /* the outline behind the window: only its outer half is seen */
+  .lk-face > svg > path {
+    fill: none;
+    stroke: var(--ring, rgb(255 255 255 / 0.3));
+    stroke-width: var(--ring-width, 3px);
+    transition: stroke var(--lk-fast) linear;
+  }
+  .lk-mirror-choices > button[aria-checked='true'] .lk-face,
+  .lk-mirror-choices > button:hover .lk-face {
+    --ring-width: 9px;
+  }
+  .lk-face-in {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 40%, #e4e4e3 0%, #d3d3d2 62%, #b4b4b3 100%);
+  }
+  .lk-face-in > img {
+    position: absolute;
+    height: auto;
+    max-width: none;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    /* the photo melts into the ground of the window above and below the glasses (--y: where they are in it) */
+    --melt: linear-gradient(#0000 calc(var(--y) - 40%), #000 calc(var(--y) - 22%), #000 calc(var(--y) + 11%), #0000 calc(var(--y) + 25%));
+    -webkit-mask-image: var(--melt);
+    mask-image: var(--melt);
+  }
+  .lk-face-drawn {
+    position: absolute;
+    left: 50%;
+    color: var(--lk-ink);
+    translate: -50% -50%;
+  }
+
+  /* faces side by side */
+  .lk-mirror-choices:is([data-q='face'], [data-q='fit']) {
+    /* (what else stands on the screen of a phone: the headline, the names, the way back, the black bar) */
+    --h: clamp(92px, calc((100svh - 552px - var(--more, 0px)) / 2), 46vw);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 6px;
+    > button {
+      align-content: start;
+      justify-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    b {
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .lk-mirror-choice-picture > svg {
+      width: auto;
+      height: var(--h);
+    }
+  }
+  .lk-mirror-choices[data-q='fit'] {
+    --h: clamp(84px, calc(100svh - 742px - var(--more, 0px)), 36vw);
+    > [data-id='unknown'] {
+      grid-column: 1 / -1;
+      min-height: 44px;
+      > .lk-mirror-choice-picture {
+        display: none;
+      }
+    }
+    .lk-face {
+      width: calc(var(--h) * 0.6585);
+      aspect-ratio: auto;
+    }
+    [data-id='narrow'] .lk-face {
+      width: calc(var(--h) * 0.56);
+    }
+    [data-id='wide'] .lk-face {
+      width: calc(var(--h) * 0.78);
+    }
+  }
+  /* on a phone the window tells the shape; the words for it stand in the guide below */
+  @media (max-width: 639.98px) {
+    .lk-mirror-choices[data-q='face'] small {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* rows with a round window */
+  .lk-mirror-choices:is([data-q='kind'], [data-q='style'], [data-q='material']) {
+    --d: clamp(60px, calc((100svh - 540px) / 4), 92px);
+    gap: 12px;
+    > button {
+      grid-template-columns: var(--d) minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+  .lk-mirror-choices[data-q='kind'] {
+    --d: clamp(76px, calc((100svh - 480px) / 3), 132px);
+  }
+  .lk-mirror-calc {
+    display: grid;
+    gap: 10px 48px;
+    align-items: end;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .lk-mirror-calc b {
+    color: var(--lk-white);
+  }
+  @media (min-width: 640px) {
+    .lk-mirror-choices:is([data-q='kind'], [data-q='style'], [data-q='material']) {
+      --d: 132px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 40px;
+    }
+    .lk-mirror-choices:is([data-q='face'], [data-q='fit']) {
+      --h: 220px;
+      gap: 32px 24px;
+      b {
+        font-size: 23px;
+      }
+      small {
+        max-width: 26ch;
+        margin-inline: auto;
+      }
+    }
+    .lk-mirror-choices[data-q='fit'] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      > [data-id='unknown'] {
+        grid-column: auto;
+        > .lk-mirror-choice-picture {
+          display: grid;
+        }
+      }
+    }
+    .lk-mirror-calc {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-duel-small.lk-title {
+      --max: 28px;
+    }
+    .lk-mirror-question {
+      gap: 22px;
+    }
+    .lk-mirror-question-above {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .lk-mirror-question-above .lk-mirror-words {
+      margin: 0;
+      padding: 0;
+    }
+    .lk-mirror-question-words .lk-title {
+      --max: min(5.4vw, 9.2svh, 104px);
+    }
+    .lk-mirror-question[data-steps] {
+      --more: 30px;
+    }
+    .lk-mirror-question-words {
+      gap: 14px;
+    }
+    .lk-mirror-question-words p {
+      max-width: none;
+      font-size: 18px;
+    }
+    /* everything side by side, the picture above the word */
+    .lk-mirror-choices:is([data-q='face'], [data-q='fit']) {
+      --h: clamp(170px, calc(100svh - 662px - var(--more, 0px)), 23vw);
+      gap: 0 2vw;
+    }
+    .lk-mirror-choices[data-q='face'] {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .lk-mirror-choices[data-q='fit'] {
+      --h: clamp(150px, calc(100svh - 646px - var(--more, 0px)), 23vw);
+    }
+    .lk-mirror-choices:is([data-q='kind'], [data-q='style'], [data-q='material']) {
+      --d: clamp(170px, calc(100svh - 680px), 22vw);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0 3vw;
+      > button {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        justify-items: start;
+      }
+    }
+    .lk-mirror-choices[data-q='kind'] {
+      --d: clamp(170px, calc(100svh - 572px), 27vw);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lk-mirror-choices > button {
+      cursor: pointer;
+    }
+    .lk-mirror-temple {
+      font-size: min(15vw, 260px);
+    }
+    .lk-mirror-choices b {
+      font-size: clamp(24px, 2.2vw, 38px);
+    }
+    .lk-mirror-choices[data-q='face'] b {
+      font-size: clamp(17px, 1.55vw, 27px);
+    }
+    .lk-mirror-choices small {
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    .lk-mirror-calc {
+      grid-template-columns: minmax(0, 34ch) auto minmax(0, 1fr);
+      font-size: 17px;
+    }
+  }
+
+  /* ---- the answer ---- */
+  .lk-mirror-result {
+    animation: lk-mirror-in var(--lk-clear) var(--lk-ease);
+  }
+  .lk-mirror-match-photo {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #d6d5d4;
+  }
+  .lk-mirror-match[data-first] > .lk-mirror-match-photo {
+    aspect-ratio: 1.15;
+  }
+  .lk-mirror-match-rank {
+    position: absolute;
+    left: var(--lk-gutter);
+    bottom: 14px;
+    color: var(--lk-ink);
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+  }
+  .lk-mirror-match[data-first] .lk-mirror-match-rank {
+    display: none;
+  }
+  .lk-mirror-match-words {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px var(--lk-gutter) 32px;
+  }
+  .lk-mirror-match-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 32px;
+  }
+  /* the second and the third beside each other */
+  .lk-mirror-result > ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lk-mirror-match[data-first] {
+    grid-column: 1 / -1;
+  }
+  .lk-mirror-match:not([data-first]) {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+  .lk-mirror-match:not([data-first]) > .lk-mirror-match-words {
+    grid-template-rows: auto 1fr auto;
+  }
+  .lk-mirror-match:not([data-first]) h3 {
+    font-size: clamp(18px, 4.8vw, 22px);
+  }
+  .lk-mirror-match:not([data-first]) .lk-mirror-match-why > li {
+    padding: 0;
+    border: 0;
+  }
+  .lk-mirror-match:not([data-first]) .lk-mirror-match-go {
+    gap: 0 28px;
+  }
+  @media (max-width: 639.98px) {
+    .lk-mirror-match:not([data-first]) .lk-more {
+      font-size: min(15px, 3.85vw);
+      white-space: nowrap;
+      > svg {
+        display: none;
+      }
+    }
+  }
+  .lk-mirror-match h3 {
+    color: var(--lk-ink);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .lk-mirror-match-why > li {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--lk-line);
+    line-height: 1.35;
+  }
+  .lk-mirror-result-title.lk-title {
+    font-size: min(76px, calc((100vw - 2 * var(--lk-gutter)) / (var(--len) * 0.58)));
+    white-space: nowrap;
+  }
+  .lk-mirror-result-more {
+    display: grid;
+    gap: 36px 6vw;
+    padding-block: 12px var(--lk-section);
+  }
+
+  @media (max-width: 1023.98px) {
+    /* the word first, then the frame it means */
+    .lk-mirror-match[data-first] {
+      display: flex;
+      flex-direction: column;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-words {
+      display: contents;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-words > * {
+      margin: 0 var(--lk-edge) 22px;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-words > h2 {
+      order: -1;
+      margin-block: 14px 18px;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-photo {
+      margin-bottom: 20px;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-words > :last-child {
+      margin-bottom: 52px;
+    }
+  }
+  @media (min-width: 640px) {
+    .lk-mirror-match-photo {
+      aspect-ratio: 1.6;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-match[data-first] {
+      display: grid;
+      grid-template-columns: 62fr 38fr;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-photo {
+      height: max(calc(100svh - var(--line) - var(--head)), 640px);
+      aspect-ratio: auto;
+    }
+    .lk-mirror-match[data-first] > .lk-mirror-match-words {
+      align-content: center;
+      gap: 26px;
+      padding: 32px var(--lk-edge) 32px 4vw;
+    }
+    .lk-mirror-match-rank {
+      left: var(--lk-edge);
+      font-size: 140px;
+      bottom: 28px;
+    }
+    .lk-mirror-match:last-child .lk-mirror-match-rank {
+      left: var(--lk-gutter);
+    }
+    .lk-mirror-result-title.lk-title {
+      --max: min(8.2vw, 17svh, 170px);
+      margin-left: -0.05em;
+      font-size: min(var(--max), calc(30vw / (var(--n) * 0.6)));
+      white-space: normal;
+    }
+    .lk-mirror-match h3 {
+      font-size: 34px;
+    }
+    .lk-mirror-match:not([data-first]) h3 {
+      font-size: 28px;
+    }
+    .lk-mirror-match-words {
+      padding: 24px var(--lk-gutter) 64px;
+    }
+    .lk-mirror-match:nth-child(2) > .lk-mirror-match-words {
+      padding-left: var(--lk-edge);
+    }
+    .lk-mirror-result-more {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+  }
+
+  /* ---- the shapes of a face: each wears a frame from the shop that suits it ---- */
+  .lk-mirror-faces-band.lk-band {
+    padding-block: 4px 24px;
+  }
+  .lk-mirror-faces {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    justify-content: start;
+    gap: 0 16px;
+    margin-top: 10px;
+    overflow-x: auto;
+    padding-inline: var(--lk-edge);
+    padding-top: 6px;
+    scroll-padding-inline: var(--lk-edge);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .lk-mirror-faces > li {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    width: max(43vw, 160px);
+    max-width: 280px;
+    flex: none;
+    align-content: start;
+    scroll-snap-align: start;
+  }
+  .lk-mirror-faces .lk-face {
+    width: 100%;
+    height: auto;
+  }
+  @media (hover: hover) {
+    .lk-mirror-faces a:hover > .lk-face {
+      --ring: var(--lk-white);
+      --ring-width: 9px;
+    }
+  }
+  .lk-mirror-faces h3 {
+    margin-top: 12px;
+    color: var(--lk-white);
+    font-size: min(24px, 5.9vw);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .lk-mirror-faces p {
+    margin-top: 6px;
+    color: var(--lk-on-dark);
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .lk-mirror-face-shapes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+  .lk-mirror-face-shapes > button {
+    display: grid;
+    height: 52px;
+    place-items: center;
+    border-bottom: 1px solid rgb(255 255 255 / 0.3);
+    color: rgb(255 255 255 / 0.66);
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--lk-fast) linear;
+  }
+  .lk-mirror-face-shapes > button > svg {
+    width: min(64px, 82%);
+  }
+  .lk-mirror-face-shapes > button[aria-pressed='true'] {
+    border-bottom: 3px solid var(--lk-gold);
+    color: var(--lk-white);
+  }
+  @media (hover: hover) {
+    .lk-mirror-face-shapes > button:hover {
+      color: var(--lk-white);
+    }
+  }
+  .lk-mirror-faces .lk-mirror-face-frame {
+    margin-top: 10px;
+    b {
+      display: block;
+      color: var(--lk-white);
+    }
+    a {
+      display: flex;
+      min-height: 44px;
+      align-items: start;
+      padding-block: 2px 8px;
+      text-decoration: underline 1px;
+      text-underline-offset: 0.24em;
+    }
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-faces-band.lk-band {
+      padding-block: 40px var(--lk-section);
+    }
+    .lk-mirror-faces {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0 2vw;
+      margin-top: 56px;
+      overflow: visible;
+    }
+    .lk-mirror-faces > li {
+      width: auto;
+      max-width: none;
+    }
+    .lk-mirror-faces h3 {
+      font-size: clamp(22px, 2vw, 36px);
+    }
+  }
+
+  /* ---- the numbers on the temple ---- */
+  /* the temple itself, coming in from the edge, with what is printed on it */
+  .lk-mirror-temple {
+    display: flex;
+    width: calc(100% + var(--lk-edge) * 0.4);
+    align-items: center;
+    justify-content: space-between;
+    margin-left: calc(var(--lk-edge) * -1);
+    padding: 0.27em 0.62em 0.27em var(--lk-edge);
+    border-radius: 0 9em 9em 0;
+    background: var(--lk-ink);
+    color: var(--lk-white);
+    font-size: min(17.4vw, 260px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    white-space: nowrap;
+    > i {
+      width: 0.42em;
+      height: 0.42em;
+      border: 0.075em solid var(--lk-gold);
+    }
+    > span:last-child {
+      margin-left: 0.24em;
+    }
+  }
+  @media (max-width: 767px) {
+    /* the empty room under the opening's last line, where the black bar lies, is shared */
+    .lk-mirror-faces-band.lk-band {
+      margin-top: -44px;
+      padding-block: 0 12px;
+    }
+    .lk-mirror-finder-end :is(.lk-row-in, summary) {
+      padding-block: 13px;
+    }
+    .lk-mirror-faces-band .lk-lead {
+      margin-top: 8px;
+    }
+  }
+  .lk-mirror-size {
+    display: grid;
+    gap: 24px 6vw;
+    color: var(--lk-text);
+  }
+  .lk-mirror-size dl {
+    display: grid;
+    gap: 18px;
+  }
+  .lk-mirror-size dl > div {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+  }
+  .lk-mirror-size dt {
+    color: var(--lk-ink);
+    font-family: var(--font-mono);
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+  .lk-mirror-size dd > b {
+    display: block;
+    color: var(--lk-ink);
+    font-size: 18px;
+  }
+  .lk-mirror-finder-end .lk-fold-body {
+    max-width: none;
+    padding-right: 0;
+  }
+  @media (min-width: 1024px) {
+    .lk-mirror-size {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .lk-mirror-size dt {
+      font-size: 64px;
+    }
+    .lk-mirror-size dl > div {
+      grid-template-columns: 130px minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lk-mirror-question,
+    .lk-mirror-result {
+      animation: none;
+    }
+    .lk-mirror-duel-window,
+    .lk-mirror-duel-name {
+      transition: none;
+    }
+  }
+}

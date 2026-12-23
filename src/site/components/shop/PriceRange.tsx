@@ -1,23 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useDict, useLang } from '@/i18n';
 import { money } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import { T } from './dict';
 import { nicePrice, priceScale } from './filters';
 
 const STEPS = 1000;
 const BINS = 28;
 const SIGMA = 0.85;
-
-/* Two native range inputs stacked on one track. The inputs ignore pointer
-   events; only their thumbs catch them, so both handles stay draggable. */
-const THUMB = cn(
-  'pointer-events-none absolute inset-0 m-0 h-6 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none',
-  '[&::-webkit-slider-runnable-track]:h-6 [&::-webkit-slider-runnable-track]:bg-transparent',
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-[2px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_2px_rgb(0_0_0/0.18),0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)] [&::-webkit-slider-thumb]:transition-transform active:[&::-webkit-slider-thumb]:cursor-grabbing active:[&::-webkit-slider-thumb]:scale-110',
-  'focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.25),0_0_0_6px_rgb(154_46_46/0.18)]',
-  '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[10px] [&::-moz-range-thumb]:w-[10px] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-ink [&::-moz-range-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)]',
-);
 
 /** Price filter: distribution histogram, dual-thumb slider and min/max inputs. */
 export function PriceRange({
@@ -43,7 +32,8 @@ export function PriceRange({
   const commit = (na: number, nb: number) => {
     const x = Math.max(lo, Math.min(na, nb));
     const y = Math.min(hi, Math.max(na, nb));
-    onChange(x <= lo && y >= hi ? null : [x, y]);
+    // a handle at its end is no limit: what comes in later at 20 € belongs to "up to 100 €" too
+    onChange(x <= lo && y >= hi ? null : [x <= lo ? 0 : x, y >= hi ? Infinity : y]);
   };
 
   const fromPos = (pos: number) => (pos <= 0 ? lo : pos >= STEPS ? hi : Math.min(hi, Math.max(lo, nicePrice(scale.toValue(pos / STEPS)))));
@@ -64,31 +54,20 @@ export function PriceRange({
   const peak = Math.max(0.0001, ...bins);
 
   return (
-    <div>
-      {/* Histogram — bars inside the selection are dark, outside faded */}
-      <div className="flex h-14 items-end gap-[2px] px-[10px]" aria-hidden>
+    <div className="lk-wall-price">
+      {/* Histogram: bars inside the selection are full, outside faded */}
+      <div className="lk-wall-hills" aria-hidden>
         {bins.map((n, i) => {
           const mid = ((i + 0.5) / BINS) * STEPS;
-          const inside = mid >= posA && mid <= posB;
           const r = n / peak;
           const empty = r < 0.04;
-          return (
-            <span
-              key={i}
-              className={cn('flex-1 rounded-t-[2px] transition-[background-color,height] duration-300', empty ? 'bg-ink/[0.07]' : inside ? 'bg-ink/65' : 'bg-ink/15')}
-              style={{ height: empty ? '4%' : `${8 + r * 92}%` }}
-            />
-          );
+          return <i key={i} data-in={(!empty && mid >= posA && mid <= posB) || undefined} style={{ height: empty ? '4%' : `${8 + r * 92}%` }} />;
         })}
       </div>
 
-      {/* Track + thumbs */}
-      <div className="relative h-6">
-        <div className="absolute inset-x-[10px] top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-ink/12" />
-        <div
-          className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-ink"
-          style={{ left: `calc(10px + (100% - 20px) * ${posA / STEPS})`, width: `calc((100% - 20px) * ${(posB - posA) / STEPS})` }}
-        />
+      {/* Two native range inputs on one track: only their thumbs catch the pointer, so both stay draggable */}
+      <div className="lk-wall-track" style={{ '--a': posA / STEPS, '--b': posB / STEPS } as CSSProperties}>
+        <i />
         <input
           type="range"
           min={0}
@@ -97,7 +76,6 @@ export function PriceRange({
           aria-label={t('priceMin')}
           aria-valuetext={money(a, lang, { decimals: false })}
           onChange={(e) => commit(Math.min(fromPos(+e.target.value), b), b)}
-          className={THUMB}
           style={{ zIndex: posA > STEPS - 40 ? 4 : 3 }}
         />
         <input
@@ -108,14 +86,12 @@ export function PriceRange({
           aria-label={t('priceMax')}
           aria-valuetext={money(b, lang, { decimals: false })}
           onChange={(e) => commit(a, Math.max(fromPos(+e.target.value), a))}
-          className={THUMB}
           style={{ zIndex: 3 }}
         />
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="lk-wall-sums">
         <PriceBox label={t('priceMin')} value={a} onCommit={(v) => commit(Math.min(v, b), b)} />
-        <span className="h-px w-3 shrink-0 bg-ink/30" />
         <PriceBox label={t('priceMax')} value={b} onCommit={(v) => commit(a, Math.max(v, a))} />
       </div>
     </div>
@@ -132,9 +108,9 @@ function PriceBox({ label, value, onCommit }: { label: string; value: number; on
     setDraft(null);
   };
   return (
-    <label className="min-w-0 flex-1 cursor-text border-b-2 border-ink/40 py-1.5 transition-colors focus-within:border-ink hover:border-ink">
-      <span className="block text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
-      <span className="flex items-baseline gap-1">
+    <label>
+      <span>{label}</span>
+      <span>
         <input
           inputMode="numeric"
           value={draft ?? String(Math.round(value))}
@@ -145,9 +121,8 @@ function PriceBox({ label, value, onCommit }: { label: string; value: number; on
           onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, '').slice(0, 6))}
           onBlur={done}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          className="w-full min-w-0 bg-transparent text-[15px] font-semibold tabular-nums text-ink outline-none focus-visible:outline-none"
         />
-        <span className="text-[13px] font-medium text-muted">€</span>
+        €
       </span>
     </label>
   );

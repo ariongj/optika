@@ -1,290 +1,217 @@
-import { useState } from 'react';
-import { Link } from '@/lib/router-links';
-import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, Check, Clock, FileText, Glasses, Info, Package, Pill, ScanEye, ShieldCheck, Stethoscope } from 'lucide-react';
-import { Accent, Img, Reveal } from '@/components/ui/misc';
+import { useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Button } from '@/components/ui/Button';
-import { PageHero, SectionHeading } from '@/site/components/SectionHeading';
 import { MeasureForm } from '@/site/components/MeasureForm';
-import { ProcessSteps } from '@/site/components/company/Blocks';
-import { pad2, scrollToId } from '@/site/components/company/data';
-import { resolveService } from '@/site/components/booking/availability';
+import { scrollToId, telHref } from '@/site/components/company/data';
+import { locationOf, resolveService } from '@/site/components/booking/availability';
+import { bk } from '@/site/components/booking/dict';
 import { useServicePrice } from '@/site/components/booking/price';
-import { ContactButtons, FaqSection, GroupFamily, l10nOf } from '@/site/components/group/shared';
 import { CL } from '@/site/components/group/clinicDict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDock } from '@/site/look/dock';
+import { Band } from '@/site/look/Band';
+import { useDock, useDockOver } from '@/site/look/dock';
+import { Fold } from '@/site/look/Fold';
+import { Crumbs } from '@/site/look/openings';
+import { More, Row, Rows } from '@/site/look/Rows';
+import { Title } from '@/site/look/Title';
+import { Beam } from '@/site/look/visit/Beam';
+import { VISIT } from '@/site/look/visit/texts';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
-import { cn } from '@/lib/utils';
+import '@/site/look/visit/visit.css';
+import '@/site/look/visit/clinic.css';
 
 /** In-page anchor of the clinic booking form (`/klinika#konsulta`). */
 const BOOK = 'konsulta';
 
-type Topic = 'consult' | 'assess' | 'follow';
-
-const COVERS = [
-  { topic: 'consult', icon: Stethoscope, title: 'c1t', text: 'c1', cta: 'c1cta' },
-  { topic: 'assess', icon: ScanEye, title: 'c2t', text: 'c2', cta: 'c2cta' },
-  { topic: 'follow', icon: CalendarClock, title: 'c3t', text: 'c3', cta: 'c3cta' },
+/** The three kinds of visit: its words, the sentence it writes into the form, and where the light stands in the photo. */
+const TOPICS = [
+  { id: 'consult', word: 'tag1', title: 'c1t', text: 'c1', first: 'm1', at: 0.365 },
+  { id: 'assess', word: 'tag2', title: 'c2t', text: 'c2', first: 'm2', at: 0.485 },
+  { id: 'follow', word: 'tag3', title: 'c3t', text: 'c3', first: 'm3', at: 0.64 },
 ] as const;
 
-/** Visit topic → the sentence pre-filled in the booking form's message. */
-const TOPIC_MSG: Record<Topic, 'm1' | 'm2' | 'm3'> = { consult: 'm1', assess: 'm2', follow: 'm3' };
-
-const FLOW = [
-  { title: 'f1t', text: 'f1', image: '/images/s/kontrolli.webp', to: '/sherbimet', link: 'f1link' },
-  { title: 'f2t', text: 'f2', image: '/images/s/laboratori.webp', to: undefined, link: undefined },
-  { title: 'f3t', text: 'f3', image: '/images/s/lab-blank.webp', to: '/optical-lab', link: 'f3link' },
-  { title: 'f4t', text: 'f4', image: '/images/s/pershtatja.webp', to: '/produktet', link: 'f4link' },
-] as const;
-
-const BRING = [
-  { icon: FileText, title: 'b1t', text: 'b1' },
-  { icon: Glasses, title: 'b2t', text: 'b2' },
-  { icon: Pill, title: 'b3t', text: 'b3' },
-  { icon: Package, title: 'b4t', text: 'b4' },
-] as const;
-
-/** "How a visit goes" in the shape of the CMS process block, so it reuses the house ProcessSteps. */
-const VISIT = {
-  eyebrow: l10nOf(CL, 'stepsEyebrow'),
-  title: l10nOf(CL, 'stepsTitle'),
-  steps: [
-    { title: l10nOf(CL, 's1t'), text: l10nOf(CL, 's1') },
-    { title: l10nOf(CL, 's2t'), text: l10nOf(CL, 's2') },
-    { title: l10nOf(CL, 's3t'), text: l10nOf(CL, 's3') },
-    { title: l10nOf(CL, 's4t'), text: l10nOf(CL, 's4') },
-  ],
-};
-
-const FAQ = [1, 2, 3, 4, 5, 6] as const;
-
+/**
+ * /klinika: the sister clinic. A slit of light over the eye microscope; the kind of visit chosen there is the topic of the
+ * request further down. All words about medicine are in components/group/clinicDict.ts.
+ */
 export default function Clinic() {
   const t = useDict(CL);
   const ts = useDict(site);
+  const tb = useDict(bk);
+  const tv = useDict(VISIT);
   const l = useL();
   const settings = useSettings();
   const price = useServicePrice();
   const consult = useDb((s) => resolveService('clinic', s.services));
-  const [topic, setTopic] = useState<Topic>('consult');
+  const [chosen, setChosen] = useState<string>('consult');
+  const topic = TOPICS.find((x) => x.id === chosen) ?? TOPICS[0];
   usePageTitle('Klinika Miftari');
-
-  const hours = l(settings.hours).split(/\s*·\s*/)[0];
-  const book = (next?: Topic) => {
-    if (next) setTopic(next);
+  // on a phone the form opens with the gold button, a topic or a link to it; computers have the room and show it at once
+  const [open, setOpen] = useState(() => typeof location !== 'undefined' && location.hash === `#${BOOK}`);
+  const { hash } = useLocation();
+  if (hash === `#${BOOK}` && !open) setOpen(true);
+  const book = () => {
+    setOpen(true);
     scrollToId(BOOK);
   };
-  useDock({ label: t('ctaBook'), onClick: () => book() });
+  useDock({ label: t('ctaBook'), onClick: book });
+  const form = useRef<HTMLDivElement>(null);
+  useDockOver(form, false);
+
+  const hours = l(settings.hours).split(/\s*·\s*/)[0];
+  const place = consult && locationOf(consult, settings);
+  const street = [place?.address, place?.city].filter(Boolean).join(', ');
+  const answer = (n: 1 | 2 | 3 | 4 | 5) => (n === 3 && consult?.price != null ? t('a3p', { price: price(consult) }) : t(`a${n}`));
 
   return (
     <>
-      <PageHero image="/images/s/klinika.webp" crumbs={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Klinika Miftari' }]} eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')}>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Button size="lg" onClick={() => book()} className="lk-large" icon={<CalendarCheck className="h-4 w-4" />}>
-            {t('ctaBook')}
-          </Button>
-          <button type="button" className="lk-more" onClick={() => scrollToId('perfshin')}>
-            {t('covEyebrow')}
-          </button>
+      <Beam places={TOPICS.map((x) => ({ id: x.id, at: x.at, word: t(x.word) }))} value={topic.id} onChange={setChosen} label={t('topic')}>
+        <div aria-live="polite">
+          <h1 key={topic.id}>
+            <span className="sr-only">Klinika Miftari: </span>
+            {t(topic.title)}
+          </h1>
+          <p>
+            <b>Klinika Miftari.</b> {t(topic.text)}
+          </p>
+          <p className="lk-visit-clinic-fact">
+            {topic.id === 'consult' && consult && consult.price != null ? `${tb('min', { n: consult.durationMin })} · ${price(consult)}` : t('confirmed')}
+          </p>
         </div>
-        <p className="lk-past-facts">{[t('tag1'), t('tag2'), t('tag3')].join(' · ')}</p>
-      </PageHero>
+        <Button variant="primary" size="lg" onClick={book} className="lk-visit-clinic-book max-lg:hidden">
+          {t('ctaBook')}
+        </Button>
+      </Beam>
 
-      <p className="container-x flex items-start gap-3 pt-8 text-[15px] leading-relaxed text-ink-soft">
-        <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
-        {t('heroNote')}
-      </p>
-
-      {/* What a consultation covers */}
-      <section id="perfshin" className="scroll-mt-24 pb-24 pt-16 sm:pb-28 sm:pt-24">
-        <div className="container-x">
-          <Reveal>
-            <SectionHeading eyebrow={t('covEyebrow')} title={t('covTitle')} subtitle={t('covText')} />
-          </Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5">
-            {COVERS.map((c, i) => {
-              const Icon = c.icon;
-              const featured = i === 0;
-              return (
-                <Reveal key={c.topic} delay={i * 100} className="h-full">
-                  <article
-                    className={cn(
-                      'group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)] sm:p-8',
-                      featured ? 'bg-ink text-white ring-ink' : 'bg-white ring-line',
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={cn('grid h-12 w-12 place-items-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6', featured ? 'bg-white/10 text-brand-400 ring-1 ring-white/15' : 'bg-ink text-paper')}>
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className={cn('display text-[15px]', featured ? 'text-paper/50' : 'text-muted')}>{pad2(i + 1)}</span>
-                    </div>
-                    <h3 className={cn('display mt-10 text-[28px] leading-tight', featured ? 'text-white' : 'text-ink')}>{t(c.title)}</h3>
-                    <p className={cn('mt-3 text-[15px] leading-relaxed', featured ? 'text-paper/70' : 'text-muted')}>{t(c.text)}</p>
-                    <div className={cn('mt-6 inline-flex items-center gap-2 self-start rounded-full px-3 py-1 text-[11.5px] font-semibold', featured ? 'bg-white/10 text-paper/80' : 'bg-sand/70 text-ink-soft')}>
-                      <Info className="h-3.5 w-3.5" /> {t('confirmed')}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => book(c.topic)}
-                      className={cn('mt-auto inline-flex items-center gap-1.5 self-start pt-8 text-sm font-semibold', featured ? 'text-white' : 'text-ink')}
-                    >
-                      <span className="link-u">{t(c.cta)}</span>
-                      <ArrowRight className={cn('h-4 w-4 transition-transform group-hover:translate-x-0.5', featured ? 'text-brand-400' : 'text-brand-700')} />
-                    </button>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
+      {/* what kind of house it is */}
+      <Band className="lk-visit-house">
+        <Title text={t('title')} max={132} className="lk-visit-house-title" />
+        <div>
+          <p>{t('subtitle')}</p>
+          <p>{t('heroNote')}</p>
         </div>
-      </section>
+        <Crumbs items={[{ label: ts('nav_services'), to: '/sherbimet' }, { label: 'Klinika Miftari' }]} />
+      </Band>
 
-      {/* One family — clinic → prescription → lab → store */}
-      <section className="bg-ink py-24 text-white sm:py-28">
-        <div className="container-x">
-          <Reveal>
-            <SectionHeading tone="light" eyebrow={t('flowEyebrow')} title={t('flowTitle')} subtitle={t('flowText')} />
-          </Reveal>
-          <ol className="relative mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            <span aria-hidden className="absolute left-[12%] right-[12%] top-[60px] hidden h-px border-t border-dashed border-white/25 lg:block" />
-            {FLOW.map((f, i) => (
-              <Reveal as="li" key={f.title} delay={i * 110} className="relative">
-                <div className="relative mx-auto h-[120px] w-[120px]">
-                  <div className={cn('h-full w-full overflow-hidden rounded-full ring-1', i === 0 ? 'ring-2 ring-brand-200' : 'ring-white/15')}>
-                    <Img src={f.image} small alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <span className="display absolute -right-1 top-0 grid h-10 w-10 place-items-center rounded-full bg-brand-600 text-[15px] text-on-brand ring-4 ring-ink">{pad2(i + 1)}</span>
-                </div>
-                <div className="mt-6 text-center">
-                  <h3 className="display text-[24px] leading-tight">{t(f.title)}</h3>
-                  <p className="mx-auto mt-2 max-w-[260px] text-[14.5px] leading-relaxed text-paper/70">{t(f.text)}</p>
-                  {f.to && f.link && (
-                    <Link to={f.to} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-400 transition-colors hover:text-white">
-                      {t(f.link)} <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  )}
-                </div>
-              </Reveal>
+      {/* how a visit goes (every step is lit as it passes the middle of the screen) and what to bring: side by side on a computer */}
+      <div className="lk-visit-pair">
+        <Band ground="dark" className="lk-visit-steps-lit">
+          <Title text={t('stepsTitle')} />
+          <ol>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n}>
+                <h3>{t(`s${n}t`)}</h3>
+                <p>{t(`s${n}`)}</p>
+              </li>
             ))}
           </ol>
+        </Band>
+
+        <Band ground="grey" className="lk-visit-carry">
+          <div>
+            <Title text={t('bringTitle')} />
+            <p>{t('bringText')}</p>
+            <p>
+              <b>{t('bringNote')}</b>
+            </p>
+          </div>
+          <ul>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <li key={n}>
+                <h3>{t(`b${n}t`)}</h3>
+                <p>{t(`b${n}`)}</p>
+              </li>
+            ))}
+          </ul>
+        </Band>
+      </div>
+
+      {/* the request: books the clinic's service */}
+      <Band id={BOOK} className="lk-visit-request">
+        <div>
+          <Title text={t('bookTitle')} />
+          <p>{t('bookText')}</p>
+          <ul>
+            <li>{t('bp1')}</li>
+            <li>{t('bp2')}</li>
+            <li>{hours}</li>
+          </ul>
+          <p>{t('formNote')}</p>
+          <p className="lk-visit-request-else">
+            {consult && <More to={`/rezervo?sherbimi=${encodeURIComponent(consult.id)}`}>{tv('pickTime')}</More>}
+            <More href={telHref(settings.phone)} arrow={false}>
+              {settings.phone}
+            </More>
+          </p>
         </div>
-      </section>
-
-      {/* How a visit goes */}
-      <ProcessSteps
-        data={VISIT}
-        tone="plain"
-        action={
-          <Button variant="outline" onClick={() => book()} icon={<CalendarCheck className="h-4 w-4" />}>
-            {t('ctaBook')}
-          </Button>
-        }
-      />
-
-      {/* What to bring */}
-      <section className="pb-24 sm:pb-28">
-        <div className="container-x">
-          <Reveal>
-            <div className="grid overflow-hidden rounded-[36px] bg-sand/70 ring-1 ring-sand-2 lg:grid-cols-[0.95fr_1.05fr]">
-              <div className="relative min-h-[280px] bg-sand-2 sm:min-h-[360px]">
-                <Img src="/images/misc/contact.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-              </div>
-              <div className="p-7 sm:p-10 lg:p-14">
-                <div className="eyebrow">{t('bringEyebrow')}</div>
-                <h2 className="display mt-3 text-[34px] leading-[1.05] text-ink sm:text-[46px]">
-                  <Accent text={t('bringTitle')} />
-                </h2>
-                <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-muted">{t('bringText')}</p>
-                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                  {BRING.map(({ icon: Icon, title, text }) => (
-                    <li key={title} className="flex gap-3.5 rounded-2xl bg-white/80 p-4 ring-1 ring-line">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-                        <Icon className="h-[18px] w-[18px]" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[14.5px] font-semibold leading-snug text-ink">{t(title)}</span>
-                        <span className="mt-1 block text-[13.5px] leading-snug text-muted">{t(text)}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 flex items-start gap-2.5 text-[13.5px] leading-relaxed text-ink-soft">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" /> {t('bringNote')}
-                </p>
-              </div>
-            </div>
-          </Reveal>
+        <div data-open={open || undefined}>
+          <span className="field-label block">{t('topic')}</span>
+          <div role="group" aria-label={t('topic')} className="lk-visit-request-topics">
+            {TOPICS.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                aria-pressed={x.id === topic.id}
+                onClick={() => {
+                  setChosen(x.id);
+                  if (!open) setOpen(true);
+                }}
+              >
+                {t(x.word)}
+              </button>
+            ))}
+          </div>
+          <div ref={form} className="lk-visit-request-form">
+            <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(topic.first)} className="p-0!" />
+          </div>
         </div>
-      </section>
+      </Band>
 
-      {/* Booking — books the Klinika service */}
-      <section id={BOOK} className="scroll-mt-24 pb-4">
-        <div className="container-x">
-          <Reveal>
-            <div className="grid gap-4 rounded-[36px] bg-sand/80 p-3 sm:p-4 lg:grid-cols-[0.9fr_1.1fr]">
-              <div className="relative isolate flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[28px] bg-ink p-7 sm:p-10">
-                <Img src="/images/hero/exam.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[30%_50%]" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/80 to-ink/30 sm:via-ink/65 sm:to-ink/10" />
-                <div className="eyebrow eyebrow-dark">{t('bookEyebrow')}</div>
-                <h2 className="display mt-3 text-[34px] leading-[1.04] text-white sm:text-[46px]">
-                  <Accent text={t('bookTitle')} accentClassName="text-brand-400!" />
-                </h2>
-                <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-paper/75">{t('bookText')}</p>
-                <ul className="mt-6 space-y-2.5">
-                  {[
-                    { icon: Check, text: t('bp1') },
-                    { icon: Check, text: t('bp2') },
-                    { icon: Clock, text: hours },
-                  ]
-                    .filter((p) => p.text)
-                    .map(({ icon: Icon, text }) => (
-                      <li key={text} className="flex items-center gap-3 text-[15px] font-medium text-white">
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
-                          <Icon className="h-3.5 w-3.5" />
-                        </span>
-                        {text}
+      <Band ground="grey">
+        <Title text={t('faqTitle')} />
+        <div className="lk-visit-faq">
+          {([[1, 2, 3], [4, 5]] as const).map((list, k) => (
+            <div key={k}>
+              {list.map((n) => (
+                <Fold key={n} title={t(`q${n}`)}>
+                  <p>{answer(n)}</p>
+                </Fold>
+              ))}
+              {/* from the consultation to the finished glasses, for those who need some */}
+              {k === 1 && (
+                <Fold title={t('flowTitle').replace(/\*/g, '')}>
+                  <p>{t('flowText')}</p>
+                  <ol className="lk-visit-flow">
+                    {([1, 2, 3, 4] as const).map((n) => (
+                      <li key={n}>
+                        <b>{t(`f${n}t`)}.</b> {t(`f${n}`)}
                       </li>
                     ))}
-                </ul>
-                <p className="mt-6 text-[12.5px] leading-relaxed text-paper/60">{t('formNote')}</p>
-                <div className="mt-6 border-t border-white/15 pt-6">
-                  <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('preferPhone')}</div>
-                  <ContactButtons tone="light" className="mt-3" />
-                </div>
-              </div>
-              <div className="flex min-w-0 flex-col gap-3">
-                <div className="rounded-3xl bg-white/70 px-5 py-4 ring-1 ring-line sm:px-6">
-                  <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('topic')}</div>
-                  <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label={t('topic')}>
-                    {COVERS.map((c) => (
-                      <button
-                        key={c.topic}
-                        type="button"
-                        aria-pressed={topic === c.topic}
-                        onClick={() => setTopic(c.topic)}
-                        className={cn(
-                          'rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors',
-                          topic === c.topic ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30',
-                        )}
-                      >
-                        {t(c.title)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(TOPIC_MSG[topic])} className="flex-1 rounded-3xl lg:p-10!" />
-              </div>
+                  </ol>
+                  <p className="lk-visit-flow-more">
+                    <More to="/sherbimet">{t('f1link')}</More>
+                    <More to="/optical-lab">{t('f3link')}</More>
+                    <More to="/produktet">{t('f4link')}</More>
+                  </p>
+                </Fold>
+              )}
             </div>
-          </Reveal>
+          ))}
         </div>
-      </section>
+      </Band>
 
-      <FaqSection title={t('faqTitle')} items={FAQ.map((n) => ({ q: t(`q${n}`), a: n === 3 && consult?.price != null ? t('a3p', { price: price(consult) }) : t(`a${n}`) }))} />
-
-      <GroupFamily current="clinic" />
+      {/* never folded, never small */}
+      <Band className="lk-visit-urgent">
+        <h2>{t('q6')}</h2>
+        <p>{t('a6')}</p>
+        <Rows>
+          <Row title={place && !place.isDefault ? place.name : 'Klinika Miftari'} note={[street || settings.city, place?.address ? '' : tb('streetByPhone')].filter(Boolean).join(' · ')} />
+          <Row title={settings.phone} note={hours} href={telHref(settings.phone)} />
+        </Rows>
+      </Band>
     </>
   );
 }
