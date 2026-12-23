@@ -319,7 +319,7 @@
 
   /* ---- the page ---- */
   .lk-visit-book {
-    padding-top: calc(var(--head) + 8px);
+    padding-top: 8px;
   }
   .lk-visit-book-top {
     display: grid;
@@ -343,7 +343,7 @@
       display: inline;
     }
     .lk-visit-book {
-      padding-top: calc(var(--head) + 26px);
+      padding-top: 26px;
     }
     .lk-visit-book-top {
       gap: 18px;

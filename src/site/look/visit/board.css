@@ -1,7 +1,8 @@
 /* /sherbimet: the departure board */
 @layer components {
   .lk-visit-board-open {
-    padding-top: calc(var(--head) + 24px);
+    /* the title reaches the header when that is solid (after 80 px), not before */
+    padding-top: calc(var(--head) + 34px);
   }
   .lk-visit-board-open > .lk-crumbs {
     padding-inline: max(var(--lk-gutter), calc((100% - 1680px) / 2));

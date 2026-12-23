@@ -13,7 +13,7 @@ const BEAM = '/images/s/klinika.webp';
 const FAMILY = '/images/hero/family.webp';
 
 export const css = [
-  '.sh-visit-black{height:calc(100svh - 32px);background:#0d0d0d}.sh-visit-white{height:calc(100svh - 32px);background:#fff}',
+  '.sh-visit-black{height:calc(100svh - 32px);background:#0d0d0d}.sh-visit-white{height:calc(100svh - 32px - var(--sh-head))}.sh-visit-white,.sh-box.sh-visit-ab{background:#fff;box-shadow:0 calc(var(--sh-head)*-1) #fff}',
 
   '.sh-visit-cl{position:relative;height:max(calc(100svh - 32px),600px);background:#0d0d0d}',
   '.sh-visit-cl>div{--w:max(100cqw,150cqh);--l:clamp(100cqw - var(--w),50cqw - .495*var(--w),0px);--t:.35;position:absolute;inset:0 0 auto;height:66%;overflow:hidden;container-type:size}',
@@ -23,7 +23,7 @@ export const css = [
   '.sh-visit-cl>div:after{inset:0;background:linear-gradient(0deg,rgb(13 13 13/.86),rgb(13 13 13/.66) 34%,rgb(13 13 13/.44) 50%,rgb(13 13 13/0) 68%),linear-gradient(90deg,rgb(13 13 13/.5),rgb(13 13 13/0) 50%)}}',
 
   // --fs: the headline under the photo (Albanian, 24 letters), --t: its height
-  '.sh-box.sh-visit-ab{--e:max(var(--sh-g),calc((100vw - 1680px)/2));--fs:min(52px,calc((100vw - 32px)/7.6));--t:calc(18px + 2.1*var(--fs));box-sizing:border-box;height:max(calc(100svh - 126px),calc(60px + 119vw + var(--t)));padding:var(--sh-head) 0 var(--t);background:#fff}',
+  '.sh-box.sh-visit-ab{--e:max(var(--sh-g),calc((100vw - 1680px)/2));--fs:min(52px,calc((100vw - 32px)/7.6));--t:calc(18px + 2.1*var(--fs));box-sizing:border-box;height:max(calc(100svh - 186px),calc(119vw + var(--t)));padding:0 0 var(--t)}',
   '.sh-visit-ab>div{--fig:min((100cqw - 176px)/1.2,(100cqh - 88cqw - 26px)/.71);--gap:calc(var(--fig)*.71 + 32px);--half:calc((100cqh - var(--gap))/2);position:relative;height:100%;overflow:hidden;container-type:size}',
   '.sh-visit-ab b{position:absolute;overflow:hidden;background:#f1f1f1}.sh-box.sh-visit-ab img{inset:auto;max-width:none}',
   '@media(max-width:639.98px){.sh-visit-ab b{--w:183.5cqw;--h:calc(var(--w)/1.5);left:0;top:calc(var(--gap)/2);width:100%;height:var(--half)}.sh-visit-ab b+b{top:auto;bottom:calc(var(--gap)/2)}',
@@ -42,9 +42,9 @@ export function html(route, ctx) {
   const family = route === 'rreth-nesh' && ctx.img(FAMILY);
   if (family) {
     const half = `<b><img src="${family}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></b>`;
-    return ctx.page({ under: true }, `<div class="sh-box sh-visit-ab" aria-hidden="true"><div>${half}${half}</div></div>`);
+    return ctx.page({}, `<div class="sh-box sh-visit-ab" aria-hidden="true"><div>${half}${half}</div></div>`);
   }
-  return ctx.page({ under: true }, '<div class="sh-visit-white"></div>');
+  return ctx.page({}, '<div class="sh-visit-white"></div>');
 }
 
 const PRELOAD = { klinika: BEAM, 'rreth-nesh': FAMILY };

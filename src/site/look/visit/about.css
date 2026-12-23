@@ -6,8 +6,7 @@
     /* two whole faces and the years between them, also on a low phone */
     grid-template-rows: minmax(119vw, 1fr) auto;
     /* down to the black bar of the phone */
-    min-height: calc(100svh - var(--line) - var(--lk-dock) - 30px);
-    padding-top: var(--head);
+    min-height: calc(100svh - var(--line) - var(--head) - var(--lk-dock) - 30px);
     background: #fff;
   }
   .lk-visit-about h1 {

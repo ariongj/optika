@@ -25,8 +25,6 @@ const ROUTES: [RegExp, PageGround][] = [
   [/^\/optical-lab$/, DARK],
   [/^\/sherbimet$/, DARK],
   [/^\/klinika$/, DARK],
-  // coming to us: white from the top edge (without this the page moved up by the header while loading)
-  [/^\/(?:rezervo|kontakt|rreth-nesh)$/, { ground: 'light', under: true }],
   [/^\/produktet\/[^/]+$/, DARK],
 ];
 

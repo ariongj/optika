@@ -78,7 +78,7 @@ export function useConfirmation({ booking, service }: { booking: Booking; servic
 export function Confirmation({ booking, service, onAnother }: { booking: Booking; service: Service; onAnother: () => void }) {
   const t = useDict(bk);
   const c = useConfirmation({ booking, service });
-  useGround('light');
+  useGround('light', { under: false });
   useDock({ label: t('addCal'), onClick: c.addToCalendar });
   // the form that had the focus is gone: a screen reader goes on with what is new
   const head = useRef<HTMLDivElement>(null);

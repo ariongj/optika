@@ -7,7 +7,7 @@ import { useGround } from '@/site/look/ground';
 const SRC = '/images/hero/family.webp';
 
 export function Thirty({ value, label, children }: { value?: string; label?: string; children: ReactNode }) {
-  useGround('light');
+  useGround('light', { under: false });
   return (
     <section data-ground="white" className="lk-ground lk-visit-about">
       <div className="lk-visit-thirty" data-whole={value ? undefined : ''} style={{ '--c': Math.max(2, value?.length ?? 0) } as CSSProperties}>

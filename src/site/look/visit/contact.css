@@ -24,9 +24,9 @@
   }
   .lk-visit-number > .lk-wrap {
     display: flex;
-    min-height: max(calc(100svh - var(--line)), 600px);
+    min-height: calc(max(100svh - var(--line), 600px) - var(--head));
     flex-direction: column;
-    padding-top: calc(var(--head) + 14px);
+    padding-top: 14px;
     padding-bottom: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
   }
 
@@ -168,11 +168,11 @@
   @media (min-width: 1024px) {
     .lk-visit-number > .lk-wrap {
       display: grid;
-      min-height: max(calc(100svh - var(--line)), 620px);
-      max-height: 1080px;
+      min-height: calc(max(100svh - var(--line), 620px) - var(--head));
+      max-height: 1004px;
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-rows: minmax(0, 1fr) auto auto auto;
-      padding-top: calc(var(--head) + 20px);
+      padding-top: 20px;
       padding-bottom: 0;
     }
     .lk-visit-state {

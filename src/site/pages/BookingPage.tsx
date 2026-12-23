@@ -56,7 +56,8 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
   const tv = useDict(VISIT);
   const lang = useLang();
   usePageTitle(t('pageTitle'));
-  useGround('light');
+  // (nothing lies behind the header here: it is solid from the first pixel, so the headline never runs through its words)
+  useGround('light', { under: false });
   const [params, setParams] = useSearchParams();
   const ruler = useRef<HTMLDivElement>(null);
   const [listed, setListed] = useState(false);

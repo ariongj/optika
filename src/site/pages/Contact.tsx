@@ -170,7 +170,7 @@ function PhoneNumber() {
   }, []);
   const on = known && open;
   const dark = DARK_WHEN_CLOSED && known && !open;
-  useGround(dark ? 'dark' : 'light');
+  useGround(dark ? 'dark' : 'light', { under: false });
   const wa = waDigits(settings.whatsapp);
   const lines = linesOf(settings.phone);
   // the round window stands where a short line leaves room for it
