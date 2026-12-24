@@ -99,6 +99,8 @@
   min-width: 24px;
   height: 24px;
   border-radius: 999px;
+  /* (the line of the top strip is higher than the circle: the digit would stand below its middle) */
+  line-height: 1;
 }
 .lk-line .lk-line-rooms > a[aria-current] {
   background: var(--lk-gold);

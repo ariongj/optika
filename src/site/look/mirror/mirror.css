@@ -1365,3 +1365,10 @@
     }
   }
 }
+/* On a computer the photos of the lookbook stand below the header, in a frame that moves on under it: the header has the colour of
+   the page from the start, so no strip of the empty frame runs through its words in the first moments of scrolling. */
+@media (min-width: 1024px) {
+  .lk-head:not([data-ground='dark']):has(~ main .lk-mirror-story) > .lk-head-solid {
+    opacity: 1;
+  }
+}

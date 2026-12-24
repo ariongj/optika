@@ -1230,3 +1230,41 @@
     transition: none;
   }
 }
+/* Small laptops (1366 x 768, 1280 x 720): the total stays at the foot of the screen, so the lines of the bill above it have to be
+   shorter; with the full measures it covered the middle of the line of Care+. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .lk-choose-opening .lk-beside-content {
+    padding-top: 14px;
+  }
+  .lk-choose-opening .lk-title {
+    --max: min(44px, 3.3vw);
+  }
+  .lk-choose-opening .lk-choose-line {
+    min-height: 48px;
+  }
+  .lk-choose-opening .lk-choose-sheet {
+    margin-top: 4px;
+    padding-top: 2px;
+  }
+  .lk-choose-opening .lk-choose-row-in {
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  .lk-choose-opening .lk-choose-total {
+    padding-block: 10px;
+  }
+}
+/* (from here "Total" and the number of pieces stand on one line) */
+@media (min-width: 1200px) and (max-height: 860px) {
+  .lk-choose-opening .lk-choose-total > span {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .lk-choose-opening .lk-choose-total > strong {
+    font-size: min(clamp(36px, 3.4vw, 48px), (38vw - 330px) / (var(--n, 5) * 0.58));
+  }
+  .lk-choose-opening .lk-choose-total > small {
+    margin-top: 0;
+  }
+}
