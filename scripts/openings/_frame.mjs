@@ -23,11 +23,17 @@ const HEART = icon('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0
 const BAG = icon('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>');
 
 // The same measures as in src/site/look (tokens.css, look.css, frame.css): change them there and here.
+// The two tones of the shop on computers (src/site/look/room.ts, colours as in tokens.css and room.css): ground of the openings,
+// ground of the page, ground of a grey part, the line above the header.
+const ROOMS = { white: ['#fff', '#fafafa', '#f2f2f2', '#f2f2f2'], sand: ['#dcd4c7', '#dcd4c7', '#d0c7b8', '#0d0d0d'] };
+const roomCss = ([opening, page, grey, line]) =>
+  '#root{--sh-o:#fff;--sh-p:#f2f2f2;--sh-l:#0d0d0d}' + `@media(min-width:1024px){body{background:${page}}#root{--sh-o:${opening};--sh-p:${grey};--sh-l:${line}}}`;
+
 const CSS = [
   'body{margin:0;background:#fafafa}',
   '#root{--sh-line:32px;--sh-head:60px;--sh-g:16px}',
   '@media(min-width:640px){#root{--sh-g:24px}}@media(min-width:768px){#root{--sh-g:32px}}@media(min-width:1024px){#root{--sh-head:76px;--sh-g:48px}}',
-  '.sh-line{height:32px;background:#0d0d0d}@media(min-width:1024px){.sh-line:not(.sh-d){background:#f2f2f2}}',
+  '.sh-line{height:32px;background:#0d0d0d}@media(min-width:1024px){.sh-line:not(.sh-d){background:var(--sh-l)}}',
   '.sh-h{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;height:var(--sh-head);padding:0 max(var(--sh-g),calc((100% - 1680px)/2));color:#0d0d0d}',
   '.sh-h.sh-d{color:#fff}.sh-h.sh-d:not(.sh-u){background:#0d0d0d}',
   '.sh-u{margin-bottom:calc(var(--sh-head)*-1)}',
@@ -56,7 +62,7 @@ const CSS = [
 
 // a photo beside the words, from 1024 px: `sh-beside` on the .sh-box, `sh-across` too where it lies under them (look/light.css)
 const BESIDE =
-  '@media(min-width:1024px){.sh-beside{background:#fff}.sh-beside picture{position:absolute;inset:var(--sh-head) 0 0 43%}.sh-beside img{object-position:var(--at-w,50% 35%)}.sh-beside i{display:none}}' +
+  '@media(min-width:1024px){.sh-beside{background:var(--sh-o)}.sh-beside picture{position:absolute;inset:var(--sh-head) 0 0 43%}.sh-beside img{object-position:var(--at-w,50% 35%)}.sh-beside i{display:none}}' +
   '@media(min-width:1024px) and (min-aspect-ratio:5/4){.sh-across picture{left:0}.sh-across img{object-position:var(--at-q,60% 14%)}}' +
   // (a picture that glows in the dark: upright and narrower)
   '@media(min-width:1024px){.sh-slim picture{left:60%}}';
@@ -66,15 +72,17 @@ const BESIDE =
 const OPENINGS =
   '.sh-cover{height:max(calc(100svh - 32px),520px)}.sh-cover img{object-position:var(--at-m)}.sh-cover i{top:30%;height:70%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.62) 52%,rgb(13 13 13/.86))}' +
   '.sh-words{height:var(--m);background:#0d0d0d}' +
-  '@media(min-width:1024px){.sh-cover{height:max(88svh,620px);background:#fff}.sh-words{height:var(--d);background:#fff}}' +
+  '@media(min-width:1024px){.sh-cover{height:max(88svh,620px);background:var(--sh-o)}.sh-words{height:var(--d);background:var(--sh-o)}}' +
   BESIDE;
 
 const HOME_CSS =
   '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}' +
   '@media(min-width:768px) and (max-width:1023.98px){.sh-home img{object-position:var(--at)}}';
 
-/** @param logo the inner paths of the shop's mark and name (src/components/brand/Logo.tsx) */
-export function makeFrame({ logo }) {
+/**
+ * @param room the tone of this build: sand or white
+ * @param logo the inner paths of the shop's mark and name (src/components/brand/Logo.tsx) */
+export function makeFrame({ logo, room = 'sand' }) {
   const LOGO = `<svg class="sh-logo" viewBox="0 0 1557 274">${logo}</svg>`;
   const load = '<div class="sh-load" aria-hidden="true"></div>';
   const page = ({ ground = 'light', wide = ground, under = false, bar = true } = {}, body = '') =>
@@ -91,7 +99,7 @@ export function makeFrame({ logo }) {
         '<i style="background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></i>' +
         `<i style="background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></i></div>${after}`,
     );
-  return { css: CSS + OPENINGS, homeCss: HOME_CSS, load, page, home };
+  return { css: CSS + roomCss(ROOMS[room]) + OPENINGS, homeCss: HOME_CSS, load, page, home };
 }
 
 /**

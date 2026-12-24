@@ -13,7 +13,7 @@ import { num } from '@/lib/format';
 import { inWideHeader } from '@/admin/components/menus/links';
 import { useActiveProducts, useSettings } from '@/store/hooks';
 import { useUi } from '@/store/ui';
-import { useOnStage, type PageGround } from '@/site/look/ground';
+import { useGroundUnder, type PageGround } from '@/site/look/ground';
 import { useDockWish } from '@/site/look/dock';
 import { useMenu } from '@/site/look/menu';
 import { LK } from '@/site/look/texts';
@@ -103,8 +103,8 @@ function useScrolled() {
 
 /** `own`: the page has said itself what lies there (it stands on white; the former pages stand on #FAFAFA). */
 export function Header({ ground: page, under, own }: PageGround & { own: boolean }) {
-  // (a dark stage further down a light page takes the header along while it is under it)
-  const ground = useOnStage() ? 'dark' : page;
+  // (a dark stage further down a light page takes the header along while it is under it, a light part of a dark page too)
+  const ground = useGroundUnder() ?? page;
   const t = useDict(site);
   const tk = useDict(LK);
   const { pathname } = useLocation();

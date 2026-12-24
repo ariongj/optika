@@ -4,7 +4,7 @@
 // From 1024 px the shop is a bright room: a page that opens dark on a phone opens light on a computer, unless the thing it
 // shows shines in the dark (3D stage, simulator, mirror). So a ground can have two values; `useWide()` says which one counts,
 // before the first picture is drawn. The static first screens say the same in CSS (scripts/openings/_frame.mjs).
-import { useEffect, useLayoutEffect, useSyncExternalStore, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { useLocation } from 'react-router';
 import { create } from 'zustand';
 
@@ -95,17 +95,25 @@ export function useGround(ground: Ground | undefined, { under = true, wide }: { 
   }, [now, under, pathname]);
 }
 
-/** A dark stage in the middle of a light page that is under the header right now. */
-const useStageUnder = create<{ list: object[] }>(() => ({ list: [] }));
-/** True while a stage (useStage) lies under the header: it goes dark with it, and light again afterwards. */
-export const useOnStage = () => useStageUnder((s) => s.list.length > 0);
+/** Parts of a page with another ground than its opening, which lie under the header right now. */
+const useStageUnder = create<{ list: { ground: Ground }[] }>(() => ({ list: [] }));
+/** The ground of such a part while it lies under the header (the header goes along with it), else undefined. */
+export const useGroundUnder = () => useStageUnder((s) => s.list[s.list.length - 1]?.ground);
 
 /** `ref`: a dark stage further down a light page (the 3D story of the home page). While it is under the header, the header is dark. */
-export function useStage(ref: RefObject<Element | null>) {
+export const useStage = (ref: RefObject<Element | null>) => usePart('dark', () => (ref.current ? [ref.current] : []));
+
+/** The same for any parts of a page: `find` gives them, `again` changes when there are others (a page that is put up in steps). */
+export function usePart(ground: Ground, find: () => Element[], again?: unknown) {
+  const get = useRef(find);
+  useLayoutEffect(() => {
+    get.current = find;
+  });
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const me = {};
+    const parts = get.current();
+    if (!parts.length || !('IntersectionObserver' in window)) return;
+    const me = { ground };
+    const there = new Set<Element>();
     const set = (on: boolean) => {
       const { list } = useStageUnder.getState();
       if (on !== list.includes(me)) useStageUnder.setState({ list: on ? [...list, me] : list.filter((x) => x !== me) });
@@ -114,9 +122,13 @@ export function useStage(ref: RefObject<Element | null>) {
     // (a strip of one pixel at the lower edge of the header)
     const watch = () => {
       io?.disconnect();
+      there.clear();
       const y = (document.querySelector('.lk-head')?.getBoundingClientRect().height ?? 60) + 2;
-      io = new IntersectionObserver((entries) => set(entries[entries.length - 1].isIntersecting), { rootMargin: `-${y}px 0px -${Math.max(0, window.innerHeight - y - 1)}px 0px` });
-      io.observe(el);
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) there[e.isIntersecting ? 'add' : 'delete'](e.target);
+        set(there.size > 0);
+      }, { rootMargin: `-${y}px 0px -${Math.max(0, window.innerHeight - y - 1)}px 0px` });
+      parts.forEach((el) => io?.observe(el));
     };
     watch();
     window.addEventListener('resize', watch);
@@ -125,5 +137,5 @@ export function useStage(ref: RefObject<Element | null>) {
       window.removeEventListener('resize', watch);
       set(false);
     };
-  }, [ref]);
+  }, [ground, again]);
 }

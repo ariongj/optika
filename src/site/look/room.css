@@ -1,0 +1,30 @@
+/* The sand room (look/room.ts): the shop of light.css one tone darker. From 1024 px the grounds are warm sand instead of
+   white, cards are cream, the line above the header and the footer are black. Only colours are said here, never places or
+   sizes: whatever a page builds from the grounds of tokens.css has both tones by itself. Below 1024 px nothing applies. */
+@media (min-width: 1024px) {
+  html[data-room='sand']:not([data-admin]) {
+    --lk-white: #dcd4c7;
+    --lk-soft: #dcd4c7;
+    --lk-paper: #d0c7b8;
+    --lk-grey: #c6bcab;
+    --lk-card: #f1ece3;
+    --lk-quiet: #47433d;
+    --lk-gold-text: color-mix(in srgb, var(--color-brand-700, #8a6700) 66%, #000);
+    --lk-line: rgb(13 13 13 / 0.24);
+    --lk-error: #98190f;
+    --room: var(--lk-white);
+    /* the quiet words of the pages that still have their former build */
+    --color-muted: #47433d;
+  }
+  html[data-room='sand'] body.look {
+    background: var(--lk-soft);
+  }
+  /* what these pages call white is a card, or the ground of a whole section; what they call paper is the ground */
+  html[data-room='sand'] .look :is(.bg-white, .bg-paper):not([data-keep] *, .sg-page *) {
+    background-color: var(--lk-card);
+  }
+  html[data-room='sand'] .look :is(section, main > div).bg-white:not([data-keep] *, .sg-page *),
+  html[data-room='sand'] .look main .bg-paper:not([data-keep] *, .sg-page *) {
+    background-color: var(--lk-soft);
+  }
+}

@@ -15,6 +15,15 @@ function basePath(): string {
 const base = basePath();
 
 /**
+ * Two versions of the demo stand side by side on GitHub Pages: /optika/ and, one tone lighter, /optika/2/ (look/room.ts). The
+ * second is a build of its own that shares the photos, fonts and icons of the first: FILES_BASE=/optika/ says where they lie, and
+ * public/ is not copied again. Without it the files lie under the base, as always.
+ */
+const files = process.env.FILES_BASE ? `/${process.env.FILES_BASE.trim().replace(/^\/+|\/+$/g, '')}/`.replace('//', '/') : base;
+const shared = files !== base;
+const room = process.env.VITE_ROOM === 'white' ? 'white' : 'sand';
+
+/**
  * Seeded data and JSX reference bundled pictures as absolute "/images/…" strings. Under a sub-path those
  * would 404, so at build time every string literal in src/**\/*.ts(x) that starts with "/images/" is
  * prefixed with the base ('/images/a.webp' → '/optika/images/a.webp'). Checks like
@@ -121,6 +130,11 @@ const HEADERS = {
   'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
+/** The tone of this build, there before the first picture: <html data-room="sand">. */
+function roomMark(): Plugin {
+  return { name: 'optika-room', transformIndexHtml: (html) => html.replace(/<html(?=[ >])/, `<html data-room="${room}"`) };
+}
+
 function securityMeta(prefix: string): Plugin {
   return {
     name: 'optika-security-meta',
@@ -149,7 +163,9 @@ function securityMeta(prefix: string): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [baseImages(base), preloadFonts(base), asyncCss(), securityMeta(base), react(), tailwindcss()],
+  define: { 'import.meta.env.VITE_FILES_BASE': JSON.stringify(files) },
+  ...(shared && { experimental: { renderBuiltUrl: (name: string, { type }: { type: 'asset' | 'public' }) => (type === 'public' ? files + name : undefined) } }),
+  plugins: [roomMark(), baseImages(files), preloadFonts(base), asyncCss(), securityMeta(base), react(), tailwindcss()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -160,6 +176,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     manifest: true,
+    copyPublicDir: !shared,
     target: ['es2020', 'safari15', 'ios15', 'chrome100', 'edge100', 'firefox100'],
   },
 });

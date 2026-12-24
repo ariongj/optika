@@ -161,3 +161,77 @@
 .sg-page > [data-sg-off] * {
   animation-play-state: paused !important;
 }
+
+/* ---- From 1024 px only the stages of the live glasses are dark. The sections marked lk-day (look/light.css, where the colours
+   change places) stand on white; here is what is written in fixed colours. ---- */
+@media (min-width: 1024px) {
+  .sg-page > .lk-day.lk-day {
+    background: #fff;
+  }
+  .sg-page > .lk-day .sg-backdrop {
+    display: none;
+  }
+  .sg-page > .lk-day [class*='text-[#d4af37]'],
+  .sg-page > .lk-day a:is([class*='hover:text-[#ecd892]'], [class*=' hover:text-[#ecd892]']):hover {
+    color: var(--lk-gold-text);
+  }
+  .sg-page > .lk-day :is([class*='text-white/3'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']) {
+    color: var(--lk-quiet);
+  }
+  /* the word in gold: a gold line under black letters, as everywhere on white */
+  .sg-page > .lk-day .sg-accent {
+    color: inherit;
+    text-decoration: underline var(--sg-gold) 0.085em;
+    text-underline-offset: 0.13em;
+  }
+  .sg-page > .lk-day .sg-card,
+  .sg-page > .lk-day .sg-privacy {
+    border-color: transparent;
+    background: var(--lk-soft);
+    backdrop-filter: none;
+  }
+  .sg-page > .lk-day .sg-card::before {
+    display: none;
+  }
+  .sg-page > .lk-day .sg-card:hover {
+    background: var(--lk-grey);
+  }
+  .sg-page > .lk-day .sg-privacy .sg-card {
+    background: #fff;
+  }
+  /* what was white with black letters: black with white ones */
+  .sg-page > .lk-day button.bg-white {
+    background: var(--lk-ink);
+    box-shadow: none;
+    color: #fff;
+  }
+  .sg-page > .lk-day button.bg-white:hover {
+    background: var(--lk-night);
+  }
+  .sg-page > .lk-day [role='radiogroup'] > span.bg-white {
+    background: var(--lk-ink);
+    box-shadow: none;
+  }
+  .sg-page > .lk-day [role='radiogroup'] > [aria-checked='true'] {
+    color: #fff;
+  }
+  .sg-page > .lk-day [class*='bg-[#111111]'] {
+    background: var(--lk-grey);
+  }
+  /* the picture through the camera, in daylight: its signs on small black slips, its words on a white corner */
+  .sg-page > .lk-day .sg-rec {
+    border-radius: 999px;
+    padding: 6px 12px;
+    background: var(--lk-night);
+    color: #fff;
+  }
+  .sg-page > .lk-day .sg-cam {
+    right: auto;
+    max-width: min(78%, 440px);
+    padding: 26px 34px 8px 0;
+    background: #fff;
+  }
+  .sg-page > .lk-day .sg-cam p {
+    margin-bottom: 0;
+  }
+}

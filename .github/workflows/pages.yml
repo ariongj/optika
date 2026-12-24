@@ -39,8 +39,11 @@ jobs:
 
       - run: npm ci
 
+      # VITE_ROOMS: both versions of the look are online, with a switch between them (src/site/look/room.ts)
       - name: Build
         run: npm run build
+        env:
+          VITE_ROOMS: ${{ vars.CUSTOM_DOMAIN && '' || '1' }}
 
       # Per-route HTML shells (own title, description, preview image, canonical, JSON-LD) so shared links and
       # crawlers get HTTP 200 + the right preview; 404.html stays the SPA fallback for anything else (e.g.
@@ -50,6 +53,21 @@ jobs:
           node scripts/prerender-meta.mjs
           touch dist/.nojekyll
           if [ -n "${{ vars.CUSTOM_DOMAIN }}" ]; then echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME; fi
+
+      # The second version, in white: /optika/2/ next to /optika/. Its own pages and code, the photos of the first one.
+      - name: Second version (/2/)
+        if: ${{ !vars.CUSTOM_DOMAIN }}
+        env:
+          VITE_ROOM: white
+          VITE_ROOMS: '1'
+          BASE_PATH: /optika/2/
+          FILES_BASE: /optika/
+          OUT_DIR: dist-2
+        run: |
+          npx vite build --outDir dist-2
+          node scripts/prerender-meta.mjs
+          rm -f dist-2/404.html dist-2/_headers
+          mv dist-2 dist/2
 
       - uses: actions/configure-pages@v5
 

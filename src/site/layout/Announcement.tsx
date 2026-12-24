@@ -1,5 +1,5 @@
-// The line above the header: what the CMS announces, one line at a time. Black on phones; on computers it goes with the ground of
-// the page, light over a light one. It scrolls away with the page. On the demo
+// The line above the header: what the CMS announces, one line at a time. Black; in the white room (look/room.ts)
+// it goes with the ground of the page on computers, light over a light one. It scrolls away with the page. On the demo
 // build it also says that this is a demo shop (the shop's server never shows that: orders there are real).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
@@ -11,7 +11,9 @@ import { BACKEND } from '@/lib/backend/api';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { usePlacements, useSettings } from '@/store/hooks';
 import { useWide, type Ground } from '@/site/look/ground';
+import { ROOM, TWO_ROOMS } from '@/site/look/room';
 import { LK } from '@/site/look/texts';
+import { RoomSwitch } from './RoomSwitch';
 
 /** "This is a demo shop", with the way into the CMS. */
 function DemoNote() {
@@ -64,7 +66,8 @@ function Say({ children }: { children: ReactNode }) {
 }
 
 export function AnnouncementLine({ ground }: { ground: Ground }) {
-  const light = useWide() && ground === 'light';
+  const wide = useWide();
+  const light = ROOM === 'white' && wide && ground === 'light';
   const settings = useSettings();
   const bar = usePlacements('bar');
   const l = useL();
@@ -83,7 +86,7 @@ export function AnnouncementLine({ ground }: { ground: Ground }) {
     return () => clearInterval(t);
   }, [items.length, held]);
   const demo = settings.demoBanner && !BACKEND;
-  const none = !items.length && !demo;
+  const none = !items.length && !demo && !TWO_ROOMS;
   // the openings of the pages are as tall as the screen without this line (--line in look/look.css)
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-no-line', none);
@@ -125,6 +128,7 @@ export function AnnouncementLine({ ground }: { ground: Ground }) {
         )}
       </div>
       <div className="lk-line-side">
+        {TWO_ROOMS && wide && <RoomSwitch />}
         {demo && <DemoNote />}
         <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="lk-large">
           {settings.phone}

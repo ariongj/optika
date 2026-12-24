@@ -2,7 +2,7 @@
 // its layers, and the pair closes again. The page scrolls as always; the scene only follows it. Visitors without WebGL, on a
 // very slow or metered connection, or who asked for less motion read the same story in pictures (AnatomyStills.tsx), and
 // scripts/prerender-meta.mjs writes a short one for a browser without JavaScript.
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type RefObject } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { useDict, useL } from '@/i18n';
@@ -10,6 +10,7 @@ import { Link } from '@/lib/router-links';
 import { RenderChip } from '@/site/components/smart/render';
 import { useDockOver } from '@/site/look/dock';
 import { useStage } from '@/site/look/ground';
+import { LensEdge } from '@/site/look/LensEdge';
 import AnatomyStage, { anatomyCanRun, type AnatomyHandle } from './AnatomyStage';
 import { AnatomyStills } from './AnatomyStills';
 import { Labels, type LabelsHandle } from './Labels';
@@ -70,13 +71,12 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   const id = useId();
   return (
     <>
-      {/* on computers the stage rises out of the white page as the upper edge of a lens, and closes as its lower one */}
-      <div aria-hidden className="anat-in" style={{ '--stage': STAGE_COLOR } as CSSProperties} />
+      <LensEdge way="in" stage={STAGE_COLOR} />
       <section ref={section} id="anatomia" aria-labelledby={id} className="anat on-dark text-white" data-clear={(live && step === 1) || undefined} style={{ backgroundColor: STAGE_COLOR }}>
         {live && step < 2 ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
         {live && step === 1 && <NoBar over={section} />}
       </section>
-      <div aria-hidden className="anat-out" style={{ '--stage': STAGE_COLOR } as CSSProperties} />
+      <LensEdge way="out" stage={STAGE_COLOR} />
     </>
   );
 }
