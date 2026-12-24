@@ -27,6 +27,7 @@ import { Tile } from '@/site/look/Tile';
 import { Wall } from '@/site/look/Wall';
 import { focusStyle, frameFocus } from '@/site/look/frameFocus';
 import { SWIPE } from '@/site/look/moving';
+import { useDay } from '@/site/look/visit/useDay';
 import { Words } from '@/site/look/openings';
 import { CollectionCover } from '@/site/look/wall/CollectionCover';
 import { CollectionDock } from '@/site/look/wall/CollectionDock';
@@ -237,15 +238,16 @@ function usePublishedCollections(exclude?: string) {
   );
 }
 
-/** The other collections: their photos side by side to the edges, the names on them. */
+/** The other collections: their photos side by side to the edges, the names on them; on a computer on a corner cut out of them. */
 function OtherCollections({ current }: { current?: string }) {
   const t = useDict(CT);
   const l = useL();
   const lang = useLang();
+  const day = useDay();
   const list = usePublishedCollections(current);
   if (!list.length) return null;
   return (
-    <section data-ground="dark" className="lk-wall-others on-dark">
+    <section data-ground={day.ground} className={cn('lk-wall-others', day.tone)}>
       <div className="lk-wrap">
         <Title text={t('otherTitle')} />
       </div>

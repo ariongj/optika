@@ -82,7 +82,7 @@ export function SmartPage({ list, category }: { list: ShopList; category: Catego
         {/* the photo of the category, as large as the window, and what there is to know and to do beside it */}
         <div className="lk-wall-shelf-more" data-photo={photo ? '' : undefined}>
           {photo && (
-            <div className="lk-wall-shelf-large">
+            <div className="lk-wall-shelf-large" data-render={photo !== category.image ? '' : undefined}>
               <Img src={photo} srcSet={thumb(photo) !== photo ? `${thumb(photo)} 640w, ${photo} 1536w` : undefined} sizes="(min-width: 1024px) 56vw, 100vw" alt="" />
             </div>
           )}

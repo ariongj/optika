@@ -15,11 +15,14 @@ import { PlacementPhoto } from '@/site/sections/Banners';
 import { T, countLabel } from '@/site/components/shop/dict';
 import { Crumbs } from '@/site/look/openings';
 import { Title } from '@/site/look/Title';
+import { daySrc } from '@/site/look/photos';
+import { useDay } from '@/site/look/visit/useDay';
 import { useDock } from '@/site/look/dock';
 import { useGround } from '@/site/look/ground';
 import { ProductWall, useFilterPanel } from './List';
 import { coverOf } from './coverOf';
 import { titleWidth } from './lensWords';
+import { sideOf } from './samePhoto';
 import { Sentence } from './Sentence';
 import { WALL } from './texts';
 import { shopHref, type ShopList } from './useShop';
@@ -61,21 +64,25 @@ export function AllProducts({ list }: { list: ShopList }) {
   );
 }
 
-/** The kinds of the CMS as their photos, side by side from edge to edge; one without products is left out, as long as it is empty. */
+/** The kinds of the CMS as their photos, side by side from edge to edge; one without products is left out, as long as it is empty.
+ * On a computer the photos keep their own light, and the names stand on a corner of the page that is cut out of them. */
 function Kinds({ list, reduced }: { list: ShopList; reduced: Product[] }) {
   const t = useDict(T);
   const l = useL();
   const lang = useLang();
+  const day = useDay();
   const { sale, products, categories, params } = list;
   const of = (id: string, all: Product[]) => all.filter((p) => p.categoryId === id).length;
   const kinds = categories.filter((c) => of(c.id, products) > 0);
   return (
     <div className="lk-wall-kinds-row" data-odd={kinds.length % 2 ? '' : undefined}>
       {kinds.map((c) => {
-        const eye = c.image ? coverOf(c.image).eye : undefined;
+        const src = c.image && daySrc(c.image, day.day);
+        const eye = src ? coverOf(src).eye : undefined;
+        const side = day.day && src ? sideOf(src) : null;
         return (
-          <Link key={c.id} to={shopHref(c.slug, params)} data-ground="dark" className={cn('lk-wall-kind on-dark', !c.image && 'lk-wall-kind-bare')} style={{ '--em': titleWidth(l(c.name)) } as CSSProperties}>
-            {c.image && <Img src={c.image} srcSet={thumb(c.image) !== c.image ? `${thumb(c.image)} 640w, ${c.image} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%' }} />}
+          <Link key={c.id} to={shopHref(c.slug, params)} data-ground={day.ground} className={cn('lk-wall-kind', day.tone, !src && 'lk-wall-kind-bare')} style={{ '--em': titleWidth(l(c.name)) } as CSSProperties}>
+            {src && <Img src={src} srcSet={thumb(src) !== src ? `${thumb(src)} 640w, ${src} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: side ?? (eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%') }} />}
             <span>
               <b className="lk-row-title">{l(c.name)}</b>
               <small>{countLabel(t, lang, of(c.id, sale ? reduced : products))}</small>
@@ -91,6 +98,7 @@ function Kinds({ list, reduced }: { list: ShopList; reduced: Product[] }) {
 /** What the CMS puts into the catalogue: one line each, with its photo as a round picture. */
 function Lines({ banners }: { banners: PlacementX[] }) {
   const l = useL();
+  const day = useDay('grey');
   return (
     <div className="lk-wall-lines">
       {banners.map((p) => {
@@ -108,7 +116,7 @@ function Lines({ banners }: { banners: PlacementX[] }) {
           </>
         );
         return (
-          <div key={p.id} data-placement={p.id} data-ground="dark" className="lk-wall-line on-dark">
+          <div key={p.id} data-placement={p.id} data-ground={day.ground} className={cn('lk-wall-line', day.tone)}>
             {inner}
             {l(p.cta.label) && p.cta.href && (
               <CtaLink to={p.cta.href} variant="ghost" className="lk-wall-line-go" iconRight={<ArrowRight className="h-5 w-5 md:hidden" />}>

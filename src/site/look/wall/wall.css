@@ -818,7 +818,14 @@
   }
   @media (min-width: 1024px) {
     .lk-wall-line {
-      gap: 20px;
+      min-height: 104px;
+      gap: 24px;
+      background: var(--lk-paper);
+      color: var(--lk-ink);
+    }
+    .lk-wall-line-photo {
+      width: 80px;
+      height: 80px;
     }
     .lk-wall-line-text {
       display: flex;
@@ -827,12 +834,17 @@
       gap: 2px 20px;
     }
     .lk-wall-line-text > b {
-      font-size: 22px;
+      font-size: clamp(24px, 2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
     }
     .lk-wall-line-text > span {
       display: block;
-      font-size: 16px;
-      color: var(--lk-quiet-dark);
+      font-size: 17px;
+      color: var(--lk-text);
+    }
+    .look .lk-wall-line-go.lk-wall-line-go {
+      color: var(--lk-ink);
     }
   }
 
@@ -890,11 +902,7 @@
     inset: 20% 0 0;
     background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.74) 48%, rgb(13 13 13 / 0.88));
   }
-  @media (min-width: 1024px) {
-    .lk-wall-kind::after {
-      inset: 34% 0 0;
-    }
-  }
+
   .lk-wall-kind > span {
     position: relative;
     z-index: 1;
@@ -946,19 +954,37 @@
     }
     .lk-wall-kind {
       min-height: clamp(420px, 36vw, 82svh);
+      background: var(--lk-paper);
+      color: var(--lk-ink);
     }
+    .lk-wall-kind::after {
+      content: none;
+    }
+    /* the name on a corner of the page that is cut out of the photo */
     .lk-wall-kind > span {
-      gap: 8px;
-      padding: 28px 28px 26px;
+      gap: 4px;
+      max-width: calc(100% - 28px);
+      padding: 20px 28px 8px 24px;
+      background: var(--lk-white);
     }
     .lk-wall-kind:first-child > span {
       padding-left: var(--lk-edge);
     }
     .lk-wall-kind b {
-      font-size: min(52px, 14.4cqw, calc((100cqw - var(--lk-edge) - 28px) / var(--em)));
+      font-size: min(48px, 12.6cqw, calc((100cqw - var(--lk-edge) - 56px) / var(--em)));
     }
     .lk-wall-kind small {
       font-size: 17px;
+      color: var(--lk-text);
+    }
+    .lk-wall-kind > svg {
+      box-sizing: content-box;
+      padding: 10px;
+      border-radius: 50%;
+      background: var(--lk-white);
+    }
+    .lk-wall-kind:focus-visible {
+      outline-color: var(--lk-ink);
     }
   }
 }
@@ -1092,6 +1118,18 @@
       --h: max(86svh, 41.4vw + 178px, 600px);
       --eye: max(var(--head) + 25.2vw, var(--h) * 0.46);
     }
+    /* the grey the pair was photographed on becomes the ground of the page, whichever that is */
+    .lk-wall-poster {
+      background: var(--lk-white);
+    }
+    .lk-wall-poster-photo {
+      mix-blend-mode: multiply;
+    }
+    .lk-wall-poster-photo > img,
+    .lk-wall-poster-photo::before,
+    .lk-wall-poster-photo::after {
+      filter: brightness(1.1);
+    }
     .lk-wall-poster[data-words='under'] {
       --h: max(92svh, 41.4vw + 330px, 680px);
       --eye: max(var(--head) + 25.2vw, var(--h) * 0.36);
@@ -1184,6 +1222,10 @@
   @media (min-width: 1024px) {
     .lk-wall-lineup {
       padding-top: 72px;
+    }
+    /* (its white is the ground of the page, whichever that is) */
+    .lk-wall-lineup-photo {
+      mix-blend-mode: multiply;
     }
     .lk-wall-lineup-row {
       margin-top: 12px;
@@ -1375,7 +1417,7 @@
     .lk-wall-sun .lk-wall-sun-view {
       position: relative;
       inset: auto;
-      height: clamp(320px, min(35vw, 100svh - var(--line) - var(--head) - 270px), 760px);
+      height: clamp(320px, min(35vw, 100svh - var(--line) - var(--head) - 296px), 760px);
       flex: none;
     }
     .lk-wall-sun-shade {
@@ -2172,7 +2214,7 @@
       padding-top: calc(var(--head) + 14px);
     }
     .lk-wall-shelf-words {
-      gap: 10px;
+      gap: 18px;
     }
     .lk-wall-shelf-words > .lk-title {
       max-width: none;
@@ -2231,6 +2273,10 @@
     .lk-wall-shelf-all {
       scroll-margin-top: var(--head);
     }
+    /* three in a row: a few pairs, and each of them large */
+    .lk-wall-shelf-all .lk-wall[data-wide]:not([data-large]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .lk-wall-shelf-all .lk-wall-none {
       padding-block: 24px 40px;
     }
@@ -2257,6 +2303,10 @@
     .lk-wall-shelf-large > img {
       object-position: 50% 42%;
       mask-image: none;
+    }
+    /* our own render on a light ground: the pair stands on the colour of the page */
+    .lk-wall-shelf-large[data-render] {
+      mix-blend-mode: multiply;
     }
     .lk-wall-shelf-side {
       padding: 56px var(--lk-edge);
@@ -2330,24 +2380,8 @@
     :is(.lk-wall-cover, .lk-wall-plain) {
       min-height: clamp(560px, 74svh, 900px);
     }
-    /* the faces stand in the right two thirds, the words on the black to the left of them */
-    .lk-wall-cover .lk-cover-photo {
-      inset: 0 0 0 auto;
-      width: 70%;
-    }
-    .lk-wall-cover .lk-cover-photo::after {
-      inset: 0 auto 0 -1px;
-      width: 46%;
-      background: linear-gradient(90deg, var(--lk-black), rgb(13 13 13 / 0.94) 18%, rgb(13 13 13 / 0.7) 44%, rgb(13 13 13 / 0.3) 72%, rgb(13 13 13 / 0));
-    }
-    .lk-wall-cover .lk-opening-words::before {
-      content: none;
-    }
-    .lk-wall-cover .lk-opening-words {
-      width: 44%;
-    }
-    .lk-wall-cover .lk-title {
-      font-size: min(104px, 15svh, calc(100cqw / var(--em)));
+    .lk-wall-cover.lk-wall-cover:not([data-ground='dark']) .lk-title[data-size='opening'] {
+      font-size: min(var(--max), var(--fit, 12svh), calc(100cqw / var(--em)));
     }
   }
 
@@ -2424,8 +2458,16 @@
       mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(transparent 19%, #000 33% 62%, transparent 80%);
       mask-composite: intersect;
     }
+    /* the pair stands on the ground of the page: what is light in its photo takes that colour */
     .lk-wall-plain:not([data-bright]) {
-      background: linear-gradient(#dcd5d7, #e8e1e3 38%, #f1ecee 74%);
+      background: var(--lk-white);
+    }
+    .lk-wall-plain:not([data-bright]) > .lk-wall-plain-photo {
+      mix-blend-mode: multiply;
+    }
+    .lk-wall-plain:not([data-bright]) > .lk-wall-plain-photo > img {
+      filter: brightness(1.2) contrast(1.14);
+      mask-image: linear-gradient(90deg, transparent, #000 16%), linear-gradient(transparent calc((var(--fy) - 0.2) * 100%), #000 calc((var(--fy) - 0.12) * 100%) calc((var(--fy) + 0.11) * 100%), transparent calc((var(--fy) + 0.26) * 100%));
     }
     .lk-wall-plain[data-bright] > .lk-wall-plain-photo {
       inset: var(--head) 0 0 auto;
@@ -2783,6 +2825,10 @@
     .lk-wall-stand .lk-tile-text {
       padding: 17px 14px 6px;
     }
+    /* (the light ground of the photos becomes the ground of the page, whichever that is) */
+    .lk-wall-stand .lk-tile-open {
+      mix-blend-mode: multiply;
+    }
     .lk-wall-rest > b {
       font-size: 96px;
     }
@@ -2792,17 +2838,42 @@
       row-gap: 32px;
     }
     .lk-wall-others {
-      margin-top: 96px;
-      padding-block: 80px 24px;
+      margin-top: 72px;
+      padding-block: 24px 88px;
+      background: none;
+      color: var(--lk-ink);
     }
     .lk-wall-others-row {
       margin-top: 36px;
     }
     .lk-wall-others-row > a {
       width: 23.2vw;
+      background: var(--lk-paper);
+      color: var(--lk-ink);
     }
+    .lk-wall-others-row > a::after {
+      content: none;
+    }
+    /* the name on a corner of the page that is cut out of the photo */
     .lk-wall-others-row > a > span {
-      padding: 22px;
+      max-width: calc(100% - 24px);
+      padding: 18px 24px 4px 16px;
+      background: var(--lk-white);
+    }
+    .lk-wall-others-row > a:first-child > span {
+      padding-left: 0;
+    }
+    .lk-wall-others-row small {
+      color: var(--lk-text);
+    }
+    .lk-wall-others-row > a > svg {
+      box-sizing: content-box;
+      padding: 10px;
+      border-radius: 50%;
+      background: var(--lk-white);
+    }
+    .lk-wall-others-row > a:focus-visible {
+      outline-color: var(--lk-ink);
     }
     .lk-wall-others-row b {
       font-size: clamp(24px, 2.1vw, 34px);

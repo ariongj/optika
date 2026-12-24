@@ -25,6 +25,10 @@ export const hasPeople = (src) => PEOPLE.test(nameOf(src));
 /** Portraits from so near that on a phone the words need a higher cover to stand below the mouth. */
 export const isNear = (src) => /^(?:hero\/optical|lookbook\/(?:atelier-optical|editorial|optical-portrait|sun-portrait)|cat\/(?:dielli|optike))$/.test(nameOf(src));
 
+/** Where the edge of a narrower frame goes in a photo without a face: the lens of the lens category lies at its right edge. */
+const SIDE = { 'cat/lente': '100% 40%' };
+export const sideOf = (src) => SIDE[nameOf(src)] ?? null;
+
 /** The upright photos of the categories exist lying down too, the same picture with more to both sides: for a band across a computer. */
 const LYING = { 'cat/optike': 'lookbook/optical-portrait', 'cat/dielli': 'lookbook/sun-portrait', 'cat/lente': 'misc/lens' };
 export const lyingPhoto = (src) => (LYING[nameOf(src)] ? src.replace(nameOf(src), LYING[nameOf(src)]) : src);

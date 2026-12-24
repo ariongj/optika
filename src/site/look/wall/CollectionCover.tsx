@@ -1,6 +1,6 @@
 // How a collection opens: with the photo the CMS gives it, and never with a word across a face or a pair of glasses.
 //   a product photo, or a still life on one pale colour: the page takes on its ground, the words stand on it in black
-//   a photo of people: on a computer it fills the right two thirds and goes over into black; on a phone the words stand below the face
+//   a photo of people: on a computer it stands in its own light beside the words; on a phone the words stand below the face
 //   any other photo (new in the CMS): the same on a computer; on a phone it stands above the words
 import type { CSSProperties, ReactNode } from 'react';
 import { cn, thumb } from '@/lib/utils';
@@ -13,9 +13,9 @@ import { isNear } from './samePhoto';
 
 export function CollectionCover({ src, title, lead, crumbs, children }: { src: string; title: string; lead?: string; crumbs: Crumb[]; children: ReactNode }) {
   const { kind, colour, ...photo } = coverOf(src);
-  // "Fund sezoni — syze dielli": two lines say the same as the dash
-  const name = title.replace(/\s+[—–]\s+/, ' \n');
-  const fit = { '--em': titleWidth(name) } as CSSProperties;
+  // "Fund sezoni — syze dielli": two lines say the same as the dash; and "i" never stands alone at the end of a line or on one
+  const name = title.replace(/\s+[—–]\s+/, ' \n').replace(/ (\p{L}) (?=\p{L})/gu, ' $1\u00a0');
+  const fit = { '--em': titleWidth(name.replace(/\u00a0/g, '-')) } as CSSProperties;
   if (kind === 'pair' || kind === 'bright') return <Plain photo={photo} colour={colour} name={name} lead={lead} crumbs={crumbs} fit={fit} children={children} />;
   return (
     <div style={fit}>
