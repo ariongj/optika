@@ -1423,6 +1423,12 @@
     .lk-wall-sun-shade {
       display: none;
     }
+    /* (while the picture is on its way: light, like the page) */
+    .lk-wall-sun .lk-eye,
+    .lk-wall-lens-window .lk-eye,
+    .lk-wall-photo .lk-eye {
+      background: var(--lk-grey);
+    }
     .lk-wall-sun .lk-split-line::before {
       bottom: 0;
     }
@@ -1965,6 +1971,7 @@
     }
     /* the round window lies on the ground like a real lens: a ring of light, a fine black edge, its shadow */
     .lk-wall-lens-window > .lk-lens {
+      background: var(--lk-grey);
       box-shadow:
         0 0 0 1.5px rgb(13 13 13 / 0.5),
         0 34px 60px -30px rgb(13 13 13 / 0.42);
@@ -2233,13 +2240,13 @@
       display: grid;
       flex: 1 0 auto;
       align-content: center;
-      padding-block: 30px 22px;
+      padding-block: 20px 18px;
       overflow: clip;
       background: var(--lk-black);
       color: var(--lk-on-dark);
     }
     .lk-wall-shelf-row {
-      --item: min(44vw, 60svh, 860px);
+      --item: min(44vw, 55svh, 860px);
       min-width: 0;
       margin-top: 0;
     }

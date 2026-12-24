@@ -218,6 +218,7 @@
       display: block;
       position: relative;
       inset: auto;
+      background: var(--lk-grey);
       grid-area: 1 / 2;
       align-self: start;
     }
