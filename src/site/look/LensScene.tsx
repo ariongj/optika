@@ -35,6 +35,8 @@ const LOOK: Record<Scene, [number, number]> = { street: [0.5, 0.52], drive: [0.5
  *
  * `strength`  0 (clear) to 1 (the whole colour); can follow a slider
  * `look`      the point of the picture that is brought to the middle of the box
+ * `sizes`     how wide the picture is drawn, where the box is not as wide as the screen ("(min-width: 1024px) 57vw, 100vw"):
+ *             without it the picture is fetched for the whole screen
  * `decor`     true for the copy that needs no description of its own
  */
 export function LensScene({
@@ -44,6 +46,7 @@ export function LensScene({
   sharp = 'all',
   look = LOOK[scene],
   zoom = 1,
+  sizes = `max(${Math.round(100 * zoom)}vw, ${Math.round(110 * zoom)}vh)`,
   label,
   decor,
   eager,
@@ -56,6 +59,7 @@ export function LensScene({
   sharp?: Sharp;
   look?: [number, number];
   zoom?: number;
+  sizes?: string;
   label?: boolean;
   decor?: boolean;
   eager?: boolean;
@@ -74,7 +78,7 @@ export function LensScene({
   return (
     <div className={cn('lk-eye lk-sight', className)} style={at} aria-hidden={decor || undefined}>
       <div className="lk-eye-in" {...(decor ? {} : { role: 'img', 'aria-label': t(`scene_${scene}`) })}>
-        <Img src={small} srcSet={`${small} 1280w, ${src} 2048w`} sizes={`max(${Math.round(100 * zoom)}vw, ${Math.round(110 * zoom)}vh)`} alt="" eager={eager} className="absolute inset-0 h-full w-full" />
+        <Img src={small} srcSet={`${small} 1280w, ${src} 2048w`} sizes={sizes} alt="" eager={eager} className="absolute inset-0 h-full w-full" />
         {(['none', 'far', 'mid', 'near'] as const).map((s) => wanted.current.has(s) && <img key={s} src={small} alt="" className="lk-sight-soft" data-scene={scene} data-keeps={s} data-on={sharp === s || undefined} />)}
       </div>
       <Tinted colour={colour} strength={strength} />

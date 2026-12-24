@@ -99,15 +99,22 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    /* no disc behind it: an empty heart in a dark line with a white edge, seen on pale and on dark photos */
+    /* a dark line on a small white disc: seen on a dark photo, and on a pale one only the heart is */
     color: var(--lk-ink);
   }
+  .lk-tile-heart::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: #fff;
+  }
   .lk-tile-heart svg {
-    width: 23px;
-    height: 23px;
+    position: relative;
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke-width: 2;
-    filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff);
     transition: scale var(--lk-fast) var(--lk-ease);
   }
   .lk-tile-heart:focus-visible {

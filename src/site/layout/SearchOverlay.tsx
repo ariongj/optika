@@ -19,7 +19,8 @@ import { SiteHits, searchSite } from '@/site/components/search/siteSearch';
 import { useDb } from '@/store/db';
 import { EyePhoto } from '@/site/look/EyePhoto';
 import { focusStyle } from '@/site/look/frameFocus';
-import { knownPhoto } from '@/site/look/photos';
+import { useWide } from '@/site/look/ground';
+import { dayPhoto, knownPhoto } from '@/site/look/photos';
 
 export function SearchOverlay() {
   const open = useUi((s) => s.searchOpen);
@@ -30,6 +31,7 @@ export function SearchOverlay() {
   const tc = useDict(common);
   const products = useActiveProducts();
   const cats = useCategories();
+  const day = useWide();
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -128,7 +130,8 @@ export function SearchOverlay() {
                     <div className="lk-find-label">{t('categories')}</div>
                     <div className="lk-find-cats" style={{ '--c': Math.min(cats.length, 4) } as CSSProperties}>
                       {cats.map((c) => {
-                        const photo = knownPhoto(c.image);
+                        const known = knownPhoto(c.image);
+                        const photo = known && (day ? dayPhoto(known) : known);
                         return (
                           <Link key={c.id} to={`/produktet/${c.slug}`} onClick={close}>
                             {photo ? <EyePhoto photo={photo} at={[0.5, 0.4]} zoom={1.02} className="absolute! inset-0" /> : <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover" />}

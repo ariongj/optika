@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { useLocation } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { MeasureForm } from '@/site/components/MeasureForm';
@@ -13,7 +13,7 @@ import { useDock, useDockOver } from '@/site/look/dock';
 import { Fold } from '@/site/look/Fold';
 import { Crumbs } from '@/site/look/openings';
 import { More, Row, Rows } from '@/site/look/Rows';
-import { Title } from '@/site/look/Title';
+import { longestWord, Title } from '@/site/look/Title';
 import { Beam } from '@/site/look/visit/Beam';
 import { VISIT } from '@/site/look/visit/texts';
 import { useDict, useL } from '@/i18n';
@@ -70,7 +70,7 @@ export default function Clinic() {
     <>
       <Beam places={TOPICS.map((x) => ({ id: x.id, at: x.at, word: t(x.word) }))} value={topic.id} onChange={setChosen} label={t('topic')}>
         <div aria-live="polite">
-          <h1 key={topic.id}>
+          <h1 key={topic.id} style={{ '--n': longestWord(t(topic.title)) } as CSSProperties}>
             <span className="sr-only">Klinika Miftari: </span>
             {t(topic.title)}
           </h1>
@@ -98,7 +98,7 @@ export default function Clinic() {
 
       {/* how a visit goes (every step is lit as it passes the middle of the screen) and what to bring: side by side on a computer */}
       <div className="lk-visit-pair">
-        <Band ground="dark" className="lk-visit-steps-lit">
+        <Band ground="dark" day="grey" className="lk-visit-steps-lit">
           <Title text={t('stepsTitle')} />
           <ol>
             {([1, 2, 3, 4] as const).map((n) => (
@@ -110,7 +110,7 @@ export default function Clinic() {
           </ol>
         </Band>
 
-        <Band ground="grey" className="lk-visit-carry">
+        <Band ground="grey" day="white" className="lk-visit-carry">
           <div>
             <Title text={t('bringTitle')} />
             <p>{t('bringText')}</p>

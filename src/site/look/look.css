@@ -7,6 +7,7 @@
 @import './controls.css';
 @import './layers.css';
 @import './former.css';
+@import './light.css';
 
 :root {
   /* Online Store → Theme → colour: the golds of the look follow the colour of the shop, for dark and for light grounds */

@@ -104,18 +104,6 @@
     margin-top: 14px;
   }
 }
-@media (min-width: 1024px) {
-  .hero-ink {
-    inset: -20svh auto -34svh -14vw;
-    width: 92vw;
-    background: radial-gradient(66% 52% at 34% 50%, rgb(10 10 10 / 0.7), rgb(10 10 10 / 0.65) 66%, rgb(10 10 10 / 0.44) 85%, rgb(10 10 10 / 0));
-  }
-  .hero-ink[data-center] {
-    right: -14vw;
-    width: auto;
-    background: radial-gradient(closest-side, rgb(10 10 10 / 0.72), rgb(10 10 10 / 0.5) 60%, rgb(10 10 10 / 0));
-  }
-}
 .hero-words em {
   font-style: normal;
   color: var(--lk-gold);
@@ -187,19 +175,94 @@
     display: flex;
   }
 }
+/* On a computer the shop is bright: the words in black on white, the photo beside them in its own light, from the header to the
+   lower edge and to the right one; a photo with a light, calm left half (look/photos.ts, `quiet`) goes over the whole width.
+   The words begin at the head of their column, what can be done stands at its foot. */
 @media (min-width: 1024px) {
-  .hero-words {
-    font-size: clamp(76px, min(8.8vw, 14.4svh), 172px);
+  .hero-exit {
+    --split: 43%;
+    --top: var(--head);
+    background: var(--lk-white);
   }
-  /* a longer sentence stays below the header: two or three lines of it, not four */
-  .hero-words[data-long] {
-    font-size: clamp(52px, min(6.3vw, 10.4svh), 124px);
+  .hero-exit[data-layout='inset'] {
+    --top: 0px;
   }
-  .hero-words[data-long='2'] {
-    font-size: clamp(44px, min(4.6vw, 7.6svh), 92px);
+  .hero-exit .hero-pic {
+    inset: var(--top) 0 0 var(--split);
+    overflow: hidden;
   }
-  .hero-words-card {
-    font-size: 72px;
+  .hero-ink {
+    display: none;
+  }
+  .hero-exit .hero-room {
+    justify-content: stretch;
+    padding-top: calc(var(--top) + 32px);
+    padding-bottom: 44px;
+  }
+  .hero-exit .hero-say {
+    --col: calc(43vw - var(--lk-edge) - 44px);
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--col);
+  }
+  .hero-exit[data-layout='inset'] .hero-say {
+    --col: calc(41vw - var(--lk-edge) - 44px);
+  }
+  .hero-exit .hero-words {
+    color: var(--lk-ink);
+    font-size: min(176px, var(--day, 11svh), calc(var(--col) / (var(--n, 9) * 0.62)));
+    line-height: 0.97;
+    text-shadow: none;
+  }
+  .hero-exit .hero-words em {
+    color: inherit;
+  }
+  .hero-exit .hero-lead {
+    margin-top: auto;
+    padding-top: 24px;
+    color: var(--lk-text);
+    font-size: clamp(18px, 1.4vw, 22px);
+  }
+  .hero-exit .hero-lead > b {
+    color: var(--lk-ink);
+  }
+  .hero-exit .hero-acts {
+    margin-top: 26px;
+  }
+  /* the indicators: a white corner cut out of the photo */
+  .hero-exit .hero-foot {
+    background: var(--lk-white);
+  }
+  .hero-exit .hero-count {
+    width: auto;
+    padding: 14px var(--lk-edge) 16px 24px;
+  }
+  .hero-exit .hero-count button:hover {
+    --color-ink: #ffffff;
+  }
+  /* the card: white, on the whole photo */
+  .hero-exit[data-layout='layered'] .hero-pic {
+    left: 0;
+  }
+  .hero-exit[data-layout='layered'] .hero-say {
+    --col: 560px;
+    flex: none;
+    width: auto;
+    max-width: 660px;
+    margin-top: auto;
+    background: var(--lk-white);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5 / 4) {
+  .hero-exit .hero-pic[data-how='across'] {
+    left: 0;
+  }
+  .hero-exit:not([data-layout='layered']) .hero-say[data-how='across'] {
+    --col: calc(52vw - var(--lk-edge) - 32px);
   }
 }
 

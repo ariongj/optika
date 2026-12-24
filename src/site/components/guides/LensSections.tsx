@@ -398,7 +398,7 @@ export function LabBlock() {
   const l = useL();
   return (
     <div className="relative isolate grid gap-10 overflow-hidden rounded-[36px] bg-ink p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:p-14">
-      <Img src="/images/s/laboratori.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
+      <Img src="/images/s/laboratori.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30 lg:hidden" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-ink via-ink/90 to-ink/60" />
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
       <div className="flex flex-col">

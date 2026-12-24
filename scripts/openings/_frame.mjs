@@ -11,8 +11,10 @@
 //   html(route, ctx)     the first screen of one of its routes, or null when the route is not its own
 //   preload(route, ctx)  <link rel="preload"> tags for the picture it opens with, [] when there is none
 // ctx has: base, db, esc, category(route), product(route), img(src), preloadImage(src, media),
-//   page({ ground: 'light' | 'dark', under, bar }, body)   puts the frame around it. `under`: the opening starts at the
-//     top edge, behind the header (as useGround says it in the page); `bar: false`: no black bar (camera, simulator)
+//   beside(src): object-position of a photo that stands beside the words,
+//   page({ ground: 'light' | 'dark', wide, under, bar }, body)   puts the frame around it. `under`: the opening starts at the
+//     top edge, behind the header (as useGround says it in the page); `bar: false`: no black bar (camera, simulator);
+//     `wide: 'light'`: dark on phones and light from 1024 px, as `wide` of useGround
 
 const icon = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
 const MENU = icon('<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>');
@@ -25,11 +27,13 @@ const CSS = [
   'body{margin:0;background:#fafafa}',
   '#root{--sh-line:32px;--sh-head:60px;--sh-g:16px}',
   '@media(min-width:640px){#root{--sh-g:24px}}@media(min-width:768px){#root{--sh-g:32px}}@media(min-width:1024px){#root{--sh-head:76px;--sh-g:48px}}',
-  '.sh-line{height:32px;background:#0d0d0d}',
+  '.sh-line{height:32px;background:#0d0d0d}@media(min-width:1024px){.sh-line:not(.sh-d){background:#f2f2f2}}',
   '.sh-h{position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;height:var(--sh-head);padding:0 max(var(--sh-g),calc((100% - 1680px)/2));color:#0d0d0d}',
   '.sh-h.sh-d{color:#fff}.sh-h.sh-d:not(.sh-u){background:#0d0d0d}',
   '.sh-u{margin-bottom:calc(var(--sh-head)*-1)}',
   '.sh-u.sh-d:before{content:"";position:absolute;z-index:-1;inset:0 0 calc(var(--sh-head)*-.9);background:linear-gradient(rgb(13 13 13/.72),rgb(13 13 13/.6) 45%,rgb(13 13 13/0))}',
+  // (dark on phones, light on computers)
+  '@media(min-width:1024px){.sh-h.sh-w{color:#0d0d0d;background:none!important}.sh-w.sh-u.sh-d:before{content:none}}',
   '.sh-logo{display:block;flex:none;height:28px;fill:currentColor}@media(min-width:360px){.sh-logo{height:30px}}',
   '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
   '.sh-h>svg:not(.sh-logo),.sh-k svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
@@ -50,46 +54,62 @@ const CSS = [
   '@media(prefers-reduced-motion:reduce){.sh-load:before{width:100%;animation:none}}',
 ].join('');
 
-// the openings of src/site/look/openings.tsx: `Cover` (one photo to the edges) and `Words` on black (as high as measured)
+// a photo beside the words, from 1024 px: `sh-beside` on the .sh-box, `sh-across` too where it lies under them (look/light.css)
+const BESIDE =
+  '@media(min-width:1024px){.sh-beside{background:#fff}.sh-beside picture{position:absolute;inset:var(--sh-head) 0 0 43%}.sh-beside img{object-position:var(--at-w,50% 35%)}.sh-beside i{display:none}}' +
+  '@media(min-width:1024px) and (min-aspect-ratio:5/4){.sh-across picture{left:0}.sh-across img{object-position:var(--at-q,60% 14%)}}' +
+  // (a picture that glows in the dark: upright and narrower)
+  '@media(min-width:1024px){.sh-slim picture{left:60%}}';
+
+// the openings of src/site/look/openings.tsx: `Cover` (one photo to the edges; from 1024 px on the right of a white column, or over
+// the whole width where its left half is light) and `Words` (as high as measured; black on phones, white from 1024 px)
 const OPENINGS =
   '.sh-cover{height:max(calc(100svh - 32px),520px)}.sh-cover img{object-position:var(--at-m)}.sh-cover i{top:30%;height:70%;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.62) 52%,rgb(13 13 13/.86))}' +
   '.sh-words{height:var(--m);background:#0d0d0d}' +
-  '@media(min-width:1024px){.sh-cover{height:max(88svh,620px)}.sh-cover img{object-position:var(--at)}.sh-cover i{top:0;height:100%;background:linear-gradient(80deg,rgb(13 13 13/.56),rgb(13 13 13/.3) 38%,rgb(13 13 13/0) 68%)}.sh-words{height:var(--d)}}';
+  '@media(min-width:1024px){.sh-cover{height:max(88svh,620px);background:#fff}.sh-words{height:var(--d);background:#fff}}' +
+  BESIDE;
 
 const HOME_CSS =
-  '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}';
+  '.sh-home{height:calc(100svh - 32px);min-height:560px;max-height:1100px}@media(min-width:640px){.sh-home{min-height:640px}}' +
+  '@media(min-width:768px) and (max-width:1023.98px){.sh-home img{object-position:var(--at)}}';
 
 /** @param logo the inner paths of the shop's mark and name (src/components/brand/Logo.tsx) */
 export function makeFrame({ logo }) {
   const LOGO = `<svg class="sh-logo" viewBox="0 0 1557 274">${logo}</svg>`;
   const load = '<div class="sh-load" aria-hidden="true"></div>';
-  const page = ({ ground = 'light', under = false, bar = true } = {}, body = '') =>
-    `${load}<div class="sh-line"></div><div class="sh-h${ground === 'dark' ? ' sh-d' : ''}${under ? ' sh-u' : ''}" aria-hidden="true">${LOGO}${bar ? '' : MENU.replace('<svg', '<svg class="sh-m"')}${HEART}<span class="sh-x"></span></div>${body}` +
+  const page = ({ ground = 'light', wide = ground, under = false, bar = true } = {}, body = '') =>
+    `${load}<div class="sh-line${wide === 'dark' ? ' sh-d' : ''}"></div><div class="sh-h${ground === 'dark' ? ' sh-d' : ''}${ground === 'dark' && wide === 'light' ? ' sh-w' : ''}${under ? ' sh-u' : ''}" aria-hidden="true">${LOGO}${bar ? '' : MENU.replace('<svg', '<svg class="sh-m"')}${HEART}<span class="sh-x"></span></div>${body}` +
     (bar ? `<div class="sh-k" aria-hidden="true"><span>${MENU}</span><span>${SEARCH}</span><span>${BAG}</span><b></b></div>` : '');
-  /** The home page: its first photo exactly where the slideshow draws it (portrait crop on phones), under the same shading. */
-  const home = ({ src, portrait, after = '' }) =>
+  /**
+   * The home page: its first photo exactly where the slideshow draws it. Phones: the portrait crop under the same shading;
+   * from 1024 px without any, beside the words, or (`across`) over the whole width.
+   */
+  const home = ({ src, portrait, at = '50% 50%', atWide = at, across, quiet, after = '' }) =>
     page(
-      { ground: 'dark', under: true },
-      `<div class="sh-box sh-home" aria-hidden="true"><picture>${portrait ? `<source media="(max-width: 767px)" srcset="${portrait}">` : ''}<img src="${src}" alt="" fetchpriority="high" decoding="sync"></picture>` +
+      { ground: 'dark', wide: 'light', under: true },
+      `<div class="sh-box sh-home sh-beside${across ? ' sh-across' : ''}" style="--at:${at};--at-w:${atWide}${quiet ? `;--at-q:${quiet}` : ''}" aria-hidden="true"><picture>${portrait ? `<source media="(max-width: 767px)" srcset="${portrait}">` : ''}<img src="${src}" alt="" fetchpriority="high" decoding="sync"></picture>` +
         '<i style="background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></i>' +
         `<i style="background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></i></div>${after}`,
     );
   return { css: CSS + OPENINGS, homeCss: HOME_CSS, load, page, home };
 }
 
-/** The opening `Cover`: `photo` { src, at, phone?, atPhone? } with the points of look/photos.ts ("50% 40%": the glasses in the photo). */
-export const cover = (ctx, { src, at, phone, atPhone = at }) => {
+/**
+ * The opening `Cover`: `photo` { src, at, phone?, atPhone?, atWide?, across? } with the points of look/photos.ts ("50% 40%": the
+ * glasses in the photo). `atWide`: the middle between two people; `across`: the photo's `quiet`; `slim`: its `night`.
+ */
+export const cover = (ctx, { src, at, phone, atPhone = at, atWide = at, across, slim }) => {
   const url = ctx.img(src);
   const small = phone && ctx.img(phone);
   const pic = url && `<picture>${small ? `<source media="(max-width: 1023.98px)" srcset="${small}">` : ''}<img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo></picture><i></i>`;
-  return ctx.page({ ground: 'dark', under: true }, `<div class="sh-box sh-cover" style="--at:${at};--at-m:${atPhone}" aria-hidden="true">${pic || ''}</div>`);
+  return ctx.page({ ground: 'dark', wide: 'light', under: true }, `<div class="sh-box sh-cover sh-beside${across ? ' sh-across' : slim ? ' sh-slim' : ''}" style="--at-m:${atPhone};--at-w:${atWide}${across ? `;--at-q:${across}` : ''}" aria-hidden="true">${pic || ''}</div>`);
 };
 /** … and its picture, asked for in the head */
 export const coverPreload = (ctx, { src, phone }) =>
   phone ? [...ctx.preloadImage(phone, '(max-width: 1023.98px)'), ...ctx.preloadImage(src, '(min-width: 1024px)')] : ctx.preloadImage(src);
 
-/** The opening `Words` on black: as high as it is on a phone (390 px) and on a computer (1440 px). */
-export const words = (ctx, phone, computer) => ctx.page({ ground: 'dark', under: true }, `<div class="sh-words" style="--m:${phone}px;--d:${computer}px"></div>`);
+/** The opening `Words`, black on phones and white on computers: as high as it is on a phone (390 px) and on a computer (1440 px). */
+export const words = (ctx, phone, computer) => ctx.page({ ground: 'dark', wide: 'light', under: true }, `<div class="sh-words" style="--m:${phone}px;--d:${computer}px"></div>`);
 
 /** A photo (or, without one, a black ground) over the whole width, with layers of shading on it: the opening of a page. */
 export const photoBox = (ctx, className, src, { style = '', layers = [] } = {}) => {

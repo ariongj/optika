@@ -6,6 +6,7 @@ import { Fold } from '@/site/look/Fold';
 import { Title } from '@/site/look/Title';
 import { Crumbs } from '@/site/look/openings';
 import { useGround } from '@/site/look/ground';
+import { useDay } from '@/site/look/visit/useDay';
 import { Board, type BoardRow } from '@/site/look/visit/Board';
 import { BOOK_SERVICE, CHIP, INCLUDED, RELATED, kindOf } from '@/site/look/visit/services';
 import { VISIT } from '@/site/look/visit/texts';
@@ -20,7 +21,7 @@ import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useCategories, useSettings } from '@/store/hooks';
-import { bySlug } from '@/lib/utils';
+import { bySlug, cn } from '@/lib/utils';
 import '@/site/look/visit/visit.css';
 
 const T = defineDict({
@@ -88,7 +89,8 @@ export default function Services() {
   const process = useHomeData('process');
   const faq = useHomeData('faq');
   usePageTitle(ts('nav_services'));
-  useGround('dark');
+  useGround('dark', { wide: 'light' });
+  const { day, ground, tone } = useDay();
 
   const rows = useMemo<BoardRow[]>(() => {
     const used = new Set<string>();
@@ -136,20 +138,20 @@ export default function Services() {
 
   return (
     <>
-      <section data-ground="dark" className="lk-ground lk-visit-board-open on-dark">
+      <section data-ground={ground} className={cn('lk-ground lk-visit-board-open', tone)}>
         <div className="lk-wrap lk-visit-board-head">
           <Title as="h1" text={(block && l(block.eyebrow)) || ts('nav_services')} max={120} />
           {block && <p>{l(block.title).replace(/\*/g, '')}</p>}
         </div>
         <Board rows={rows} />
-        <Crumbs items={[{ label: ts('nav_services') }]} ground="dark" />
+        <Crumbs items={[{ label: ts('nav_services') }]} ground={day ? 'light' : 'dark'} />
       </section>
 
       {process && process.steps.length > 0 && (
         <section id="procesi" data-ground="white" className="lk-ground lk-visit-way scroll-mt-(--head)">
-          <div data-ground="dark" className="lk-visit-way-photo on-dark">
+          <div data-ground={ground} className={cn('lk-visit-way-photo', tone)}>
             <img src="/images/s/pershtatja.webp" alt="" loading="lazy" decoding="async" />
-            <div className="lk-wrap">
+            <div className="lk-tab lk-tab-edge lk-wrap">
               <Title text={l(process.title)} max={104} />
             </div>
           </div>
