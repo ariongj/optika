@@ -452,6 +452,12 @@
   .lk-visit-ways .lk-row-title {
     overflow-wrap: anywhere;
   }
+  /* narrow phones: the e-mail address and "WhatsApp" stay in one piece */
+  @media (max-width: 389.98px) {
+    .lk-rows.lk-visit-ways .lk-row-title {
+      font-size: 5.4vw;
+    }
+  }
   @media (max-width: 639.98px) {
     .lk-visit-reach {
       --lk-section: 42px;

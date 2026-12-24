@@ -570,6 +570,9 @@
     }
   }
   @media (min-width: 1024px) {
+    .lk-visit-request .lk-title {
+      --title-room: (min(100vw, 1776px) - 176px) * 5 / 12;
+    }
     .lk-visit-request > .lk-wrap {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 80px;

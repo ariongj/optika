@@ -1,11 +1,12 @@
 /* The shared pieces of the pages: words, bands, openings, round window, focus. In the components layer, so that a page can
    still set a single thing with a utility class. */
 @layer components {
-  /* ---- Title: fitted by its longest word (--n letters), never cut, never hyphenated ---- */
+  /* ---- Title: fitted by its longest word (--n letters), never cut, never hyphenated. `--title-room`: the width it has, where it
+     stands beside something ---- */
   .lk-title {
     --max: 84px;
     font-family: var(--font-sans);
-    font-size: min(var(--max), calc((100vw - 32px) / (var(--n, 8) * 0.64)));
+    font-size: min(var(--max), calc((var(--title-room, 100vw - 32px)) / (var(--n, 8) * 0.64)));
     font-weight: var(--heading-weight, 800);
     line-height: 0.98;
     letter-spacing: var(--heading-tracking, -0.04em);

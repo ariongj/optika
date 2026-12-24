@@ -48,7 +48,9 @@ const DAY: GroundRule = { ground: 'dark', wide: 'light', under: true };
 const ROUTES: [RegExp, GroundRule][] = [
   [/^\/syze-inteligjente$/, DARK],
   [/^\/lentet$/, DARK],
-  [/^\/optical-lab$/, DAY],
+  [/^\/optical-lab$/, DARK],
+  // (the smart glasses of the shop; one that the CMS adds says it itself)
+  [/^\/produkt\/(?:ray-ban-meta|meta-ray-ban|oakley-meta)-/, DARK],
   // (/rezervo, /kontakt and /rreth-nesh are white and start below the header: they need no line here)
   [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|gjurmo-porosine|faqe\/[^/]+)$/, DAY],
   [/^\/produktet\/[^/]+$/, DAY],

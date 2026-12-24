@@ -372,7 +372,7 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
           )}
         </div>
         <div className="flex flex-col justify-center px-4 py-8 md:px-8 md:py-10 lg:py-20 lg:pl-(--lk-edge) lg:pr-14">
-          <Title text={title} className="lg:[--max:clamp(72px,8vw,136px)] max-lg:[--max:72px] leading-[0.95]!" />
+          <Title text={title} className="lg:[--max:clamp(72px,8vw,136px)] lg:[--title-room:calc(100vw/2.1-var(--lk-edge)-56px)] max-lg:[--max:72px] leading-[0.95]!" />
           <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-5 lg:mt-7" />
           {data.endsAt && <Countdown to={data.endsAt} />}
           <div className="mt-7 flex flex-wrap items-center gap-3 lg:mt-10">

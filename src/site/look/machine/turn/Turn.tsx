@@ -52,9 +52,9 @@ export function ModelName({ name }: { name: string }) {
 }
 
 /**
- * The frame of the site knows this page as dark only once the page has said so (useGround), and on a first visit it listens a
- * moment too late: the page would be painted below the header and then jump under it. A state set here has React finish that
- * before it paints.
+ * For smart glasses that the CMS adds (those of the shop stand in the table of look/ground.ts): the frame of the site knows
+ * their page as dark only once the page has said so (useGround), and on a first visit it listens a moment too late: the page
+ * would be painted below the header and then jump under it. A state set here has React finish that before it paints.
  */
 function BeforePaint() {
   const [, set] = useState(false);

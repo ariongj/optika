@@ -196,8 +196,9 @@ const PAGE_SOURCE = {
 function pageChunkLinks(route) {
   const [first, second] = route.split('/');
   const name = first === 'keshilla' ? (second ? 'PostPage' : 'Blog') : PAGE_SOURCE[first];
-  const extra = first === 'syze-inteligjente' ? ['src/site/components/smart/three/SmartGlasses3D.tsx', 'src/site/components/smart/three/engine.ts'] : [];
-  return name ? chunkLinks([`src/site/pages/${name}.tsx`, ...extra]) : [];
+  // (not the 3D program of the smart glasses: a link here would fetch it for visitors who save data too, and the page asks for
+  // it itself as soon as it runs)
+  return name ? chunkLinks([`src/site/pages/${name}.tsx`]) : [];
 }
 for (const [r, t] of [['shporta', 'Shporta'], ['pagesa', 'Pagesa'], ['kerko', 'Kërko'], ['te-preferuarat', 'Të preferuarat'], ['gjurmo-porosine', 'Gjurmo porosinë'], ['admin', 'CMS'], ['admin/login', 'Hyrje në CMS']])
   put(r, { title: t, description: s.seo.description, image: '/images/hero/optical.webp', noindex: true });

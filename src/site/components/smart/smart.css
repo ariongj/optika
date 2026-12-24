@@ -705,6 +705,16 @@
     gap: 64px;
     padding-top: 0;
   }
+  /* ("disponueshmërinë" needs the whole width in a small window) */
+  @media (max-width: 1279.98px) {
+    .sg-ask-head {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .sg-ask-head > p {
+      max-width: 56ch;
+    }
+  }
   .sg-specs-head {
     display: flex;
     flex-direction: column;
