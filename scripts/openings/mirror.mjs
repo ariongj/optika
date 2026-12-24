@@ -50,10 +50,11 @@ const table = (() => {
   return photos;
 })();
 const TWIN = { '/images/lookbook/generations.webp': '/images/hero/family.webp', '/images/lookbook/atelier-optical.webp': '/images/hero/optical.webp' };
-/** The build may already have put the base in front of a picture's address. */
-const bare = (ctx, src = '') => (ctx.base !== '/' && src.startsWith(ctx.base) ? `/${src.slice(ctx.base.length)}` : src);
+/** The build may already have put a base in front of a picture's address: its own, or (the second version, /optika/2/) that of the first. */
+const BASES = [process.env.FILES_BASE, process.env.BASE_PATH].map((b) => `/${(b ?? '').trim().replace(/^\/+|\/+$/g, '')}/`).filter((b) => b !== '//');
+const bare = (src = '') => { const b = BASES.find((x) => src.startsWith(x)); return b ? `/${src.slice(b.length)}` : src; };
 const photoOf = (ctx, src) => {
-  const s = bare(ctx, src);
+  const s = bare(src);
   return table.get(TWIN[s] ?? s) ?? { src: s, ratio: 1.5, eyes: [{ x: 0.5, y: 0.4, w: 0.25 }] };
 };
 
