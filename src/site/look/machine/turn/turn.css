@@ -43,7 +43,7 @@
 }
 .sm-page h1 small,
 .sm-page h3 small {
-  color: var(--lk-gold);
+  color: var(--m-gold);
   font-size: 0.5em;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -530,6 +530,18 @@
   outline: 4px solid var(--lk-gold);
   outline-offset: -4px;
 }
+/* (a render on light grey takes the colour of the sheet it lies on) */
+@media (min-width: 1024px) {
+  .sm-pictures {
+    background: var(--lk-white);
+  }
+  .sm-pictures > [data-render] {
+    background: var(--lk-card, #fff);
+  }
+  .sm-pictures > [data-render] > img {
+    mix-blend-mode: multiply;
+  }
+}
 .sm-pictures-chip {
   position: absolute;
   bottom: 12px;
@@ -922,7 +934,7 @@
 }
 .sm-others h3 {
   margin-top: 10px;
-  color: #fff;
+  color: var(--m-ink);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.03em;

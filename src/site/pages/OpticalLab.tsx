@@ -6,7 +6,9 @@ import { LabLenses } from '@/site/components/group/LabLenses';
 import { LabPartners } from '@/site/components/group/LabPartners';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { Band } from '@/site/look/Band';
+import { LensEdge } from '@/site/look/LensEdge';
 import { useDock } from '@/site/look/dock';
+import { usePart, useWide } from '@/site/look/ground';
 import { Fold } from '@/site/look/Fold';
 import { Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
@@ -16,6 +18,7 @@ import { useDict } from '@/i18n';
 import { site } from '@/i18n/site';
 import '@/site/look/machine/machine.css';
 import '@/site/look/machine/keys.css';
+import '@/site/look/machine/day.css';
 
 const PROCESS_ID = 'procesi';
 const LENSES_ID = 'lentet';
@@ -31,6 +34,9 @@ export default function OpticalLab() {
   const form = useRef<() => void>(null);
   const apply = () => form.current?.();
   useDock({ label: t('ctaPartner'), onClick: apply });
+  // computers: only the opening is dark; below it the header is light
+  const wide = useWide();
+  usePart('light', () => (wide ? [...document.querySelectorAll('main .lk-band')] : []), wide);
 
   return (
     <>
@@ -39,6 +45,8 @@ export default function OpticalLab() {
           {t('ctaPartner')}
         </button>
       </Making>
+
+      <LensEdge way="out" stage="var(--lk-black)" />
 
       <Band className="lk-machine-house">
         <p>{t('subtitle')}</p>
@@ -53,7 +61,7 @@ export default function OpticalLab() {
 
       <LabPartners apply={form} />
 
-      <Band ground="grey">
+      <Band ground="grey" day="soft">
         <Title text={t('faqTitle')} />
         <div className="lk-machine-faq">
           {FAQ.map((list, i) => (

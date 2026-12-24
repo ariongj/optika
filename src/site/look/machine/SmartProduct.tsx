@@ -18,7 +18,9 @@ import { Fold } from '@/site/look/Fold';
 import { More } from '@/site/look/Rows';
 import { Tile } from '@/site/look/Tile';
 import { Title } from '@/site/look/Title';
+import { LensEdge } from '@/site/look/LensEdge';
 import { useDock } from '@/site/look/dock';
+import { usePart, useWide } from '@/site/look/ground';
 import { Count } from '@/site/look/moving';
 import { Link } from '@/lib/router-links';
 import { useDict, useL, useLang } from '@/i18n';
@@ -32,6 +34,7 @@ import { MACHINE } from './texts';
 import { ModelName, Turn } from './turn/Turn';
 import { lookFor, turnModel, turnPicture } from './turn/looks';
 import './keys.css';
+import './day.css';
 
 /** Give it `key={product.id}`: the chosen colour and lenses start anew with another model. */
 export function SmartProduct({ product }: { product: Product }) {
@@ -60,13 +63,19 @@ export function SmartProduct({ product }: { product: Product }) {
 
   useDock({ label: t('sg_requestShort'), aria: t('sg_request'), onClick: ask });
 
+  // computers: only the stage is dark, and the header is light over everything below it
+  const page = useRef<HTMLDivElement>(null);
+  const wide = useWide();
+  usePart('light', () => (wide ? [...(page.current?.querySelectorAll(':scope > section:not(.sm-turn)') ?? [])] : []), wide);
+
   const opts = optionsLabel(product, cfg.options, lang);
   // the request arrives in the CMS with the chosen options and its own tag
   const message = t('sg_msg', { name: l(product.name), opts: opts ? ` · ${opts}` : '' });
 
   return (
-    <div className="sm-page">
+    <div ref={page} className="sm-page">
       <Turn product={product} cfg={cfg} onAsk={ask} crumbs={[...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }]} />
+      <LensEdge way="out" stage="var(--lk-black)" />
       <Pictures product={product} />
       <Inside product={product} options={cfg.options} categoryName={category && l(category.name)} />
       <Order />
@@ -90,8 +99,8 @@ export function SmartProduct({ product }: { product: Product }) {
   );
 }
 
-/** A computer, as the page opens. */
-const useWide = () => useState(() => matchMedia('(min-width: 1024px)').matches)[0];
+/** A computer, as the page opens: what is open then stays open. */
+const useWideFirst = () => useState(() => matchMedia('(min-width: 1024px)').matches)[0];
 
 /* ------------------------------------------------------------------ */
 /** Every photo of the product, edge to edge; a tap opens them on the whole screen. */
@@ -106,7 +115,7 @@ function Pictures({ product }: { product: Product }) {
   return (
     <section aria-label={tm('photos')} className="sm-pictures no-scrollbar" data-n={Math.min(list.length, 3)}>
       {list.map((src, i) => (
-        <button key={src + i} type="button" onClick={() => setOpen(i)}>
+        <button key={src + i} type="button" onClick={() => setOpen(i)} data-render={isRender(src) && !/-dark\.webp$/.test(src) ? '' : undefined}>
           <span className="sr-only">{`${t('zoom')} ${i + 1}`}</span>
           <Img src={src} alt={altOf(src, '')} />
           {isRender(src) && <RenderChip tone={/-dark\.webp$/.test(src) ? 'dark' : 'light'} className="sm-pictures-chip" />}
@@ -139,7 +148,7 @@ function Inside({ product: p, options, categoryName }: { product: Product; optio
   const tm = useDict(MACHINE);
   const l = useL();
   const lang = useLang();
-  const wide = useWide();
+  const wide = useWideFirst();
   // the pair in the colour that is chosen above
   const model = turnModel(p);
   const colour = p.options.find((o) => o.type === 'swatch');
@@ -241,7 +250,7 @@ function Read({ product: p }: { product: Product }) {
   const t = useDict(PD);
   const l = useL();
   const settings = useSettings();
-  const wide = useWide();
+  const wide = useWideFirst();
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
   const text = l(p.description).split(/\n{2,}/).filter(Boolean);
   return (
@@ -297,7 +306,7 @@ function Others({ products, slug }: { products: Product[]; slug?: string }) {
   const l = useL();
   if (!products.length) return null;
   return (
-    <Band ground="dark" wide className="sm-others">
+    <Band ground="dark" day="white" wide className="sm-others">
       <div className="lk-wrap sm-others-head">
         <Title text={tm('alsoLook')} />
         {slug && (
@@ -339,7 +348,7 @@ function Recent({ products }: { products: Product[] }) {
   const t = useDict(PD);
   if (!products.length) return null;
   return (
-    <Band ground="white" wide className="sm-recent">
+    <Band ground="white" day="soft" wide className="sm-recent">
       <div className="lk-wrap">
         <Title text={t('recentTitle')} size="h3" />
       </div>

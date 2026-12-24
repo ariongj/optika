@@ -240,10 +240,10 @@
 }
 .lk-machine-offer-tabs button[aria-selected='true'] {
   border-color: var(--lk-gold);
-  color: #fff;
+  color: var(--m-ink);
 }
 .lk-machine-offer-tabs button:focus-visible {
-  outline: 3px solid var(--lk-gold);
+  outline: 3px solid var(--m-ink);
   outline-offset: 3px;
 }
 .lk-machine-offer-tabs small {
@@ -270,7 +270,7 @@
   margin-block: 26px 24px;
 }
 .lk-machine-offer-caps h4 {
-  color: #fff;
+  color: var(--m-ink);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -289,7 +289,7 @@
   line-height: 1.5;
 }
 .lk-machine-offer-list b {
-  color: #fff;
+  color: var(--m-ink);
 }
 .lk-machine-offer-panel .lk-fold-body {
   display: grid;

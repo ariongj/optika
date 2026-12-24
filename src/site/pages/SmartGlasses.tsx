@@ -9,10 +9,13 @@ import { SmartHero } from '@/site/components/smart/Hero';
 import { SmartSpecs } from '@/site/components/smart/Specs';
 import { SmartCompare } from '@/site/components/smart/Compare';
 import { RequestSection, SmartModels, SmartQuestions, WhyOptician } from '@/site/components/smart/sections';
+import { LensEdge } from '@/site/look/LensEdge';
 import { useDock } from '@/site/look/dock';
+import { usePart, useWide } from '@/site/look/ground';
 import { useDict } from '@/i18n';
 import '@/site/components/smart/smart.css';
 import '@/site/look/machine/keys.css';
+import '@/site/look/machine/day.css';
 
 /** The sections below the opening, in page order. */
 const SECTIONS = 6;
@@ -55,7 +58,8 @@ function useRestOfPage() {
 /**
  * /syze-inteligjente, "three words": glasses that see, hear and show. The glasses stand live in front of their word, come
  * apart on gold as the page is scrolled, and then the page answers in large type: the numbers, which kind, which model,
- * why at an optician, the questions, and a request without a price.
+ * why at an optician, the questions, and a request without a price. On computers only the opening is dark: the gold closes
+ * as the lower edge of a lens, and everything below it stands on the ground of the room, under a light header.
  */
 export default function SmartGlasses() {
   const t = useDict(SG);
@@ -81,9 +85,14 @@ export default function SmartGlasses() {
   }, [count]);
   useDock(past || !products.length ? { label: t('reqEyebrow'), aria: t('askAvail'), onClick: () => scrollToId('kerkesa') } : { label: t('ctaModels'), onClick: () => scrollToId('modelet') });
 
+  const page = useRef<HTMLDivElement>(null);
+  const wide = useWide();
+  usePart('light', () => (wide ? [...(page.current?.querySelectorAll('.lk-band') ?? [])] : []), `${wide} ${count}`);
+
   return (
-    <div className="sg-page">
+    <div ref={page} className="sg-page">
       <SmartHero onReady={heroReady} />
+      <LensEdge way="out" stage="var(--lk-gold)" />
       {[
         <SmartSpecs key="specs" />,
         <SmartCompare key="compare" products={products} />,

@@ -90,7 +90,7 @@ export function LabPartners({ apply }: { /** opens the application and brings it
 
   return (
     <>
-      <Band id={PARTNER_ID} ground="dark" wide className="lk-machine-offer">
+      <Band id={PARTNER_ID} ground="dark" day="grey" wide className="lk-machine-offer">
         <div className="lk-machine-offer-photo">
           <Img src="/images/s/b2b.webp" alt="" />
         </div>
