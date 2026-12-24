@@ -251,7 +251,7 @@
       color: var(--lk-ink);
     }
     .lk-visit-clinic-words h1 + p {
-      max-width: 40ch;
+      max-width: min(40ch, 46vw - var(--lk-edge));
       margin-top: 22px;
       font-size: 20px;
     }
@@ -270,7 +270,7 @@
     }
     .lk-visit-places > button {
       flex: none;
-      padding-inline: 28px;
+      padding-inline: clamp(20px, 1.95vw, 28px);
       background: var(--lk-card, #fff);
       box-shadow: inset 0 0 0 2px var(--lk-ink);
       color: var(--lk-ink);

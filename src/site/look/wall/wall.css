@@ -1623,11 +1623,12 @@
       letter-spacing: -0.03em;
     }
     .lk-wall-photo-go {
-      flex-wrap: wrap;
       font-size: 22px;
     }
     .lk-wall-photo-go small {
+      margin-left: 0;
       font-size: 17px;
+      white-space: nowrap;
     }
     .lk-wall-photo-go:focus-visible {
       outline-color: var(--lk-ink);
