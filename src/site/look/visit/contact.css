@@ -434,7 +434,7 @@
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 80px;
       margin-top: 56px;
-      padding-block: 64px 0;
+      padding-block: 64px;
       /* the sheet that opens is lighter than the part it belongs to, and the form lies on it without an edge */
       background: var(--lk-card, #fff);
     }
