@@ -297,7 +297,8 @@
       background: linear-gradient(var(--lk-white) 44%, color-mix(in srgb, var(--lk-white) 93.5%, #0d0d0d) 78%, var(--lk-white));
     }
     .lk-mirror-duel-pair {
-      --d: min(34.4vw, calc(var(--room) - 82px), 760px);
+      /* (in a narrow window smaller, so that the longest word beside it has its 112 px) */
+      --d: min(34.4vw, calc(47vw - 160px), calc(var(--room) - 82px), 760px);
       gap: 1.2vw;
       isolation: isolate;
     }
