@@ -375,14 +375,17 @@
 /* a computer: the pair takes the window, the words stand at the left, what is chosen below it */
 @media (min-width: 1024px) {
   .sm-turn {
+    /* the width of the page: in a larger window the picture grows no further, the words stay under the logo */
+    --w: min(100vw, 1776px);
+    --left: calc(50vw - 0.16 * var(--w));
     --h: clamp(660px, 100svh - 32px, 1240px);
-    --d: min(43vw, var(--h) - var(--head) - 316px);
-    --bw: min(63vw, var(--d) * 1.86);
-    --cx: calc(35% + 32.5%);
+    --d: min(0.43 * var(--w), var(--h) - var(--head) - 316px);
+    --bw: min(0.63 * var(--w), var(--d) * 1.86);
+    --cx: calc(50% + 0.175 * var(--w));
     --lx: clamp(28px, 13vw - 104px, 112px);
     --cy: calc(var(--head) + 12px + var(--d) / 2);
     height: var(--h);
-    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+    grid-template-columns: var(--left) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .sm-turn > .lk-crumbs,
@@ -392,6 +395,7 @@
     z-index: 1;
     grid-column: 1;
     padding-right: 0;
+    padding-left: var(--lk-edge);
   }
   .sm-turn .sm-turn-stage {
     position: absolute;
@@ -405,7 +409,8 @@
   }
   .sm-turn-name h1 {
     min-height: 0;
-    font-size: clamp(40px, 5.6vw - 18px, 92px);
+    /* ("Ray-Ban Meta" is 6.9 times as wide as the letters are high and stays on one line) */
+    font-size: clamp(40px, min(5.6vw - 18px, (var(--left) - var(--lk-edge)) / 7), 80px);
     line-height: 0.95;
   }
   .sm-turn-name p {
@@ -437,7 +442,7 @@
     align-items: end;
     justify-content: space-between;
     gap: clamp(24px, 3vw, 64px);
-    padding: 0 var(--lk-gutter) 40px var(--lx);
+    padding: 0 var(--lk-edge) 40px var(--lx);
     /* (it lies over the glasses and their three views, which want the mouse where nothing is chosen) */
     pointer-events: none;
   }
@@ -459,7 +464,7 @@
   .sm-turn-views {
     /* (above the colours) */
     bottom: 172px;
-    left: calc(34% + var(--lx) - 14px);
+    left: calc(var(--left) + var(--lx) - 14px);
     translate: none;
   }
 }
@@ -472,7 +477,7 @@
     font-size: 16px;
   }
   .sm-turn-views {
-    left: calc(34% + var(--lx) - 7px);
+    left: calc(var(--left) + var(--lx) - 7px);
   }
   .sm-turn-views button {
     min-width: 60px;

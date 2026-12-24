@@ -1061,8 +1061,8 @@
     bottom: 0;
     left: 100%;
     display: grid;
-    width: calc(100vw - 100% - var(--lk-gutter));
-    max-width: 1060px;
+    /* (the rest of the page beside the list, which takes 45 % of it, and the margin) */
+    width: calc(100% / 0.45 - 100% + var(--lk-gutter));
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
@@ -1313,6 +1313,12 @@
     position: sticky;
     top: calc(var(--head) + 40px);
   }
+  .sg-halves > .sg-privacy > div {
+    padding-left: var(--lk-edge);
+  }
+  .sg-halves > .sg-faq > div {
+    padding-right: var(--lk-edge);
+  }
   .sg-privacy-led {
     gap: 28px;
     margin-bottom: 48px;
@@ -1324,6 +1330,7 @@
     height: auto;
     margin: 0;
     aspect-ratio: 1;
+    border-radius: 50%;
     background:
       radial-gradient(circle, #fff 0 8%, rgb(255 255 255 / 0.62) 10%, rgb(255 255 255 / 0.2) 24%, transparent 44%),
       radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.2), transparent 34%),

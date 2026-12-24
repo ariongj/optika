@@ -24,7 +24,7 @@ export const css = [
   '.sh-machine-turn .sh-machine-own{top:var(--top);left:0;width:100%;height:calc(var(--d) - 10px);object-fit:contain}',
   '@media(min-width:640px) and (max-width:1023.98px){.sh-machine-turn{--d:min(58vw,44svh);--bw:min(84vw,74svh);--top:calc(var(--sh-head) + 62px + 109.76px)}}',
   '@media(min-width:640px) and (max-width:1023.98px) and (max-height:560px){.sh-machine-turn{--d:min(38vw,60svh);--bw:min(56vw,104svh);--cx:70%;--top:calc(var(--sh-head) + 52px)}}',
-  '@media(min-width:1024px){.sh-machine-turn{--h:clamp(660px,100svh - 32px,1240px);--d:min(43vw,var(--h) - var(--sh-head) - 316px);--bw:min(63vw,var(--d)*1.86);--cx:67.5%;--top:calc(var(--sh-head) + 12px);height:var(--h)}.sh-machine-turn .sh-machine-own{left:35%;width:65%;height:calc(var(--h) - var(--top) - 316px)}}',
+  '@media(min-width:1024px){.sh-machine-turn{--w:min(100vw,1776px);--h:clamp(660px,100svh - 32px,1240px);--d:min(.43*var(--w),var(--h) - var(--sh-head) - 316px);--bw:min(.63*var(--w),var(--d)*1.86);--cx:calc(50% + .175*var(--w));--top:calc(var(--sh-head) + 12px);height:var(--h)}.sh-machine-turn .sh-machine-own{left:35%;width:65%;height:calc(var(--h) - var(--top) - 316px)}}',
 ].join('');
 
 /** The first photo behind the glass: GLASS_PHOTOS[0] of src/site/look/machine/lab/steps.ts */
