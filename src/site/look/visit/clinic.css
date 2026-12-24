@@ -239,19 +239,19 @@
     .lk-visit-clinic > .lk-opening-in {
       padding-bottom: 48px;
     }
-    /* (the slit never comes further to the left than half of the page) */
+    /* (the slit never comes further to the left than half of the page for the first kind of visit, and stands further right for the others) */
     .lk-visit-clinic-words {
-      width: calc(50vw - var(--lk-edge));
+      width: calc(54vw - var(--lk-edge));
       gap: 28px;
       pointer-events: none;
     }
     .lk-visit-clinic-words h1 {
-      font-size: min(112px, 13svh, calc((49vw - var(--lk-edge)) / (var(--n, 12) * 0.585)));
+      font-size: min(112px, 13svh, calc((52vw - var(--lk-edge)) / (var(--n, 12) * 0.585)));
       line-height: 0.96;
       color: var(--lk-ink);
     }
     .lk-visit-clinic-words h1 + p {
-      max-width: 40ch;
+      max-width: min(40ch, 46vw - var(--lk-edge));
       margin-top: 22px;
       font-size: 20px;
     }
@@ -270,7 +270,7 @@
     }
     .lk-visit-places > button {
       flex: none;
-      padding-inline: 28px;
+      padding-inline: clamp(20px, 1.95vw, 28px);
       background: var(--lk-card, #fff);
       box-shadow: inset 0 0 0 2px var(--lk-ink);
       color: var(--lk-ink);
@@ -647,5 +647,12 @@
       transition: none !important;
       animation: none;
     }
+  }
+}
+/* On a computer the picture starts below the header, so the header has the colour of the page from the start: its edge does not
+   run through the words of the header in the first moments of scrolling. */
+@media (min-width: 1024px) {
+  .lk-head:not([data-ground='dark']):has(~ main .lk-visit-clinic) > .lk-head-solid {
+    opacity: 1;
   }
 }

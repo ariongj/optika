@@ -1036,6 +1036,12 @@
     width: var(--w);
     aspect-ratio: 4 / 5;
   }
+  .lk-wall-poster-top {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 6px;
+  }
   .lk-wall-poster-photo > img {
     display: block;
     width: 100%;
@@ -1617,11 +1623,12 @@
       letter-spacing: -0.03em;
     }
     .lk-wall-photo-go {
-      flex-wrap: wrap;
       font-size: 22px;
     }
     .lk-wall-photo-go small {
+      margin-left: 0;
       font-size: 17px;
+      white-space: nowrap;
     }
     .lk-wall-photo-go:focus-visible {
       outline-color: var(--lk-ink);
@@ -2387,6 +2394,14 @@
     :is(.lk-wall-cover, .lk-wall-plain) {
       min-height: clamp(560px, 74svh, 900px);
     }
+    /* (a portrait in the dark: narrower still than the other pages have it, so that the page opens light; where the window is
+       wide enough for the glasses to stay whole in it) */
+    @media (min-width: 1280px) and (min-aspect-ratio: 3 / 2) {
+      .lk-wall-cover.lk-cover[data-wide='slim']:not([data-ground='dark']) {
+        --split: 66%;
+        --col: calc(66vw - var(--lk-edge) - 60px);
+      }
+    }
     .lk-wall-cover.lk-wall-cover:not([data-ground='dark']) .lk-title[data-size='opening'] {
       font-size: min(var(--max), var(--fit, 12svh), calc(100cqw / var(--em)));
     }
@@ -2888,5 +2903,18 @@
     .lk-wall-others-row > a:is(:hover, :focus-visible) > svg {
       opacity: 1;
     }
+  }
+}
+/* Nothing but the plain ground of the page lies behind the header here: it may have that colour from the start, and the headline
+   does not touch its words just before the header would turn solid by itself. */
+.lk-head:has(~ main :is(.lk-wall-top, .lk-wall-lens, .lk-wall-shelf)) > .lk-head-solid {
+  opacity: 1;
+}
+/* On a computer the photo of these openings starts below the header, so the header has the colour of the page from the start:
+   no edge of a photo runs through its words in the first moments of scrolling. The poster lies behind it: there it is so from
+   the moment the page slides along under it. */
+@media (min-width: 1024px) {
+  .lk-head:not([data-ground='dark']):has(~ main :is(.lk-wall-sun, .lk-wall-cover, .lk-wall-poster[data-slid])) > .lk-head-solid {
+    opacity: 1;
   }
 }

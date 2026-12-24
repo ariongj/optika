@@ -50,7 +50,7 @@ function PriceChoices({ list, onDone }: { list: ShopList; onDone: () => void }) 
   const t = useDict(T);
   const w = useDict(WALL);
   const lang = useLang();
-  const { filters: f, setFilters, facets, sale, setSale } = list;
+  const { filters: f, setFilters, facets, sale, setSale, scope, ctx } = list;
   const { prices, bounds } = facets;
   const upTo = (n: number) => prices.filter((p) => p <= n).length;
   // the round sums that part these products into something: not nearly none of them, not nearly all
@@ -60,7 +60,8 @@ function PriceChoices({ list, onDone }: { list: ShopList; onDone: () => void }) 
     <>
       <Choice
         on={!f.price}
-        count={prices.length}
+        // (with the products whose price is given on the phone: they show again as well)
+        count={scope.filter((p) => passes(p, f, ctx, 'price')).length}
         onClick={() => {
           set(null);
           onDone();

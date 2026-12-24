@@ -63,10 +63,12 @@ export function SmartPage({ list, category }: { list: ShopList; category: Catego
         </div>
         {day ? (
           <div id="lista" className="lk-wall-shelf-all">
-            {nActive > 0 && (
+            {nActive > 0 ? (
               <div className="lk-wrap lk-wall-from">
                 <Sentence as="h2" list={list} onMore={show} />
               </div>
+            ) : (
+              <h2 className="sr-only">{ts('nav_products')}</h2>
             )}
             <ProductWall list={list} onFilters={show} eager={0} density={false} />
           </div>
