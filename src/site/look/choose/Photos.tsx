@@ -12,6 +12,7 @@ import { cn, scrollMotion, thumb } from '@/lib/utils';
 import { PD } from '@/site/components/product/dict';
 import { RenderChip, isRender } from '@/site/components/smart/render';
 import { FrameGlyph } from '@/site/components/guides/FinderVisuals';
+import { useWide } from '../ground';
 import { pairStyle } from './pair';
 
 /** One small photo that opens them all on the whole screen (a lens on a phone: its picture stands at the top already). */
@@ -145,10 +146,12 @@ export function Photos({ images, alt, lazy }: { images: string[]; alt: string; /
   );
 }
 
-/** All photos on the whole screen: whole, on black. */
+/** All photos on the whole screen: on a phone whole, on black; on a computer the glasses as large as the screen allows, in the light. */
 function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolean; onClose: () => void; images: string[]; index: number; onIndex: (i: number) => void; alt: string }) {
   const t = useDict(PD);
   const n = images.length;
+  const wide = useWide();
+  const at = wide ? pairStyle(images[index]) : undefined;
   const [dir, setDir] = useState(0);
   const step = useCallback(
     (d: number) => {
@@ -196,8 +199,8 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
   };
 
   return (
-    <Modal open={open} onClose={onClose} size="full" className="h-[100svh] bg-ink! sm:h-[94svh]" label={alt}>
-      <div data-ground="dark" className="lk-choose-full">
+    <Modal open={open} onClose={onClose} size="full" className="lk-choose-window h-[100svh] max-lg:bg-ink! sm:h-[94svh]" label={alt}>
+      <div data-ground={wide ? undefined : 'dark'} className="lk-choose-full">
         <div className="lk-choose-full-head">
           <span className="font-mono">
             {index + 1} / {n}
@@ -207,7 +210,7 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
             <X />
           </button>
         </div>
-        <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className="lk-choose-full-stage">
           <AnimatePresence initial={false} custom={dir}>
             <motion.div
               key={index}
@@ -218,8 +221,8 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-0"
             >
-              <div {...(n > 1 ? swipe : {})} className="flex h-full touch-pan-y items-center justify-center">
-                {images[index] && <img src={images[index]} srcSet={thumb(images[index]) !== images[index] ? `${thumb(images[index])} 640w, ${images[index]} 1536w` : undefined} sizes="(min-width: 640px) 1200px, 200vw" alt={alt} draggable={false} className="max-h-full max-w-full object-contain select-none" />}
+              <div {...(n > 1 ? swipe : {})} className={cn('flex h-full touch-pan-y items-center justify-center', at && 'lk-choose-pair')} style={at}>
+                {images[index] && <img src={images[index]} srcSet={thumb(images[index]) !== images[index] ? `${thumb(images[index])} 640w, ${images[index]} 1536w` : undefined} sizes="(min-width: 640px) 1200px, 200vw" alt={alt} draggable={false} className={cn('select-none', !at && 'max-h-full max-w-full object-contain')} />}
               </div>
             </motion.div>
           </AnimatePresence>
@@ -235,7 +238,7 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
           )}
         </div>
         {n > 1 && (
-          <div className="lk-choose-full-minis">
+          <div className={wide ? 'lk-choose-minis' : 'lk-choose-full-minis'}>
             {images.map((src, i) => (
               <button
                 key={src + i}
@@ -246,9 +249,15 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
                 }}
                 aria-label={`${i + 1} / ${n}`}
                 aria-current={i === index}
-                className={cn(i !== index && 'opacity-60')}
+                className={cn(!wide && i !== index && 'opacity-60')}
               >
-                <Img src={src} small alt="" />
+                {wide ? (
+                  <span className="lk-choose-pair" style={pairStyle(src)} data-plain={pairStyle(src) ? undefined : ''}>
+                    <Img src={src} small alt="" />
+                  </span>
+                ) : (
+                  <Img src={src} small alt="" />
+                )}
               </button>
             ))}
           </div>

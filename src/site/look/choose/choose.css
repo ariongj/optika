@@ -948,6 +948,12 @@
   place-items: center;
   border-radius: 999px;
 }
+.lk-choose-full-stage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
 .lk-choose-full-turn {
   position: absolute;
   inset: auto 0 12px;
@@ -997,7 +1003,30 @@
     background: var(--lk-white);
   }
   .lk-choose-none {
-    margin-bottom: 72px;
+    padding-bottom: 96px;
+  }
+  /* the window with the photos: the whole screen, and the glasses larger than on the page */
+  .lk-choose-window {
+    width: calc(100% + 48px);
+    max-width: none;
+    height: 100svh;
+    max-height: none;
+    margin: -24px;
+    border-radius: 0;
+  }
+  .lk-choose-full {
+    background: var(--lk-white);
+    color: var(--lk-text);
+  }
+  .lk-choose-full-head {
+    min-height: 72px;
+    padding-inline: var(--lk-edge) calc(var(--lk-edge) - 12px);
+  }
+  .lk-choose-full-stage {
+    background: var(--lk-paper);
+  }
+  .lk-choose-full-turn {
+    inset: auto 16px 16px auto;
   }
   .lk-choose-sheet {
     --paper: var(--lk-card, #fff);
@@ -1149,6 +1178,15 @@
   }
   .lk-choose-row-of[data-small] .lk-tile {
     width: 22vw;
+  }
+}
+/* (what a fold holds stands in the second column, where the facts of a lens stand too: not half a page of nothing beside it) */
+@media (min-width: 1280px) {
+  .lk-choose-folds .lk-fold-body {
+    margin-left: calc((100% - 32px) / 3.4 + 32px);
+  }
+  .lk-choose-two {
+    gap: 56px;
   }
 }
 @media (min-width: 1440px) {
