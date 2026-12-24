@@ -241,7 +241,7 @@
   .lk-tray-one {
     display: grid;
     grid-template-columns: 38vw minmax(0, 1fr);
-    background: var(--lk-paper);
+    background: var(--lk-card, var(--lk-paper));
   }
   .lk-tray-photo {
     aspect-ratio: 2.62;
@@ -342,7 +342,10 @@
     height: 28px;
   }
   .lk-tray-end {
-    padding-block: 32px 72px;
+    padding-block: 32px 56px;
+  }
+  .lk-tray-end + .lk-rows {
+    margin-bottom: 96px;
   }
 
   .lk-tray-none {

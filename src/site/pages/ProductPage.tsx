@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Overlay';
 import { MeasureForm } from '@/site/components/MeasureForm';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { useDock } from '@/site/look/dock';
+import { useWide } from '@/site/look/ground';
 import { Beside, Words } from '@/site/look/openings';
 import { SmartProduct } from '@/site/look/machine/SmartProduct';
 import { Bill, NameLine } from '@/site/look/choose/Bill';
@@ -31,6 +32,7 @@ import { PD, eur } from '@/site/components/product/dict';
 import { isFrame, isLensPackage, rxReady } from '@/site/components/product/optical';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { openBooking } from '@/site/components/utility/Booking';
+import { diverseBestsellers } from '@/site/components/utility/shared';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { SMART_CATEGORY } from '@/site/components/smart/data';
 import { common } from '@/i18n/common';
@@ -61,21 +63,27 @@ export default function ProductPage() {
   return <View key={visible.id} product={visible} />;
 }
 
-/** Nothing (any more) under this address: a sentence and the two ways on. */
+/** Nothing (any more) under this address: a sentence, the two ways on, and on a computer (where there is room) what others buy. */
 function NotFoundProduct() {
   const t = useDict(PD);
+  const wide = useWide();
+  const all = useActiveProducts();
+  const others = useMemo(() => (wide ? diverseBestsellers(all, 8) : []), [all, wide]);
   useDock({ label: t('browse'), to: '/produktet' });
   return (
-    <Words title={t('notFoundTitle')} lead={t('notFoundText')} max={110} className="lk-choose-none">
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink to="/produktet" iconRight={<ArrowRight className="h-4 w-4" />} className="lk-large">
-          {t('browse')}
-        </ButtonLink>
-        <ButtonLink to="/" variant="outline">
-          {t('backHome')}
-        </ButtonLink>
-      </div>
-    </Words>
+    <>
+      <Words title={t('notFoundTitle')} lead={t('notFoundText')} max={110} className="lk-choose-none">
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink to="/produktet" iconRight={<ArrowRight className="h-4 w-4" />} className="lk-large">
+            {t('browse')}
+          </ButtonLink>
+          <ButtonLink to="/" variant="outline">
+            {t('backHome')}
+          </ButtonLink>
+        </div>
+      </Words>
+      <ProductRow title={t('relatedTitle')} products={others} />
+    </>
   );
 }
 

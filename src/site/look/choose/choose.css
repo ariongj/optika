@@ -415,7 +415,7 @@
 }
 @media (hover: hover) {
   .lk-choose-lenses [role='radio']:hover:not(:disabled) {
-    background: var(--lk-grey);
+    background: color-mix(in srgb, var(--lk-ink) 7%, var(--lk-inset, var(--lk-paper)));
   }
 }
 
@@ -1022,8 +1022,8 @@
     position: sticky;
     z-index: 1;
     bottom: 0;
-    margin-bottom: -14px;
-    padding-bottom: 14px;
+    margin: 0 -24px -14px;
+    padding: 0 24px 14px;
     background: var(--paper);
   }
   .lk-choose-opening .lk-beside-content {
