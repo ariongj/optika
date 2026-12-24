@@ -18,9 +18,9 @@ import { diverseBestsellers, pluralOne } from '@/site/components/utility/shared'
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ProductRow } from '@/site/look/choose/ProductRow';
 import { CHOOSE } from '@/site/look/choose/texts';
-import { plain, Tray } from '@/site/look/choose/Tray';
+import { FirstStrip, onLine, plain, Tray } from '@/site/look/choose/Tray';
 import { useDock } from '@/site/look/dock';
-import { useGround } from '@/site/look/ground';
+import { useGround, useWide } from '@/site/look/ground';
 import { More, Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import type { FrameShape } from '@/site/tryon/frames';
@@ -104,6 +104,7 @@ export default function Wishlist() {
   const addToCart = useUi((s) => s.addToCart);
   const setCartOpen = useUi((s) => s.setCartOpen);
   const products = useActiveProducts();
+  const wide = useWide();
   usePageTitle(t('pageTitle'));
   useGround('light', { under: false });
 
@@ -141,29 +142,41 @@ export default function Wishlist() {
     : undefined,
   );
 
-  if (empty)
+  if (empty) {
+    // on a computer the strip holds a real pair whose heart can be pressed; a phone has its drawing
+    const pair = wide ? suggestions.find((p) => isFrame(p) && onLine(p)) : undefined;
+    const how = (
+      <>
+        <p className="lk-tray-press">{tn('pressHeart')}</p>
+        <p>{t('emptyText')}</p>
+        <ButtonLink to="/produktet" size="lg" className="lk-large mt-8">
+          {t('emptyCta')}
+        </ButtonLink>
+      </>
+    );
     return (
       <>
         <section className="lk-ground lk-tray-none">
           <div className="lk-wrap">
             <Title as="h1" text={t('emptyTitle')} />
           </div>
-          <div className="lk-tray-empty">
-            <FrameGlyph shape="round" build="metal" />
-            <Heart aria-hidden />
-          </div>
-          <div className="lk-wrap">
-            <p className="lk-tray-press">{tn('pressHeart')}</p>
-            <p>{t('emptyText')}</p>
-            <ButtonLink to="/produktet" size="lg" className="lk-large mt-8">
-              {t('emptyCta')}
-            </ButtonLink>
-          </div>
+          {pair ? (
+            <FirstStrip product={pair}>{how}</FirstStrip>
+          ) : (
+            <>
+              <div className="lk-tray-empty">
+                <FrameGlyph shape="round" build="metal" />
+                <Heart aria-hidden />
+              </div>
+              <div className="lk-wrap">{how}</div>
+            </>
+          )}
           <Shapes products={products} />
         </section>
-        <ProductRow title={t('inspiration')} products={suggestions} />
+        <ProductRow title={t('inspiration')} products={suggestions.filter((p) => p !== pair)} />
       </>
     );
+  }
 
   const all = items.every(isFrame);
   const one = pluralOne(items.length, lang);

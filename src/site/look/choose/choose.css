@@ -1061,31 +1061,31 @@
   .lk-choose-try {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 64px;
+    gap: clamp(32px, 4.4vw, 64px);
     padding-block: 104px 96px;
   }
   .lk-choose-try .lk-title {
     --max: clamp(80px, 9.2vw, 132px);
   }
-  :is(.on-dark, .lk-choose-gold) + .lk-choose-row-of {
+  :is(.on-dark, .lk-choose-gold, .lk-choose-folds) + .lk-choose-row-of {
     padding-top: 104px;
   }
   /* the way to the two questions of the lens guide: a band of gold, black words */
   .lk-choose-gold {
-    background: #d4af37;
+    background: var(--lk-gold);
   }
-  .lk-choose-gold :is(.lk-choose-try, .lk-choose-try > span) {
-    color: var(--lk-ink);
+  .lk-choose-gold :is(.lk-choose-try, .lk-choose-try > span, .lk-choose-try .lk-title) {
+    color: var(--lk-on-gold);
   }
   .lk-choose-gold .lk-choose-try i {
-    background: var(--lk-ink);
-    color: #fff;
+    background: var(--lk-on-gold);
+    color: var(--lk-gold);
   }
   .lk-choose-gold .lk-choose-try:focus-visible {
-    outline-color: var(--lk-ink);
+    outline-color: var(--lk-on-gold);
   }
   .lk-choose-try > span {
-    max-width: clamp(240px, 26vw, 380px);
+    max-width: clamp(312px, 26vw, 380px);
     font-size: 18px;
   }
   .lk-choose-try i {

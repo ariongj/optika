@@ -692,8 +692,9 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
     gap: 32px;
   }
+  /* (one word has to fit into its narrow column) */
   .lk-lens-folds .lk-title {
-    --max: 56px;
+    --max: min(56px, 3.7vw);
   }
   .lk-lens-next {
     padding-block: 72px 96px;

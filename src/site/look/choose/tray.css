@@ -344,8 +344,11 @@
   .lk-tray-end {
     padding-block: 32px 56px;
   }
+  /* (room inside the section: a margin would leave it and show the ground of the page) */
   .lk-tray-end + .lk-rows {
-    margin-bottom: 96px;
+    display: flow-root;
+    margin-bottom: 0;
+    padding-bottom: 96px;
   }
 
   .lk-tray-none {
@@ -371,6 +374,65 @@
   .lk-tray-press {
     padding-top: 32px;
     font-size: 34px;
+  }
+  /* the first strip of the tray, with a real pair to begin with: its heart puts it into the list */
+  .lk-tray-first {
+    display: grid;
+    grid-template-columns: 58% minmax(0, 1fr);
+    min-height: clamp(400px, 100svh - 400px, 46vw);
+    margin-top: 44px;
+    background: var(--lk-card, var(--lk-paper));
+  }
+  .lk-tray-first > div {
+    position: relative;
+  }
+  .lk-tray-first > div:last-child {
+    align-self: center;
+    padding: 32px var(--lk-gutter) 32px 72px;
+  }
+  .lk-tray-first .lk-tray-photo {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  .lk-tray-first .lk-tray-press {
+    padding-top: 0;
+    font-size: clamp(34px, 3.4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .lk-tray-first .lk-tray-press + p {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+  /* (on the seam between photo and words: never on the glasses) */
+  .lk-tray-take {
+    position: absolute;
+    top: 32px;
+    right: -42px;
+    display: grid;
+    width: 84px;
+    height: 84px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--lk-ink);
+    color: #fff;
+  }
+  .lk-tray-take > svg {
+    width: 38px;
+    height: 38px;
+    transition: scale var(--lk-fast) var(--lk-ease);
+  }
+  .lk-tray-take:active > svg {
+    scale: 0.82;
+  }
+  .lk-tray-first :is(a, button):focus-visible {
+    outline: 3px solid var(--lk-ink);
+    outline-offset: 4px;
+  }
+  .lk-tray-first .lk-tray-photo:focus-visible {
+    outline-offset: -6px;
   }
   .lk-tray-shapes {
     margin-top: 40px;
@@ -404,12 +466,16 @@
   .lk-tray-add:hover {
     background: var(--lk-text);
   }
-  .lk-tray-one:hover .lk-tray-photo > img {
+  .lk-tray-take:hover > svg {
+    fill: currentColor;
+  }
+  :is(.lk-tray-one, .lk-tray-first):hover .lk-tray-photo > img {
     scale: 1.03;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lk-tray-photo > img {
+  .lk-tray-photo > img,
+  .lk-tray-take > svg {
     transition: none;
   }
 }

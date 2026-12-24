@@ -1,6 +1,6 @@
 // The optician's tray: frames under each other, every bridge on the same line, so that only the shapes differ.
 // (/te-preferuarat)
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ArrowRight, Heart, Plus } from 'lucide-react';
 import type { L10n, Product } from '@/lib/types';
@@ -31,7 +31,7 @@ const spec = (p: Product, re: RegExp): L10n | undefined => p.specs.find((s) => r
  * The photo so that the middle of the glasses stands in the middle of the strip, always equally large: at least as wide as
  * the strip, and wide enough to be moved there. (tray.css works out the rest from the size of the strip.)
  */
-function onLine(p: Product) {
+export function onLine(p: Product) {
   // (a lens has no bridge: its photo fills the strip)
   const f = isLensPackage(p) ? null : frameFocus(p.images[0]);
   if (!f) return undefined;
@@ -108,6 +108,28 @@ function Strip({ product: p, first }: { product: Product; first: boolean }) {
         </button>
       </div>
     </article>
+  );
+}
+
+/** Nothing saved yet, on a computer: the first strip of the tray with a real pair in it, and its heart is the one to press. */
+export function FirstStrip({ product: p, children }: { product: Product; children: ReactNode }) {
+  const t = useDict(site);
+  const l = useL();
+  const altOf = usePhotoAlt();
+  const toggle = useUi((s) => s.toggleWishlist);
+  const name = l(p.name);
+  return (
+    <div className="lk-tray-first">
+      <div>
+        <Link to={`/produkt/${p.slug}`} data-photo={p.slug} className="lk-tray-photo" style={onLine(p)}>
+          <Img src={p.images[0]} eager alt={altOf(p.images[0], name)} />
+        </Link>
+        <button type="button" onClick={() => toggle(p.id)} aria-pressed={false} aria-label={`${t('wishlist')}: ${name}`} className="lk-tray-take">
+          <Heart aria-hidden />
+        </button>
+      </div>
+      <div>{children}</div>
+    </div>
   );
 }
 
