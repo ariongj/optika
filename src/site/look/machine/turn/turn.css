@@ -969,9 +969,11 @@
     align-items: end;
     justify-content: space-between;
   }
+  /* (room for the ring around the one the keyboard is at) */
   .sm-others ul {
     gap: 0 24px;
-    margin-top: 56px;
+    margin: 44px 0 -12px;
+    padding-block: 12px;
   }
   .sm-others li {
     flex: 1 0 17.4vw;
