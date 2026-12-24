@@ -193,14 +193,14 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       {/* without the indicators something else has to count the seconds */}
       {count > 1 && !controls && autoplay && <span key={s.id} aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" style={clock} onAnimationEnd={() => go(i + 1)} />}
 
-      {/* Controls */}
+      {/* Controls (the empty part of their row lies over the slide's buttons and must let the mouse through) */}
       {count > 1 && controls && (
-        <div className="absolute bottom-[86px] right-0 w-full sm:bottom-32">
+        <div className="pointer-events-none absolute bottom-[86px] right-0 w-full sm:bottom-32">
           <div className="container-x flex items-center justify-start gap-5 sm:justify-end">
             <span className="font-mono text-[12px] tabular-nums text-white/80">
               <span className="text-white">{String(i + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
             </span>
-            <div className="flex gap-1">
+            <div className="pointer-events-auto flex gap-1">
               {slides.map((sl, k) => (
                 <button key={sl.id} onClick={() => go(k)} className="group grid h-11 w-12 place-items-center sm:w-14" aria-label={tc('slideN', { n: k + 1 })} aria-current={k === i}>
                   <span className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/25">
@@ -217,7 +217,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
                 </button>
               ))}
             </div>
-            <div className="hidden gap-2 md:flex">
+            <div className="pointer-events-auto hidden gap-2 md:flex">
               <button onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('prev')}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
