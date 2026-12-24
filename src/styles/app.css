@@ -99,6 +99,15 @@
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
+  /* Tab brings a control clear of what stands fast over the page: the header (76px), a sticky bar under it (--stick) and the
+     buy bar at the foot (--under), both set by the pages that have one; without a buy bar the demo badge stands there (56px). */
+  :is(main, footer) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+    scroll-margin-block: calc(76px + var(--stick, 0px) + 12px) calc(var(--under, 56px) + 12px);
+  }
+  /* a card with its real tick box out of sight: the browser brings only the box into view, the card under it follows */
+  :is(main, footer) input.sr-only:focus-visible {
+    scroll-margin-bottom: calc(var(--under, 56px) + 132px);
+  }
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
