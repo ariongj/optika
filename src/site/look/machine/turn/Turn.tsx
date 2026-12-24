@@ -1,7 +1,7 @@
 // The opening of one pair of smart glasses: the pair itself in 3D, turned with a finger, in front of a round light in the
 // colour that is chosen. Colour and lenses are chosen here and seen at once.
 // A model without a 3D pair (new in the CMS, or with other photos) shows its photo in the same place.
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Check, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Product, ProductOption, ProductOptionValue } from '@/lib/types';
@@ -49,6 +49,17 @@ export function ModelName({ name }: { name: string }) {
   ) : (
     words
   );
+}
+
+/**
+ * The frame of the site knows this page as dark only once the page has said so (useGround), and on a first visit it listens a
+ * moment too late: the page would be painted below the header and then jump under it. A state set here has React finish that
+ * before it paints.
+ */
+function BeforePaint() {
+  const [, set] = useState(false);
+  useLayoutEffect(() => set(true), []);
+  return null;
 }
 
 export function Turn({ product, cfg, crumbs, onAsk }: { product: Product; cfg: Configurator; crumbs: Crumb[]; onAsk: () => void }) {
@@ -158,6 +169,7 @@ export function Turn({ product, cfg, crumbs, onAsk }: { product: Product; cfg: C
   const live = model && look && state !== 'none';
   return (
     <section className="sm-turn on-dark" data-ground="dark" data-3d-state={model ? state : undefined} data-view={view ?? undefined} data-lens={lens}>
+      <BeforePaint />
       <Crumbs ground="dark" items={crumbs} />
       <header className="sm-turn-name">
         <h1>

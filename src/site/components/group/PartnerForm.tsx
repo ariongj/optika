@@ -9,6 +9,7 @@ import { allCities } from '@/lib/pricing';
 import type { Lang } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Title } from '@/site/look/Title';
+import { showWhole } from '@/site/look/machine/keys';
 import { useFormFocus } from '@/site/components/useFormFocus';
 import { notifyInquiry } from '@/lib/leads';
 import { BACKEND } from '@/lib/backend/api';
@@ -346,7 +347,7 @@ export function PartnerForm({
   return (
     <div className={cn('lk-machine-form', className)} data-open={open || undefined}>
       {head}
-      <form ref={focus.form} onSubmit={submit} noValidate>
+      <form ref={focus.form} onSubmit={submit} onFocus={showWhole} noValidate>
         <Input label={t('company')} required value={form.company} onChange={set('company')} onFocus={onOpen} error={errors.company} placeholder={t('companyPh')} autoComplete="organization" />
         <div ref={rest} className="lk-machine-form-rest">
           <div className="lk-machine-form-fields">

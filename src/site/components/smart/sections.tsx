@@ -12,6 +12,7 @@ import { useDockOver } from '@/site/look/dock';
 import { Fold } from '@/site/look/Fold';
 import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
+import { showWhole } from '@/site/look/machine/keys';
 import { useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useSettings } from '@/store/hooks';
@@ -192,7 +193,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
         </button>
       </div>
       <div className="sg-ask-in">
-        <div ref={form} data-ground="dark" className="sg-ask-form">
+        <div ref={form} data-ground="dark" className="sg-ask-form" onFocus={showWhole}>
           <MeasureForm
             type="contact"
             productId={product?.id}
