@@ -9,25 +9,21 @@ import { preloadCurrentPage, reloadOnce } from './site/pages/lazy';
 
 /**
  * Production builds load the stylesheet without blocking the first paint (the static first screen in #root has its own
- * styles — see vite.config.ts / scripts/prerender-meta.mjs). React mounts once the sheet has applied, so the real page
+ * styles — see vite.config.ts / scripts/prerender-meta.mjs). React mounts once every sheet has applied, so the real page
  * never shows unstyled. In dev Vite injects the CSS itself and there is no such link.
  */
 function cssReady(): Promise<void> {
-  const link = document.querySelector<HTMLLinkElement>('link[data-app-css]');
-  const done = () => {
-    if (link) link.media = 'all';
-  };
-  if (!link || link.sheet) {
-    done();
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => {
-    const finish = () => {
-      done();
-      resolve();
-    };
-    link.addEventListener('load', finish, { once: true });
-    link.addEventListener('error', finish, { once: true });
+  // The build may split what every page needs into more than one sheet; each of them waits with media="print".
+  const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[data-app-css]'));
+  const one = (link: HTMLLinkElement) =>
+    new Promise<void>((resolve) => {
+      if (link.sheet) return resolve();
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener('error', () => resolve(), { once: true });
+    });
+  return Promise.all(links.map(one)).then(() => {
+    // Together, so no page is ever seen with half of its styles.
+    for (const link of links) link.media = 'all';
   });
 }
 

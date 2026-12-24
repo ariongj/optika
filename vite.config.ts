@@ -74,8 +74,11 @@ function asyncCss(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g, (_m, href: string) =>
-          [
+        // The build may split what every page needs into several sheets: all of them load this way, but the first
+        // screen's own <style> is written once (App.tsx removes one element with this id, not a list).
+        let shell = false;
+        return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g, (_m, href: string) => {
+          const lines = [
             `<link rel="preload" as="style" crossorigin href="${href}">`,
             // no inline onload (the CSP allows no inline script): main.tsx switches media to "all"
             `<link rel="stylesheet" crossorigin href="${href}" media="print" data-app-css>`,
@@ -83,8 +86,11 @@ function asyncCss(): Plugin {
             // until the first commit: no default body margin and the page colour (App.tsx removes it — unlayered, it
             // would otherwise beat the sheet's layered base styles). prerender-meta.mjs adds the first screen's rules.
             '<style id="shell-css">body{margin:0;background:#fafafa}</style>',
-          ].join('\n    '),
-        );
+          ];
+          if (shell) lines.pop();
+          shell = true;
+          return lines.join('\n    ');
+        });
       },
     },
   };
