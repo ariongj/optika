@@ -1,10 +1,10 @@
+import { LEAVING } from './handover';
 import { startTransition, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/fonts.css';
 import './index.css';
 import App from './App';
 import { appPath, BASE, FILES } from './lib/paths';
-import { TWO_ROOMS } from './site/look/room';
 import { preloadCurrentPage, reloadOnce } from './site/pages/lazy';
 
 /**
@@ -45,24 +45,7 @@ function framedByOtherSite(): boolean {
   }
 }
 
-/**
- * The two versions of the demo (site/look/room.ts). GitHub Pages has one 404.html for both, that of the first: an address of the
- * second one without a page of its own (/optika/2/admin/porosite) is handed over to it, which puts the address back.
- */
-function handedOver(): boolean {
-  if (!TWO_ROOMS) return false;
-  const { pathname, search, hash } = window.location;
-  const second = `${FILES}2/`;
-  if (BASE === FILES && pathname.startsWith(second)) {
-    window.location.replace(`${second}?go=${encodeURIComponent(pathname.slice(second.length) + search + hash)}`);
-    return true;
-  }
-  const go = BASE === second && new URLSearchParams(search).get('go');
-  if (go) window.history.replaceState(null, '', second + go.replace(/^[/\\]+/, ''));
-  return false;
-}
-
-if (handedOver()) {
+if (LEAVING) {
   // (the other version opens)
 } else if (framedByOtherSite()) {
   const root = document.getElementById('root')!;
