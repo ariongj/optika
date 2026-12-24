@@ -1,4 +1,496 @@
-/* The pages "how it is made, and glasses that think": /optical-lab, /syze-inteligjente, /produkt/… of smart glasses.
-   Import it in the page file that needs it (import '@/site/look/machine/machine.css'), so it travels with that page and not with every
-   one. Class names start with lk-machine-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
-   for colours, sizes and times are in ../tokens.css. */
+/* "How it is made, and glasses that think": the sections of /optical-lab below its opening (lab/making.css). Only the names of
+   ../tokens.css for colours, sizes and times. */
+
+/* ---- what kind of house it is ---- */
+.lk-machine-house > .lk-wrap {
+  display: grid;
+  gap: 28px;
+}
+.lk-machine-house p {
+  color: var(--lk-ink);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.lk-machine-house ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lk-machine-house li {
+  display: flex;
+  gap: 10px;
+}
+.lk-machine-house li::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  flex: none;
+  margin-top: 0.46em;
+  border-radius: 9px;
+  background: var(--lk-gold);
+}
+@media (min-width: 1024px) {
+  .lk-machine-house > .lk-wrap {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 80px;
+    align-items: end;
+  }
+  .lk-machine-house p {
+    font-size: clamp(34px, 3.05vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 1.16;
+  }
+  .lk-machine-house ul {
+    display: grid;
+    gap: 10px;
+    font-size: 16px;
+  }
+}
+
+/* ---- a round glass for every working day ---- */
+.lk-machine-days-head {
+  display: grid;
+  gap: 14px;
+}
+.lk-machine-days-head p {
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.lk-machine-days-scale {
+  display: none;
+}
+.lk-machine-days ul {
+  margin-top: 26px;
+  border-top: 1px solid var(--lk-line);
+}
+.lk-machine-days ul > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 92px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--lk-line);
+}
+.lk-machine-days ul > li > a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-block: -10px;
+  padding-block: 10px;
+  color: var(--lk-ink);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+/* the whole row is the link */
+.lk-machine-days ul > li > a.link-u {
+  position: static;
+}
+.lk-machine-days ul > li > a.link-u::after {
+  inset: 0;
+}
+.lk-machine-days-glass {
+  display: flex;
+  gap: 5px;
+}
+.lk-machine-days-glass i {
+  width: 15px;
+  height: 15px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px rgb(13 13 13 / 0.28);
+}
+.lk-machine-days-glass i[data-on] {
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--lk-gold) 45%, #fff), var(--lk-gold) 62%);
+  box-shadow: inset 0 0 0 1.5px var(--lk-gold-deep);
+}
+.lk-machine-days-text {
+  color: var(--lk-ink);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lk-machine-days ul > li > div {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  justify-content: flex-end;
+}
+@media (max-width: 359.98px) {
+  .lk-machine-days-glass {
+    gap: 3px;
+  }
+  .lk-machine-days-glass i {
+    width: 12px;
+    height: 12px;
+  }
+}
+.lk-machine-days-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 40px;
+  margin-top: 20px;
+  font-size: var(--lk-small);
+}
+@media (min-width: 768px) {
+  .lk-machine-days ul > li {
+    grid-template-columns: minmax(0, 1fr) auto 128px 172px;
+    gap: 24px;
+  }
+  .lk-machine-days ul > li > a {
+    grid-column: auto;
+  }
+  .lk-machine-days-text {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .lk-machine-days {
+    --glass: clamp(30px, 2.9vw, 46px);
+  }
+  .lk-machine-days-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: 60px;
+    align-items: end;
+  }
+  .lk-machine-days-scale {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 128px 172px;
+    gap: 24px;
+    margin-top: 40px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+  .lk-machine-days-scale span {
+    text-align: right;
+  }
+  .lk-machine-days-scale ol {
+    display: flex;
+    gap: 10px;
+  }
+  .lk-machine-days-scale li {
+    width: var(--glass);
+    text-align: center;
+  }
+  .lk-machine-days ul {
+    margin-top: 12px;
+  }
+  .lk-machine-days ul > li {
+    min-height: 88px;
+    transition: background-color var(--lk-fast) linear;
+  }
+  .lk-machine-days ul > li > a {
+    font-size: clamp(26px, 2.5vw, 38px);
+    letter-spacing: -0.03em;
+  }
+  .lk-machine-days-glass {
+    gap: 10px;
+  }
+  .lk-machine-days-glass i {
+    width: var(--glass);
+    height: var(--glass);
+  }
+}
+
+/* ---- for opticians ---- */
+.lk-machine-offer {
+  padding-block: 0;
+}
+.lk-machine-offer-photo {
+  height: min(74vw, 460px);
+  overflow: hidden;
+}
+.lk-machine-offer-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 40%;
+}
+.lk-machine-offer-in {
+  padding: 36px var(--lk-gutter) var(--lk-section);
+}
+.lk-machine-offer-in > p {
+  margin-top: 14px;
+  max-width: 54ch;
+}
+.lk-machine-offer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 26px;
+}
+.lk-machine-offer-tabs button {
+  min-height: 52px;
+  border-bottom: 3px solid transparent;
+  color: var(--lk-quiet-dark);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: color var(--lk-fast) linear;
+}
+.lk-machine-offer-tabs button[aria-selected='true'] {
+  border-color: var(--lk-gold);
+  color: var(--m-ink);
+}
+.lk-machine-offer-tabs button:focus-visible {
+  outline: 3px solid var(--m-ink);
+  outline-offset: 3px;
+}
+.lk-machine-offer-tabs small {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+.lk-machine-offer-panel {
+  margin-top: 26px;
+  animation: lk-machine-in 320ms linear;
+}
+@keyframes lk-machine-in {
+  from {
+    opacity: 0;
+  }
+}
+.lk-machine-offer-panel > p {
+  margin-top: 12px;
+  max-width: 56ch;
+}
+.lk-machine-offer-caps {
+  display: grid;
+  gap: 18px;
+  margin-block: 26px 24px;
+}
+.lk-machine-offer-caps h4 {
+  color: var(--m-ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.lk-machine-offer-caps p {
+  margin-top: 4px;
+  color: var(--lk-quiet-dark);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lk-machine-offer-list {
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lk-machine-offer-list b {
+  color: var(--m-ink);
+}
+.lk-machine-offer-panel .lk-fold-body {
+  display: grid;
+  gap: 14px;
+  font-size: 16px;
+}
+.lk-machine-offer-panel > .lk-more {
+  margin-top: 18px;
+}
+@media (min-width: 1024px) {
+  .lk-machine-offer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lk-machine-offer-photo {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-self: start;
+  }
+  .lk-machine-offer-photo img {
+    object-position: 47% 50%;
+  }
+  .lk-machine-offer-in {
+    max-width: 840px;
+    padding: var(--lk-section) var(--lk-gutter) var(--lk-section) clamp(40px, 5vw, 88px);
+  }
+  .lk-machine-offer .lk-machine-offer-title {
+    --max: clamp(60px, 5.2vw, 84px);
+  }
+  .lk-machine-form-head .lk-title {
+    --max: min(84px, calc(36vw / (var(--n) * 0.64)));
+  }
+  .lk-machine-offer-in > p {
+    margin-top: 22px;
+    font-size: 20px;
+  }
+  .lk-machine-offer-tabs {
+    gap: 0 40px;
+    margin-top: 30px;
+  }
+  .lk-machine-offer-tabs button {
+    font-size: 26px;
+  }
+  .lk-machine-offer-panel {
+    margin-top: 28px;
+  }
+  .lk-machine-offer-caps {
+    gap: 18px;
+    margin-block: 30px 26px;
+  }
+  .lk-machine-offer-caps h4 {
+    font-size: 24px;
+  }
+  .lk-machine-offer-caps p {
+    font-size: 18px;
+  }
+}
+
+/* ---- the application ---- */
+.lk-machine-form {
+  display: grid;
+  gap: 28px;
+}
+.lk-machine-form-head {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.lk-machine-form form,
+.lk-machine-form-fields {
+  display: grid;
+  gap: 24px 28px;
+}
+@media (max-width: 1023.98px) {
+  .lk-machine-form:not([data-open]) .lk-machine-form-rest {
+    display: none;
+  }
+}
+.lk-machine-form-chips .lk-chip {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 15px;
+}
+.lk-machine-form-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lk-machine-form-wrong {
+  margin-top: 8px;
+  color: var(--lk-error);
+  font-size: 15px;
+  font-weight: 600;
+}
+.lk-machine-form-send {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+  font-size: var(--lk-small);
+}
+.lk-machine-form-sent {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 900px;
+  outline: none;
+}
+.lk-machine-form-sent h3 {
+  color: var(--lk-ink);
+  font-size: var(--lk-h2);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.lk-machine-form-ref b {
+  font-family: var(--font-mono);
+  font-size: 22px;
+}
+@media (min-width: 768px) {
+  .lk-machine-form-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lk-machine-form-all {
+    grid-column: 1 / -1;
+  }
+  .lk-machine-form-send {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-items: center;
+  }
+}
+@media (min-width: 1024px) {
+  .lk-machine-form:has(form) {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 72px;
+  }
+  .lk-machine-form-head p {
+    max-width: 40ch;
+    font-size: 20px;
+  }
+}
+
+/* ---- questions, and the way to the two sisters ---- */
+@media (max-width: 1023.98px) {
+  .lk-machine-faq .lk-fold > summary {
+    min-height: 64px;
+    padding-block: 11px;
+  }
+  .lk-machine-faq .lk-fold > summary > :first-child {
+    font-size: 19px;
+  }
+  .lk-machine-family .lk-row-value {
+    display: none;
+  }
+}
+.lk-machine-faq {
+  display: grid;
+  margin-top: 26px;
+}
+.lk-machine-faq > div + div > .lk-fold:first-child {
+  border-top: 0;
+}
+.lk-machine-faq-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: 26px;
+}
+.lk-machine-faq-help p {
+  max-width: 48ch;
+}
+.lk-machine-family .lk-rows {
+  margin-top: 24px;
+}
+@media (min-width: 1024px) {
+  .lk-machine-faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 72px;
+    margin-top: 48px;
+  }
+  .lk-machine-faq > div + div > .lk-fold:first-child {
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .lk-machine-family > .lk-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 72px;
+    align-items: center;
+  }
+  .lk-machine-family .lk-title {
+    --max: clamp(52px, 4.6vw, 76px);
+  }
+  .lk-machine-family .lk-rows {
+    margin-top: 0;
+  }
+}
+/* "from", "/ pair" beside a price: never under 14 px here */
+.lk-machine-days [class*='text-[13px]'] {
+  font-size: 14px;
+}

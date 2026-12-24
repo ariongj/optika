@@ -1,4 +1,4 @@
-import { Fragment, startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 import { returnsToPlace } from '@/lib/scrollPlace';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -7,29 +7,24 @@ import { SG } from '@/site/components/smart/dict';
 import { useSmartProducts } from '@/site/components/smart/data';
 import { SmartHero } from '@/site/components/smart/Hero';
 import { SmartSpecs } from '@/site/components/smart/Specs';
-import { SmartStory } from '@/site/components/smart/Story';
 import { SmartCompare } from '@/site/components/smart/Compare';
-import { BrandStrip, PrivacyBlock, RequestSection, SmartFaq, SmartModels, WhyOptician } from '@/site/components/smart/sections';
-import { usePart, useWide } from '@/site/look/ground';
+import { RequestSection, SmartModels, SmartQuestions, WhyOptician } from '@/site/components/smart/sections';
 import { LensEdge } from '@/site/look/LensEdge';
+import { useDock } from '@/site/look/dock';
+import { usePart, useWide } from '@/site/look/ground';
 import { useDict } from '@/i18n';
 import '@/site/components/smart/smart.css';
+import '@/site/look/machine/keys.css';
+import '@/site/look/machine/day.css';
+
+/** The sections below the opening, in page order. */
+const SECTIONS = 6;
 
 /**
- * /syze-inteligjente — smart glasses (Ray-Ban Meta, Oakley Meta, Meta Ray-Ban Display) as a dark, high-tech launch
- * page: real-time 3D hero with HUD callouts, spec bento, scroll-driven exploded view, the three kinds, the store's
- * models, why buy them at an optician, privacy, FAQ and an availability request. Phones: dark from top to bottom. From
- * 1024 px only the two stages of the live 3D glasses are dark, with the light of the shop falling in through a round opening
- * behind them; every other section stands on the ground of the room (`lk-day`), and a lens-shaped edge leads out and in.
- */
-/** The sections below the hero, in page order. */
-const SECTIONS = 9;
-
-/**
- * The hero and its live 3D render first. The other sections (all below the fold) join afterwards one per frame —
- * once the glasses have started fading in, or after 1.8 s at most — so neither building the 3D nor its fade-in waits
- * behind one big render of the whole page. A #section link, the visitor's first scroll / tap / key and a return to a
- * place further down (back, forward, reload) show them all at once.
+ * The opening and its live glasses first. The other sections (all below the fold) join afterwards one per frame, once
+ * the glasses are there or after 1.8 s at most, so that building the 3D does not wait behind one big render of the whole
+ * page. A #section link, the visitor's first scroll / tap / key and a return to a place further down (back, forward,
+ * reload) show them all at once.
  */
 function useRestOfPage() {
   const location = useLocation();
@@ -60,6 +55,12 @@ function useRestOfPage() {
   return { count, heroReady };
 }
 
+/**
+ * /syze-inteligjente, "three words": glasses that see, hear and show. The glasses stand live in front of their word, come
+ * apart on gold as the page is scrolled, and then the page answers in large type: the numbers, which kind, which model,
+ * why at an optician, the questions, and a request without a price. On computers only the opening is dark: the gold closes
+ * as the lower edge of a lens, and everything below it stands on the ground of the room, under a light header.
+ */
 export default function SmartGlasses() {
   const t = useDict(SG);
   usePageTitle(t('pageTitle'));
@@ -72,42 +73,35 @@ export default function SmartGlasses() {
     requestAnimationFrame(() => scrollToId('kerkesa'));
   }, []);
 
-  // Sections out of view pause their endless decorative loops (glows, equaliser, pings, LEDs, the grid — smart.css):
-  // a running CSS animation restyles its element every frame even off screen, which kept phones busy all scroll long.
-  const page = useRef<HTMLDivElement>(null);
-  const day = useWide();
-  usePart('light', () => (day ? [...(page.current?.querySelectorAll(':scope > .lk-day') ?? [])] : []), `${day} ${count}`);
+  // the bar of a phone: first the models, once they have been reached the request
+  const models = useRef<HTMLDivElement>(null);
+  const [past, setPast] = useState(false);
   useEffect(() => {
-    const sections = [...(page.current?.children ?? [])];
-    if (!sections.length || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.target.toggleAttribute('data-sg-off', !e.isIntersecting)),
-      { rootMargin: '25% 0px' },
-    );
-    sections.forEach((s) => io.observe(s));
+    const el = models.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setPast(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -45% 0px' });
+    io.observe(el);
     return () => io.disconnect();
   }, [count]);
+  useDock(past || !products.length ? { label: t('reqEyebrow'), aria: t('askAvail'), onClick: () => scrollToId('kerkesa') } : { label: t('ctaModels'), onClick: () => scrollToId('modelet') });
+
+  const page = useRef<HTMLDivElement>(null);
+  const wide = useWide();
+  usePart('light', () => (wide ? [...(page.current?.querySelectorAll('.lk-band') ?? [])] : []), `${wide} ${count}`);
 
   return (
-    <div ref={page} className="sg-page bg-[#0d0d0d] text-white">
+    <div ref={page} className="sg-page">
       <SmartHero onReady={heroReady} />
+      <LensEdge way="out" stage="var(--lk-gold)" />
       {[
-        <Fragment key="specs">
-          <LensEdge way="out" stage="#0d0d0d" />
-          <SmartSpecs />
-          <LensEdge way="in" stage="#0d0d0d" />
-        </Fragment>,
-        <Fragment key="story">
-          <SmartStory />
-          <LensEdge way="out" stage="#0d0d0d" />
-        </Fragment>,
+        <SmartSpecs key="specs" />,
         <SmartCompare key="compare" products={products} />,
-        <SmartModels key="models" products={products} categorySlug={category?.slug} onAsk={ask} />,
+        <div key="models" ref={models}>
+          <SmartModels products={products} categorySlug={category?.slug} onAsk={ask} />
+        </div>,
         <WhyOptician key="why" />,
-        <PrivacyBlock key="privacy" />,
-        <SmartFaq key="faq" />,
+        <SmartQuestions key="faq" />,
         <RequestSection key="request" products={products} pick={pick} onPick={setPick} />,
-        <BrandStrip key="brands" />,
       ].slice(0, count)}
     </div>
   );

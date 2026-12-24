@@ -1,112 +1,83 @@
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+// The live 3D glasses over a whole screen, for the smart glasses page and for the page of one model. The caller has a still
+// picture of the same glasses in the same place (public/images/smart/stand-*.webp): it is there from the first moment, the live
+// ones take over when they are drawn, and where they can't be drawn the picture stays.
+import { Suspense, useEffect, useState, type RefObject } from 'react';
 import { lazyRetry } from '@/site/pages/lazy';
-import { cn } from '@/lib/utils';
-import type { SmartGlasses3DProps } from './three/SmartGlasses3D';
-import { useWide } from '@/site/look/ground';
+import type { EngineProps, SmartEngine, SmartPartPoints } from './three/SmartGlasses3D';
 import { canWebGL, lightMode } from './data';
-import { useInView } from './ui';
 
-/** three.js stays out of the page chunk: the model loads on demand (and is prefetched once the page is idle). */
+/** three.js stays out of the page chunk: the model loads on demand. */
 const SmartGlasses3D = lazyRetry(() => import('./three/SmartGlasses3D'));
+/** Whether the live glasses can and should come at all (a visitor who saves data keeps the picture). */
+const comes = () => canWebGL() && !lightMode();
 /** Fetch the 3D component and its engine (three.js) together, before the stage mounts. */
-export const preload3D = () => Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+export const preload3D = async () => {
+  if (comes()) await Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+};
 
-interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 'background'> {
-  /** Desktop poster (and phone poster below 1024 px) — shown until WebGL draws, or instead of it. */
-  poster: string;
-  posterMobile?: string;
-  /** object-position etc. for the poster */
-  posterClassName?: string;
-  /** Computers: the pair cut out (STILL in data.ts), there from the first moment until the live one stands in its place. */
-  still?: string;
-  /** its place, where the pair does not stand in the middle of the stage */
-  stillClassName?: string;
-  className?: string;
-  /** The canvas only exists while the stage is within this margin of the viewport (one WebGL context per region). */
-  margin?: string;
-  /** Overlays (HUD lines, chips…) drawn over the canvas box. */
-  children?: ReactNode;
+/** still: the picture, the glasses are on their way · live · none: the picture for good */
+export type StageState = 'still' | 'live' | 'none';
+
+/** How the glasses stand at rest. The still pictures were taken like this: change it only together with them. */
+export const REST = { distance: 4.6, restYaw: -0.42, restPitch: 0.1 };
+/** The glasses take this share of the width of a still picture (2:1), in its middle. */
+const STAND = 0.92;
+
+/** A place on the screen: the middle of a still picture and its width, in px of the stage. */
+export interface Place {
+  x: number;
+  y: number;
+  w: number;
 }
+export const placeIn = (stage: Element, box: Element): Place => {
+  const s = stage.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  return { x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height / 2, w: b.width };
+};
+/** The framing that puts the live glasses exactly over a still picture at this place. */
+export const framingAt = (width: number, height: number, at: Place): NonNullable<EngineProps['framing']> => ({
+  ...REST,
+  fill: (STAND * at.w) / width,
+  fillHeight: 99,
+  offsetX: at.x / width - 0.5,
+  offsetY: 0.5 - at.y / height,
+});
 
-/**
- * The real-time 3D smart glasses. The canvas is mounted only near the viewport; the model fades and scales in once
- * its first frame is drawn — no still image first. The poster (a static render) is only a fallback: shown without
- * WebGL, on Save-Data/2G, or if the model hasn't drawn after a few seconds (then it crossfades to the live model).
- * On computers a stage with a `still` is never empty: the same pair in the same pose stands there at once.
- */
-export function Stage({ poster, posterMobile, posterClassName, still, stillClassName, className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const near = useInView(ref, { once: false, margin, threshold: 0 });
-  const [enabled] = useState(() => typeof window !== 'undefined' && canWebGL() && !lightMode());
-  const [ready, setReady] = useState(false);
-  /** the model hasn't drawn in time (slow phone, slow network): show the still meanwhile */
-  const [late, setLate] = useState(false);
-  const live = enabled && near;
-  const cut = useWide() ? still : undefined;
-
-  // a remounted canvas has to draw again
+export function Stage({
+  first,
+  engine,
+  onState,
+  onParts,
+  className,
+}: {
+  /** what the first picture shows */
+  first: () => EngineProps;
+  /** where the page finds the engine to move the glasses with */
+  engine: RefObject<SmartEngine | null>;
+  onState: (s: StageState) => void;
+  onParts?: (pts: SmartPartPoints) => void;
+  className?: string;
+}) {
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    if (!live) setReady(false);
-  }, [live]);
-  useEffect(() => {
-    if (!live || ready) return;
-    const t = setTimeout(() => setLate(true), 4500);
-    return () => clearTimeout(t);
-  }, [live, ready]);
-  const showPoster = !cut && (!enabled || (late && !ready));
-
-  const readyRef = useRef(onReady);
-  readyRef.current = onReady;
-  const handleReady = useCallback(() => {
-    setReady(true);
-    readyRef.current?.();
+    if (comes()) setOn(true);
+    else onState('none');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
   }, []);
-
-  const posterEl = (
-    <picture>
-      {posterMobile && <source media="(max-width: 1023px)" srcSet={posterMobile} />}
-      <img
-        src={poster}
-        alt=""
-        draggable={false}
-        decoding="async"
-        className={cn(
-          // the render has its own backdrop: feather its edges into the page
-          'pointer-events-none absolute inset-0 h-full w-full animate-fade-in object-cover select-none [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_45%,transparent_100%)]',
-          posterClassName,
-        )}
-      />
-    </picture>
-  );
-
+  if (!on) return null;
   return (
-    <div ref={ref} className={cn('relative', className)}>
-      {showPoster && posterEl}
-      {cut && (
-        <img
-          src={cut}
-          alt=""
-          draggable={false}
-          decoding={props.eager ? 'sync' : 'async'}
-          fetchPriority={props.eager ? 'high' : undefined}
-          data-gone={ready || undefined}
-          className={cn('sg-still', stillClassName)}
-        />
-      )}
-      {live && (
-        <Suspense fallback={null}>
-          <SmartGlasses3D
-            {...props}
-            background="transparent"
-            onReady={handleReady}
-            className={cn(
-              'absolute inset-0 h-full w-full transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)]',
-              ready ? 'scale-100 opacity-100' : cut ? 'opacity-0' : 'scale-[0.94] opacity-0',
-            )}
-          />
-        </Suspense>
-      )}
-      {children}
-    </div>
+    <Suspense fallback={null}>
+      <SmartGlasses3D
+        first={first}
+        engine={engine}
+        onReady={() => onState('live')}
+        onGone={() => {
+          setOn(false);
+          onState('none');
+        }}
+        onParts={onParts}
+        className={className}
+      />
+    </Suspense>
   );
 }

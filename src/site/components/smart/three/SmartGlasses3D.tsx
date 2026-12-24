@@ -1,10 +1,14 @@
-// Real-time 3D smart glasses (three.js). This module itself is light: the three.js engine is loaded with a dynamic
-// import on mount, so even a static import of the helpers below never pulls three.js into the main bundle.
-import { useEffect, useRef, useState } from 'react';
+// Real-time 3D smart glasses (three.js) in the page. This module itself is light: the three.js engine is loaded with a dynamic
+// import on mount, so even a static import of the types below never pulls three.js into the main bundle.
+//
+// It lies over the whole box of its parent and fades in once the glasses are drawn. The page moves the glasses itself, without
+// React in between: it keeps `engine` and calls `engine.current.set(…)` with everything the engine should show (EngineProps).
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { cn } from '@/lib/utils';
 import type { EngineProps, SmartEngine } from './engine';
-import type { SmartGlasses3DProps } from './types';
+import type { SmartPartPoints } from './types';
 
+export type { EngineProps, SmartEngine } from './engine';
 export type {
   SmartBackground,
   SmartColorway,
@@ -18,128 +22,74 @@ export type {
 } from './types';
 export { SMART_PARTS, partsForVariant } from './types';
 
-let webgl: boolean | null = null;
-/** True when the browser can create a WebGL context (cached; the probe context is released at once). */
-export function isWebGLAvailable() {
-  if (webgl !== null) return webgl;
-  if (typeof document === 'undefined') return false;
-  try {
-    const c = document.createElement('canvas');
-    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
-    webgl = !!gl;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-}
-
-/** the host must be positioned (the canvas and poster are absolutely placed); keep a caller's own position class */
-const POSITIONED = /(^|\s)(absolute|fixed|sticky|relative)(\s|$)/;
-
-function toEngine(p: SmartGlasses3DProps): EngineProps {
-  return {
-    variant: p.variant ?? 'camera',
-    colorway: p.colorway ?? 'black',
-    shape: p.shape,
-    exploded: p.exploded ?? 0,
-    spread: p.spread ?? 1,
-    zoom: p.zoom ?? 0,
-    rotation: p.rotation ?? null,
-    autoRotate: p.autoRotate ?? false,
-    calm: p.calm ?? false,
-    interactive: p.interactive ?? false,
-    activePart: p.activePart ?? null,
-    showDisplayHud: p.showDisplayHud ?? false,
-    background: p.background ?? 'transparent',
-    framing: p.framing,
-    wantParts: !!p.onParts,
-    prepare: p.prepare ?? [],
-  };
-}
-
-export default function SmartGlasses3D(props: SmartGlasses3DProps) {
-  const { poster, className, label, interactive } = props;
-  const hostRef = useRef<HTMLDivElement>(null);
-  const engineRef = useRef<SmartEngine | null>(null);
-  const propsRef = useRef(props);
+export default function SmartGlasses3D({
+  first,
+  engine: out,
+  eager = true,
+  className,
+  onReady,
+  onGone,
+  onParts,
+}: {
+  /** what the first picture shows; asked for when the engine is there */
+  first: () => EngineProps;
+  engine: RefObject<SmartEngine | null>;
+  /** right after the first paint, not when the browser has nothing else to do */
+  eager?: boolean;
+  className?: string;
+  /** the glasses are drawn */
+  onReady?: () => void;
+  /** no WebGL, or it was taken away: a picture has to do */
+  onGone?: () => void;
+  onParts?: (pts: SmartPartPoints) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const calls = useRef({ first, onReady, onGone, onParts });
+  calls.current = { first, onReady, onGone, onParts };
 
   useEffect(() => {
-    propsRef.current = props;
-    engineRef.current?.set(toEngine(props));
-  });
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let cancelled = false;
+    const el = host.current;
+    if (!el) return;
+    let off = false;
     let engine: SmartEngine | null = null;
-    // Download the engine now, but build the scene once the page is idle: the poster is on screen meanwhile, and
-    // the page's own first render and images don't compete with geometry, environment and shader work. No separate
-    // WebGL probe (it costs a context of its own) — if the renderer can't start, the poster simply stays.
-    const loaded = import('./engine');
-    const eager = !!propsRef.current.eager;
-    const idle = (cb: () => void) =>
-      eager
-        ? (setTimeout(cb, 0) as unknown as number) // the hero: as soon as the page has painted
-        : 'requestIdleCallback' in window
-          ? window.requestIdleCallback(cb, { timeout: 2500 })
-          : (setTimeout(cb, 300) as unknown as number);
-    const cancelIdle = (h: number) => (!eager && 'cancelIdleCallback' in window ? window.cancelIdleCallback(h) : clearTimeout(h));
-    let idleHandle = 0;
-    loaded
-      .then(({ createSmartEngine }) => new Promise<typeof createSmartEngine>((resolve) => (idleHandle = idle(() => resolve(createSmartEngine)))))
-      .then((createSmartEngine) => {
-        if (cancelled) return;
-        engine = createSmartEngine(host, toEngine(propsRef.current), {
+    // Download the engine now, build the scene once the page has painted: a still picture of the glasses is on screen
+    // meanwhile. No separate WebGL probe (it costs a context of its own).
+    let handle = 0;
+    const idle = !eager && 'requestIdleCallback' in window;
+    const wait = (then: () => void) => (handle = idle ? window.requestIdleCallback(then, { timeout: 2500 }) : (setTimeout(then, 0) as unknown as number));
+    import('./engine')
+      .then((m) => new Promise<typeof m>((resolve) => wait(() => resolve(m))))
+      .then(({ createSmartEngine }) => {
+        if (off) return;
+        engine = createSmartEngine(el, calls.current.first(), {
           onFirstFrame: () => {
-            if (cancelled) return;
+            if (off) return;
             setReady(true);
-            propsRef.current.onReady?.();
+            calls.current.onReady?.();
           },
           onParts: (pts) => {
-            if (!cancelled) propsRef.current.onParts?.(pts);
+            if (!off) calls.current.onParts?.(pts);
           },
           onLost: () => {
-            if (!cancelled) setFailed(true);
+            if (!off) calls.current.onGone?.();
           },
         });
-        engineRef.current = engine;
+        out.current = engine;
+        // (the checks count its frames)
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') (el as HTMLElement & { engine?: SmartEngine }).engine = engine;
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!off) calls.current.onGone?.();
       });
     return () => {
-      cancelled = true;
-      if (idleHandle) cancelIdle(idleHandle);
+      off = true;
+      if (idle) window.cancelIdleCallback(handle);
+      else clearTimeout(handle);
       engine?.dispose();
-      engineRef.current = null;
+      out.current = null;
     };
-  }, []);
+  }, [eager, out]);
 
-  return (
-    <div
-      ref={hostRef}
-      className={cn(!POSITIONED.test(className ?? '') && 'relative', 'overflow-hidden', className)}
-      style={{ touchAction: interactive ? 'pan-y' : undefined }}
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-    >
-      {poster && (
-        <img
-          src={poster}
-          alt=""
-          draggable={false}
-          decoding="async"
-          className={cn(
-            'pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-700 select-none',
-            ready && !failed ? 'opacity-0' : 'opacity-100',
-          )}
-        />
-      )}
-    </div>
-  );
+  return <div ref={host} aria-hidden className={cn('absolute inset-0 overflow-hidden transition-opacity duration-300', className)} style={{ opacity: ready ? 1 : 0 }} data-3d={ready ? 'live' : 'wait'} />;
 }

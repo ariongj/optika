@@ -1,27 +1,36 @@
-// Live engine: owns the canvas, render loop (on demand), visibility / tab pausing, pointer + touch rotation with
-// inertia, eased explode / highlight transitions and throttled part projection. Loaded lazily by SmartGlasses3D.
+// Live engine: owns the canvas, render loop (on demand: nothing is drawn while nothing moves), visibility / tab pausing,
+// pointer + touch rotation with inertia, eased explode / highlight transitions and throttled part projection. Loaded lazily by
+// SmartGlasses3D.
+import type { SmartFinish } from './materials';
 import { keepSpare, takeSpare } from './spare';
-import { createStage, DEFAULT_FRAMING, type Stage, type StagePose } from './stage';
-import { SMART_PARTS, type SmartBackground, type SmartColorway, type SmartFraming, type SmartPart, type SmartPartPoints, type SmartShape, type SmartVariant } from './types';
+import { createStage, DEFAULT_FRAMING, type Stage, type StageFraming, type StagePose } from './stage';
+import { SMART_PARTS, type SmartBackground, type SmartColorway, type SmartPart, type SmartPartPoints, type SmartShape, type SmartVariant } from './types';
 
 export interface EngineProps {
   variant: SmartVariant;
   colorway: SmartColorway;
+  /** matt acetate, or the metal of thin rims */
+  finish?: SmartFinish;
   shape?: SmartShape;
   exploded: number;
   spread: number;
   zoom: number;
+  /** null: the pose of the framing (restYaw, restPitch) */
   rotation: { yaw: number; pitch: number } | null;
-  autoRotate: boolean;
-  calm: boolean;
+  /** the first time they are seen, the glasses turn a little to and fro: they are not a picture. Once. */
+  greet: boolean;
   interactive: boolean;
   activePart: SmartPart | null;
   showDisplayHud: boolean;
   background: SmartBackground;
-  framing?: SmartFraming;
+  framing?: Partial<StageFraming>;
   wantParts: boolean;
-  /** variants to get ready in idle time (see Stage.prepare) */
-  prepare: SmartVariant[];
+  /** other glasses to get ready in idle time (see Stage.prepare) */
+  prepare: { variant: SmartVariant; colorway: SmartColorway; finish?: SmartFinish }[];
+  /** another number: the glasses swing into their place from the side */
+  swing?: number;
+  /** how dark the lenses are, 0 (clear) to 1; left out: as the model comes */
+  tint?: number;
 }
 
 export interface EngineCallbacks {
@@ -32,8 +41,13 @@ export interface EngineCallbacks {
 
 export interface SmartEngine {
   set(props: EngineProps): void;
+  readonly frames: number;
   dispose(): void;
 }
+
+/** how long the glasses greet, and how long the light of a chosen part moves (seconds) */
+const GREET = 2.8;
+const LIT = 2.4;
 
 const damp = (cur: number, target: number, speed: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-speed * dt));
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -75,19 +89,25 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   let zoom = initial.zoom;
   const highlight: Record<SmartPart, number> = { camera: 0, led: 0, speaker: 0, mics: 0, touch: 0, battery: 0, display: 0, hinge: 0 };
   let hud = initial.showDisplayHud ? 1 : 0;
-  let baseYaw = initial.rotation ? initial.rotation.yaw : DEFAULT_FRAMING.restYaw;
-  let basePitch = initial.rotation ? initial.rotation.pitch : DEFAULT_FRAMING.restPitch;
+  const restYaw = () => props.framing?.restYaw ?? DEFAULT_FRAMING.restYaw;
+  const restPitch = () => props.framing?.restPitch ?? DEFAULT_FRAMING.restPitch;
+  let baseYaw = initial.rotation ? initial.rotation.yaw : restYaw();
+  let basePitch = initial.rotation ? initial.rotation.pitch : restPitch();
   let userYaw = 0;
   let userPitch = 0;
   let velYaw = 0;
   let velPitch = 0;
   let lastInteract = -10;
-  let idleT = 0;
-  /** `calm`: when the last movement ended. What glows or glides runs on for a moment, then the picture stands still */
-  let restFrom = 0;
+  /** seconds into the greeting (GREET: over) */
+  let greeting = initial.greet ? -0.5 : GREET;
+  let hello = 0;
+  /** the light of a chosen part moves for a moment, then it stands still: nothing is drawn while nothing changes */
+  let litUntil = 0;
+  let litTime = 0;
+  let tint = initial.tint;
 
-  const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.shape ?? ''}|${p.background}`;
-  const framingKey = (f?: SmartFraming) => JSON.stringify(f ?? {});
+  const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.finish ?? ''}|${p.shape ?? ''}|${p.background}`;
+  const framingKey = (f?: Partial<StageFraming>) => JSON.stringify(f ?? {});
   let currentLook = '';
   let currentFraming = '';
   /** shader compiles in flight: no frame is drawn meanwhile (drawing would compile them synchronously) */
@@ -106,7 +126,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     const k = lookKey(props);
     if (k !== currentLook) {
       currentLook = k;
-      stage.setLook({ variant: props.variant, colorway: props.colorway, shape: props.shape, background: props.background });
+      stage.setLook({ variant: props.variant, colorway: props.colorway, finish: props.finish, shape: props.shape, background: props.background });
       precompile();
     }
     const fk = framingKey(props.framing);
@@ -128,19 +148,28 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   /** advances animation; returns true while anything still moves */
   const step = (dt: number) => {
     let moving = false;
-    const idle = !reduced && !props.calm && props.autoRotate && props.rotation === null;
 
     // explode
     const te = clamp(props.exploded, 0, 1);
-    exploded = Math.abs(te - exploded) < 1e-4 ? te : damp(exploded, te, reduced ? 30 : 7, dt);
+    exploded = Math.abs(te - exploded) < 1e-4 ? te : damp(exploded, te, reduced ? 30 : 9, dt);
     if (exploded !== te) moving = true;
 
     // explode distance and camera fly-in ease too (scroll moves them in steps)
     const ts = Math.max(0, props.spread);
-    spread = Math.abs(ts - spread) < 1e-3 ? ts : damp(spread, ts, reduced ? 30 : 4, dt);
+    spread = Math.abs(ts - spread) < 1e-3 ? ts : damp(spread, ts, reduced ? 30 : 6, dt);
     const tz = clamp(props.zoom, 0, 1);
-    zoom = Math.abs(tz - zoom) < 1e-3 ? tz : damp(zoom, tz, reduced ? 30 : 3.2, dt);
+    zoom = Math.abs(tz - zoom) < 1e-3 ? tz : damp(zoom, tz, reduced ? 30 : 5.5, dt);
     if (spread !== ts || zoom !== tz) moving = true;
+
+    // the lenses darken more slowly than they clear, as real ones do
+    if (props.tint !== undefined || tint !== undefined) {
+      const own = stage.ownTint();
+      const to = props.tint ?? own;
+      const from = tint ?? own;
+      tint = Math.abs(to - from) < 0.002 ? to : damp(from, to, reduced ? 30 : to > from ? 2.2 : 7, dt);
+      if (tint !== to) moving = true;
+      else if (props.tint === undefined) tint = undefined;
+    }
 
     // highlights
     for (const p of SMART_PARTS) {
@@ -169,78 +198,74 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
       }
     } else moving = true;
 
-    let ty: number;
-    let tp: number;
-    /** the slow idle sway (a few hundredths of a degree per frame): an ambient loop too — see below */
-    let sway = false;
-    if (props.rotation) {
-      ty = props.rotation.yaw;
-      tp = props.rotation.pitch;
-      if (!dragging && clock - lastInteract > 1.6 && (Math.abs(userYaw) > 1e-3 || Math.abs(userPitch) > 1e-3)) {
+    const ty = props.rotation ? props.rotation.yaw : restYaw();
+    const tp = props.rotation ? props.rotation.pitch : restPitch();
+    // where the page turns the glasses itself, what the visitor turned goes back after a moment
+    if (props.rotation && !dragging && (Math.abs(userYaw) > 1e-3 || Math.abs(userPitch) > 1e-3)) {
+      if (clock - lastInteract > 1.6) {
         userYaw = damp(userYaw, 0, 2.4, dt);
         userPitch = damp(userPitch, 0, 2.4, dt);
-        moving = true;
       }
-    } else if (idle) {
-      if (!dragging && clock - lastInteract > 2.2) idleT += dt;
-      ty = DEFAULT_FRAMING.restYaw + 0.5 * Math.sin(idleT * 0.38);
-      tp = DEFAULT_FRAMING.restPitch + 0.045 * Math.sin(idleT * 0.53 + 1.2);
-      sway = true;
-    } else {
-      ty = DEFAULT_FRAMING.restYaw;
-      tp = DEFAULT_FRAMING.restPitch;
+      moving = true;
     }
-    const ny = Math.abs(ty - baseYaw) < 1e-4 ? ty : damp(baseYaw, ty, reduced ? 30 : 4.5, dt);
-    const np = Math.abs(tp - basePitch) < 1e-4 ? tp : damp(basePitch, tp, reduced ? 30 : 4.5, dt);
-    if ((ny !== ty || np !== tp) && !sway) moving = true;
+    const ny = Math.abs(ty - baseYaw) < 5e-4 ? ty : damp(baseYaw, ty, reduced ? 30 : 5.5, dt);
+    const np = Math.abs(tp - basePitch) < 5e-4 ? tp : damp(basePitch, tp, reduced ? 30 : 5.5, dt);
+    if (ny !== ty || np !== tp) moving = true;
     baseYaw = ny;
     basePitch = np;
 
-    // capture LED: active highlight, or a soft breathing pulse every ~5 s while idling
-    let led = 0;
-    if (idle && props.activePart === null && props.variant !== 'audio') {
-      const ph = (clock % 5.2) / 5.2;
-      led = ph < 0.22 ? Math.sin((ph / 0.22) * Math.PI) * 0.75 : 0;
+    // the greeting: one slow turn to the side and back, given up as soon as the visitor does something
+    if (greeting < GREET) {
+      if (reduced || !props.greet || dragging || props.rotation) {
+        greeting = GREET;
+        // (it goes on from where the glasses are)
+        userYaw += hello;
+        hello = 0;
+        moving = true;
+      } else {
+        greeting = Math.min(GREET, greeting + dt);
+        const g = Math.max(0, greeting) / GREET;
+        hello = 0.34 * Math.sin(g * Math.PI * 2) * (1 - g) * Math.min(1, g * 5);
+        if (greeting < GREET) moving = true;
+      }
     }
-    // Ambient loops — the idle sway, and the pulsing glows / sound rings / swipe on an active part — are drawn at ~30 fps
-    // once nothing else moves (no drag, inertia, scroll-driven change or transition): half the CPU and GPU work while
-    // the visitor just looks, and no visible difference at these speeds.
-    if (moving) restFrom = clock;
-    const ambient = !moving && !reduced && (sway || !!props.activePart) && (!props.calm || clock - restFrom < 1.8);
-    if (ambient) moving = true;
+
+    if (clock < litUntil && !reduced) {
+      litTime += dt;
+      moving = true;
+    }
 
     const pose: StagePose = {
-      yaw: baseYaw + userYaw,
+      yaw: baseYaw + userYaw + hello,
       pitch: clamp(basePitch + userPitch, -0.7, 0.7),
-      lift: idle ? 0.012 * Math.sin(clock * 0.9) : 0,
+      lift: 0,
       exploded,
       spread,
       focus: { part: props.activePart, amount: zoom },
       highlight,
       hud,
-      led,
-      time: clock,
+      led: 0,
+      time: litTime,
+      clock,
       reduced,
+      tint,
     };
-    return { moving, ambient, pose };
+    return { moving, pose };
   };
 
-  /** only the ambient loop is running (see step): every other frame is skipped */
-  let ambientOnly = false;
+  /** frames drawn so far (the checks count them) */
+  let frames = 0;
   const frame = (now: number) => {
     raf = 0;
     if (disposed || !running() || compiling) return;
-    if (ambientOnly && last && now - last < 31) {
-      raf = requestAnimationFrame(frame);
-      return;
-    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     clock += dt;
-    const { moving, ambient, pose } = step(dt);
-    ambientOnly = ambient;
-    stage.apply(pose);
+    const { moving: moves, pose } = step(dt);
+    // (the camera may still be on its way to a part)
+    const moving = !stage.apply(pose) || moves;
     stage.render();
+    frames++;
     if (!firstFrame) {
       firstFrame = true;
       cb.onFirstFrame?.();
@@ -269,7 +294,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     if (disposed || prepareHandle) return;
     if (!preparing) {
       for (const v of props.prepare) {
-        if (v === props.variant) continue;
+        if (v.variant === props.variant && v.colorway === props.colorway && v.finish === props.finish) continue;
         preparing = stage.prepare(v);
         if (preparing) break;
       }
@@ -287,7 +312,6 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
 
   const running = () => visible && tabVisible && !disposed;
   function invalidate() {
-    ambientOnly = false; // something changed (scroll, props, size): draw it on the next frame
     if (raf || !running() || compiling) return;
     raf = requestAnimationFrame(frame);
   }
@@ -407,11 +431,21 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   invalidate();
 
   return {
+    get frames() {
+      return frames;
+    },
     set(next) {
       if (disposed) return;
+      if (next.activePart && next.activePart !== props.activePart) litUntil = clock + LIT;
+      if (next.swing !== props.swing && !reduced) {
+        baseYaw -= 1.15;
+        greeting = GREET;
+        hello = 0;
+      }
+      const hand = next.interactive !== props.interactive;
       props = next;
       applyLook();
-      syncInteractive();
+      if (hand) syncInteractive();
       partsDirty = true;
       invalidate();
     },

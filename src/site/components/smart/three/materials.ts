@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import type { SmartColorway, SmartVariant } from './types';
 
-export const GOLD = new THREE.Color('#e3b93c');
+/** the light on a chosen part: warm white, it has to show on gold as well as on black */
+export const LIGHT = new THREE.Color('#ffedbe');
 export const LED_WHITE = new THREE.Color('#fff4e6');
 
 function canvas(w: number, h: number) {
@@ -332,8 +333,17 @@ export interface Look {
   uvScale: number;
 }
 
-export function createLook(colorway: SmartColorway, variant: SmartVariant, transparentBg: boolean): Look {
-  const cw = COLORWAYS[colorway];
+/** What a colour of the shop adds to the five materials: matt acetate, the metal of thin rims. */
+export type SmartFinish = 'matte' | 'gold' | 'silver' | 'black';
+const FINISH: Record<SmartFinish, Partial<ColorwaySpec>> = {
+  matte: { base: '#121213', roughness: 0.66, clearcoat: 0.06 },
+  gold: { wire: 'gold', hardware: 'gold' },
+  silver: { wire: 'silver', hardware: 'silver' },
+  black: { wire: 'blackChrome', hardware: 'gunmetal' },
+};
+
+export function createLook(colorway: SmartColorway, variant: SmartVariant, transparentBg: boolean, finish?: SmartFinish): Look {
+  const cw = { ...COLORWAYS[colorway], ...(finish && FINISH[finish]) };
   const tortoiseMap = cw.tortoise ? tortoiseTexture() : null;
   const crystal = !!cw.crystal;
   const acetate = new THREE.MeshPhysicalMaterial({
@@ -430,7 +440,7 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
   const rubber = new THREE.MeshPhysicalMaterial({ color: colorway === 'black' ? '#1d1f22' : '#3a3d40', roughness: 0.78, metalness: 0, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color('#5a5f64') });
   const pad = new THREE.MeshPhysicalMaterial({ color: '#f2efe9', roughness: 0.2, transmission: transparentBg ? 0 : 0.8, transparent: transparentBg, opacity: transparentBg ? 0.6 : 1, thickness: 0.02 });
   const displayGlass = new THREE.MeshPhysicalMaterial({
-    color: '#efe3bd',
+    color: '#0b0b0c',
     roughness: 0.08,
     metalness: 0,
     transparent: true,
