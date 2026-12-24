@@ -52,7 +52,7 @@ const ROUTES: [RegExp, GroundRule][] = [
   // (/rezervo, /kontakt and /rreth-nesh are white and start below the header: they need no line here)
   [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DAY],
   [/^\/produktet\/[^/]+$/, DAY],
-  [/^\/provo-virtualisht$/, { ground: 'dark', under: false }],
+  [/^\/provo-virtualisht$/, { ground: 'dark', wide: 'light', under: false }],
   // advice and its articles: white from the top edge (without this the page moved up by the header while loading)
   [/^\/keshilla(?:\/[^/]+)?$/, { ground: 'light', under: true }],
 ];
