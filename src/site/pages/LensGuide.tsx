@@ -186,7 +186,7 @@ export default function LensGuide() {
   return (
     <>
       {/* 01 — the simulator opens the page: it is what people came to see, so the engine starts right away */}
-      <section id="simulatori" ref={simulator} className="scroll-mt-24 bg-ink pb-16 pt-[calc(var(--head)+12px)] text-paper sm:pb-20 sm:pt-[calc(var(--head)+20px)]">
+      <section id="simulatori" ref={simulator} className="lk-night scroll-mt-24 bg-ink pb-16 pt-[calc(var(--head)+12px)] text-paper sm:pb-20 sm:pt-[calc(var(--head)+20px)]">
         <div className="container-x">
           <Breadcrumbs items={[{ label: t('title') }]} tone="light" />
           <h1 className="display mt-3 max-w-4xl text-[32px] leading-[1.06] text-white sm:text-[44px]">
