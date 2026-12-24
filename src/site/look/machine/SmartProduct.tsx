@@ -103,6 +103,8 @@ export function SmartProduct({ product }: { product: Product }) {
 const useWideFirst = () => useState(() => matchMedia('(min-width: 1024px)').matches)[0];
 
 /* ------------------------------------------------------------------ */
+/** A render on light grey takes the colour of the sheet it lies on (turn.css). */
+const onSheet = (src: string) => (isRender(src) && !/-dark\.webp$/.test(src) ? '' : undefined);
 /** Every photo of the product, edge to edge; a tap opens them on the whole screen. */
 function Pictures({ product }: { product: Product }) {
   const t = useDict(PD);
@@ -115,7 +117,7 @@ function Pictures({ product }: { product: Product }) {
   return (
     <section aria-label={tm('photos')} className="sm-pictures no-scrollbar" data-n={Math.min(list.length, 3)}>
       {list.map((src, i) => (
-        <button key={src + i} type="button" onClick={() => setOpen(i)} data-render={isRender(src) && !/-dark\.webp$/.test(src) ? '' : undefined}>
+        <button key={src + i} type="button" onClick={() => setOpen(i)} data-render={onSheet(src)}>
           <span className="sr-only">{`${t('zoom')} ${i + 1}`}</span>
           <Img src={src} alt={altOf(src, '')} />
           {isRender(src) && <RenderChip tone={/-dark\.webp$/.test(src) ? 'dark' : 'light'} className="sm-pictures-chip" />}
@@ -130,7 +132,7 @@ function Pictures({ product }: { product: Product }) {
           tabIndex={0}
         >
           {list.map((src, i) => (
-            <img key={src + i} src={src} alt={altOf(src, l(product.name))} />
+            <img key={src + i} src={src} alt={altOf(src, l(product.name))} data-render={onSheet(src)} />
           ))}
         </div>
       </Modal>

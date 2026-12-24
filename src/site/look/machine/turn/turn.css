@@ -543,8 +543,12 @@
   .sm-pictures > [data-render] {
     background: var(--lk-card, #fff);
   }
-  .sm-pictures > [data-render] > img {
+  .sm-pictures > [data-render] > img,
+  .sm-pictures-full > [data-render] {
     mix-blend-mode: multiply;
+  }
+  .sm-pictures > [data-render]:focus-visible {
+    outline-color: var(--lk-ink);
   }
 }
 .sm-pictures-chip {
@@ -989,8 +993,13 @@
   }
 }
 .sm-others a:focus-visible {
-  outline: 3px solid var(--lk-gold);
+  outline: 3px solid var(--m-gold);
   outline-offset: -3px;
+}
+@media (min-width: 1024px) {
+  .sm-others a:focus-visible {
+    outline-offset: 6px;
+  }
 }
 
 .sm-recent .lk-swipe {
