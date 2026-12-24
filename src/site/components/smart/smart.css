@@ -1131,6 +1131,16 @@
     color: var(--m-ink);
   }
 }
+/* (no room for the words beside the two buttons: they stand above them) */
+@media (min-width: 1024px) and (max-width: 1379.98px) {
+  .sg-models-side {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .sg-models-side > p {
+    grid-column: 1 / -1;
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* why at an optician                                                  */

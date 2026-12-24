@@ -77,7 +77,8 @@ export function SmartHero({ onReady }: { onReady?: () => void }) {
       ...LOOK[of],
       exploded: e,
       spread: 1.35,
-      zoom: name ? 0.68 : 0,
+      // (a window that is hardly wider than high would cut the frame: it stays a little further away)
+      zoom: name ? (innerWidth >= 1024 && innerWidth < innerHeight * 1.5 ? 0.46 : 0.68) : 0,
       rotation: p < 0.01 ? null : { yaw: mix(REST.restYaw, name ? YAW[name] : -0.62, name ? 1 : e), pitch: mix(REST.restPitch, 0.14, e) },
       greet: true,
       interactive: true,
