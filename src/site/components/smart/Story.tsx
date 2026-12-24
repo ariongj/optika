@@ -136,11 +136,11 @@ export function SmartStory() {
       if (model.current) {
         const r = r3(smooth(0, INTRO * 0.85, s));
         put(model.current, 'opacity', desktop && !still ? '1' : String(r3(0.3 + 0.7 * r)));
-        put(model.current, 'transform', still ? 'none' : `translate3d(0, ${r3((1 - r) * (desktop ? 30 : 22))}%, 0) scale(${r3(0.9 + 0.1 * r)})`);
+        put(model.current, 'transform', still ? 'none' : `translate3d(0, ${r3((1 - r) * (desktop ? 30 : 22))}%, 0) scale(${desktop ? 1 : r3(0.9 + 0.1 * r)})`);
       }
       // computers: the light behind the pair comes up with it like a sun, from below the headline
       if (disc.current && desktop) {
-        const r = smooth(INTRO * 0.3, INTRO, s);
+        const r = smooth(INTRO * 0.3, INTRO * 0.86, s);
         put(disc.current, 'opacity', still ? String(r3(r)) : '1');
         put(disc.current, 'transform', `translate3d(-50%, calc(-50% + ${still ? 0 : r3((1 - r) * 66)}svh), 0)`);
       }
@@ -352,7 +352,7 @@ export function SmartStory() {
           </div>
 
           {/* progress (desktop: the right half, clear of the corner badge) */}
-          <div className="container-x pointer-events-none absolute inset-x-0 bottom-[4svh]">
+          <div data-wait={inIntro || undefined} className="sg-progress container-x pointer-events-none absolute inset-x-0 bottom-[4svh]">
             <div className="sg-mono ml-auto flex items-center gap-3 text-[10.5px] text-white/55 lg:w-1/2">
               <span className="text-[#d4af37]">{String(k + 1).padStart(2, '0')}</span>
               <span className="relative h-px flex-1 bg-white/10">

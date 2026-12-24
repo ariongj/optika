@@ -196,6 +196,10 @@
   .sg-stage :is([class*='text-white/5'], [class*='text-white/6'], [class*='text-white/7']) {
     color: var(--lk-quiet-dark);
   }
+  /* (as high as the static first screen) */
+  .sg-hero > .container-x {
+    min-height: max(600px, calc(100svh - var(--line, 32px)));
+  }
   .sg-hero .sg-backdrop {
     display: none;
   }
@@ -213,7 +217,7 @@
     display: block;
     top: var(--y, 50%);
     left: var(--x, 50%);
-    width: calc(2 * var(--r, min(36svh, 23vw)));
+    width: calc(2 * var(--r, min(34svh, 23vw)));
     aspect-ratio: 1;
     border: 3px solid var(--lk-gold);
     border-radius: 50%;
@@ -254,6 +258,20 @@
     height: auto;
     background: radial-gradient(ellipse 46vw 62svh at 0 100%, #0d0d0d 44%, rgb(13 13 13 / 0) 74%);
   }
+  .sg-progress {
+    transition: opacity var(--lk-open);
+  }
+  .sg-progress[data-wait] {
+    opacity: 0;
+  }
+  /* the choice of the kind stands on a ground of its own */
+  .sg-hero [role='radiogroup'] {
+    background: #1f1f1f;
+    backdrop-filter: none;
+  }
+  .sg-hero [role='radiogroup'] > span {
+    box-shadow: none;
+  }
   .sg-story li p {
     font-size: 18px;
   }
@@ -262,6 +280,10 @@
   .sg-page > .lk-day.lk-day {
     background: var(--lk-white);
     color: var(--lk-ink);
+  }
+  /* (two neighbours stand on the same ground: half the room each) */
+  .sg-page > .lk-day {
+    padding-block: clamp(56px, 5vw, 80px);
   }
   .sg-page > .lk-day .sg-backdrop {
     display: none;
@@ -380,6 +402,9 @@
   .sg-page .sg-cam .sg-mono {
     font-size: 16px;
   }
+  .sg-page .sg-big {
+    gap: 12px;
+  }
   .sg-page .sg-batt {
     height: 18px;
   }
@@ -419,6 +444,23 @@
   .sg-page > .lk-day .sg-shot {
     min-height: clamp(560px, 47vw, 860px);
   }
+  .sg-page .sg-shot > .lk-night > span[class*='h-7'] {
+    width: 44px;
+    height: 44px;
+    border-color: #fff;
+  }
+  .sg-page .sg-shot > .lk-night > .border-t {
+    border-top-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-r {
+    border-right-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-b {
+    border-bottom-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-l {
+    border-left-width: 2px;
+  }
   .sg-page > .lk-day .sg-rec {
     border-radius: 999px;
     padding: 6px 12px;
@@ -449,7 +491,7 @@
     border-color: var(--lk-line);
   }
   .sg-page .sg-table thead button {
-    min-height: 96px;
+    height: 124px;
     border-top-width: 4px;
   }
   .sg-page .sg-table thead button > span:last-child {
@@ -467,8 +509,11 @@
   .sg-page .sg-table td span {
     font-size: 15px;
   }
-  .sg-page .sg-table :is(td, thead button)[class*='bg-white/'] {
+  .sg-page .sg-table :is(td[class*='bg-white/'], thead button[aria-pressed='true']) {
     background: var(--sg-sheet);
+  }
+  .sg-page .sg-table thead button[aria-pressed='false']:not(:hover) {
+    background: none;
   }
   .sg-page > .lk-day .sg-yes {
     width: 28px;
@@ -509,16 +554,31 @@
   .sg-page > .lk-day .sg-model > div {
     padding: 22px 0 0;
   }
+  .sg-page > .lk-day .sg-model div.sg-mono {
+    padding-top: 14px;
+  }
   .sg-page > .lk-day .sg-model h3 {
     font-size: 26px;
   }
-  .sg-page > .lk-day .sg-model div > .sg-mono {
+  .sg-page > .lk-day .sg-model span.sg-mono {
     background: none;
     box-shadow: inset 0 0 0 1.5px var(--lk-ink);
     color: var(--lk-ink);
   }
 
   /* ---- at an optician, privacy, questions ---- */
+  .sg-page > .lk-day :is(ul:has(> li > .sg-fact), ol:has(> .sg-fact)) {
+    gap: 48px 32px;
+  }
+  .sg-page > .lk-day.sg-models ul {
+    gap: 72px 24px;
+  }
+  .sg-page > .lk-day .sg-fact a:not(.rounded-full),
+  .sg-page > .sg-brands a,
+  .sg-page > .sg-ask li > a {
+    min-height: 44px;
+    font-size: 16px;
+  }
   .sg-page > .lk-day .sg-fact > div > p {
     margin-top: 8px;
   }
