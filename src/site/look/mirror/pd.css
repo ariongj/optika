@@ -700,14 +700,16 @@
       /* (light as the wall in the photo, in both tones) */
       background: linear-gradient(90deg, rgb(247 243 236 / 0.82) 44%, rgb(247 243 236 / 0) 64%);
       > div {
-        max-width: min(620px, 46%);
-        margin-left: 0;
+        max-width: min(560px, 42%);
+        margin-left: 0 !important;
       }
     }
     .lk-pd-stage[data-phase='cardGuide'] > .lk-try-message {
       background: color-mix(in srgb, var(--lk-white) 94%, transparent);
+      padding-left: 24px;
       > div {
-        margin-inline: auto;
+        max-width: 860px;
+        margin-left: auto !important;
       }
     }
     .lk-pd-prep {

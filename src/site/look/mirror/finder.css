@@ -867,13 +867,23 @@
       gap: 26px;
       padding: 32px var(--lk-edge) 32px 4vw;
     }
+    /* (the number stands beside the name, not on the glasses) */
     .lk-mirror-match-rank {
-      left: var(--lk-edge);
-      font-size: 140px;
-      bottom: 28px;
+      display: none;
     }
-    .lk-mirror-match:last-child .lk-mirror-match-rank {
-      left: var(--lk-gutter);
+    .lk-mirror-match:not([data-first]) > .lk-mirror-match-words {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 32px;
+      &::before {
+        content: attr(data-rank) / '';
+        grid-row: 1 / span 3;
+        margin-top: 4px;
+        color: var(--lk-ink);
+        font-size: clamp(96px, 9vw, 150px);
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 0.8;
+      }
     }
     .lk-mirror-result-title.lk-title {
       --max: min(8.2vw, 17svh, 170px);

@@ -616,9 +616,19 @@
         padding-bottom: 0;
       }
     }
+    /* black numbers, each on a round of gold */
     .lk-mirror-part-no {
+      display: grid;
+      width: clamp(104px, 9.6vw, 176px);
+      aspect-ratio: 1;
       grid-row: 1 / span 60;
-      font-size: clamp(150px, 15vw, 270px);
+      align-self: start;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lk-gold);
+      color: var(--lk-on-gold);
+      font-size: clamp(60px, 5.6vw, 104px);
+      line-height: 1;
     }
   }
 

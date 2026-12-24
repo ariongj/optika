@@ -97,7 +97,8 @@ export function FaceWindow({ face, src, sizes, eager, className, children }: { f
   const pc = (n: number) => `${+(n * 100).toFixed(2)}%`;
   return (
     <span className={cn('lk-face', className)}>
-      <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} aria-hidden>
+      {/* (a narrow and a wide face are this one, squeezed or spread: the outline goes with the window) */}
+      <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden>
         <defs>
           <clipPath id={`lk-face-${face}`} clipPathUnits="objectBoundingBox">
             <path d={FACE_PATH[face]} transform={`scale(${1 / BOX.w} ${1 / BOX.h}) translate(${-BOX.x} ${-BOX.y})`} />

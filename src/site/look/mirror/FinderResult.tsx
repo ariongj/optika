@@ -122,7 +122,7 @@ function Match({ match, rank, head }: { match: FrameMatch; rank: number; head?: 
           {rank}
         </span>
       </Link>
-      <div className="lk-mirror-match-words">
+      <div className="lk-mirror-match-words" data-rank={rank}>
         {head}
         <div className="grid gap-1.5">
           <ProductBadges product={p} />

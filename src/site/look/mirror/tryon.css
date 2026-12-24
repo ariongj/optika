@@ -1070,9 +1070,10 @@
     /* the face behind it is still out of focus; the words stand on the light wall beside her */
     .lk-try-stage[data-behind] > .lk-try-message {
       background: linear-gradient(90deg, color-mix(in srgb, var(--lk-white) 90%, transparent) 40%, color-mix(in srgb, var(--lk-white) 0%, transparent) 72%);
+      padding-left: var(--lk-edge);
       > div {
-        max-width: min(540px, 52%);
-        margin-left: 0;
+        max-width: min(520px, 50%);
+        margin-left: 0 !important;
       }
     }
     .lk-try-stage:not([data-behind]) > .lk-try-message {

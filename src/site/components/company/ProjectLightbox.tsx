@@ -8,6 +8,7 @@ import { openBooking } from '@/site/components/utility/Booking';
 import { More } from '@/site/look/Rows';
 import { longestWord } from '@/site/look/Title';
 import { storyPhoto } from '@/site/look/mirror/Story';
+import { useWide } from '@/site/look/ground';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { cn, scrollMotion } from '@/lib/utils';
@@ -74,6 +75,7 @@ export function ProjectLightbox({
   const tc = useDict(C);
   const ts = useDict(site);
   const l = useL();
+  const wide = useWide();
   const n = projects.length;
   const i = Math.min(index, Math.max(0, n - 1));
   const p = projects[i];
@@ -111,12 +113,13 @@ export function ProjectLightbox({
   const arrow = 'absolute top-1/2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80 focus-visible:outline-white';
 
   return (
-    <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)} className="lk-mirror-box shrink-0 bg-(--lk-black)! text-white">
+    <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)} className="lk-mirror-box shrink-0 bg-(--lk-black)! text-white lg:bg-(--lk-card,#fff)! lg:text-(--lk-ink)">
       {p && (
-        <div data-ground="dark" className="on-dark grid min-h-full grid-cols-1 lg:h-full lg:grid-cols-[1.7fr_1fr]">
+        // Phones: black all round. Computers: the photo as bright as it is, and its story beside it on light paper.
+        <div data-ground={wide ? 'white' : 'dark'} className={cn('grid min-h-full grid-cols-1 lg:h-full lg:grid-cols-[1.7fr_1fr]', !wide && 'on-dark')}>
           {/* Image */}
           <div
-            className="relative h-[58svh] overflow-hidden bg-(--lk-black) lg:h-full"
+            className="relative h-[58svh] overflow-hidden bg-(--lk-black) lg:h-full lg:bg-(--lk-grey)"
             onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               if (touchX.current === null) return;
@@ -140,25 +143,25 @@ export function ProjectLightbox({
 
           {/* Details */}
           <div className="flex min-h-0 flex-col px-(--lk-gutter) pb-[calc(24px+env(safe-area-inset-bottom))] pt-6 lg:overflow-y-auto lg:p-12">
-            <div className="flex min-h-11 items-center font-mono text-[15px] tabular-nums text-white/80">
+            <div className="flex min-h-11 items-center font-mono text-[15px] tabular-nums text-white/80 lg:text-(--lk-quiet)">
               {pad2(i + 1)} / {pad2(n)}
             </div>
             <div key={p.id} className="lk-mirror-in">
-              <h2 className="lk-title mt-2 text-white" data-size="h2" style={{ '--n': longestWord(l(p.title)), '--max': 'clamp(38px, 4.2vw, 64px)' } as CSSProperties}>
+              <h2 className="lk-title mt-2 text-white lg:text-(--lk-ink)" data-size="h2" style={{ '--n': longestWord(l(p.title)), '--max': 'clamp(38px, 4.2vw, 64px)' } as CSSProperties}>
                 {l(p.title)}
               </h2>
-              <p className="mt-4 text-[16px] font-semibold text-white">
+              <p className="mt-4 text-[16px] font-semibold text-white lg:text-(--lk-ink)">
                 <span className="sr-only">{t('location')}: </span>
                 {p.location || '—'} · <span className="sr-only">{t('year')}: </span>
                 {p.year}
                 {p.tags.length > 0 && ` · ${p.tags.map((tg) => l(tg)).join(', ')}`}
               </p>
-              <p className="mt-5 max-w-[46ch] text-[18px] leading-normal text-white/85">{l(p.summary)}</p>
+              <p className="mt-5 max-w-[46ch] text-[18px] leading-normal text-white/85 lg:text-(--lk-text)">{l(p.summary)}</p>
             </div>
 
-            <div className="mt-8 border-t border-white/20 pt-6">
+            <div className="mt-8 border-t border-white/20 pt-6 lg:border-(--lk-line)">
               <p className="text-[20px] font-bold tracking-tight">{t('similar')}</p>
-              <p className="mt-1 max-w-[46ch] text-[16px] leading-normal text-white/80">{t('similarText')}</p>
+              <p className="mt-1 max-w-[46ch] text-[16px] leading-normal text-white/80 lg:text-(--lk-quiet)">{t('similarText')}</p>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <ButtonLink to="/provo-virtualisht" icon={<ScanFace className="h-[18px] w-[18px]" />}>
                   {ts('nav_tryon')}
@@ -181,11 +184,11 @@ export function ProjectLightbox({
               <div className="mt-auto pt-8">
                 <div className="mb-3 flex items-center justify-between gap-3 text-[15px]">
                   <span className="font-bold">{t('more')}</span>
-                  <span className="hidden text-white/75 lg:inline">{t('keys')}</span>
+                  <span className="hidden text-(--lk-quiet) lg:inline">{t('keys')}</span>
                 </div>
                 <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-1 overflow-x-auto px-1 py-1">
                   {projects.map((x, k) => (
-                    <button key={x.id} type="button" data-i={k} onClick={() => onIndex(k)} aria-label={l(x.title)} aria-current={k === i} className={cn('relative h-16 w-20 shrink-0 overflow-hidden transition-opacity focus-visible:outline-white', k === i ? 'outline-3 -outline-offset-3 outline-(--lk-gold)' : 'opacity-60 hover:opacity-100')}>
+                    <button key={x.id} type="button" data-i={k} onClick={() => onIndex(k)} aria-label={l(x.title)} aria-current={k === i} className={cn('relative h-16 w-20 shrink-0 overflow-hidden transition-opacity focus-visible:outline-white lg:focus-visible:outline-(--lk-ink)', k === i ? 'outline-3 -outline-offset-3 outline-(--lk-gold) lg:outline-offset-0 lg:outline-(--lk-ink)' : 'opacity-60 hover:opacity-100')}>
                       <Img src={x.image} small alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -195,7 +198,7 @@ export function ProjectLightbox({
           </div>
         </div>
       )}
-      <button type="button" onClick={onClose} aria-label={t('close')} title={t('close')} className="absolute right-3 top-3 z-10 grid h-14 w-14 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80 focus-visible:outline-white lg:right-5 lg:top-5">
+      <button type="button" onClick={onClose} aria-label={t('close')} title={t('close')} className="absolute right-3 top-3 z-10 grid h-14 w-14 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80 focus-visible:outline-white lg:right-5 lg:top-5 lg:bg-(--lk-ink) lg:hover:bg-[#333] lg:focus-visible:outline-(--lk-ink)">
         <X className="h-6 w-6" />
       </button>
     </Modal>

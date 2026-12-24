@@ -45,7 +45,7 @@ export default function RouteError() {
   if (import.meta.env.DEV) console.error(error);
   const status = isRouteErrorResponse(error) ? error.status : null;
   return (
-    <main className="relative bg-ink">
+    <main className="relative bg-ink lg:bg-(--lk-white)">
       <a href={href('/')} className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center text-white sm:left-6 lg:left-12 lg:text-[#0d0d0d]" aria-label={t('home')}>
         <Logo tone={day ? 'dark' : 'light'} className="h-8 max-w-full" />
       </a>
