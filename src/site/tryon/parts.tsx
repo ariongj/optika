@@ -4,6 +4,7 @@ import type { Category, Product, ProductOption } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { focusStyle } from '@/site/look/frameFocus';
+import { useWide } from '@/site/look/ground';
 import { useDict, useL, useLang } from '@/i18n';
 import { basePrice, isOnSale } from '@/lib/pricing';
 import { money } from '@/lib/format';
@@ -35,15 +36,16 @@ export function StageCard({
   tone?: 'default' | 'alert';
 }) {
   const t = useDict(TRY);
+  const wide = useWide();
   return (
-    <div className="lk-try-message on-dark" data-ground="dark">
+    <div className={cn('lk-try-message', !wide && 'on-dark')} data-ground={wide ? 'white' : 'dark'}>
       {/* m-auto centres the words but, unlike place-items, never pushes a long message out of reach above the top */}
       <div className="lk-mirror-in m-auto w-full max-w-[520px]">
-        <span className={cn('lk-try-sign', tone === 'alert' && 'text-(--lk-gold)')}>{icon}</span>
+        <span className={cn('lk-try-sign', tone === 'alert' && 'text-(--lk-gold) lg:text-(--lk-error)')}>{icon}</span>
         <h2>{title}</h2>
         {text && <p>{text}</p>}
         {detail && (
-          <p className="break-words font-mono text-[14px]! leading-snug! text-(--lk-quiet-dark)">
+          <p className="break-words font-mono text-[14px]! leading-snug! text-(--lk-quiet-dark) lg:text-(--lk-quiet)">
             <span className="sr-only">{t('techDetail')}: </span>
             {detail}
           </p>
@@ -59,9 +61,9 @@ export function StageCard({
 export function InAppNote({ onCopy }: { onCopy: () => void }) {
   const t = useDict(TRY);
   return (
-    <div className="mt-6 grid justify-items-start gap-2 border-t border-white/25 pt-4">
+    <div className="mt-6 grid justify-items-start gap-2 border-t border-current/25 pt-4">
       <p>{t('inAppNote')}</p>
-      <button type="button" onClick={onCopy} className="lk-more text-white">
+      <button type="button" onClick={onCopy} className="lk-more max-lg:text-white">
         <Copy /> {t('copyLink')}
       </button>
     </div>
@@ -113,7 +115,7 @@ export function Tools({ open, title, reset, onClose, stepwise, parts }: { open: 
     </button>
   );
   return (
-    <section id="tryon-tools" aria-label={title} data-ground="dark" data-open={open || undefined} data-stepwise={stepwise || undefined} className="lk-try-tools on-dark">
+    <section id="tryon-tools" aria-label={title} data-ground={stepwise ? 'dark' : 'white'} data-open={open || undefined} data-stepwise={stepwise || undefined} className={cn('lk-try-tools', stepwise && 'on-dark')}>
       <div className="lk-try-tools-head">
         {stepwise ? (
           <div role="group" aria-label={title} className="lk-try-parts">
@@ -222,10 +224,10 @@ export const FramePicker = memo(function FramePicker({ products, categories, fil
   return (
     <section aria-labelledby="tryon-frames">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="tryon-frames" className="text-[22px] font-bold tracking-[-0.02em] text-white">
+        <h2 id="tryon-frames" className="text-[22px] font-bold tracking-[-0.02em] text-(--lk-ink)">
           {t('chooseFrame')}
         </h2>
-        <span className="shrink-0 text-[15px] text-(--lk-quiet-dark)">{t('framesCount', { n: total })}</span>
+        <span className="shrink-0 text-[15px] text-(--lk-quiet)">{t('framesCount', { n: total })}</span>
       </div>
       {cats.length > 1 && (
         <div className="lk-mirror-words lk-try-kinds">
@@ -255,7 +257,7 @@ export const FramePicker = memo(function FramePicker({ products, categories, fil
         })}
       </div>
       {rest > 0 && (
-        <Button variant="outlineLight" className="mt-7 w-full" onClick={more}>
+        <Button variant="outline" className="mt-7 w-full" onClick={more}>
           {t('moreFrames', { n: Math.min(24, rest) })}
         </Button>
       )}
@@ -333,6 +335,7 @@ export interface Capture {
 /** The last two pictures side by side. On computers small in the corner of the mirror; opened, over the whole of it. */
 export function Compare({ captures, big, onBig, onDownload, onCompare, onRemove, onClear }: { captures: Capture[]; big: boolean; onBig: (on: boolean) => void; onDownload: (c: Capture) => void; onCompare: () => void; onRemove: (id: string) => void; onClear: () => void }) {
   const t = useDict(TRY);
+  const wide = useWide();
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!big) return;
@@ -343,7 +346,7 @@ export function Compare({ captures, big, onBig, onDownload, onCompare, onRemove,
   }, [big, onBig]);
   if (!captures.length) return null;
   return (
-    <section aria-labelledby="tryon-compare" data-big={big || undefined} data-ground="dark" className="lk-try-compare on-dark">
+    <section aria-labelledby="tryon-compare" data-big={big || undefined} data-ground={wide ? 'white' : 'dark'} className={cn('lk-try-compare', !wide && 'on-dark')}>
       <div className="flex items-center justify-between gap-3">
         <h2 id="tryon-compare">
           {t('compareTitle')} <span className="font-medium tabular-nums">{captures.length}/2</span>

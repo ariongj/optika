@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDict, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { useWide } from '@/site/look/ground';
 import { clamp } from '@/site/tryon/pose';
 import { PD } from './dict';
 import type { Reading } from './measure';
@@ -34,6 +35,7 @@ interface Props {
  */
 export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake }: Props) {
   const t = useDict(PD);
+  const wide = useWide();
   const lang = useLang();
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
@@ -146,10 +148,10 @@ export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake 
   );
 
   return (
-    <div className="lk-pd-adjust on-dark" data-ground="dark" data-pd-adjust>
+    <div className={cn('lk-pd-adjust', !wide && 'on-dark')} data-ground={wide ? 'white' : 'dark'} data-pd-adjust>
       <div>
         <h2>{t('adjustTitle')}</h2>
-        <p className={cn(bad && 'font-bold text-(--lk-gold)')} role={bad ? 'alert' : undefined}>
+        <p className={cn(bad && 'font-bold text-(--lk-gold) lg:text-(--lk-error)')} role={bad ? 'alert' : undefined}>
           {bad ? t('cardBad') : edges.found ? t('adjustFound') : t('adjustText')}
         </p>
       </div>
@@ -184,7 +186,7 @@ export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake 
         <Button onClick={() => onUse(toFrame(l), toFrame(r))} icon={<Check className="h-5 w-5" />}>
           {t('useCard')}
         </Button>
-        <button type="button" className="lk-more text-white" onClick={onRetake}>
+        <button type="button" className="lk-more max-lg:text-white" onClick={onRetake}>
           <RefreshCw /> {t('retake')}
         </button>
       </div>

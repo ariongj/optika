@@ -168,7 +168,7 @@
     height: 24px;
   }
   .lk-try-round:is([aria-pressed='true'], [aria-expanded='true']) {
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
   }
   /* too dark for the camera: this one helps */
@@ -178,7 +178,7 @@
   }
   @media (hover: hover) {
     .lk-try-round:hover {
-      background: var(--lk-white);
+      background: #fff;
       color: var(--lk-ink);
     }
   }
@@ -222,10 +222,10 @@
     height: 72px;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     box-shadow:
       0 0 0 4px rgb(13 13 13 / 0.74),
-      0 0 0 7px var(--lk-white);
+      0 0 0 7px #fff;
     color: var(--lk-ink);
     transition: transform var(--lk-fast) var(--lk-ease);
   }
@@ -258,7 +258,7 @@
     height: 26px;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
     font-size: 15px;
     font-weight: 700;
@@ -288,7 +288,7 @@
     height: 19px;
   }
   .lk-try-modes > button[aria-selected='true'] {
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
   }
 
@@ -357,7 +357,7 @@
     flex: none;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
     > svg {
       width: 22px;
@@ -399,7 +399,7 @@
   }
   @media (hover: hover) {
     .lk-try-angles > button:hover {
-      background: var(--lk-white);
+      background: #fff;
       color: var(--lk-ink);
     }
   }
@@ -663,7 +663,7 @@
   .lk-try-colors button[aria-pressed='true'] > span {
     box-shadow:
       0 0 0 2px var(--lk-black),
-      0 0 0 4px var(--lk-white);
+      0 0 0 4px #fff;
   }
   .lk-try-colors[data-compact] {
     position: absolute;
@@ -929,6 +929,9 @@
     .lk-try {
       display: grid;
       grid-template-columns: 72fr 28fr;
+      @media (max-width: 1279.98px) {
+        grid-template-columns: 67fr 33fr;
+      }
     }
     /* the one with a word */
     .lk-try-round:has(> span) {
@@ -957,6 +960,13 @@
     .lk-try-top > h1.lk-title {
       --max: min(7.4vw, 13.6svh, 148px);
       margin-left: -0.05em;
+      /* (beside the button with the word) */
+      @media (max-width: 1279.98px) {
+        --max: min(6vw, 13.6svh);
+      }
+      @media (max-height: 740px) {
+        --max: min(6vw, 9svh);
+      }
     }
     .lk-try-chip {
       font-size: 16px;
@@ -1034,6 +1044,112 @@
     }
     .lk-try-notes.lk-band {
       padding-block: 56px 72px;
+    }
+  }
+
+  /* ---- the bright room: only the picture is the mirror. The frames beside it, the messages, the controls and the two pictures
+     stand on the light grounds of the page. ---- */
+  @media (min-width: 1024px) {
+    .lk-try {
+      background: var(--lk-white);
+      color: var(--lk-ink);
+    }
+    html[data-room='sand'] .lk-try-stage {
+      /* (as paper, the model lies on the warm white of the cards) */
+      --paper-1: #fffdf9;
+      --paper-2: #f3ede3;
+      --paper-3: #d9d0c1;
+    }
+    .lk-try-stage[data-behind] {
+      background: var(--lk-paper);
+    }
+    .lk-try-stage[data-mode='viewer'] {
+      background: var(--paper-2, #eee);
+    }
+    .lk-try-behind {
+      object-position: 78% 30%;
+      filter: none;
+    }
+    .lk-try-message {
+      color: var(--lk-text);
+    }
+    .lk-try-message h2,
+    .lk-try-sign {
+      color: var(--lk-ink);
+    }
+    /* the face behind it is still out of focus; the words stand on the light wall beside her */
+    .lk-try-stage[data-behind] > .lk-try-message {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--lk-white) 90%, transparent) 40%, color-mix(in srgb, var(--lk-white) 0%, transparent) 72%);
+      padding-left: var(--lk-edge);
+      > div {
+        max-width: min(520px, 50%);
+        margin-left: 0 !important;
+      }
+    }
+    .lk-try-stage:not([data-behind]) > .lk-try-message {
+      background: color-mix(in srgb, var(--lk-white) 90%, transparent);
+    }
+    .lk-try-panel > .lk-try-chosen {
+      background: var(--lk-white);
+    }
+    .lk-try-chosen h2,
+    .lk-try-tools h2,
+    .lk-try-compare h2,
+    .lk-try-colors legend {
+      color: var(--lk-ink);
+    }
+    .lk-try-price > s,
+    .lk-try-measures dt {
+      color: var(--lk-quiet);
+    }
+    .lk-try-colors button > span {
+      box-shadow: 0 0 0 1px rgb(13 13 13 / 0.4);
+    }
+    .lk-try-colors button[aria-pressed='true'] > span {
+      box-shadow:
+        0 0 0 3px var(--lk-white),
+        0 0 0 5px var(--lk-ink);
+    }
+    .lk-try :is(.lk-try-shut, .lk-try-frames > button):focus-visible {
+      outline-color: var(--lk-ink);
+    }
+    .lk-try-tools,
+    .lk-try-compare,
+    .lk-try-compare:not([data-big]) {
+      background: var(--lk-card, #fff);
+      color: var(--lk-text);
+    }
+    .lk-try-tools,
+    .lk-try-compare:not([data-big]) {
+      box-shadow: 0 24px 50px -20px rgb(13 13 13 / 0.4);
+    }
+    .lk-try-tools .lk-try-part:last-child {
+      border-top-color: var(--lk-line);
+    }
+    .lk-try-shut {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+    .lk-try-angles > button {
+      box-shadow: inset 0 0 0 1px rgb(13 13 13 / 0.56);
+    }
+    .lk-try-pair > p {
+      border-color: var(--lk-line);
+      color: var(--lk-text);
+    }
+    @media (hover: hover) {
+      .lk-try-shut:hover {
+        background: var(--lk-gold);
+        color: var(--lk-on-gold);
+      }
+      .lk-try-angles > button:hover {
+        background: var(--lk-ink);
+        color: #fff;
+      }
+      .lk-try-frames > button:hover b {
+        text-decoration: underline 2px var(--lk-gold);
+        text-underline-offset: 0.24em;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

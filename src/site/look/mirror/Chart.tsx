@@ -87,7 +87,7 @@ export function Chart({ posts, head }: { posts: Post[]; head?: ReactNode }) {
           </p>
         </div>
       </div>
-      <div className="min-w-0">
+      <div className="lk-mirror-chart-sheet">
         {head}
         <Link to={postHref(post)} tabIndex={-1} aria-hidden className="lk-mirror-chart-photo lk-small">
           <LensWindow size="min(31vw, 200px)" className="bg-ink">

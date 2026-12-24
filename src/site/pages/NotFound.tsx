@@ -51,9 +51,9 @@ export default function NotFound() {
   return (
     <Missing title={t('title')} lens={m('lens_move')}>
       <Lead text={t('text')} />
-      <p className="flex min-w-0 gap-2 text-[15px] text-white/80">
+      <p className="lk-missing-quiet flex min-w-0 gap-2 text-[15px]">
         <span className="shrink-0">{t('requested')}:</span>
-        <code className="truncate font-mono text-white">{pathname}</code>
+        <code className="truncate font-mono">{pathname}</code>
       </p>
       <form
         role="search"
@@ -67,7 +67,7 @@ export default function NotFound() {
         <div className="field-box min-w-0 flex-1">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchPh')} aria-label={t('searchPh')} enterKeyHint="search" className="field-in w-full outline-none" />
         </div>
-        <button type="submit" aria-label={t('searchBtn')} className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-ink transition-colors hover:bg-white/85">
+        <button type="submit" aria-label={t('searchBtn')} className="lk-missing-go">
           <Search aria-hidden className="h-5 w-5" strokeWidth={2.4} />
         </button>
       </form>

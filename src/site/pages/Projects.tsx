@@ -11,7 +11,7 @@ import { useGround } from '@/site/look/ground';
 import { Crumbs, Words } from '@/site/look/openings';
 import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
-import { Story, storyOrder, storyRows } from '@/site/look/mirror/Story';
+import { Story, storyOrder, storyPhoto, storyRows } from '@/site/look/mirror/Story';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
@@ -56,7 +56,7 @@ export default function Projects() {
   const all = useMemo(() => storyOrder(stories), [stories]);
   const head = useHomeData('projects');
   usePageTitle(ts('nav_projects'));
-  useGround('dark');
+  useGround('dark', { wide: 'light' });
 
   // Selected tag is remembered together with the language it was picked in,
   // so switching language simply falls back to "all".
@@ -95,6 +95,8 @@ export default function Projects() {
   const leave = () => setParams({}, { replace: true, preventScrollReset: true });
   const close = () => ((state as { story?: boolean } | null)?.story ? navigate(-1) : leave());
   const rows = useMemo(() => storyRows(list), [list]);
+  // (one person alone: the photo stands on the right, the next time on the left)
+  const alone = rows.filter((r) => r.length === 1 && !storyPhoto(r[0].image).photo.eyes[1]);
 
   if (all.length === 0)
     return (
@@ -107,7 +109,7 @@ export default function Projects() {
     <>
       {rows.map((row, r) => {
         const stories = row.map((p, k) => (
-          <Story key={r ? p.id : 'first'} project={p} first={!r} side={row.length > 1 ? (k ? 'right' : 'left') : undefined} label={t('view')} onOpen={() => show(p.id, true)}>
+          <Story key={r ? p.id : 'first'} project={p} first={!r} side={row.length > 1 ? (k ? 'right' : 'left') : undefined} turn={alone.indexOf(row) % 2 === 1} label={t('view')} onOpen={() => show(p.id, true)}>
             {!r && (
               <div className="lk-mirror-story-head">
                 <Title as="h1" text={title} />

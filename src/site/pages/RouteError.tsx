@@ -3,6 +3,7 @@ import { Phone, RotateCw } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { defineDict, useDict } from '@/i18n';
 import { href } from '@/lib/paths';
+import { useWide } from '@/site/look/ground';
 import { Missing } from '@/site/look/mirror/Missing';
 
 const T = defineDict({
@@ -40,16 +41,17 @@ const T = defineDict({
 export default function RouteError() {
   const error = useRouteError();
   const t = useDict(T);
+  const day = useWide();
   if (import.meta.env.DEV) console.error(error);
   const status = isRouteErrorResponse(error) ? error.status : null;
   return (
-    <main className="relative bg-ink">
-      <a href={href('/')} className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center text-white sm:left-6 lg:left-12" aria-label={t('home')}>
-        <Logo tone="light" className="h-8 max-w-full" />
+    <main className="relative bg-ink lg:bg-(--lk-white)">
+      <a href={href('/')} className="absolute left-4 top-4 z-10 inline-flex min-h-11 items-center text-white sm:left-6 lg:left-12 lg:text-[#0d0d0d]" aria-label={t('home')}>
+        <Logo tone={day ? 'dark' : 'light'} className="h-8 max-w-full" />
       </a>
       <Missing title={t('title')} lens={t('lens')} fours={status === 404} className="min-h-svh!">
-        <p className="max-w-[46ch] leading-normal text-white/85">{t('text')}</p>
-        {status && <p className="font-mono text-[15px] text-white/80">HTTP {status}</p>}
+        <p className="max-w-[46ch] leading-normal">{t('text')}</p>
+        {status && <p className="lk-missing-quiet font-mono text-[15px]">HTTP {status}</p>}
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <button type="button" onClick={() => location.reload()} className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-brand-400 px-7 text-[16px] font-bold text-[#111] transition-colors hover:bg-brand-300">
             <RotateCw aria-hidden className="h-[18px] w-[18px]" strokeWidth={2.4} /> {t('reload')}

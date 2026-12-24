@@ -21,7 +21,7 @@ export default function TryOn() {
   usePageTitle(t('crumb'));
   const studio = useRef<HTMLElement>(null);
   useDockOver(studio);
-  useGround('dark', { under: false });
+  useGround('dark', { under: false, wide: 'light' });
 
   return (
     <>

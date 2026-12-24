@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { ArrowRight, CalendarCheck, Camera, CameraOff, Check, Copy, CreditCard, Loader2, LockKeyhole, RefreshCw } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EyePhoto } from '@/site/look/EyePhoto';
-import { useGround } from '@/site/look/ground';
+import { useGround, useWide } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
 import { PHOTOS, PUPILS } from '@/site/look/photos';
 import { Title } from '@/site/look/Title';
@@ -76,6 +76,7 @@ export function PdStudio() {
   const t = useDict(PD);
   const tm = useDict(MIRROR);
   const lang = useLang();
+  const wide = useWide();
   const num = (v: number) => (Number.isInteger(v) ? String(v) : lang === 'en' ? v.toFixed(1) : v.toFixed(1).replace('.', ','));
   const [lite] = useState(isHandheld);
   const [inApp] = useState(isInAppBrowser);
@@ -695,7 +696,7 @@ export function PdStudio() {
   /* ---------------------------------------------------------------- what the stage shows */
   const live = phase === 'measuring' || phase === 'cardLive';
   const idle = phase === 'idle';
-  useGround(idle ? 'light' : 'dark', { under: false });
+  useGround(idle ? 'light' : 'dark', { under: false, wide: 'light' });
   const panelRef = useRef<HTMLElement>(null);
   // Phones: the number stands below the picture. When it comes, both have to be on the screen.
   useEffect(() => {
@@ -714,7 +715,7 @@ export function PdStudio() {
     </ul>
   );
   const bookLink = (
-    <ButtonLink to="/rezervo" variant="outlineLight" icon={<CalendarCheck className="h-5 w-5" />}>
+    <ButtonLink to="/rezervo" variant={wide ? 'outline' : 'outlineLight'} icon={<CalendarCheck className="h-5 w-5" />}>
       {t('book')}
     </ButtonLink>
   );
@@ -768,12 +769,12 @@ export function PdStudio() {
     }
     if (phase === 'cardGuide')
       return (
-        <div className="lk-try-message on-dark" data-ground="dark" data-pd-guide>
+        <div className={cn('lk-try-message', !wide && 'on-dark')} data-ground={wide ? 'white' : 'dark'} data-pd-guide>
           <div className="lk-mirror-in lk-pd-guide m-auto">
             <CardPicture />
             <div>
               <h2>{t('cardTitle')}</h2>
-              <p className={cn(cardFailed && 'font-bold text-(--lk-gold)')} role={cardFailed ? 'alert' : undefined}>
+              <p className={cn(cardFailed && 'font-bold text-(--lk-gold) lg:text-(--lk-error)')} role={cardFailed ? 'alert' : undefined}>
                 {cardFailed ? t('cardFail') : t('cardText')}
               </p>
               <div className="lk-try-choices">
@@ -782,7 +783,7 @@ export function PdStudio() {
                 </Button>
                 <button
                   type="button"
-                  className="lk-more text-white"
+                  className="lk-more max-lg:text-white"
                   onClick={() => {
                     setCardFailed(false);
                     setPhase(result ? 'result' : 'idle');
@@ -832,7 +833,7 @@ export function PdStudio() {
       data-pd-stage
       data-phase={phase}
       data-hint={live ? hint : undefined}
-      data-ground={idle ? 'light' : 'dark'}
+      data-ground={idle || wide ? 'light' : 'dark'}
       className="lk-pd-stage"
       onClick={() => {
         if (videoPaused) videoRef.current?.play().catch(() => undefined);
@@ -921,7 +922,7 @@ export function PdStudio() {
     <div className="lk-pd" data-result={result ? true : undefined}>
       {stage}
       {result && (
-        <section ref={panelRef} aria-live="polite" data-pd-result data-ground="dark" className="lk-pd-result on-dark">
+        <section ref={panelRef} aria-live="polite" data-pd-result data-ground={wide ? 'white' : 'dark'} className={cn('lk-pd-result', !wide && 'on-dark')}>
           <h2>{t('resultEyebrow')}</h2>
           <p className="lk-pd-number">
             <span data-pd-value>{num(result.pd)}</span> <span>mm</span>
@@ -987,7 +988,7 @@ function CardPicture() {
     <svg viewBox="50 0 100 118" className="lk-pd-drawing" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M60 38c0-22 18-34 40-34s40 12 40 34v30c0 26-18 46-40 46S60 94 60 68z" />
       <g className="text-(--lk-gold)">
-        <rect x="58" y="14" width="84" height="40" rx="3" fill="var(--lk-black)" />
+        <rect x="58" y="14" width="84" height="40" rx="3" className="fill-(--lk-black)" />
         <path d="M68 24h22M68 32h14" />
         <path d="M83 84h34" strokeDasharray="3 4" />
       </g>

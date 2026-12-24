@@ -119,7 +119,7 @@ export default function Blog() {
 
   return (
     <>
-      <section data-ground="white" className="lk-ground pb-8 pt-[calc(var(--head)+12px)] lg:pb-20 lg:pt-[calc(var(--head)+28px)]">
+      <section data-ground="white" className="lk-ground pb-8 pt-[calc(var(--head)+12px)] lg:pb-28 lg:pt-(--head)">
         <div className="lk-wrap">
           {list.length ? (
             <Chart

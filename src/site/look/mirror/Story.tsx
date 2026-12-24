@@ -2,11 +2,15 @@
 // the section, with the glasses at the same height and equally large in all of them, so that scrolling changes the face
 // around the same pair of eyes. Where that is not wanted (reduced motion) or not possible, the photos follow each other.
 // A full screen and two halves take turns. While a story leaves, its name fades before it would come to lie on the glasses.
+// From 1024 px it is a magazine in a bright room: no word and no shade lies on a photo. One person stands beside the name, two
+// people run from edge to edge with the name below them, and so do the halves.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useL } from '@/i18n';
+import { ArrowRight } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { clamp, cn } from '@/lib/utils';
 import { EyePhoto } from '../EyePhoto';
+import { useWide } from '../ground';
 import { useNear } from '../moving';
 import { longestWord } from '../Title';
 import { PHOTOS, type PagePhoto } from '../photos';
@@ -55,6 +59,12 @@ const near = (photo: PagePhoto) => {
   };
 };
 
+/** … and from 1024 px, where a story stands beside its name (a box about as wide as high) or, two people, runs over the whole width */
+const spread = (photo: PagePhoto) => {
+  const zoom = photo.eyes.length > 1 ? 1.04 : clamp(0.44 / (photo.eyes[0].w * Math.max(1, photo.ratio)), 1.12, 1.42);
+  return { zoom, zoomPhone: zoom };
+};
+
 /** In half a screen the glasses take the same part of it in every photo. */
 const half = (photo: PagePhoto) => {
   const zoom = clamp((0.4 / photo.eyes[0].w) * (1 / photo.ratio), 1, 1.35);
@@ -75,8 +85,9 @@ function useLeaving(foot: { current: HTMLElement | null }) {
   return leaving;
 }
 
-export function Story({ project: p, first, side, onOpen, label, children }: { project: Project; first?: boolean; side?: 'left' | 'right'; onOpen: () => void; label: string; children?: ReactNode }) {
+export function Story({ project: p, first, side, turn, onOpen, label, children }: { project: Project; first?: boolean; side?: 'left' | 'right'; turn?: boolean; onOpen: () => void; label: string; children?: ReactNode }) {
   const l = useL();
+  const wide = useWide();
   const ref = useRef<HTMLElement>(null);
   const foot = useRef<HTMLSpanElement>(null);
   const leaving = useLeaving(foot);
@@ -90,13 +101,35 @@ export function Story({ project: p, first, side, onOpen, label, children }: { pr
   const shown = pair || side ? { ...photo, phone: undefined } : photo;
   const middle = pair ? (photo.eyes[1].x - photo.eyes[0].x) / 2 : 0;
   return (
-    <section ref={ref} data-ground="dark" data-first={first || undefined} data-pair={pair || undefined} data-side={side} data-leaving={leaving || undefined} className="lk-mirror-story on-dark">
-      <div className="lk-mirror-story-photo" data-shown={close || undefined}>
-        {close && p.image && <EyePhoto photo={shown} {...(side ? half(photo) : near(photo))} {...(pair ? { zoomPhone: 1 } : {})} at={[pair ? 0.46 : side ? 0.5 : 0.62, 0.42]} atPhone={[pair ? 0.5 - middle * 2 : 0.5, 0.42]} eager={first} className="absolute! inset-0" imgClassName={cn('object-cover', known || 'object-[50%_35%]')} />}
+    <section
+      ref={ref}
+      data-ground={wide ? 'white' : 'dark'}
+      data-first={first || undefined}
+      data-pair={pair || undefined}
+      data-side={side}
+      data-turn={turn || undefined}
+      data-leaving={leaving || undefined}
+      className={cn('lk-mirror-story', !wide && 'on-dark')}
+    >
+      <div className="lk-mirror-story-frame">
+        <div className="lk-mirror-story-photo" data-shown={close || undefined}>
+          {close && p.image && (
+            <EyePhoto
+              photo={shown}
+              {...(side ? half(photo) : wide ? spread(photo) : near(photo))}
+              {...(pair ? { zoomPhone: 1 } : {})}
+              at={[pair ? (!wide ? 0.46 : first ? 0.5 - middle * 1.5 : 0.4) : side || wide ? 0.5 : 0.62, 0.42]}
+              atPhone={[pair ? 0.5 - middle * 2 : 0.5, 0.42]}
+              eager={first}
+              className="absolute! inset-0"
+              imgClassName={cn('object-cover', known || 'object-[50%_35%]')}
+            />
+          )}
+        </div>
       </div>
       {children}
       <div className="lk-mirror-story-words">
-        <h3 style={{ '--n': longestWord(title) } as CSSProperties}>
+        <h3 style={{ '--n': longestWord(title), '--len': title.length } as CSSProperties}>
           <button type="button" onClick={onOpen} aria-haspopup="dialog" className="lk-mirror-story-open">
             <span className="sr-only">{label}: </span>
             {title}
@@ -106,6 +139,11 @@ export function Story({ project: p, first, side, onOpen, label, children }: { pr
           {[p.location, p.year].filter(Boolean).join(' · ')}
           {tags && <span className="lk-mirror-story-tags"> · {tags}</span>}
         </p>
+        {/* (on a phone it stands in the large view) */}
+        {!first && !side && !pair && <p className="lk-mirror-story-text lk-large">{l(p.summary)}</p>}
+        <span aria-hidden className="lk-mirror-story-go lk-large">
+          <ArrowRight />
+        </span>
       </div>
       <span ref={foot} aria-hidden className="lk-mirror-story-foot" />
     </section>
