@@ -1002,6 +1002,10 @@
   html[data-room='sand'] :is(.lk-choose-opening > .lk-beside, .lk-choose-buy) {
     background: var(--lk-white);
   }
+  /* one or two do not make a row from edge to edge: they stand under their title */
+  .lk-choose-tiles:not(:has(> :nth-child(3))) {
+    padding-left: var(--lk-edge);
+  }
   .lk-choose-none {
     padding-bottom: 96px;
   }

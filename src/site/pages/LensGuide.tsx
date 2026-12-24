@@ -93,10 +93,11 @@ export default function LensGuide() {
   // the sliders up top set this as they are dragged: what stands below doesn't hold them up
   const later = useDeferredValue(strength);
   usePageTitle(t('title'));
-  // the simulator is a stage and stays dark; from 1024 px everything after it is light, and the header goes along
+  // the simulator is a stage and stays dark; from 1024 px everything after it is light (in the white room the footer too), and
+  // the header goes along
   useGround('dark');
   const day = useWide();
-  usePart('light', () => (day ? [...document.querySelectorAll('.lk-lens-edges, .lk-lens-which, .lk-lens-part')] : []), day);
+  usePart('light', () => (day ? [...document.querySelectorAll('.lk-lens-edges, .lk-lens-which, .lk-lens-part, .lk-foot[data-ground="light"]')] : []), day);
   const simulator = useRef<HTMLElement>(null);
   useDock({ label: tn('whichOne'), onClick: () => scrollToId('zgjedhesi') });
   useDockOver(simulator);
