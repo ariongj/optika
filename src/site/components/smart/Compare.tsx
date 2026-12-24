@@ -6,10 +6,11 @@ import type { Product } from '@/lib/types';
 import { useDict, useL } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { SG, type SGKey } from './dict';
-import { KINDS, POSTER, POSTER_M, kindOf, type Kind } from './data';
+import { useWide } from '@/site/look/ground';
+import { KINDS, POSTER, POSTER_M, STILL, kindOf, type Kind } from './data';
 import { Stage } from './Stage';
 import { KindSwitch, kindLabels } from './Hero';
-import { Backdrop, Headline, Kicker } from './ui';
+import { Backdrop, Disc, Headline, Kicker } from './ui';
 
 /** A cell: yes / no / depends on the model / a short value. */
 type Cell = boolean | 'model' | SGKey;
@@ -29,7 +30,7 @@ function CellValue({ v, on }: { v: Cell; on: boolean }) {
   if (v === true)
     return (
       <span className="inline-flex items-center gap-2">
-        <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full', on ? 'bg-[#d4af37] text-[#111111]' : 'bg-[#d4af37]/15 text-[#d4af37]')}>
+        <span className={cn('sg-yes grid h-6 w-6 shrink-0 place-items-center rounded-full', on ? 'bg-[#d4af37] text-[#111111]' : 'bg-[#d4af37]/15 text-[#d4af37]')}>
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
         </span>
         <span className="hidden text-[13px] font-semibold text-white/85 xl:inline">{t('v_yes')}</span>
@@ -39,7 +40,7 @@ function CellValue({ v, on }: { v: Cell; on: boolean }) {
   if (v === false)
     return (
       <span className="inline-flex items-center gap-2">
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/35">
+        <span className="sg-no grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/35">
           <Minus className="h-3.5 w-3.5" strokeWidth={3} />
         </span>
         <span className="hidden text-[13px] font-medium text-white/55 xl:inline">{t('v_no')}</span>
@@ -49,7 +50,7 @@ function CellValue({ v, on }: { v: Cell; on: boolean }) {
   if (v === 'model')
     return (
       <span className="inline-flex items-center gap-2" title={t('v_model')}>
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full ring-1 ring-inset ring-white/25">
+        <span className="sg-may grid h-6 w-6 shrink-0 place-items-center rounded-full ring-1 ring-inset ring-white/25">
           <span className="h-1.5 w-1.5 rounded-full bg-white/60" />
         </span>
         <span className="hidden text-[12.5px] font-medium text-white/55 xl:inline">{t('v_model')}</span>
@@ -67,10 +68,11 @@ export function SmartCompare({ products }: { products: Product[] }) {
   const l = useL();
   const [kind, setKind] = useState<Kind>('camera');
   const labels = kindLabels(t);
+  const day = useWide();
   const models = products.filter((p) => kindOf(p) === kind);
 
   return (
-    <section id="llojet" className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section id="llojet" className="lk-day sg-compare relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -84,20 +86,25 @@ export function SmartCompare({ products }: { products: Product[] }) {
 
         <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-12 lg:gap-6">
           {/* the model in the chosen variant */}
-          <div className="sg-card relative overflow-hidden rounded-[28px] lg:col-span-5">
+          <div className="sg-card sg-plain relative overflow-hidden rounded-[28px] lg:col-span-5">
             <div aria-hidden className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 40%, rgb(255 255 255 / 0.07), transparent 70%)' }} />
-            <Stage
-              poster={POSTER}
-              posterMobile={POSTER_M}
-              posterClassName="object-right"
-              variant={kind}
-              showDisplayHud={kind === 'display'}
-              autoRotate
-              interactive
-              margin="15% 0px"
-              className="lk-night aspect-[4/3] w-full touch-pan-y lg:bg-[#0d0d0d]"
-            />
-            <div className="relative border-t border-white/[0.08] p-6 sm:p-7">
+            <div className="lk-night sg-small-stage relative">
+              <Disc />
+              <Stage
+                still={STILL[kind]}
+                calm={day}
+                poster={POSTER}
+                posterMobile={POSTER_M}
+                posterClassName="object-right"
+                variant={kind}
+                showDisplayHud={kind === 'display'}
+                autoRotate
+                interactive
+                margin="15% 0px"
+                className="aspect-[4/3] w-full touch-pan-y"
+              />
+            </div>
+            <div className="sg-kind relative border-t border-white/[0.08] p-6 sm:p-7">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={kind} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
                   <div className="sg-mono text-[11px] text-[#d4af37]">0{KINDS.indexOf(kind) + 1}</div>
@@ -123,7 +130,7 @@ export function SmartCompare({ products }: { products: Product[] }) {
           </div>
 
           {/* the matrix */}
-          <div className="sg-card overflow-hidden rounded-[28px] lg:col-span-7">
+          <div className="sg-card sg-plain sg-table overflow-hidden rounded-[28px] lg:col-span-7">
             <table className="w-full table-fixed border-collapse text-left">
               <caption className="sr-only">{t('typesTitle').replace(/\*/g, '')}</caption>
               <colgroup>

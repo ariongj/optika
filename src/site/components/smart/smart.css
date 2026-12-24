@@ -162,14 +162,145 @@
   animation-play-state: paused !important;
 }
 
-/* ---- From 1024 px only the stages of the live glasses are dark. The sections marked lk-day (look/light.css, where the colours
-   change places) stand on white; here is what is written in fixed colours. ---- */
+/* What only computers have (ui.tsx, Stage.tsx) */
+.sg-disc,
+.sg-still {
+  display: none;
+}
+
+/* ==== From 1024 px ====
+   Two things in one page: the dark stages, where the live glasses stand in front of a round opening through which the light
+   of the shop falls, and everything else on the ground of the room, sand or white (look/room.ts). The sections of the second
+   kind carry `lk-day` (look/light.css: there the colours change places); what is said here is what it cannot know. Grounds
+   come from the tokens only. Nothing moves by itself. */
 @media (min-width: 1024px) {
+  .sg-page {
+    /* a sheet lying on the ground: cream on sand, light grey on white */
+    --sg-sheet: var(--lk-card, var(--lk-paper));
+    --rim-gap: 0px;
+    --sg-gold: var(--lk-gold);
+    background: var(--lk-white);
+  }
+  .sg-page .sg-mono {
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+  .sg-page :is(.sg-glow, .sg-grid, .sg-led, .sg-ring, .sg-cue, .sg-bars > *, .animate-ping) {
+    animation: none;
+  }
+  .sg-page .animate-ping {
+    display: none;
+  }
+
+  /* ---- the dark stages ---- */
+  .sg-stage :is([class*='text-white/5'], [class*='text-white/6'], [class*='text-white/7']) {
+    color: var(--lk-quiet-dark);
+  }
+  /* (as high as the static first screen) */
+  .sg-hero > .container-x {
+    min-height: max(600px, calc(100svh - var(--line, 32px)));
+  }
+  .sg-hero .sg-backdrop {
+    display: none;
+  }
+  .sg-hero h1.display {
+    font-size: clamp(54px, 5.5vw, 108px);
+  }
+  .sg-hero p:not(.sg-mono) {
+    font-size: 18px;
+  }
+  .sg-hero :is(button, a) {
+    box-shadow: none;
+  }
+  .sg-disc {
+    position: absolute;
+    display: block;
+    top: var(--y, 50%);
+    left: var(--x, 50%);
+    width: calc(2 * var(--r, min(34svh, 23vw)));
+    aspect-ratio: 1;
+    border: 3px solid var(--lk-gold);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, var(--lk-card, #fff), var(--lk-white) 58%, var(--lk-paper));
+    transform: translate3d(-50%, -50%, 0);
+  }
+  /* the pair before the live one is there (and where there is none): the same size in the same place, whatever the shape of the stage */
+  .sg-still {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+  }
+  .sg-still[data-gone] {
+    opacity: 0;
+    transition: opacity 200ms linear 450ms;
+  }
+  .sg-still-story {
+    top: 43%;
+    left: 67%;
+    width: 78.4%;
+  }
+  .sg-story .sg-disc {
+    --x: 68%;
+    --y: 40%;
+    --r: min(54svh, 36vw);
+    will-change: transform;
+  }
+  /* the corner the words stand in stays dark, whatever part comes by */
+  .sg-floor {
+    inset: 0;
+    height: auto;
+    background: radial-gradient(ellipse 46vw 62svh at 0 100%, #0d0d0d 44%, rgb(13 13 13 / 0) 74%);
+  }
+  .sg-progress {
+    transition: opacity var(--lk-open);
+  }
+  .sg-progress[data-wait] {
+    opacity: 0;
+  }
+  /* the choice of the kind stands on a ground of its own */
+  .sg-hero [role='radiogroup'] {
+    background: #1f1f1f;
+    backdrop-filter: none;
+  }
+  .sg-hero [role='radiogroup'] > span {
+    box-shadow: none;
+  }
+  .sg-story li p {
+    font-size: 18px;
+  }
+
+  /* ---- everything else stands in the light ---- */
   .sg-page > .lk-day.lk-day {
-    background: #fff;
+    background: var(--lk-white);
+    color: var(--lk-ink);
+  }
+  /* (two neighbours stand on the same ground: half the room each) */
+  .sg-page > .lk-day {
+    padding-block: clamp(56px, 5vw, 80px);
   }
   .sg-page > .lk-day .sg-backdrop {
     display: none;
+  }
+  .sg-page > .lk-day h2.display {
+    font-size: clamp(44px, 4vw, 68px);
+  }
+  .sg-page > :is(.sg-specs, .sg-compare, .sg-models) h2.display {
+    font-size: var(--lk-h2);
+  }
+  .sg-page > .lk-day p {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .sg-page > .lk-day :is(h3:not(.display), .sg-row button > span:nth-child(2)) {
+    font-size: 21px;
+    letter-spacing: -0.02em;
   }
   .sg-page > .lk-day [class*='text-[#d4af37]'],
   .sg-page > .lk-day a:is([class*='hover:text-[#ecd892]'], [class*=' hover:text-[#ecd892]']):hover {
@@ -178,35 +309,82 @@
   .sg-page > .lk-day :is([class*='text-white/3'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']) {
     color: var(--lk-quiet);
   }
-  /* the word in gold: a gold line under black letters, as everywhere on white */
+  .sg-page > .lk-day :is([class*='text-white/7'], [class*='text-white/8']):not(.lk-night, .lk-night *) {
+    color: var(--lk-text);
+  }
+  /* the word in gold: a gold line under black letters */
   .sg-page > .lk-day .sg-accent {
     color: inherit;
-    text-decoration: underline var(--sg-gold) 0.085em;
+    text-decoration: underline var(--lk-gold) 0.085em;
     text-underline-offset: 0.13em;
   }
+
+  /* what was a pane of dark glass: a sheet, … */
   .sg-page > .lk-day .sg-card,
   .sg-page > .lk-day .sg-privacy {
-    border-color: transparent;
-    background: var(--lk-soft);
+    border: 0;
+    background: var(--sg-sheet);
     backdrop-filter: none;
   }
   .sg-page > .lk-day .sg-card::before {
     display: none;
   }
-  .sg-page > .lk-day .sg-card:hover {
-    background: var(--lk-grey);
+  /* … nothing at all, … */
+  .sg-page > .lk-day .sg-plain {
+    overflow: visible;
+    background: none;
   }
-  .sg-page > .lk-day .sg-privacy .sg-card {
-    background: #fff;
+  /* … or one line of a data sheet: a black rule, and what it says below it */
+  .sg-page > .lk-day .sg-fact {
+    padding: 20px 0 0;
+    border-top: 2px solid var(--lk-ink);
+    overflow: visible;
+    background: none;
   }
-  /* what was white with black letters: black with white ones */
+
+  /* buttons and choices */
   .sg-page > .lk-day button.bg-white {
+    min-height: 48px;
     background: var(--lk-ink);
     box-shadow: none;
     color: #fff;
+    font-size: 15px;
   }
-  .sg-page > .lk-day button.bg-white:hover {
-    background: var(--lk-night);
+  .sg-page > .lk-day a.rounded-full {
+    min-height: 48px;
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--lk-ink);
+    color: var(--lk-ink);
+    font-size: 15px;
+  }
+  .sg-page > .lk-day a.rounded-full.bg-\[\#d4af37\] {
+    background: var(--lk-gold);
+    box-shadow: none;
+    color: var(--lk-night);
+  }
+  .sg-page > .lk-day a.rounded-full > svg {
+    color: inherit;
+  }
+  @media (hover: hover) {
+    .sg-page > .lk-day button.bg-white:hover {
+      background: #333;
+    }
+    .sg-page > .lk-day a.rounded-full:not(.bg-\[\#d4af37\]):hover {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+  }
+  .sg-page [role='radiogroup'] > button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .sg-page > .lk-day [role='radiogroup'] > button:not(.bg-white, [aria-checked='true']) {
+    color: var(--lk-ink);
+  }
+  .sg-page > .lk-day [role='radiogroup']:has(> span) {
+    background: var(--sg-sheet);
+    box-shadow: none;
+    backdrop-filter: none;
   }
   .sg-page > .lk-day [role='radiogroup'] > span.bg-white {
     background: var(--lk-ink);
@@ -215,10 +393,74 @@
   .sg-page > .lk-day [role='radiogroup'] > [aria-checked='true'] {
     color: #fff;
   }
-  .sg-page > .lk-day [class*='bg-[#111111]'] {
-    background: var(--lk-grey);
+
+  /* ---- the measures ---- */
+  .sg-page .sg-big > :first-child {
+    font-size: clamp(68px, 6.2vw, 112px);
   }
-  /* the picture through the camera, in daylight: its signs on small black slips, its words on a white corner */
+  .sg-page .sg-big > .sg-mono,
+  .sg-page .sg-cam .sg-mono {
+    font-size: 16px;
+  }
+  .sg-page .sg-big {
+    gap: 12px;
+  }
+  .sg-page .sg-batt {
+    height: 18px;
+  }
+  .sg-page .sg-batt > :first-child {
+    box-shadow: inset 0 0 0 1.5px var(--lk-ink);
+  }
+  .sg-page .sg-batt > :last-child {
+    height: 8px;
+    background: var(--lk-ink);
+  }
+  .sg-page .sg-fill {
+    background: var(--lk-gold);
+  }
+  .sg-page .sg-bars > * {
+    width: 4px;
+    background: var(--lk-ink);
+  }
+  .sg-page > .lk-day .sg-ico {
+    width: 32px;
+    height: 32px;
+    place-items: center start;
+    background: none;
+    box-shadow: none;
+    color: var(--lk-ink);
+  }
+  .sg-page .sg-ico > svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.5;
+  }
+  .sg-page > .lk-day .sg-tag.sg-mono.rounded-full {
+    background: var(--lk-ink);
+    box-shadow: none;
+    color: #fff;
+  }
+  /* the picture through the camera, in daylight: its signs on small black slips, its words on a corner of the page */
+  .sg-page > .lk-day .sg-shot {
+    min-height: clamp(560px, 47vw, 860px);
+  }
+  .sg-page .sg-shot > .lk-night > span[class*='h-7'] {
+    width: 44px;
+    height: 44px;
+    border-color: #fff;
+  }
+  .sg-page .sg-shot > .lk-night > .border-t {
+    border-top-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-r {
+    border-right-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-b {
+    border-bottom-width: 2px;
+  }
+  .sg-page .sg-shot > .lk-night > .border-l {
+    border-left-width: 2px;
+  }
   .sg-page > .lk-day .sg-rec {
     border-radius: 999px;
     padding: 6px 12px;
@@ -227,11 +469,159 @@
   }
   .sg-page > .lk-day .sg-cam {
     right: auto;
-    max-width: min(78%, 440px);
-    padding: 26px 34px 8px 0;
-    background: #fff;
+    max-width: min(78%, 460px);
+    padding: 26px 34px 0 0;
+    background: var(--lk-white);
   }
-  .sg-page > .lk-day .sg-cam p {
-    margin-bottom: 0;
+
+  /* ---- the three kinds ---- */
+  .sg-page .sg-small-stage {
+    --r: min(13vw, 235px);
+    overflow: hidden;
+    background: #0d0d0d;
+  }
+  .sg-page > .lk-day .sg-kind {
+    padding: 24px 0 0;
+    border: 0;
+  }
+  .sg-page > .lk-day .sg-kind h3 {
+    font-size: 34px;
+  }
+  .sg-page .sg-table :is(tbody tr, thead tr) {
+    border-color: var(--lk-line);
+  }
+  .sg-page .sg-table thead button {
+    height: 124px;
+    border-top-width: 4px;
+  }
+  .sg-page .sg-table thead button > span:last-child {
+    font-size: clamp(16px, 1.3vw, 21px);
+  }
+  .sg-page .sg-table tbody th {
+    padding-left: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--lk-ink);
+  }
+  .sg-page .sg-table td {
+    height: 74px;
+  }
+  .sg-page .sg-table td span {
+    font-size: 15px;
+  }
+  .sg-page .sg-table :is(td[class*='bg-white/'], thead button[aria-pressed='true']) {
+    background: var(--sg-sheet);
+  }
+  .sg-page .sg-table thead button[aria-pressed='false']:not(:hover) {
+    background: none;
+  }
+  .sg-page > .lk-day .sg-yes {
+    width: 28px;
+    height: 28px;
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--lk-ink);
+    color: var(--lk-ink);
+  }
+  .sg-page > .lk-day .sg-table .sg-yes.bg-\[\#d4af37\] {
+    background: var(--lk-gold);
+    box-shadow: none;
+    color: var(--lk-night);
+  }
+  .sg-page > .lk-day :is(.sg-no, .sg-may) {
+    width: 28px;
+    height: 28px;
+    background: none;
+    box-shadow: none;
+    color: var(--lk-quiet);
+  }
+  .sg-page > .lk-day .sg-may {
+    box-shadow: inset 0 0 0 2px var(--lk-quiet);
+  }
+  .sg-page > .lk-day .sg-may > span {
+    width: 8px;
+    height: 8px;
+    background: var(--lk-quiet);
+  }
+
+  /* ---- the models: every pair on its own sheet, the grey of the render taking the colour of the sheet ---- */
+  .sg-page > .lk-day :is(.sg-model > a, .sg-pic) {
+    border: 0;
+    background: var(--sg-sheet);
+  }
+  .sg-page > .lk-day :is(.sg-model > a, .sg-pic) img {
+    mix-blend-mode: multiply;
+  }
+  .sg-page > .lk-day .sg-model > div {
+    padding: 22px 0 0;
+  }
+  .sg-page > .lk-day .sg-model div.sg-mono {
+    padding-top: 14px;
+  }
+  .sg-page > .lk-day .sg-model h3 {
+    font-size: 26px;
+  }
+  .sg-page > .lk-day .sg-model span.sg-mono {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--lk-ink);
+    color: var(--lk-ink);
+  }
+
+  /* ---- at an optician, privacy, questions ---- */
+  .sg-page > .lk-day :is(ul:has(> li > .sg-fact), ol:has(> .sg-fact)) {
+    gap: 48px 32px;
+  }
+  .sg-page > .lk-day.sg-models ul {
+    gap: 72px 24px;
+  }
+  .sg-page > .lk-day .sg-fact a:not(.rounded-full),
+  .sg-page > .sg-brands a,
+  .sg-page > .sg-ask li > a {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .sg-page > .lk-day .sg-fact > div > p {
+    margin-top: 8px;
+  }
+  .sg-page > .lk-day .sg-privacy {
+    padding: 80px 64px;
+  }
+  .sg-page > .lk-day .sg-row {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--lk-line);
+    background: none;
+  }
+  .sg-page > .lk-day .sg-row:last-child {
+    border-bottom: 1px solid var(--lk-line);
+  }
+  .sg-page > .lk-day .sg-row button {
+    padding: 26px 0;
+  }
+  .sg-page > .lk-day .sg-row button > span:last-child {
+    width: 44px;
+    height: 44px;
+    box-shadow: inset 0 0 0 2px var(--lk-ink);
+    color: var(--lk-ink);
+  }
+  .sg-page > .lk-day .sg-row[data-open] button > span:last-child {
+    background: var(--lk-gold);
+    box-shadow: none;
+    color: var(--lk-night);
+  }
+
+  /* ---- the request ---- */
+  .sg-page > .lk-day .sg-try,
+  .sg-page > .lk-day .sg-next {
+    padding: 18px 0 0;
+    border-top: 2px solid var(--lk-ink);
+    background: none;
+    box-shadow: none;
+  }
+  .sg-page > .lk-day .sg-next p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .sg-page > .lk-day .sg-brands > div > div {
+    border-color: var(--lk-line);
   }
 }

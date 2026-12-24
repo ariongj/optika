@@ -9,7 +9,7 @@ import { Backdrop, CountUp, Headline, Kicker, glowMove, useInView } from './ui';
 /** Glass card with the pointer-follow glow. */
 function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div onPointerMove={glowMove} className={cn('sg-card overflow-hidden rounded-[28px] p-6 sm:p-7', className)}>
+    <div onPointerMove={glowMove} className={cn('sg-card sg-fact overflow-hidden rounded-[28px] p-6 sm:p-7', className)}>
       {children}
     </div>
   );
@@ -17,7 +17,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
 
 function Big({ children, unit }: { children: ReactNode; unit?: string }) {
   return (
-    <div className="flex items-baseline gap-2">
+    <div className="sg-big flex items-baseline gap-2">
       <span className="text-[58px] font-semibold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
       {unit && <span className="sg-mono text-[12px] text-[#d4af37]">{unit}</span>}
     </div>
@@ -39,7 +39,7 @@ export function SmartSpecs() {
   ];
 
   return (
-    <section id="specs" className="lk-day relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section id="specs" className="lk-day sg-specs relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -50,9 +50,9 @@ export function SmartSpecs() {
           <p className="max-w-md text-[15.5px] leading-relaxed text-white/55 lg:col-span-5 lg:justify-self-end">{t('specText')}</p>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-16">
           {/* camera — a viewfinder over a photo */}
-          <div onPointerMove={glowMove} className="sg-card group relative col-span-2 min-h-[340px] overflow-hidden rounded-[28px] lg:row-span-2 lg:min-h-[460px]">
+          <div onPointerMove={glowMove} className="sg-card sg-shot group relative col-span-2 min-h-[340px] overflow-hidden rounded-[28px] lg:row-span-2 lg:min-h-[460px]">
             <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 saturate-[0.8] lg:opacity-100 lg:saturate-100 transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
             <div className="absolute inset-0 lg:hidden bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/35 to-[#0d0d0d]/50" />
             {/* viewfinder corners + crosshair */}
@@ -98,7 +98,7 @@ export function SmartSpecs() {
                 ~<CountUp to={9} />
               </Big>
             </div>
-            <div ref={battRef} aria-hidden className="mt-4 flex h-3.5 items-center gap-1">
+            <div ref={battRef} aria-hidden className="sg-batt mt-4 flex h-3.5 items-center gap-1">
               <span className="relative h-full flex-1 overflow-hidden rounded-[4px] ring-1 ring-inset ring-white/25">
                 <span className={cn('sg-fill absolute inset-y-[3px] left-[3px] right-[3px] rounded-[2px] bg-gradient-to-r from-[#6b5000] to-[#d4af37]', battIn ? 'scale-x-[0.86]' : 'scale-x-0')} />
               </span>
@@ -114,7 +114,7 @@ export function SmartSpecs() {
               <Big unit={t('s_mic_unit')}>
                 <CountUp to={6} />
               </Big>
-              <span aria-hidden className="mb-1 flex h-9 items-end gap-[3px]">
+              <span aria-hidden className="sg-bars mb-1 flex h-9 items-end gap-[3px]">
                 {[0.5, 0.9, 0.65, 1, 0.7, 0.45].map((h, i) => (
                   <span key={i} className="w-[3px] origin-bottom animate-[sg-eq_1.1s_ease-in-out_infinite] rounded-full bg-[#d4af37]" style={{ height: `${h * 100}%`, animationDelay: `${i * 0.12}s` }} />
                 ))}
@@ -138,10 +138,10 @@ export function SmartSpecs() {
           {features.map(({ icon: Icon, title, text, badge }) => (
             <Card key={title} className="col-span-2 max-lg:order-5 sm:col-span-1">
               <div className="flex items-center justify-between gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
+                <span className="sg-ico grid h-11 w-11 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                   <Icon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
-                {badge && <span className="sg-mono rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] text-white/70 ring-1 ring-inset ring-white/10">{badge}</span>}
+                {badge && <span className="sg-tag sg-mono rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] text-white/70 ring-1 ring-inset ring-white/10">{badge}</span>}
               </div>
               <h3 className="mt-6 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">{title}</h3>
               <p className="mt-2 text-[14px] leading-relaxed text-white/55">{text}</p>
