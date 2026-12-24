@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObje
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { X } from 'lucide-react';
+import { useBackCloses } from '@/lib/backCloses';
 import { cn } from '@/lib/utils';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
@@ -12,6 +13,9 @@ function useCloseLabel() {
   const admin = useUi((s) => s.adminLang);
   return common[document.documentElement.hasAttribute('data-admin') ? admin : site].close;
 }
+
+/** In the shop the Back button closes what lies over the page; the screens of the CMS keep their own ways. */
+const inShop = () => !document.documentElement.hasAttribute('data-admin');
 
 export function useLockBody(open: boolean) {
   useEffect(() => {
@@ -138,6 +142,7 @@ export function Drawer({
 }) {
   useLockBody(open);
   const panel = useWindowKeys(open, onClose);
+  useBackCloses(open && inShop(), onClose);
   const titleId = useId();
   const closeLabel = useCloseLabel();
   return createPortal(
@@ -201,6 +206,7 @@ export function Modal({
   size = 'md',
   className,
   label,
+  back = true,
 }: {
   open: boolean;
   onClose: () => void;
@@ -212,9 +218,12 @@ export function Modal({
   className?: string;
   /** Name for screen readers when there is no title */
   label?: string;
+  /** false: a window that nobody can close; the Back button leaves the page then, as ever */
+  back?: boolean;
 }) {
   useLockBody(open);
   const panel = useWindowKeys(open, onClose);
+  useBackCloses(open && back && inShop(), onClose);
   const titleId = useId();
   const closeLabel = useCloseLabel();
   const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl', full: 'max-w-[1200px]' }[size];
