@@ -22,7 +22,7 @@ import { useGround } from '@/site/look/ground';
 import { ProductWall, useFilterPanel } from './List';
 import { coverOf } from './coverOf';
 import { titleWidth } from './lensWords';
-import { sideOf } from './samePhoto';
+import { lyingPhoto } from './samePhoto';
 import { Sentence } from './Sentence';
 import { WALL } from './texts';
 import { shopHref, type ShopList } from './useShop';
@@ -77,12 +77,12 @@ function Kinds({ list, reduced }: { list: ShopList; reduced: Product[] }) {
   return (
     <div className="lk-wall-kinds-row" data-odd={kinds.length % 2 ? '' : undefined}>
       {kinds.map((c) => {
-        const src = c.image && daySrc(c.image, day.day);
+        // (in the lying version of its photo the lens is seen whole; the faces come from nearer in the upright ones)
+        const src = c.image && (day.day && c.id === 'cat-lente' ? lyingPhoto(c.image) : daySrc(c.image, day.day));
         const eye = src ? coverOf(src).eye : undefined;
-        const side = day.day && src ? sideOf(src) : null;
         return (
           <Link key={c.id} to={shopHref(c.slug, params)} data-ground={day.ground} className={cn('lk-wall-kind', day.tone, !src && 'lk-wall-kind-bare')} style={{ '--em': titleWidth(l(c.name)) } as CSSProperties}>
-            {src && <Img src={src} srcSet={thumb(src) !== src ? `${thumb(src)} 640w, ${src} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: side ?? (eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%') }} />}
+            {src && <Img src={src} srcSet={thumb(src) !== src ? `${thumb(src)} 640w, ${src} 1536w` : undefined} sizes="(min-width: 1024px) 25vw, 50vw" alt="" style={{ objectPosition: eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%' }} />}
             <span>
               <b className="lk-row-title">{l(c.name)}</b>
               <small>{countLabel(t, lang, of(c.id, sale ? reduced : products))}</small>

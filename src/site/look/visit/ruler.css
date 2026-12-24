@@ -690,7 +690,7 @@
   .lk-visit-take > i {
     position: relative;
     display: block;
-    min-height: clamp(480px, 44vw, 860px);
+    min-height: clamp(480px, 50vw, 900px);
     overflow: hidden;
   }
   .lk-visit-take > i > img {

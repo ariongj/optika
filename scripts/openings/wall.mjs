@@ -25,7 +25,7 @@ export const css = [
   '.sh-wall-s img{max-width:none;--e:1.28562;--w:max(100cqw,100cqh*var(--e));--h:calc(var(--w)/var(--e));inset:auto;left:clamp(100cqw - var(--w),50cqw - .5*var(--w),0px);top:clamp(100cqh - var(--h),50cqh - .46*var(--h),0px);width:var(--w);height:var(--h)}',
   '.sh-wall-s i{background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.68) 40%,rgb(13 13 13/.92) 88%) 0 100%/100% 60% no-repeat,linear-gradient(rgb(13 13 13/.3),rgb(13 13 13/.24) 76px,rgb(13 13 13/0) 170px)}',
   // … on computers by day, from edge to edge below the header, and never down to the dashboard
-  '@media(min-width:1024px){.sh-wall-s{height:clamp(320px,min(35vw,100svh - 32px - var(--sh-head) - 296px),760px);margin-top:var(--sh-head);background:var(--sh-p)}.sh-wall-s img{top:clamp(100cqh - var(--h),50cqh - .275*var(--h),0px)}.sh-wall-s i{display:none}}',
+  '@media(min-width:1024px){.sh-wall-s{height:clamp(320px,min(35vw,100svh - 32px - var(--sh-head) - 296px),760px);margin-top:var(--sh-head);background:var(--sh-p)}.sh-wall-s img{top:clamp(100cqh - var(--h),50cqh - .255*var(--h),0px)}.sh-wall-s i{display:none}}',
   // the shelf of the smart glasses: black on phones, on computers a window below the name of the page (.lk-wall-shelf-stage)
   '.sh-wall-x i{display:none}@media(min-width:1024px){.sh-wall-x i{display:block;top:calc(var(--sh-head) + 58px + .98*min(9.7vw,15svh,140px) + 1.45*clamp(18px,1.55vw,26px));background:#0d0d0d}}',
   // the round window with the street in it, below a title of one line (from 388 px on) or two
@@ -60,7 +60,7 @@ function eyeOf(src) {
   const phone = /\), '([^']+)', \[([\d.]+), ([\d.]+)/.exec(at[0]);
   const pc = (x, y) => `${+(x * 100).toFixed(2)}% ${+(y * 100).toFixed(2)}%`;
   const wide = pc(at[1], at[2]);
-  return { wide, phone: phone ? pc(phone[2], phone[3]) : wide, src: phone?.[1] };
+  return { wide, phone: phone ? pc(phone[2], phone[3]) : wide, src: phone?.[1], night: /night: true/.test(at[0]) };
 }
 
 /** Where the pair is in a product photo: the table of src/site/look/frameFocus.ts. */
@@ -117,7 +117,7 @@ export function html(route, ctx) {
     return ctx.page(
       day,
       box(
-        kind === 'people' ? (isNear(c.image) ? 'c sh-beside sh-wall-n' : 'c sh-beside') : 'c sh-beside sh-wall-a',
+        `c sh-beside${eye?.night ? ' sh-slim' : ''}${kind !== 'people' ? ' sh-wall-a' : isNear(c.image) ? ' sh-wall-n' : ''}`,
         `<picture>${phone ? `<source media="(max-width: 1023.98px)" srcset="${phone}">` : ''}<img src="${url}" alt="" fetchpriority="high" decoding="sync" data-sh-photo style="--at-w:${eye?.wide ?? '50% 35%'};--m:${eye?.phone ?? '50% 35%'}"></picture><i></i>`,
       ),
     );

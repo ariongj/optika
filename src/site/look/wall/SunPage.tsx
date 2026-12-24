@@ -38,7 +38,7 @@ export function SunPage({ list, category }: { list: ShopList; category: Category
   const day = useDay();
   useGround('dark', { wide: 'light' });
   // the road ahead and the hills; on a computer the picture ends above the dashboard, which is black
-  const road: [number, number] = day.day ? [0.5, 0.275] : [0.5, 0.46];
+  const road: [number, number] = day.day ? [0.5, 0.255] : [0.5, 0.46];
 
   const families = facets.lens;
   const [look, setLook] = useState<LensFamily>(() => filters.lens[0] ?? (families.find((f) => f.id === 'brown') ?? families[0]).id);
@@ -67,6 +67,7 @@ export function SunPage({ list, category }: { list: ShopList; category: Category
       <section ref={opening} data-ground={day.ground} className={cn('lk-ground lk-wall-sun', day.tone)}>
         <SplitView
           arrive
+          start={day.day ? 58 : 50}
           className="lk-wall-sun-view"
           names={[w('without'), w('with')]}
           left={<LensScene scene="drive" look={road} eager />}

@@ -12,14 +12,14 @@ import { titleWidth } from './lensWords';
 import { isNear } from './samePhoto';
 
 export function CollectionCover({ src, title, lead, crumbs, children }: { src: string; title: string; lead?: string; crumbs: Crumb[]; children: ReactNode }) {
-  const { kind, colour, ...photo } = coverOf(src);
+  const { kind, colour, night, ...photo } = coverOf(src);
   // "Fund sezoni — syze dielli": two lines say the same as the dash; and "i" never stands alone at the end of a line or on one
   const name = title.replace(/\s+[—–]\s+/, ' \n').replace(/ (\p{L}) (?=\p{L})/gu, ' $1\u00a0');
   const fit = { '--em': titleWidth(name.replace(/\u00a0/g, '-')) } as CSSProperties;
   if (kind === 'pair' || kind === 'bright') return <Plain photo={photo} colour={colour} name={name} lead={lead} crumbs={crumbs} fit={fit} children={children} />;
   return (
     <div style={fit}>
-      <Cover {...photo} title={name} lead={lead} crumbs={crumbs} className={cn('lk-wall-cover', kind === 'other' && 'lk-wall-cover-above', isNear(src) && 'lk-wall-cover-near')}>
+      <Cover {...photo} wide={night ? 'slim' : undefined} title={name} lead={lead} crumbs={crumbs} className={cn('lk-wall-cover', kind === 'other' && 'lk-wall-cover-above', isNear(src) && 'lk-wall-cover-near')}>
         {children}
       </Cover>
     </div>

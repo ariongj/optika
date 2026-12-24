@@ -21,6 +21,8 @@ export interface CoverPhoto {
   kind: 'pair' | 'bright' | 'people' | 'other';
   /** the colour of a `bright` one */
   colour?: string;
+  /** a portrait in the dark: on a computer upright and narrower, so that the page stays light */
+  night?: boolean;
 }
 
 /** What a cover needs to know about a photo the CMS names: where the glasses in it are, and its version for phones. */
@@ -33,5 +35,5 @@ export function coverOf(src: string): CoverPhoto {
   if (!known) return { photo: src, kind: 'other' };
   const { x, y } = known.eyes[0];
   const m = known.phone;
-  return { photo: src, eye: [x, y], ...(m ? { photoPhone: m.src, eyePhone: [m.eyes[0].x, m.eyes[0].y] as Point } : {}), kind: hasPeople(src) ? 'people' : 'other' };
+  return { photo: src, ...(known.night ? { night: true } : {}), eye: [x, y], ...(m ? { photoPhone: m.src, eyePhone: [m.eyes[0].x, m.eyes[0].y] as Point } : {}), kind: hasPeople(src) ? 'people' : 'other' };
 }

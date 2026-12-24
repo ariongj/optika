@@ -137,7 +137,8 @@ export default function About() {
 
   const houses = [
     { name: 'Klinika Miftari', text: t('g3'), image: '/images/s/klinika.webp', at: '45% 24%', cta: t('g3cta'), to: '/klinika' },
-    { name: 'Miftari Vision', text: t('g1'), image: '/images/lookbook/atelier-optical.webp', at: '74% 34%', cta: t('g1cta'), to: '/produktet' },
+    // (the woman in the dark on a phone; in the bright room of a computer a portrait by day)
+    { name: 'Miftari Vision', text: t('g1'), ...(day.day ? { image: '/images/lookbook/optical-portrait.webp', at: '47% 34%' } : { image: '/images/lookbook/atelier-optical.webp', at: '74% 34%' }), cta: t('g1cta'), to: '/produktet' },
     { name: 'Optical Lab', text: t('g2'), image: '/images/s/laboratori.webp', at: '50% 56%', cta: t('g2cta'), to: '/optical-lab' },
   ];
 
