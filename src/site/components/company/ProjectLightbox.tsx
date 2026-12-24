@@ -79,7 +79,19 @@ export function ProjectLightbox({
   const n = projects.length;
   const i = Math.min(index, Math.max(0, n - 1));
   const p = projects[i];
-  const go = useCallback((d: number) => n > 1 && onIndex((i + d + n) % n), [i, n, onIndex]);
+  // The open story stands in the page's address, which follows a moment later: quick presses count on from the story last asked for
+  const asked = useRef<number | null>(null);
+  useEffect(() => {
+    if (!open || asked.current === i) asked.current = null;
+  }, [open, i]);
+  const show = useCallback(
+    (k: number) => {
+      asked.current = k;
+      onIndex(k);
+    },
+    [onIndex],
+  );
+  const go = useCallback((d: number) => n > 1 && show(((asked.current ?? i) + d + n) % n), [i, n, show]);
 
   useEffect(() => {
     if (!open) return;
@@ -188,7 +200,7 @@ export function ProjectLightbox({
                 </div>
                 <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-1 overflow-x-auto px-1 py-1">
                   {projects.map((x, k) => (
-                    <button key={x.id} type="button" data-i={k} onClick={() => onIndex(k)} aria-label={l(x.title)} aria-current={k === i} className={cn('relative h-16 w-20 shrink-0 overflow-hidden transition-opacity focus-visible:outline-white lg:focus-visible:outline-(--lk-ink)', k === i ? 'outline-3 -outline-offset-3 outline-(--lk-gold) lg:outline-offset-0 lg:outline-(--lk-ink)' : 'opacity-60 hover:opacity-100')}>
+                    <button key={x.id} type="button" data-i={k} onClick={() => show(k)} aria-label={l(x.title)} aria-current={k === i} className={cn('relative h-16 w-20 shrink-0 overflow-hidden transition-opacity focus-visible:outline-white lg:focus-visible:outline-(--lk-ink)', k === i ? 'outline-3 -outline-offset-3 outline-(--lk-gold) lg:outline-offset-0 lg:outline-(--lk-ink)' : 'opacity-60 hover:opacity-100')}>
                       <Img src={x.image} small alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
