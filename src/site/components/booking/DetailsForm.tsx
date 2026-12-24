@@ -18,6 +18,9 @@ export interface DetailsValues {
   note: string;
 }
 
+/** Letters a note may have. The server keeps a few more: "booked online" and the answer about the prescription go before it. */
+const NOTE_MAX = 600;
+
 /**
  * Step 4 — contact details. `onSubmit` returns false when the slot was taken in the meantime (the page then
  * sends the visitor back to the time step). `error`: the booking could not be sent for another reason (server-backed
@@ -56,6 +59,10 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
     const ok = await onSubmit({ ...v, rx: askRx ? v.rx : '' });
     if (!ok) setBusy(false);
   };
+
+  // the field takes no more letters at its end: said in time, or it would look broken
+  const left = NOTE_MAX - v.note.length;
+  const noteHint = left > 120 ? undefined : left > 0 ? t('noteLeft', { n: left }) : t('noteFull', { n: NOTE_MAX });
 
   const rxOptions = [
     { id: 'yes', label: t('rx_yes') },
@@ -117,7 +124,7 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
             </div>
           </fieldset>
         )}
-        <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} wrapClassName="sm:col-span-2" maxLength={600} />
+        <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} wrapClassName="sm:col-span-2" maxLength={NOTE_MAX} hint={noteHint} />
         <div className="sm:col-span-2">
           <div id="bk-f-consent" tabIndex={-1} className="rounded-2xl bg-paper/70 px-4 py-3.5 outline-none ring-1 ring-inset ring-line">
             <Checkbox
