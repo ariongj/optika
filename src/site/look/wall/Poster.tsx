@@ -1,6 +1,6 @@
 // /produktet/syze-optike: "Syze" in the left lens, "optike" in the right one, out of focus for a moment and then sharp, as
 // if you had just put them on. Below it every shape as a pair of its own, on one line.
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import type { Category } from '@/lib/types';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -16,12 +16,15 @@ import { Title } from '@/site/look/Title';
 import { POSTER, posterWords } from './lensWords';
 import { bestOfShape, byPopularity } from './shapes';
 import { WALL } from './texts';
+import { useSlidUnder } from './useSlidUnder';
 import type { ShopList } from './useShop';
 
 export function Poster({ category, facts }: { category: Category; facts: string }) {
   const ts = useDict(site);
   const l = useL();
   useGround('light');
+  const top = useRef<HTMLElement>(null);
+  const slid = useSlidUnder(top);
   const src = asset(POSTER.src);
   const name = l(category.name);
   const fit = posterWords(name);
@@ -31,7 +34,8 @@ export function Poster({ category, facts }: { category: Category; facts: string 
     </span>
   );
   return (
-    <section data-ground="white" data-words={fit ? 'in' : 'under'} className="lk-ground lk-wall-poster">
+    <section data-ground="white" data-words={fit ? 'in' : 'under'} data-slid={slid || undefined} className="lk-ground lk-wall-poster">
+      <i ref={top} aria-hidden className="lk-wall-poster-top" />
       <div className="lk-wall-poster-photo">
         <img src={src} srcSet={`${thumb(src)} 640w, ${src} 1536w`} sizes="(min-width: 1024px) 100vw, 130vw" alt="" fetchPriority="high" decoding="async" />
         {fit && (

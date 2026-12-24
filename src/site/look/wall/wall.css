@@ -1036,6 +1036,12 @@
     width: var(--w);
     aspect-ratio: 4 / 5;
   }
+  .lk-wall-poster-top {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 6px;
+  }
   .lk-wall-poster-photo > img {
     display: block;
     width: 100%;
@@ -2888,5 +2894,18 @@
     .lk-wall-others-row > a:is(:hover, :focus-visible) > svg {
       opacity: 1;
     }
+  }
+}
+/* Nothing but the plain ground of the page lies behind the header here: it may have that colour from the start, and the headline
+   does not touch its words just before the header would turn solid by itself. */
+.lk-head:has(~ main :is(.lk-wall-top, .lk-wall-lens, .lk-wall-shelf)) > .lk-head-solid {
+  opacity: 1;
+}
+/* On a computer the photo of these openings starts below the header, so the header has the colour of the page from the start:
+   no edge of a photo runs through its words in the first moments of scrolling. The poster lies behind it: there it is so from
+   the moment the page slides along under it. */
+@media (min-width: 1024px) {
+  .lk-head:not([data-ground='dark']):has(~ main :is(.lk-wall-sun, .lk-wall-cover, .lk-wall-poster[data-slid])) > .lk-head-solid {
+    opacity: 1;
   }
 }
