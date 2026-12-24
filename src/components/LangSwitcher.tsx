@@ -11,6 +11,7 @@ export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', c
   const enabled = useDb((s) => s.settings.languages);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -25,8 +26,20 @@ export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', c
   const current = LANGS.find((l) => l.code === lang)!;
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return;
+        e.stopPropagation(); // the phone menu under it stays open
+        setOpen(false);
+        button.current?.focus();
+      }}
+      // the keyboard has gone on to the next control (no target: a touch on an entry in Safari)
+      onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
       <button
+        ref={button}
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(

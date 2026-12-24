@@ -61,6 +61,7 @@ export default function OrderTracking() {
   });
   const heading = useRef<HTMLHeadingElement>(null);
   const numberInput = useRef<HTMLInputElement>(null);
+  const contactInput = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
   /** Server-backed build: number of the latest look-up — an answer to an older one is dropped. */
   const asked = useRef(0);
@@ -125,7 +126,10 @@ export default function OrderTracking() {
     if (!number.trim()) err.number = t('required');
     if (!contact.trim()) err.contact = t('required');
     setErrors(err);
-    if (err.number || err.contact) return;
+    if (err.number || err.contact) {
+      (err.number ? numberInput : contactInput).current?.focus();
+      return;
+    }
     if (BACKEND) {
       if (!checking) ask(number, contact);
       return;
@@ -175,6 +179,7 @@ export default function OrderTracking() {
               leading={<Hash className="h-4 w-4" />}
             />
             <Input
+              ref={contactInput}
               label={t('contact')}
               required
               value={contact}

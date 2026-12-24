@@ -14,14 +14,20 @@ export function Label({ children, htmlFor, className, required }: { children: Re
   );
 }
 
-export function Hint({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('mt-1.5 text-xs text-muted', className)}>{children}</p>;
+export function Hint({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+  return <p id={id} className={cn('mt-1.5 text-xs text-muted', className)}>{children}</p>;
 }
 
-export function FieldError({ children }: { children?: ReactNode }) {
+export function FieldError({ children, id }: { children?: ReactNode; id?: string }) {
   if (!children) return null;
-  return <p className="mt-1.5 text-xs font-medium text-red-600">{children}</p>;
+  return <p id={id} className="mt-1.5 text-xs font-medium text-red-600">{children}</p>;
 }
+
+/** For people who listen to the page: the sentence under a field is read out with it, and that it must be filled in. */
+const spoken = (fid: string, { error, hint, required }: FieldWrap) => ({
+  'aria-describedby': error ? `${fid}-error` : hint ? `${fid}-hint` : undefined,
+  'aria-required': required || undefined,
+});
 
 interface FieldWrap {
   label?: ReactNode;
@@ -50,12 +56,13 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           ref={ref}
           id={fid}
           aria-invalid={!!error || undefined}
+          {...spoken(fid, { error, hint, required })}
           className={cn(control, 'h-11', leading && 'pl-10', trailing && 'pr-12', className)}
           {...rest}
         />
         {trailing && <span className="absolute inset-y-0 right-3 flex items-center text-sm text-muted">{trailing}</span>}
       </div>
-      {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
+      {error ? <FieldError id={`${fid}-error`}>{error}</FieldError> : hint ? <Hint id={`${fid}-hint`}>{hint}</Hint> : null}
     </div>
   );
 });
@@ -73,8 +80,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
           {label}
         </Label>
       )}
-      <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} className={cn(control, 'resize-y py-3 leading-relaxed', className)} {...rest} />
-      {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
+      <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} {...spoken(fid, { error, hint, required })} className={cn(control, 'resize-y py-3 leading-relaxed', className)} {...rest} />
+      {error ? <FieldError id={`${fid}-error`}>{error}</FieldError> : hint ? <Hint id={`${fid}-hint`}>{hint}</Hint> : null}
     </div>
   );
 });
@@ -93,20 +100,41 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
         </Label>
       )}
       <div className="relative">
-        <select ref={ref} id={fid} aria-invalid={!!error || undefined} className={cn(control, 'h-11 cursor-pointer appearance-none pr-10', className)} {...rest}>
+        <select ref={ref} id={fid} aria-invalid={!!error || undefined} {...spoken(fid, { error, hint, required })} className={cn(control, 'h-11 cursor-pointer appearance-none pr-10', className)} {...rest}>
           {children}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       </div>
-      {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
+      {error ? <FieldError id={`${fid}-error`}>{error}</FieldError> : hint ? <Hint id={`${fid}-hint`}>{hint}</Hint> : null}
     </div>
   );
 });
 
-export function Checkbox({ checked, onChange, label, description, className, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode; className?: string; disabled?: boolean }) {
+export function Checkbox({ checked, onChange, label, description, className, disabled, id, required, errorId }: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: ReactNode;
+  description?: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  id?: string;
+  required?: boolean;
+  /** Id of the sentence that says what is wrong, while it is there */
+  errorId?: string;
+}) {
   return (
     <label className={cn('flex cursor-pointer items-start gap-3 select-none', disabled && 'cursor-not-allowed opacity-60', className)}>
-      <input type="checkbox" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        id={id}
+        className="peer sr-only"
+        checked={checked}
+        disabled={disabled}
+        aria-required={required || undefined}
+        aria-invalid={!!errorId || undefined}
+        aria-describedby={errorId}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       <span
         aria-hidden
         className={cn(
@@ -126,13 +154,22 @@ export function Checkbox({ checked, onChange, label, description, className, dis
   );
 }
 
-export function Switch({ checked, onChange, label, size = 'md', disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; size?: 'sm' | 'md'; disabled?: boolean }) {
+export function Switch({ checked, onChange, label, name, size = 'md', disabled }: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label?: ReactNode;
+  /** What it switches, for people who listen to the page, where the words stand elsewhere and not in `label` */
+  name?: string;
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+}) {
   return (
     <label className={cn('inline-flex min-h-6 cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={name}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
