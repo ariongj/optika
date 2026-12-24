@@ -30,7 +30,7 @@
     --f-text: var(--lk-quiet);
     --f-line: rgb(13 13 13 / 0.56);
     --f-error: var(--lk-error);
-    --f-on: var(--lk-white);
+    --f-on: #fff;
   }
   html:not([data-admin]) .lk-day.lk-day :is(.bg-white, .bg-paper, .lk-night),
   html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, #simulatori, [data-keep] *, .sg-page *) :is(.bg-white, .bg-paper) {
@@ -264,23 +264,23 @@
     text-underline-offset: 4px;
   }
   /* one line across the whole page: "+383 43 777 667" */
-  .lk-foot[data-ground='light'] .lk-foot-top {
+  .lk-foot[data-large] .lk-foot-top {
     row-gap: 18px;
   }
-  .lk-foot[data-ground='light'] .lk-foot-reach {
+  .lk-foot[data-large] .lk-foot-reach {
     display: contents;
   }
-  .lk-foot[data-ground='light'] :is(.lk-foot-open, .lk-foot-phone) {
+  .lk-foot[data-large] :is(.lk-foot-open, .lk-foot-phone) {
     grid-column: 1 / -1;
   }
-  .lk-foot[data-ground='light'] .lk-foot-phone {
+  .lk-foot[data-large] .lk-foot-phone {
     margin: -14px 0 6px -0.03em;
     padding-block: 0;
     font-size: min(11.4vw, 220px);
     letter-spacing: -0.06em;
     line-height: 0.9;
   }
-  .lk-foot[data-ground='light'] .lk-foot-where {
+  .lk-foot[data-large] .lk-foot-where {
     align-self: end;
   }
   .lk-foot[data-ground='light'] .lk-foot-phone:hover {

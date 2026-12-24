@@ -7,7 +7,7 @@ import { words } from './_frame.mjs';
 export const css = [
   '.sh-choose-p{box-sizing:border-box;width:100%;max-width:1712px;margin:0 auto;padding:24px 16px 0}',
   '.sh-choose-pg{margin-top:43.5px}',
-  '.sh-choose-pm{aspect-ratio:4/5;overflow:hidden;background:#f2f2f2}',
+  '.sh-choose-pm{aspect-ratio:4/5;overflow:hidden;background:var(--sh-p)}',
   '.sh-choose-pm img{display:block;width:100%;height:100%;object-fit:cover}',
   '@media(min-width:640px){.sh-choose-p{max-width:1728px;padding:32px 24px 0}.sh-choose-pg{margin-top:51.5px}}',
   '@media(min-width:768px){.sh-choose-p{max-width:1744px;padding:32px 32px 0}}',

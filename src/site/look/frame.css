@@ -83,6 +83,27 @@
   font-weight: 600;
   color: var(--lk-gold);
 }
+/* the two versions of the demo (RoomSwitch) */
+.lk-line-rooms {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.lk-line-rooms > span {
+  margin-right: 4px;
+}
+.lk-line .lk-line-rooms > a {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+.lk-line .lk-line-rooms > a[aria-current] {
+  background: var(--lk-gold);
+  color: var(--lk-on-gold);
+}
 .lk-line-long,
 .lk-line-short,
 .lk-line-tiny + b {
@@ -153,7 +174,7 @@
   color: var(--lk-ink);
 }
 .lk-head[data-ground='dark'] {
-  color: var(--lk-white);
+  color: #fff;
 }
 /* over the page's opening */
 .lk-head[data-under] {
@@ -438,7 +459,7 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
   padding: 6px;
   border-radius: 999px;
   background: var(--lk-black);
-  color: var(--lk-white);
+  color: #fff;
   /* on the black of the footer the bar keeps its edge */
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
 }
@@ -477,7 +498,7 @@ body[style*='overflow: hidden'] .lk-dock:not([data-in-menu]) {
   margin-left: 6px;
 }
 .lk-dock :focus-visible {
-  outline-color: var(--lk-white);
+  outline-color: #fff;
   outline-offset: -4px;
 }
 .lk-dock .lk-gold:focus-visible {
@@ -545,7 +566,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   flex-direction: column;
   overflow: hidden;
   background: var(--lk-black);
-  color: var(--lk-white);
+  color: #fff;
   outline: none;
 }
 .lk-menu-top {
@@ -658,7 +679,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   color: var(--lk-quiet-dark);
 }
 .lk-langs > button[aria-pressed='true'] {
-  color: var(--lk-white);
+  color: #fff;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -820,7 +841,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   display: block;
   margin: 4px 0 8px;
   padding-block: 6px;
-  color: var(--lk-white);
+  color: #fff;
   /* as large as the number fits on one line (a longer one takes a second) */
   font-size: min(64px, (100vw - 2 * var(--lk-gutter)) / 8.5);
   font-weight: 800;
@@ -853,7 +874,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   margin-top: 20px;
 }
 .lk-foot-news h2 {
-  color: var(--lk-white);
+  color: #fff;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
@@ -878,7 +899,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   min-width: 0;
   height: 52px;
   background: none;
-  color: var(--lk-white);
+  color: #fff;
   font-size: 17px;
   outline: none;
 }
@@ -891,7 +912,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   gap: 8px;
   flex: none;
   padding-left: 14px;
-  color: var(--lk-white);
+  color: #fff;
   font-size: 16px;
   font-weight: 700;
 }
@@ -905,7 +926,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   min-height: 48px;
   cursor: pointer;
   list-style: none;
-  color: var(--lk-white);
+  color: #fff;
   font-size: 18px;
   font-weight: 700;
 }
@@ -952,7 +973,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--lk-white);
+  color: #fff;
 }
 .lk-foot-legal {
   margin-top: 16px;
@@ -1036,7 +1057,7 @@ body[style*='overflow: hidden'] :is(.lk-head, .lk-dock) {
   }
   .lk-foot-menus h2 {
     margin-bottom: 6px;
-    color: var(--lk-white);
+    color: #fff;
     font-size: 16px;
     font-weight: 700;
   }
