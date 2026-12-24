@@ -413,34 +413,36 @@ function Buy({ cfg, onAdd, onBook, photo }: { cfg: Configurator; onAdd: () => vo
     : `${num(cfg.qty, lang)} ${unitLabel(p.unit, lang)} × ${eur(round2(cfg.unitPrice + cfg.installationUnit), lang)}`;
   return (
     <div className="lk-choose-bill">
-      <Lines cfg={cfg} onBook={onBook} photo={photo} />
-      {packs && <Area cfg={cfg} />}
-      {/* on computers it stays at the foot of the screen while the lenses are being chosen */}
-      <div className="lk-choose-pay">
-        <div className="lk-choose-total">
-          <span>
-            <b>{t('total')}</b>
-            <Quantity cfg={cfg} label={label} />
-          </span>
-          {/* (a long sum gets smaller, so that it stays on its line) */}
-          <strong aria-live="polite" style={{ '--n': Math.max(5, eur(cfg.total, lang).length) } as CSSProperties}>
-            <Roll value={eur(cfg.total, lang)} />
-          </strong>
-          <small>
-            {(cfg.qty > 1 || packs) && <span>{count}</span>}
-            <span>{t('vatIncl')}</span>
-            {packs && <span>{t('perPack', { price: money(round2(cfg.unitPrice * p.packSize!), lang), size: num(p.packSize!, lang), unit: unitLabel('m2', lang) })}</span>}
-            {p.unit === 'm' && <span>{t('lengthHint')}</span>}
-          </small>
+      <div className="lk-choose-sheet">
+        <Lines cfg={cfg} onBook={onBook} photo={photo} />
+        {packs && <Area cfg={cfg} />}
+        {/* on computers it stays at the foot of the screen while the lenses are being chosen */}
+        <div className="lk-choose-pay">
+          <div className="lk-choose-total">
+            <span>
+              <b>{t('total')}</b>
+              <Quantity cfg={cfg} label={label} />
+            </span>
+            {/* (a long sum gets smaller, so that it stays on its line) */}
+            <strong aria-live="polite" style={{ '--n': Math.max(5, eur(cfg.total, lang).length) } as CSSProperties}>
+              <Roll value={eur(cfg.total, lang)} />
+            </strong>
+            <small>
+              {(cfg.qty > 1 || packs) && <span>{count}</span>}
+              <span>{t('vatIncl')}</span>
+              {packs && <span>{t('perPack', { price: money(round2(cfg.unitPrice * p.packSize!), lang), size: num(p.packSize!, lang), unit: unitLabel('m2', lang) })}</span>}
+              {p.unit === 'm' && <span>{t('lengthHint')}</span>}
+            </small>
+          </div>
+          {cfg.notSold && (
+            <p role="status" className="lk-choose-off">
+              {t('comboOff')}
+            </p>
+          )}
+          <Button size="lg" className="lk-large w-full" onClick={onAdd} disabled={cfg.notSold}>
+            {cfg.notSold ? t('optOff') : `${t('addToCart')} · ${eur(cfg.total, lang)}`}
+          </Button>
         </div>
-        {cfg.notSold && (
-          <p role="status" className="lk-choose-off">
-            {t('comboOff')}
-          </p>
-        )}
-        <Button size="lg" className="lk-large w-full" onClick={onAdd} disabled={cfg.notSold}>
-          {cfg.notSold ? t('optOff') : `${t('addToCart')} · ${eur(cfg.total, lang)}`}
-        </Button>
       </div>
       <p className="lk-choose-stock">
         {/* (how long the lab takes stands at the first line of a lens already) */}
@@ -507,24 +509,26 @@ function Quote({ cfg, onQuote, onBook, photo }: { cfg: Configurator; onQuote: ()
   const p = cfg.product;
   return (
     <div className="lk-choose-bill">
-      <Lines cfg={cfg} onBook={onBook} photo={photo} />
-      <div className="lk-choose-total">
-        <span>
-          <b>{t('quoteOnly')}</b>
-        </span>
-        <strong>
-          <Price product={p} size="xl" />
-        </strong>
-        <small>
-          <span>{t('vatIncl')}</span>
-          {p.unit === 'set' && <span>{t('pairNote')}</span>}
-        </small>
+      <div className="lk-choose-sheet">
+        <Lines cfg={cfg} onBook={onBook} photo={photo} />
+        <div className="lk-choose-total">
+          <span>
+            <b>{t('quoteOnly')}</b>
+          </span>
+          <strong>
+            <Price product={p} size="xl" />
+          </strong>
+          <small>
+            <span>{t('vatIncl')}</span>
+            {p.unit === 'set' && <span>{t('pairNote')}</span>}
+          </small>
+        </div>
+        <p className="lk-choose-say">{t('quoteLead')}</p>
+        <Steps steps={[t('quoteStep1'), t('quoteStep2'), t('quoteStep3')]} />
+        <Button size="lg" className="lk-large w-full" onClick={onQuote} title={t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}>
+          {t('requestQuote')}
+        </Button>
       </div>
-      <p className="lk-choose-say">{t('quoteLead')}</p>
-      <Steps steps={[t('quoteStep1'), t('quoteStep2'), t('quoteStep3')]} />
-      <Button size="lg" className="lk-large w-full" onClick={onQuote} title={t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}>
-        {t('requestQuote')}
-      </Button>
       <Promises product={p} onBook={onBook} />
     </div>
   );
@@ -536,22 +540,24 @@ function OnRequest({ cfg, onRequest, onBook, photo }: { cfg: Configurator; onReq
   const p = cfg.product;
   return (
     <div className="lk-choose-bill">
-      {p.options.length > 0 && <Lines cfg={cfg} onBook={onBook} photo={photo} onRequest />}
-      <div className="lk-choose-total">
-        <span>
-          <b>{t('sg_eyebrow')}</b>
-        </span>
-        <strong>
-          <Price product={p} size="xl" />
-        </strong>
-        <small>
-          <span>{t('sg_priceNote')}</span>
-        </small>
+      <div className="lk-choose-sheet">
+        {p.options.length > 0 && <Lines cfg={cfg} onBook={onBook} photo={photo} onRequest />}
+        <div className="lk-choose-total">
+          <span>
+            <b>{t('sg_eyebrow')}</b>
+          </span>
+          <strong>
+            <Price product={p} size="xl" />
+          </strong>
+          <small>
+            <span>{t('sg_priceNote')}</span>
+          </small>
+        </div>
+        <Steps steps={[t('sg_step1'), t('sg_step2'), t('sg_step3')]} />
+        <Button size="lg" className="lk-large w-full" onClick={onRequest}>
+          {t('sg_request')}
+        </Button>
       </div>
-      <Steps steps={[t('sg_step1'), t('sg_step2'), t('sg_step3')]} />
-      <Button size="lg" className="lk-large w-full" onClick={onRequest}>
-        {t('sg_request')}
-      </Button>
       <p className="lk-choose-more">
         {[
           { to: '/rezervo?sherbimi=sv-smart', text: t('sg_book') },

@@ -27,10 +27,22 @@
   padding: 0;
 }
 
-/* ---- four slices of glass ---- */
+/* ---- four slices of glass, and the answer further down: white words on black, black ones on a light ground ---- */
+:is(.lk-lens-edges, .lk-lens-answer) {
+  --strong: var(--lk-ink);
+  --quiet: var(--lk-quiet);
+  --hair: var(--lk-line);
+}
+:is(.lk-lens-edges, .lk-lens-answer)[data-ground='dark'] {
+  --strong: #fff;
+  --quiet: var(--lk-quiet-dark);
+  --hair: var(--lk-line-dark);
+}
 .lk-lens-edges {
-  background: var(--color-ink);
   padding-block: 48px 40px;
+}
+.lk-lens-edges[data-ground='dark'] {
+  background: var(--color-ink);
 }
 .lk-lens-edges > div {
   display: flex;
@@ -54,7 +66,7 @@
   order: 2;
 }
 .lk-lens-four em {
-  color: #fff;
+  color: inherit;
   font-style: normal;
 }
 .lk-lens-edges-power {
@@ -64,7 +76,7 @@
   font-size: 17px;
 }
 .lk-lens-edges-power > output {
-  color: #fff;
+  color: inherit;
   font-size: 34px;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -72,7 +84,7 @@
 }
 .lk-lens-edges-note {
   margin-top: 16px;
-  color: var(--lk-quiet-dark);
+  color: var(--quiet);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -120,7 +132,7 @@
   justify-content: flex-start;
   padding: 7px 28px 9px;
   border-radius: 999px;
-  background: var(--lk-paper);
+  background: var(--lk-card, var(--lk-paper));
   box-shadow: none;
   color: var(--lk-ink);
   text-align: left;
@@ -159,7 +171,7 @@
 }
 @media (hover: hover) {
   .lk-lens-answers > button:not([aria-checked='true']):hover {
-    background: var(--lk-grey);
+    background: var(--lk-inset, var(--lk-grey));
   }
 }
 
@@ -199,7 +211,7 @@
 }
 .lk-lens-why {
   margin-top: 14px;
-  color: #fff;
+  color: var(--strong);
   font-size: 19px;
   font-weight: 500;
   line-height: 1.4;
@@ -207,16 +219,16 @@
 }
 .lk-lens-facts {
   margin-top: 20px;
-  border-bottom: 1px solid var(--lk-line-dark);
+  border-bottom: 1px solid var(--hair);
 }
 .lk-lens-facts > li {
   padding-block: 11px;
-  border-top: 1px solid var(--lk-line-dark);
+  border-top: 1px solid var(--hair);
   font-size: 16px;
   line-height: 1.45;
 }
 .lk-lens-facts b {
-  color: #fff;
+  color: var(--strong);
 }
 .lk-lens-buy {
   display: flex;
@@ -231,11 +243,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 8px;
-  color: var(--lk-quiet-dark);
+  color: var(--quiet);
   font-size: 16px;
 }
 .lk-lens-buy > p > b {
-  color: #fff;
+  color: var(--strong);
   font-size: 44px;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -245,13 +257,13 @@
   display: grid;
   gap: 10px;
   margin-top: 20px;
-  color: var(--lk-quiet-dark);
+  color: var(--quiet);
   font-size: 15px;
   line-height: 1.5;
 }
 .lk-lens-else a {
   padding-block: 12px;
-  color: #fff;
+  color: var(--strong);
   font-weight: 600;
   text-decoration: underline 1.5px;
   text-underline-offset: 0.28em;
@@ -405,7 +417,7 @@
 .lk-lens-terms > button {
   min-height: 48px;
   padding-inline: 18px;
-  background: var(--lk-white);
+  background: var(--lk-card, #fff);
   box-shadow: none;
   color: var(--lk-ink);
   font-size: 16px;
@@ -424,7 +436,7 @@
 }
 .lk-lens-rx figure {
   padding: 14px 10px 12px;
-  background: var(--lk-white);
+  background: var(--lk-card, #fff);
 }
 .lk-lens-rx figcaption {
   padding: 0 6px 8px;
@@ -513,7 +525,7 @@
     padding-top: 28px;
   }
   .lk-lens-edges {
-    padding-block: 120px;
+    padding-block: 72px 120px;
   }
   .lk-lens-edges > div {
     display: grid;
@@ -584,8 +596,10 @@
     margin-top: 4px;
     font-size: 16px;
   }
+  /* (a sheet: ivory on sand, grey on white) */
   .lk-lens-answer {
     margin-top: 112px;
+    background: var(--lk-card, var(--lk-paper));
   }
   .lk-lens-none {
     padding-block: 88px;

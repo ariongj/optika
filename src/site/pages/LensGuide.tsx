@@ -19,7 +19,8 @@ import { Edges } from '@/site/look/choose/Edges';
 import { CHOOSE } from '@/site/look/choose/texts';
 import { useDock, useDockOver } from '@/site/look/dock';
 import { Fold } from '@/site/look/Fold';
-import { useGround } from '@/site/look/ground';
+import { useGround, usePart, useWide } from '@/site/look/ground';
+import { LensEdge } from '@/site/look/LensEdge';
 import { Crumbs } from '@/site/look/openings';
 import { More, Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
@@ -92,7 +93,10 @@ export default function LensGuide() {
   // the sliders up top set this as they are dragged: what stands below doesn't hold them up
   const later = useDeferredValue(strength);
   usePageTitle(t('title'));
+  // the simulator is a stage and stays dark; from 1024 px everything after it is light, and the header goes along
   useGround('dark');
+  const day = useWide();
+  usePart('light', () => (day ? [...document.querySelectorAll('.lk-lens-edges, .lk-lens-which, .lk-lens-part')] : []), day);
   const simulator = useRef<HTMLElement>(null);
   useDock({ label: tn('whichOne'), onClick: () => scrollToId('zgjedhesi') });
   useDockOver(simulator);
@@ -141,6 +145,8 @@ export default function LensGuide() {
           </div>
         </div>
       </section>
+
+      <LensEdge way="out" stage="var(--color-ink)" room="var(--lk-light, var(--lk-soft))" />
 
       <Edges strength={later} lenses={lenses} />
 

@@ -33,6 +33,12 @@
   line-height: 1.4;
   text-wrap: pretty;
 }
+.lk-ground[data-ground='white'] :is(.lk-choose-control > p, .lk-choose-scene-words > p > b) {
+  color: var(--lk-ink);
+}
+.lk-ground[data-ground='white'] :is(.lk-choose-control > p > small, .lk-choose-scene-words > p) {
+  color: var(--lk-quiet);
+}
 .lk-choose-control > p > small {
   flex: none;
   color: var(--lk-quiet-dark);
@@ -74,7 +80,7 @@
   opacity: 0.6;
 }
 
-/* one of a few: a single line of buttons */
+/* one of a few: a single line of buttons (black: the chosen one white; on a light ground the other way round) */
 .lk-choose-set {
   display: flex;
   width: 100%;
@@ -82,12 +88,15 @@
   border-radius: 999px;
   background: rgb(255 255 255 / 0.14);
 }
+.lk-ground[data-ground='white'] .lk-choose-set {
+  background: var(--lk-paper);
+}
 .lk-choose-set > button {
   min-height: 48px;
   flex: 1 1 auto;
   padding: 4px 10px;
   border-radius: 999px;
-  color: #fff;
+  color: inherit;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
@@ -100,9 +109,16 @@
   background: #fff;
   color: var(--lk-ink);
 }
+.lk-ground[data-ground='white'] .lk-choose-set > button[aria-pressed='true'] {
+  background: var(--lk-ink);
+  color: #fff;
+}
 .lk-choose-set > button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+.lk-ground[data-ground='white'] .lk-choose-set > button:focus-visible {
+  outline-color: var(--lk-ink);
 }
 
 /* the coating: two pictures of the same glass, one over the other */
@@ -175,10 +191,31 @@
   font-weight: 700;
 }
 
-/* ---- slices of glass ---- */
+/* ---- slices of glass: light on black, dark on a light ground ---- */
 .lk-choose-glass {
+  --rim: #fff;
+  --in: #c0dde0;
+  --deep: #7fa4ab;
+  --edge-of: rgb(255 255 255 / 0.85);
+  --shine: rgb(255 255 255 / 0.5);
   display: flex;
   justify-content: center;
+}
+.lk-ground:not([data-ground='dark']) .lk-choose-glass {
+  --rim: #23474e;
+  --in: #6f979c;
+  --deep: #e4f1f1;
+  --edge-of: #1f3c42;
+  --shine: rgb(255 255 255 / 0.72);
+}
+.lk-glass-rim {
+  stop-color: var(--rim);
+}
+.lk-glass-in {
+  stop-color: var(--in);
+}
+.lk-glass-deep {
+  stop-color: var(--deep);
 }
 .lk-choose-glass > li {
   display: flex;
@@ -195,12 +232,12 @@
   overflow: visible;
 }
 .lk-choose-glass-edge {
-  stroke: rgb(255 255 255 / 0.85);
+  stroke: var(--edge-of);
   stroke-width: 0.16;
   stroke-linejoin: round;
 }
 .lk-choose-glass-shine {
-  stroke: rgb(255 255 255 / 0.5);
+  stroke: var(--shine);
   stroke-width: 0.34;
 }
 .lk-choose-glass > [data-gold] .lk-choose-glass-edge {
@@ -225,6 +262,18 @@
 }
 .lk-choose-glass > [data-gold] p > b {
   color: var(--lk-gold);
+}
+/* (gold is no colour for words on a light ground: there it is a tile under them) */
+.lk-ground:not([data-ground='dark']) .lk-choose-glass p {
+  color: var(--lk-text);
+}
+.lk-ground:not([data-ground='dark']) .lk-choose-glass p > b {
+  color: var(--lk-ink);
+}
+.lk-ground:not([data-ground='dark']) .lk-choose-glass > [data-gold] p > b {
+  padding: 0 0.32em;
+  background: var(--lk-gold);
+  color: var(--lk-on-gold);
 }
 .lk-choose-test > .lk-choose-two-glass {
   padding: calc(var(--head) + 4px) 12% 0;
@@ -296,49 +345,92 @@
 
 /* ---- computers ---- */
 @media (min-width: 1024px) {
+  /* name and price at the head of the left column, the control at its foot, the picture beside them in its own light, from
+     the header to the lower edge and to the right one (the static first screen has it at the same place: scripts/openings/choose.mjs) */
   .lk-choose-scene {
-    /* (the edge of the page's words, also on very wide screens) */
-    --edge: max(var(--lk-gutter), (100cqw - 1680px) / 2);
-    container-type: inline-size;
+    /* (the edge of the page's words, also on very wide screens; the width a word has beside the picture) */
+    --edge: max(var(--lk-gutter), (100vw - 1680px) / 2);
+    --col: calc(43vw - var(--edge) - 48px);
     display: grid;
-    min-height: calc(100svh - var(--line));
-    grid-template-columns: minmax(0, 1fr) calc(min(36vw, 520px) + max(0px, (100vw - 1776px) / 2));
-    /* (a height of its own: the static first screen has the picture at the same place, scripts/openings/choose.mjs) */
-    grid-template-rows: max(400px, 100svh - var(--line) - 248px) 1fr auto;
+    grid-template-columns: 43% 57%;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    padding-top: var(--head);
   }
   .lk-choose-test {
-    height: auto;
-    grid-column: 1 / -1;
+    height: max(520px, 100svh - var(--line) - var(--head));
+    grid-row: 1 / 4;
+    grid-column: 2;
   }
   .lk-choose-scene-words {
-    grid-row: 2;
+    gap: 18px;
+    grid-row: 1;
     grid-column: 1;
-    align-content: center;
-    align-self: center;
     margin: 0;
-    padding: 24px 32px 2px var(--edge);
+    padding: clamp(24px, 5svh, 56px) 48px 24px var(--edge);
   }
-  .lk-choose-scene .lk-title {
-    --max: clamp(48px, 4.5vw, 80px);
+  .lk-choose-scene .lk-title[data-size='opening'] {
+    max-width: none;
+    font-size: min(124px, var(--fit, 13svh), var(--col) / (var(--n, 8) * 0.62));
+    line-height: 0.96;
+    text-wrap: balance;
   }
   .lk-choose-scene-words > p {
-    font-size: 22px;
+    font-size: 24px;
   }
   .lk-choose-control {
     grid-row: 2;
-    grid-column: 2;
-    align-self: center;
+    grid-column: 1;
+    align-self: end;
+    gap: 18px;
     margin: 0;
-    padding: 30px var(--edge) 10px 0;
+    padding: 0 48px 12px var(--edge);
+  }
+  .lk-choose-control > p {
+    font-size: 19px;
   }
   .lk-choose-scene > :last-child {
-    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-column: 1;
+    width: 100%;
+    padding-inline: var(--edge) 24px;
+  }
+  /* (the road and the sky: the dashboard is black) */
+  .lk-choose-scene[data-kind='sun'] .lk-eye {
+    --ez: 1.32 !important;
+    --ey: 0.34 !important;
+  }
+  /* the ray of light shows in the dark only: there it is seen through a round window, and it goes on into the room */
+  .lk-choose-scene[data-kind='coat'] .lk-choose-test {
+    container-type: size;
+  }
+  .lk-choose-test > .lk-choose-coat {
+    --d: min(100cqw - 128px, 86cqh);
+    inset: calc((100cqh - var(--d)) / 2) auto auto calc((100cqw - var(--d)) / 2);
+    width: var(--d);
+    height: var(--d);
+  }
+  .lk-choose-coat > picture {
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--lk-gold);
+  }
+  .lk-choose-coat::before {
+    content: '';
+    position: absolute;
+    top: 24.7%;
+    left: 93.1%;
+    width: 60%;
+    height: 4px;
+    margin-top: -2px;
+    background: linear-gradient(90deg, var(--lk-gold), var(--lk-gold-deep));
+    rotate: -28.1deg;
+    transform-origin: 0 50%;
   }
   .lk-choose-coat img {
-    object-position: 50% 50%;
+    object-position: 84% 50%;
   }
   .lk-choose-test > .lk-choose-two-glass {
-    padding: calc(var(--head) + 8px) 24vw 0;
+    padding: 24px 15% 40px;
   }
   .lk-choose-glass p {
     display: flex;
@@ -358,6 +450,7 @@
   }
   .lk-choose-facts-of {
     padding-block: var(--lk-section);
+    background: var(--lk-light, var(--lk-white));
   }
   .lk-choose-facts-of .lk-title {
     --max: clamp(56px, 5.2vw, 84px);

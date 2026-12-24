@@ -1,7 +1,7 @@
-// The first screen of a lens: what it does, tried out at once. A picture to the edges with one control under it, and only
-// then the name, on black. Which lens has which picture is decided by its id; a lens that the CMS adds opens like a pair of
+// The first screen of a lens: what it does, tried out at once. On a phone a picture to the edges with one control under it, and
+// only then the name, on black; on a computer a light page, with name and control at the left and the picture beside them. Which lens has which picture is decided by its id; a lens that the CMS adds opens like a pair of
 // glasses, with its own photo (ProductPage.tsx). Nothing here is a measurement: the word "Ilustrim" stands beside it.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
@@ -12,7 +12,7 @@ import { LG } from '@/site/components/guides/lensDict';
 import { eur } from '@/site/components/product/dict';
 import { COATINGS, TYPES } from '@/site/components/guides/lensData';
 import { isLensPackage } from '@/site/components/product/optical';
-import { useGround } from '../ground';
+import { useGround, useWide } from '../ground';
 import { LensScene, TINTS, type Sharp } from '../LensScene';
 import { Crumbs, type Crumb } from '../openings';
 import { PIECES } from '../piecesTexts';
@@ -40,6 +40,9 @@ const tintOf = ({ product, options }: Look) => {
   const v = product.options.find((o) => o.id === 'tint')?.values.find((x) => x.id === options.tint);
   return TINTS[(v?.id ?? 'grey') as keyof typeof TINTS] ?? v?.swatch ?? TINTS.grey;
 };
+
+/** (on a computer the picture is as wide as the right part of the page: lens.css) */
+const SIZES = '(min-width: 1024px) max(57vw, 115vh), max(100vw, 110vh)';
 
 /** The picture, and under it the control with one sentence. */
 function Test({ picture, control, say, glass }: { picture: ReactNode; control?: ReactNode; say: string; glass?: boolean }) {
@@ -122,7 +125,7 @@ function All({ product }: Look) {
   }, []);
   return (
     <Test
-      picture={<LensScene scene="street" sharp={sharp} look={[0.47, 0.5]} eager />}
+      picture={<LensScene scene="street" sharp={sharp} look={[0.47, 0.5]} sizes={SIZES} eager />}
       control={
         <Choices
           label={l(product.name)}
@@ -153,8 +156,8 @@ function Screen() {
       picture={
         <SplitView
           names={[t('without'), t('with')]}
-          left={<LensScene scene="desk" look={[0.6, 0.42]} eager />}
-          right={<LensScene scene="desk" look={[0.6, 0.42]} tint="screen" strength={0.6} decor eager />}
+          left={<LensScene scene="desk" look={[0.6, 0.42]} sizes={SIZES} eager />}
+          right={<LensScene scene="desk" look={[0.6, 0.42]} tint="screen" strength={0.6} sizes={SIZES} decor eager />}
           arrive
           className="lk-choose-split"
         />
@@ -170,7 +173,7 @@ function Photo(look: Look) {
   const [sun, setSun] = useState(0);
   return (
     <Test
-      picture={<LensScene scene="street" look={[0.47, 0.42]} tint={tintOf(look)} strength={(sun / 100) * 0.88} eager />}
+      picture={<LensScene scene="street" look={[0.47, 0.42]} tint={tintOf(look)} strength={(sun / 100) * 0.88} sizes={SIZES} eager />}
       control={<Slide value={sun} min={0} max={100} onChange={setSun} label={t('sunLabel')} text={`${sun}%`} ends={[t('inside'), t('outside')]} />}
       say={t(sun < 40 ? 'insideSay' : 'outsideSay')}
     />
@@ -187,11 +190,11 @@ function Sun(look: Look) {
         <SplitView
           names={[t('without'), t('with')]}
           left={
-            <LensScene scene="drive" sharp="none" look={[0.45, 0.36]} eager>
+            <LensScene scene="drive" sharp="none" look={[0.45, 0.36]} sizes={SIZES} eager>
               <i className="lk-choose-glare" />
             </LensScene>
           }
-          right={<LensScene scene="drive" look={[0.45, 0.36]} tint={tintOf(look)} strength={0.62} decor eager />}
+          right={<LensScene scene="drive" look={[0.45, 0.36]} tint={tintOf(look)} strength={0.62} sizes={SIZES} decor eager />}
           arrive
           className="lk-choose-split"
         />
@@ -219,16 +222,20 @@ function Thin() {
   );
 }
 
+/** How high a line of the name may be on a computer, so that the control below it is on the first screen as well. */
+const lineHeight = (name: string) => (name.length <= 24 ? '13svh' : name.length <= 32 ? '10svh' : '8.6svh');
+
 const TESTS: Record<LensKind, (look: Look) => ReactNode> = { coat: Coat, all: All, screen: Screen, photo: Photo, sun: Sun, thin: Thin };
 
 export function LensOpening({ kind, product, options, crumbs }: Look & { kind: LensKind; crumbs: Crumb[] }) {
-  useGround('dark');
+  useGround('dark', { wide: 'light' });
+  const day = useWide();
   const l = useL();
   const lang = useLang();
   const tc = useDict(common);
   const Try = TESTS[kind];
   return (
-    <section data-ground="dark" data-kind={kind} className="lk-ground lk-choose-scene on-dark">
+    <section data-ground={day ? 'white' : 'dark'} data-kind={kind} style={{ '--fit': lineHeight(l(product.name)) } as CSSProperties} className={day ? 'lk-ground lk-choose-scene' : 'lk-ground lk-choose-scene on-dark'}>
       <Try product={product} options={options} />
       <div className="lk-choose-scene-words lk-wrap">
         <Title as="h1" text={l(product.name)} max={0} />
@@ -243,7 +250,7 @@ export function LensOpening({ kind, product, options, crumbs }: Look & { kind: L
         </p>
       </div>
       <div className="lk-wrap">
-        <Crumbs items={crumbs} ground="dark" />
+        <Crumbs items={crumbs} ground={day ? undefined : 'dark'} />
       </div>
     </section>
   );

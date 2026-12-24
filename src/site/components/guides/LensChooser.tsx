@@ -17,6 +17,7 @@ import { labDays } from '@/site/components/product/optical';
 import { useCartFull } from '@/site/components/product/useCartFull';
 import { openBooking } from '@/site/components/utility/Booking';
 import { useDockOver } from '@/site/look/dock';
+import { useWide } from '@/site/look/ground';
 import { More } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import '@/site/look/choose/guide.css';
@@ -120,6 +121,7 @@ export const LensChooser = memo(function LensChooser({
   const t = useDict(LG);
   const l = useL();
   const rec = useMemo(() => (use && strength ? recommendLens(use, strength, lenses) : null), [use, strength, lenses]);
+  const day = useWide();
   const all = useRef<HTMLDivElement>(null);
   // the gold button of this part is the one in the answer
   useDockOver(all, false);
@@ -168,7 +170,7 @@ export const LensChooser = memo(function LensChooser({
         />
       </div>
 
-      <div id="lg-answer" data-ground="dark" className="lk-ground on-dark lk-lens-answer">
+      <div id="lg-answer" data-ground={day ? 'grey' : 'dark'} className={day ? 'lk-ground lk-lens-answer' : 'lk-ground on-dark lk-lens-answer'}>
         <p className="sr-only" aria-live="polite">
           {rec ? `${t('recEyebrow')}: ${l(rec.product.name)}` : ''}
         </p>

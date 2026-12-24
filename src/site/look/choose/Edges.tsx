@@ -6,6 +6,7 @@ import { useDict, useL, useLang } from '@/i18n';
 import { bandOf } from '@/site/components/guides/simulator/lensMath';
 import { INDICES, STRENGTH_POWER, THIN_ID, type Strength } from '@/site/components/guides/lensData';
 import { LG } from '@/site/components/guides/lensDict';
+import { useWide } from '../ground';
 import { More } from '../Rows';
 import { Title } from '../Title';
 import { Glass, thickOf } from './glass';
@@ -21,6 +22,8 @@ export function Edges({ strength, lenses }: { strength: Strength | undefined; le
   const tn = useDict(CHOOSE);
   const l = useL();
   const lang = useLang();
+  // black like the simulator on a phone; on a computer the light room begins here (glass is drawn dark there: lens.css)
+  const day = useWide();
   const known = strength && strength !== 'unknown' ? strength : undefined;
   const [power, setPower] = useState(STRENGTH_POWER[known ?? 'mid']);
   const [from, setFrom] = useState(known);
@@ -33,7 +36,7 @@ export function Edges({ strength, lenses }: { strength: Strength | undefined; le
   const thin = lenses.find((p) => p.id === THIN_ID);
   const base = thickOf(-power, LABELS[0]);
   return (
-    <section data-ground="dark" className="lk-ground on-dark lk-lens-edges">
+    <section data-ground={day ? 'soft' : 'dark'} className={day ? 'lk-ground lk-lens-edges' : 'lk-ground on-dark lk-lens-edges'}>
       <div className="lk-wrap">
         <div className="lk-lens-edges-words">
           <Title text={tn('edges')} />

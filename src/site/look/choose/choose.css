@@ -112,7 +112,7 @@
   height: 48px;
   place-items: center;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.92);
+  background: color-mix(in srgb, var(--lk-card, #fff) 94%, transparent);
   color: var(--lk-ink);
 }
 .lk-choose-turn > span {
@@ -131,7 +131,7 @@
   display: flex;
   gap: 2px;
   padding: 2px 2px 0 0;
-  background: #fff;
+  background: var(--lk-white);
 }
 .lk-choose-minis > button {
   position: relative;
@@ -782,7 +782,7 @@
 /* ---- folds ---- */
 .lk-choose-folds {
   padding-block: var(--lk-section);
-  background: #fff;
+  background: var(--lk-white);
   color: var(--lk-ink);
 }
 .lk-choose-folds .lk-fold-body {
@@ -875,7 +875,7 @@
 /* ---- rows of products ---- */
 .lk-choose-row-of {
   padding-bottom: 40px;
-  background: #fff;
+  background: var(--lk-white);
 }
 /* (after a black band) */
 .on-dark + .lk-choose-row-of {
@@ -988,11 +988,43 @@
     aspect-ratio: auto;
     height: min(100svh - var(--head) - var(--line), 76vw);
   }
+  /* the bill is a sheet of paper that lies on the counter, with a torn lower edge (as ../receipt.css) */
+  .lk-choose-opening > .lk-beside,
+  .lk-choose-buy {
+    background: var(--lk-paper);
+  }
+  html[data-room='sand'] :is(.lk-choose-opening > .lk-beside, .lk-choose-buy) {
+    background: var(--lk-white);
+  }
+  .lk-choose-sheet {
+    --paper: var(--lk-card, #fff);
+    position: relative;
+    margin: 14px -24px 30px;
+    padding: 10px 24px 14px;
+    background: var(--paper);
+  }
+  .lk-choose-sheet::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    height: 12px;
+    background:
+      conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 3px 0 / 17px 8.5px repeat-x,
+      conic-gradient(from -38deg at 44% 100%, var(--paper) 83deg, transparent 0) -9px 0 / 41px 12px repeat-x;
+  }
+  .lk-choose-sheet > .lk-choose-row:first-child {
+    border-top: 0;
+  }
+  /* it stays at the foot of the screen while the lenses are being chosen */
   .lk-choose-pay {
     position: sticky;
+    z-index: 1;
     bottom: 0;
+    margin-bottom: -14px;
     padding-bottom: 14px;
-    background: #fff;
+    background: var(--paper);
   }
   .lk-choose-opening .lk-beside-content {
     padding-block: 32px 40px;
@@ -1014,10 +1046,11 @@
     bottom: 16px;
   }
   .lk-choose-lenses > div {
-    margin-inline: 0;
+    margin-inline: -24px;
+    background: var(--lk-inset, var(--lk-paper));
   }
   .lk-choose-lenses [role='radio'] {
-    padding-inline: 18px;
+    padding-inline: 24px;
   }
   .lk-choose-total > strong {
     font-size: min(clamp(42px, 4.5vw, 84px), (38vw - 260px) / (var(--n, 5) * 0.58));
@@ -1072,6 +1105,10 @@
   .lk-choose-two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 80px;
+  }
+  /* (light, set apart, light again: the folds between the close-ups and the row of frames) */
+  .lk-choose-folds {
+    background: var(--lk-paper);
   }
   .lk-choose-folds .lk-choose-facts > div {
     font-size: 18px;

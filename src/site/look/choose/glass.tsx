@@ -43,18 +43,18 @@ export function Glass({ power, labels, gold, className, children }: { power: num
           <svg viewBox={`${-WIDE / 2} ${-HIGH / 2} ${WIDE} ${HIGH}`} aria-hidden>
             <defs>
               <linearGradient id={`${id}${s.label}`} x1="0" x2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-                <stop offset="0.07" stopColor="#d8eef0" stopOpacity="0.5" />
-                <stop offset="0.4" stopColor="#7fa4ab" stopOpacity="0.2" />
-                <stop offset="0.72" stopColor="#a9cbd0" stopOpacity="0.34" />
-                <stop offset="1" stopColor="#fff" stopOpacity="0.8" />
+                <stop offset="0" className="lk-glass-rim" stopOpacity="0.95" />
+                <stop offset="0.07" className="lk-glass-in" stopOpacity="0.5" />
+                <stop offset="0.4" className="lk-glass-deep" stopOpacity="0.2" />
+                <stop offset="0.72" className="lk-glass-in" stopOpacity="0.34" />
+                <stop offset="1" className="lk-glass-rim" stopOpacity="0.8" />
               </linearGradient>
               <linearGradient id={`${id}${s.label}v`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.62" />
-                <stop offset="0.16" stopColor="#fff" stopOpacity="0.1" />
-                <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
-                <stop offset="0.9" stopColor="#fff" stopOpacity="0.16" />
-                <stop offset="1" stopColor="#fff" stopOpacity="0.5" />
+                <stop offset="0" className="lk-glass-rim" stopOpacity="0.62" />
+                <stop offset="0.16" className="lk-glass-rim" stopOpacity="0.1" />
+                <stop offset="0.55" className="lk-glass-rim" stopOpacity="0" />
+                <stop offset="0.9" className="lk-glass-rim" stopOpacity="0.16" />
+                <stop offset="1" className="lk-glass-rim" stopOpacity="0.5" />
               </linearGradient>
             </defs>
             <path d={s.d} fill={`url(#${id}${s.label})`} />
