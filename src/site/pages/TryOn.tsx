@@ -70,7 +70,7 @@ export default function TryOn() {
                   <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="display text-[44px] leading-none text-ink/20">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="display text-[44px] leading-none text-ink/55">{String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <h3 className="mt-6 text-[19px] font-bold text-ink">{t(title)}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(text)}</p>

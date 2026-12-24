@@ -435,7 +435,7 @@
     height: 30px;
     stroke-width: 1.5;
   }
-  .sg-page > .lk-day .sg-tag {
+  .sg-page > .lk-day .sg-tag.sg-mono.rounded-full {
     background: var(--lk-ink);
     box-shadow: none;
     color: #fff;
