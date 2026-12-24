@@ -173,7 +173,9 @@ export function createLabEngine(host: HTMLElement, opts: { phone: boolean; place
     cam.near = Math.max(0.02, d * 0.06);
     cam.far = d + 6;
     cam.position.set(0, 0, d);
-    const cx = (place.x + (place.pairX - place.x) * wide) / width;
+    // (where the frame has just closed around the glass the pair still stands half sideways and reaches further to the right)
+    const reach = place.pair * 0.06 * wide * (1 - smooth((p - 0.86) / 0.1));
+    const cx = (place.x + (place.pairX - reach - place.x) * wide) / width;
     const cy = (place.y + (place.pairY - place.y) * wide) / height;
     cam.setViewOffset(width, height, (0.5 - cx) * width, (0.5 - cy) * height, width, height);
     // the turn it rests in belongs to the raw glass alone

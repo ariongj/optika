@@ -428,6 +428,10 @@
       transform 520ms var(--lk-ease) 200ms,
       visibility 0s;
   }
+  /* (three lines stay clear of the glasses above them) */
+  .sg-inside .lk-title {
+    --max: min(88px, 7.6svh);
+  }
   .sg-inside h3 {
     font-size: clamp(38px, 4vw, 66px);
   }

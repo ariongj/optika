@@ -18,7 +18,7 @@ import { turnModel, turnPicture } from '@/site/look/machine/turn/looks';
 import { useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useSettings } from '@/store/hooks';
-import { RenderChip } from './render';
+import { RenderChip, isRender } from './render';
 import { SG } from './dict';
 import { BOOK_SMART, SMART_PATH, kindOf } from './data';
 import { shortName } from './Compare';
@@ -53,36 +53,37 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
       <ul className="no-scrollbar">
         {products.map((p, i) => {
           const cut = wide ? cutOut(p) : null;
+          const pic = wide ? p.images[0] : picture(p);
           return (
-          <li key={p.id} data-on={i === at || undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
-            <h3>
-              <Link to={`/produkt/${p.slug}`}>{shortName(l(p.name))}</Link>
-            </h3>
-            <p className="sg-models-kind">
-              {kinds[kindOf(p)]}
-              {/\(Gen 3\)/.test(l(p.name)) && ' · Gen 3'}
-            </p>
-            <div className="sg-models-side">
-              <Link to={`/produkt/${p.slug}`} tabIndex={-1} aria-hidden className="sg-models-pic" data-cut={cut ? '' : undefined} data-photo={cut || (!wide && darkImage(p)) ? undefined : ''}>
-                {cut ? (
-                  <>
-                    <i style={{ background: cut.light }} />
-                    <img src={cut.src} alt="" width={1400} height={700} loading="lazy" decoding="async" />
-                  </>
-                ) : (
-                  <Img src={wide ? p.images[0] : picture(p)} alt="" />
-                )}
-                {(cut || darkImage(p)) && <RenderChip tone={wide ? 'light' : 'dark'} />}
-              </Link>
-              <p>
-                {l(p.short)} <b>{tc('priceOnRequest')}.</b>
+            <li key={p.id} data-on={i === at || undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
+              <h3>
+                <Link to={`/produkt/${p.slug}`}>{shortName(l(p.name))}</Link>
+              </h3>
+              <p className="sg-models-kind">
+                {kinds[kindOf(p)]}
+                {/\(Gen 3\)/.test(l(p.name)) && ' · Gen 3'}
               </p>
-              <Button size="lg" onClick={() => onAsk(p.id)}>
-                {t('askAvail')}
-              </Button>
-              <More to={`/produkt/${p.slug}`}>{t('view')}</More>
-            </div>
-          </li>
+              <div className="sg-models-side">
+                <Link to={`/produkt/${p.slug}`} tabIndex={-1} aria-hidden className="sg-models-pic" data-cut={cut ? '' : undefined} data-photo={cut || (!wide && darkImage(p)) ? undefined : ''}>
+                  {cut ? (
+                    <>
+                      <i style={{ background: cut.light }} />
+                      <img src={cut.src} alt="" width={1400} height={700} loading="lazy" decoding="async" />
+                    </>
+                  ) : (
+                    <Img src={pic} alt="" />
+                  )}
+                  {(cut || isRender(pic)) && <RenderChip tone={wide ? 'light' : 'dark'} />}
+                </Link>
+                <p>
+                  {l(p.short)} <b>{tc('priceOnRequest')}.</b>
+                </p>
+                <Button size="lg" onClick={() => onAsk(p.id)}>
+                  {t('askAvail')}
+                </Button>
+                <More to={`/produkt/${p.slug}`}>{t('view')}</More>
+              </div>
+            </li>
           );
         })}
       </ul>
