@@ -293,7 +293,8 @@
   /* ---- the bright room: two trial lenses standing on a white table, each with its rim of metal and its shadow ---- */
   @media (min-width: 1024px) {
     .lk-mirror-quiz {
-      background: linear-gradient(var(--lk-white) 52%, #f1f0ee);
+      /* (the table is the ground of the room itself: a little shade under the lenses, gone again at its edge) */
+      background: linear-gradient(var(--lk-white) 44%, color-mix(in srgb, var(--lk-white) 93.5%, #0d0d0d) 78%, var(--lk-white));
     }
     .lk-mirror-duel-pair {
       --d: min(34.4vw, calc(var(--room) - 82px), 760px);

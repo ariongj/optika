@@ -681,6 +681,91 @@
       padding-block: 40px 72px;
     }
   }
+
+  /* ---- the bright room: her photo stays as light as it is, and what the camera asks or says stands on the plain wall beside her.
+     Black is only behind the camera's own picture. ---- */
+  @media (min-width: 1024px) {
+    .lk-pd {
+      background: var(--lk-white);
+      color: var(--lk-ink);
+    }
+    .lk-pd-stage:not([data-phase='measuring'], [data-phase='cardLive'], [data-phase='result'], [data-phase='loading']) {
+      background: var(--lk-paper);
+    }
+    .lk-pd-open[data-away]:not([data-gone]) {
+      opacity: 1;
+    }
+    .lk-pd-stage > .lk-try-message {
+      padding-left: var(--lk-edge);
+      /* (light as the wall in the photo, in both tones) */
+      background: linear-gradient(90deg, rgb(247 243 236 / 0.82) 44%, rgb(247 243 236 / 0) 64%);
+      > div {
+        max-width: min(620px, 46%);
+        margin-left: 0;
+      }
+    }
+    .lk-pd-stage[data-phase='cardGuide'] > .lk-try-message {
+      background: color-mix(in srgb, var(--lk-white) 94%, transparent);
+      > div {
+        margin-inline: auto;
+      }
+    }
+    .lk-pd-prep {
+      border-top-color: var(--lk-line);
+    }
+    .lk-pd-load > i {
+      background: rgb(13 13 13 / 0.2);
+    }
+    .lk-pd-adjust {
+      background: var(--lk-white);
+      color: var(--lk-text);
+    }
+    .lk-pd-adjust h2 {
+      color: var(--lk-ink);
+    }
+    .lk-pd-adjust .lk-try-round {
+      background: var(--lk-ink);
+      box-shadow: none;
+    }
+    .lk-pd-result {
+      background: var(--lk-card, #fff);
+      color: var(--lk-text);
+    }
+    .lk-pd-result > h2,
+    .lk-pd-number,
+    .lk-pd-kind,
+    .lk-pd-again,
+    .lk-pd-refine {
+      color: var(--lk-ink);
+    }
+    .lk-pd-refine {
+      border-color: var(--lk-line);
+    }
+    .lk-pd-refine span > span {
+      color: var(--lk-quiet);
+    }
+    .lk-pd :is(.lk-try-round, .lk-pd-refine):focus-visible {
+      outline-color: var(--lk-ink);
+    }
+    @media (hover: hover) {
+      .lk-pd-adjust .lk-try-round:hover {
+        background: var(--lk-gold);
+        color: var(--lk-on-gold);
+      }
+    }
+    .lk-pd-note .lk-pd-lock {
+      color: var(--lk-ink);
+    }
+    /* the card itself: black, lying on the light ground, with its millimetres and the ring of an iris on it */
+    .lk-pd-rulers {
+      overflow: visible;
+      > rect {
+        fill: var(--lk-ink);
+        stroke: none;
+        filter: drop-shadow(0 0.4px 0.5px rgb(13 13 13 / 0.35)) drop-shadow(0 3.2px 3.4px rgb(13 13 13 / 0.32));
+      }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .lk-pd-point,
     .lk-pd-line,

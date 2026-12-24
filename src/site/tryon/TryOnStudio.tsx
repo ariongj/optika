@@ -25,6 +25,7 @@ import { longestWord } from '@/site/look/Title';
 import { MIRROR } from '@/site/look/mirror/texts';
 import blur from '@/site/look/mirror/optical-blur.webp';
 import blurPhone from '@/site/look/mirror/optical-blur-m.webp';
+import blurDay from '@/site/look/mirror/editorial-blur.webp';
 import '@/site/look/mirror/mirror.css';
 import '@/site/look/mirror/tryon.css';
 
@@ -67,11 +68,12 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO = 12 * 1024 * 1024;
 /** The model stands on white paper, so that dark frames read; the same tones are drawn into a picture (composite). */
 const VIEWER_TONES = [
-  [0, '#ffffff'],
-  [0.45, '#eeeeee'],
-  [1, '#cccccc'],
+  [0, '--paper-1', '#ffffff'],
+  [0.45, '--paper-2', '#eeeeee'],
+  [1, '--paper-3', '#cccccc'],
 ] as const;
-const VIEWER_BG = `radial-gradient(120% 90% at 50% 38%, ${VIEWER_TONES.map(([at, c]) => `${c} ${at * 100}%`).join(', ')})`;
+// (the colours stand in tryon.css: warm paper in the sand room)
+const VIEWER_BG = `radial-gradient(120% 90% at 50% 38%, ${VIEWER_TONES.map(([at, name, c]) => `var(${name}, ${c}) ${at * 100}%`).join(', ')})`;
 /** detectForVideo failures in a row before the tracker is re-created on the CPU. */
 const MAX_DETECT_ERRORS = 3;
 /** A GPU tracker that sees no face for this long while the video plays is treated as broken. */
@@ -1014,7 +1016,8 @@ export function TryOnStudio() {
     const m = modeRef.current;
     if (m === 'viewer') {
       const g = ctx.createRadialGradient(c.width / 2, c.height * 0.38, 0, c.width / 2, c.height * 0.38, Math.max(c.width, c.height) * 0.9);
-      for (const [at, c] of VIEWER_TONES) g.addColorStop(at, c);
+      const paper = getComputedStyle(stage);
+      for (const [at, name, c] of VIEWER_TONES) g.addColorStop(at, paper.getPropertyValue(name).trim() || c);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
     }
@@ -1162,7 +1165,7 @@ export function TryOnStudio() {
     <StageCard icon={<Loader2 className="animate-spin" />} title={title} text={pct != null ? t('loadingHint') : undefined}>
       {pct != null && (
         <div className="flex w-full max-w-[320px] items-center gap-4">
-          <div className="h-1 flex-1 bg-white/25">
+          <div className="h-1 flex-1 bg-current/25">
             <div className="h-full origin-left bg-(--lk-gold) transition-transform duration-300" style={{ transform: `scaleX(${Math.max(4, pct) / 100})` }} />
           </div>
           <span className="font-bold tabular-nums">{pct}%</span>
@@ -1177,7 +1180,7 @@ export function TryOnStudio() {
     </button>
   );
   const privacyNote = (
-    <p className="mt-6 flex gap-2.5 border-t border-white/25 pt-4">
+    <p className="mt-6 flex gap-2.5 border-t border-current/25 pt-4">
       <LockKeyhole className="mt-1 h-4 w-4 shrink-0" />
       <span>{t('privacy')}</span>
     </p>
@@ -1248,7 +1251,7 @@ export function TryOnStudio() {
             <Button size="lg" icon={<ImagePlus className="h-5 w-5" />} onClick={() => fileRef.current?.click()}>
               {t('photoPick')}
             </Button>
-            <span className="lk-large text-(--lk-quiet-dark)">{t('photoDrop')}</span>
+            <span className="lk-large text-(--lk-quiet)">{t('photoDrop')}</span>
           </StageCard>
         );
       if (status === 'analyzing') return progress != null ? loadingCard(t('loadingEngine')) : null;
@@ -1303,7 +1306,7 @@ export function TryOnStudio() {
   const measures = (
     <>
       <Measures dims={dims} />
-      <p className="text-[14px] text-(--lk-quiet-dark)">{t('approx')}</p>
+      <p className="text-[14px] text-(--lk-quiet-dark) lg:text-(--lk-quiet)">{t('approx')}</p>
     </>
   );
   const tools = hasTools && (
@@ -1364,7 +1367,7 @@ export function TryOnStudio() {
       {showBackdrop && (
         <picture>
           <source media="(max-width: 767.98px)" srcSet={blurPhone} />
-          <img src={blur} alt="" className="lk-try-behind" />
+          <img src={desktop ? blurDay : blur} alt="" className="lk-try-behind" />
         </picture>
       )}
       {/* Always in the DOM, so the stream is never attached to an element React is still creating. */}
@@ -1518,10 +1521,10 @@ export function TryOnStudio() {
     </p>
   );
   // one gold button at a time: while the mirror asks for something, the bag stands back
-  const buy = overlay ? 'light' : 'primary';
+  const buy = !overlay ? 'primary' : desktop ? 'dark' : 'light';
 
   return (
-    <div className="lk-try on-dark" data-ground="dark">
+    <div className={cn('lk-try', !desktop && 'on-dark')} data-ground={desktop ? 'white' : 'dark'}>
       <div className="lk-try-mirror">
         {stage}
         {fileInput}

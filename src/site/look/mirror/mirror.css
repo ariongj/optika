@@ -155,8 +155,8 @@
       --u: clamp(0.72px, 100vw / 1440, 1.16px);
     }
     .lk-mirror-lines > li { --s: 22px; }
-    .lk-mirror-lines > li:nth-child(1) { --s: calc(var(--u) * 86); }
-    .lk-mirror-lines > li:nth-child(2) { --s: calc(var(--u) * 68); }
+    .lk-mirror-lines > li:nth-child(1) { --s: calc(var(--u) * 78); }
+    .lk-mirror-lines > li:nth-child(2) { --s: calc(var(--u) * 64); }
     .lk-mirror-lines > li:nth-child(3) { --s: calc(var(--u) * 54); }
     .lk-mirror-lines > li:nth-child(4) { --s: calc(var(--u) * 44); }
     .lk-mirror-lines > li:nth-child(5) { --s: calc(var(--u) * 36); }
@@ -257,10 +257,38 @@
     color: var(--lk-quiet);
     font-weight: 500;
   }
+  .lk-mirror-chart-sheet {
+    min-width: 0;
+  }
+  /* on computers a chart of cream paper: it hangs down from under the header, with a black rod at its lower end */
   @media (min-width: 1024px) {
     .lk-mirror-chart {
       display: grid;
       grid-template-columns: min(20vw, 320px) minmax(0, 1fr);
+      gap: 3.4vw;
+    }
+    .lk-mirror-chart-lens {
+      padding-top: 40px;
+    }
+    .lk-mirror-chart-sheet {
+      position: relative;
+      padding: 30px 26px 44px;
+      background: var(--lk-card, #fff);
+      box-shadow:
+        0 0 0 1px rgb(13 13 13 / 0.05),
+        0 50px 80px -40px rgb(13 13 13 / 0.38);
+    }
+    .lk-mirror-chart-sheet::after {
+      content: '';
+      position: absolute;
+      inset: auto -16px -8px;
+      height: 14px;
+      border-radius: 99px;
+      background: var(--lk-ink);
+      box-shadow: 0 18px 18px -10px rgb(13 13 13 / 0.4);
+    }
+    .lk-mirror-chart-sheet .lk-mirror-lines a {
+      padding-inline: 92px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -566,13 +594,23 @@
         font-size: 32px;
       }
       > .lk-mirror-read > blockquote:last-child {
+        /* (over the heading that stays beside its text) */
+        position: relative;
+        z-index: 1;
         max-width: none;
         grid-column: 1 / -1;
         grid-row: 61;
         margin: 6vw 0 0 calc(var(--lk-edge) * -1);
         padding: 88px 14vw 96px var(--lk-edge);
+        background: var(--lk-gold);
+        color: var(--lk-on-gold);
         font-size: clamp(40px, 4.6vw, 84px);
         line-height: 1.04;
+        &::before {
+          width: 84px;
+          height: 8px;
+          background: var(--lk-on-gold);
+        }
       }
       &:has(> .lk-mirror-read > blockquote:last-child) {
         padding-bottom: 0;
@@ -594,6 +632,9 @@
     overflow: clip;
     background: var(--lk-black);
     color: #fff;
+  }
+  .lk-mirror-info-photo {
+    inset: 0;
   }
   .lk-mirror-info::after {
     content: '';
@@ -621,22 +662,31 @@
       margin-top: 6px;
     }
   }
+  /* on computers the name stands beside the photo, which keeps its own light */
   @media (min-width: 1024px) {
     .lk-mirror-info {
-      min-height: max(68svh, 480px);
+      min-height: max(72svh, 540px);
+      align-items: stretch;
+      background: var(--lk-white);
+      color: var(--lk-ink);
     }
     .lk-mirror-info::after {
-      inset: 0;
-      background: linear-gradient(90deg, rgb(13 13 13 / 0.72), rgb(13 13 13 / 0.64) 58%, rgb(13 13 13 / 0) 88%);
+      content: none;
+    }
+    .lk-mirror-info > .lk-mirror-info-photo {
+      inset: var(--head) 0 0 50%;
     }
     .lk-mirror-info-in {
-      padding-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+      padding-top: calc(var(--head) + 34px);
+      padding-bottom: 18px;
       .lk-title {
-        /* two short lines, or as wide as the longest word: the photo keeps the right half */
-        max-width: max(8.6ch, calc(var(--n) * 0.7em));
-      }
-      .lk-crumbs {
-        margin-top: 22px;
+        max-width: calc(50vw - var(--lk-edge) - 40px);
+        color: var(--lk-ink);
+        font-size: min(var(--max), 17svh, calc((50vw - var(--lk-edge) - 48px) / (var(--n) * 0.62)));
       }
     }
   }
@@ -734,6 +784,57 @@
       font-size: 24px;
     }
   }
+  /* on computers: the photo in its own light, the name on the ground below it */
+  @media (min-width: 1024px) {
+    .lk-mirror-tiles > li {
+      display: grid;
+    }
+    .lk-mirror-tile {
+      flex-direction: column;
+      align-items: stretch;
+      height: auto;
+      padding: 0;
+      background: none;
+      color: var(--lk-ink);
+      font-size: clamp(20px, 1.7vw, 30px);
+      > img {
+        position: relative;
+        inset: auto;
+        z-index: 0;
+        height: clamp(170px, 17vw, 320px);
+        flex: none;
+        clip-path: inset(0);
+      }
+      > span {
+        flex: 1 1 auto;
+        align-content: start;
+        padding: 18px 20px 40px;
+        text-decoration: underline 0 transparent;
+        text-underline-offset: 0.2em;
+      }
+      &:not(.has-photo) {
+        justify-content: flex-end;
+        background: var(--lk-paper);
+        > span {
+          flex: none;
+        }
+      }
+      &.has-photo::after {
+        content: none;
+      }
+      &:focus-visible {
+        outline-color: var(--lk-ink);
+      }
+    }
+    .lk-mirror-tiles > li:first-child span {
+      padding-left: var(--lk-edge);
+    }
+    @media (hover: hover) {
+      .lk-mirror-tile:hover > span {
+        text-decoration: underline 0.09em var(--lk-gold);
+      }
+    }
+  }
   @media (hover: hover) {
     .lk-mirror-tile:hover > img {
       transform: scale(1.05);
@@ -755,6 +856,10 @@
   .lk-mirror-story[data-first] {
     height: calc(100svh - var(--line));
     min-height: 580px;
+  }
+  /* (from 1024 px: what the photo is seen through) */
+  .lk-mirror-story-frame {
+    display: contents;
   }
   .lk-mirror-story-photo {
     position: absolute;
@@ -778,20 +883,16 @@
         height: 100lvh;
       }
       /* leaving: the glasses are free again before the words reach them */
-      .lk-mirror-story-words,
-      .lk-mirror-story::after,
-      .lk-mirror-story[data-first] .lk-mirror-words {
-        transition: opacity var(--lk-fast) linear;
-      }
-      .lk-mirror-story[data-leaving]:not(:focus-within) {
-        &::after,
-        .lk-mirror-story-words {
-          opacity: 0;
+      @media (max-width: 1023.98px) {
+        .lk-mirror-story-words,
+        .lk-mirror-story::after {
+          transition: opacity var(--lk-fast) linear;
         }
-      }
-      @media (min-width: 1024px) {
-        .lk-mirror-story[data-first][data-leaving]:not(:focus-within) .lk-mirror-words {
-          opacity: 0;
+        .lk-mirror-story[data-leaving]:not(:focus-within) {
+          &::after,
+          .lk-mirror-story-words {
+            opacity: 0;
+          }
         }
       }
     }
@@ -802,31 +903,13 @@
     grid-template-columns: 1fr 1fr;
     background: var(--lk-black);
   }
-  @media (min-width: 1024px) {
-    .lk-mirror-story[data-side='left'] > .lk-mirror-story-photo {
-      right: 50%;
-    }
-    .lk-mirror-story[data-side='right'] > .lk-mirror-story-photo {
-      left: 50%;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
-        inset: 0;
-      }
-    }
-    @supports not (clip-path: inset(0)) {
-      .lk-mirror-story[data-side] > .lk-mirror-story-photo {
-        inset: 0;
-      }
-    }
-  }
   /* halves on phones and small tablets: the photo goes with the page */
   @media (max-width: 1023.98px) {
     .lk-mirror-story[data-side] {
       height: max(52svh, 320px);
       min-height: 0;
     }
-    .lk-mirror-story[data-side] > .lk-mirror-story-photo {
+    .lk-mirror-story[data-side] .lk-mirror-story-photo {
       position: absolute;
       height: auto;
       inset: 0;
@@ -850,7 +933,7 @@
       height: max(60svh, 400px);
       min-height: 0;
     }
-    .lk-mirror-story[data-pair]:not([data-first]) > .lk-mirror-story-photo {
+    .lk-mirror-story[data-pair]:not([data-first]) .lk-mirror-story-photo {
       position: absolute;
       height: auto;
       inset: 0;
@@ -995,73 +1078,235 @@
     z-index: 1;
     pointer-events: auto;
   }
+  /* ---- … from 1024 px a magazine in a bright room: every photo in its own light, the names in black on the ground of the
+     page. The photos still stand quietly in the window while their frames go by. ---- */
   @media (min-width: 1024px) {
-    .lk-mirror-story {
-      height: 100svh;
-      min-height: 620px;
+    .lk-mirror-story,
+    .lk-mirror-story[data-first] {
+      /* what is seen below the header, and the column of words beside one person */
+      --page: max(calc(100svh - var(--head)), 600px);
+      --split: 43%;
+      --col: calc(43vw - var(--lk-edge) - 56px);
+      height: auto;
+      min-height: var(--page);
+      overflow: visible;
+      clip-path: none;
+      background: var(--lk-white);
+      color: var(--lk-ink);
     }
     .lk-mirror-story[data-first] {
-      min-height: 700px;
+      min-height: max(calc(100svh - var(--line)), 700px);
+      padding-top: var(--head);
     }
-    .lk-mirror-story::after {
-      inset: 6% 26% 0 0;
-      height: auto;
-      background: radial-gradient(92% 86% at 10% 80%, rgb(13 13 13 / 0.78), rgb(13 13 13 / 0.6) 50%, rgb(13 13 13 / 0));
+    .lk-mirror-story.lk-mirror-story::before,
+    .lk-mirror-story.lk-mirror-story::after {
+      content: none;
     }
-    .lk-mirror-story[data-first]::before {
-      right: 40%;
-      height: 80%;
-      background: radial-gradient(80% 84% at 8% 24%, rgb(13 13 13 / 0.76), rgb(13 13 13 / 0.56) 48%, rgb(13 13 13 / 0));
+    .lk-mirror-story-frame {
+      position: absolute;
+      inset: 0 0 0 var(--split);
+      z-index: -1;
+      display: block;
+      overflow: clip;
+      background: var(--lk-paper);
     }
-    .lk-mirror-story[data-first]::after {
-      inset: auto 0 0;
-      height: 46%;
-      background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.62) 60%, rgb(13 13 13 / 0.8));
+    .lk-mirror-story[data-first] > .lk-mirror-story-frame {
+      top: var(--head);
+    }
+    .lk-mirror-story[data-turn] > .lk-mirror-story-frame {
+      inset: 0 var(--split) 0 0;
+    }
+    /* two people, and the halves: the photo above, its name below */
+    .lk-mirror-story:is([data-pair], [data-side]):not([data-first]) > .lk-mirror-story-frame {
+      position: relative;
+      inset: auto;
+      min-height: 320px;
+      flex: 1 1 auto;
+    }
+    .lk-mirror-halves {
+      grid-template-rows: 1fr auto;
+      min-height: max(calc(100svh - var(--head)), 600px);
+      background: var(--lk-white);
+      > .lk-mirror-story {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        min-height: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (clip-path: inset(0)) and (height: 100lvh) {
+        .lk-mirror-story-frame {
+          clip-path: inset(0);
+        }
+        .lk-mirror-story-photo {
+          inset: var(--head) 0 0 var(--split);
+          height: auto;
+        }
+        .lk-mirror-story[data-turn] .lk-mirror-story-photo {
+          inset: var(--head) var(--split) 0 0;
+        }
+        .lk-mirror-story[data-pair]:not([data-first]) .lk-mirror-story-photo {
+          left: 0;
+        }
+        .lk-mirror-story[data-side='left'] .lk-mirror-story-photo {
+          inset: var(--head) 50% 0 0;
+        }
+        .lk-mirror-story[data-side='right'] .lk-mirror-story-photo {
+          left: 50%;
+        }
+      }
+    }
+
+    /* the words */
+    .lk-mirror-story h3 {
+      max-width: none;
+      font-size: min(calc(var(--col) / (var(--n) * 0.62)), 16svh, 150px);
+    }
+    .lk-mirror-story-line {
+      color: var(--lk-quiet);
+      font-size: 18px;
+    }
+    .lk-mirror-story-text {
+      max-width: 36ch;
+      color: var(--lk-text);
+      font-size: 20px;
+      line-height: 1.5;
     }
     .lk-mirror-story-words,
     .lk-mirror-story[data-first] > .lk-mirror-story-words {
-      padding-bottom: 56px;
+      position: relative;
+      width: var(--split);
+      gap: 12px;
+      padding: 52px 56px 44px var(--lk-edge);
     }
-    .lk-mirror-story h3 {
-      /* nine letters wide, or as wide as its longest word */
-      max-width: max(9ch, calc(var(--n) * 0.7em));
-      font-size: min(calc(100vw / 12), 15svh, 150px);
+    .lk-mirror-story[data-turn] > .lk-mirror-story-words {
+      margin-left: calc(100% - var(--split));
+      padding: 52px var(--lk-edge) 44px 56px;
+    }
+    /* one person: the name at the head of the column, the rest at its foot, with a round button where the photo begins */
+    .lk-mirror-story:not([data-first], [data-pair], [data-side]) h3 {
+      margin-bottom: auto;
+      padding-bottom: 40px;
+    }
+    .lk-mirror-story[data-first] .lk-mirror-story-line {
+      padding-right: 88px;
+    }
+    .lk-mirror-story-text {
+      margin-right: 96px;
+    }
+    .lk-mirror-story-go {
+      display: grid;
+      width: 72px;
+      height: 72px;
+      place-items: center;
+      border-radius: 99px;
+      background: var(--lk-ink);
+      color: #fff;
+      pointer-events: none;
+      transition:
+        background-color var(--lk-fast) linear,
+        color var(--lk-fast) linear;
+      > svg {
+        width: 30px;
+        height: 30px;
+      }
+    }
+    .lk-mirror-story:is([data-first], :not([data-pair], [data-side])) .lk-mirror-story-go {
+      position: absolute;
+      right: 56px;
+      bottom: 44px;
+    }
+    .lk-mirror-story[data-turn] .lk-mirror-story-go {
+      right: var(--lk-edge);
+    }
+    .lk-mirror-story:is([data-pair], [data-side]):not([data-first]) > .lk-mirror-story-words {
+      display: grid;
+      width: 100%;
+      flex: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-content: start;
+      align-items: center;
+      gap: 6px 32px;
+      padding: 26px var(--lk-edge) 36px;
+      > h3 {
+        font-size: min(calc((100vw - 2 * var(--lk-edge) - 110px) / (var(--len) * 0.57)), 13svh, 124px);
+        text-wrap: nowrap;
+      }
+      > .lk-mirror-story-line {
+        grid-row: 2;
+      }
+      > .lk-mirror-story-go {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+        align-self: start;
+        margin-top: 10px;
+      }
+    }
+    .lk-mirror-story[data-side]:not([data-first]) > .lk-mirror-story-words {
+      > h3 {
+        /* in two lines, or as wide as the longest word */
+        font-size: min(calc((50vw - var(--lk-edge) - 160px) / (max(var(--n), var(--len) * 0.56) * 0.6)), 8.4svh, 68px);
+        text-wrap: balance;
+      }
+    }
+    .lk-mirror-story[data-side='left'] > .lk-mirror-story-words {
+      padding-right: 32px;
+    }
+    .lk-mirror-story[data-side='right'] > .lk-mirror-story-words {
+      padding-left: 32px;
     }
     .lk-mirror-story[data-first] h3 {
-      font-size: min(calc(100vw / 20), 9svh, 88px);
+      font-size: min(calc(var(--col) / (var(--n) * 0.62)), 6.4svh, 52px);
     }
-    .lk-mirror-story[data-side] {
-      h3 {
-        font-size: min(calc(100vw / 20), 10svh, 92px);
-      }
-      &::after {
-        inset: 30% 0 0;
-        background: linear-gradient(rgb(13 13 13 / 0), rgb(13 13 13 / 0.58) 55%, rgb(13 13 13 / 0.8));
-      }
+    .lk-mirror-story[data-first] > .lk-mirror-story-words {
+      padding-top: 24px;
+      gap: 6px;
     }
-    .lk-mirror-story-line {
-      font-size: 18px;
+
+    /* the first one: the page's own words above it */
+    .lk-mirror-story-head {
+      width: var(--split);
+      gap: 20px;
+      padding: 30px 40px 0 var(--lk-edge);
     }
     .lk-mirror-story-head .lk-title {
-      --max: min(7.4vw, 13svh, 136px);
-      max-width: 6ch;
+      max-width: none;
+      color: var(--lk-ink);
+      font-size: min(calc(var(--col) / (var(--n) * 0.62)), 14svh, 150px);
     }
-    /* the themes stand at the foot of the first picture, beside its name: nothing lies on the face */
+    .lk-mirror-story-head .lk-title em {
+      color: inherit;
+    }
     .lk-mirror-story-head .lk-mirror-words {
-      position: absolute;
-      z-index: 1;
-      right: var(--lk-edge);
-      bottom: 44px;
-      max-width: 48vw;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      gap: 0 22px;
       margin: 0;
       padding: 0;
+      > button {
+        min-height: 44px;
+        color: var(--lk-quiet);
+        font-size: 18px;
+      }
+      > button[aria-pressed='true'] {
+        color: var(--lk-ink);
+      }
+    }
+    .lk-mirror-story-open:focus-visible::after {
+      outline-color: var(--lk-ink);
+      box-shadow: inset 0 0 0 5px #fff;
     }
     @media (hover: hover) {
+      .lk-mirror-story-head .lk-mirror-words > button:hover {
+        color: var(--lk-ink);
+      }
       .lk-mirror-story-open:hover {
-        text-decoration: underline 0.05em var(--lk-gold);
-        text-underline-offset: 0.12em;
+        text-decoration: underline 0.055em var(--lk-gold);
+        text-underline-offset: 0.13em;
+      }
+      .lk-mirror-story:has(.lk-mirror-story-open:hover) .lk-mirror-story-go {
+        background: var(--lk-gold);
+        color: var(--lk-on-gold);
       }
     }
   }

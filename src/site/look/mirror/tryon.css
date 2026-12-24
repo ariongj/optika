@@ -1036,6 +1036,111 @@
       padding-block: 56px 72px;
     }
   }
+
+  /* ---- the bright room: only the picture is the mirror. The frames beside it, the messages, the controls and the two pictures
+     stand on the light grounds of the page. ---- */
+  @media (min-width: 1024px) {
+    .lk-try {
+      background: var(--lk-white);
+      color: var(--lk-ink);
+    }
+    html[data-room='sand'] .lk-try-stage {
+      /* (as paper, the model lies on the warm white of the cards) */
+      --paper-1: #fffdf9;
+      --paper-2: #f3ede3;
+      --paper-3: #d9d0c1;
+    }
+    .lk-try-stage[data-behind] {
+      background: var(--lk-paper);
+    }
+    .lk-try-stage[data-mode='viewer'] {
+      background: var(--paper-2, #eee);
+    }
+    .lk-try-behind {
+      object-position: 78% 30%;
+      filter: none;
+    }
+    .lk-try-message {
+      color: var(--lk-text);
+    }
+    .lk-try-message h2,
+    .lk-try-sign {
+      color: var(--lk-ink);
+    }
+    /* the face behind it is still out of focus; the words stand on the light wall beside her */
+    .lk-try-stage[data-behind] > .lk-try-message {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--lk-white) 90%, transparent) 40%, color-mix(in srgb, var(--lk-white) 0%, transparent) 72%);
+      > div {
+        max-width: min(540px, 52%);
+        margin-left: 0;
+      }
+    }
+    .lk-try-stage:not([data-behind]) > .lk-try-message {
+      background: color-mix(in srgb, var(--lk-white) 90%, transparent);
+    }
+    .lk-try-panel > .lk-try-chosen {
+      background: var(--lk-white);
+    }
+    .lk-try-chosen h2,
+    .lk-try-tools h2,
+    .lk-try-compare h2,
+    .lk-try-colors legend {
+      color: var(--lk-ink);
+    }
+    .lk-try-price > s,
+    .lk-try-measures dt {
+      color: var(--lk-quiet);
+    }
+    .lk-try-colors button > span {
+      box-shadow: 0 0 0 1px rgb(13 13 13 / 0.4);
+    }
+    .lk-try-colors button[aria-pressed='true'] > span {
+      box-shadow:
+        0 0 0 3px var(--lk-white),
+        0 0 0 5px var(--lk-ink);
+    }
+    .lk-try :is(.lk-try-shut, .lk-try-frames > button):focus-visible {
+      outline-color: var(--lk-ink);
+    }
+    .lk-try-tools,
+    .lk-try-compare,
+    .lk-try-compare:not([data-big]) {
+      background: var(--lk-card, #fff);
+      color: var(--lk-text);
+    }
+    .lk-try-tools,
+    .lk-try-compare:not([data-big]) {
+      box-shadow: 0 24px 50px -20px rgb(13 13 13 / 0.4);
+    }
+    .lk-try-tools .lk-try-part:last-child {
+      border-top-color: var(--lk-line);
+    }
+    .lk-try-shut {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+    .lk-try-angles > button {
+      box-shadow: inset 0 0 0 1px rgb(13 13 13 / 0.56);
+    }
+    .lk-try-pair > p {
+      border-color: var(--lk-line);
+      color: var(--lk-text);
+    }
+    @media (hover: hover) {
+      .lk-try-shut:hover {
+        background: var(--lk-gold);
+        color: var(--lk-on-gold);
+      }
+      .lk-try-angles > button:hover {
+        background: var(--lk-ink);
+        color: #fff;
+      }
+      .lk-try-frames > button:hover b {
+        text-decoration: underline 2px var(--lk-gold);
+        text-underline-offset: 0.24em;
+      }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .lk-try-tools {
       animation: none;

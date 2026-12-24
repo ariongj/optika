@@ -2,19 +2,23 @@
 // zero that shows it sharp. It opens on her eye and can be moved with a finger, the mouse and the arrow keys.
 // Self-contained on purpose (no data of the shop, no code that is loaded later): the error screen shows it when exactly
 // that has failed. The blurred copy is a tiny picture inside the program, so the scene stands even without a connection.
+// From 1024 px it is a bright scene: another face, before a light wall, and black fours on that wall on either side of her.
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { EyePhoto } from '../EyePhoto';
-import { useGround } from '../ground';
+import { useGround, useWide } from '../ground';
 import { LensWindow } from '../LensWindow';
 import { PHOTOS, type PagePhoto } from '../photos';
 import { Title } from '../Title';
 import blur from './optical-blur.webp';
 import blurPhone from './optical-blur-m.webp';
+import blurDay from './editorial-blur.webp';
 import './missing.css';
 
 const SHARP: PagePhoto = PHOTOS.optical;
 const SOFT: PagePhoto = { ...SHARP, src: blur, phone: { ...SHARP.phone!, src: blurPhone } };
+const SHARP_DAY: PagePhoto = PHOTOS.editorial;
+const SOFT_DAY: PagePhoto = { ...SHARP_DAY, src: blurDay };
 
 /** The photos with another point in place of the middle of her glasses */
 const aim = (p: PagePhoto, on: 'eye' | 'glasses'): PagePhoto =>
@@ -30,6 +34,13 @@ const VIEW: Record<Shape, { at: [number, number]; on: 'eye' | 'glasses'; zoom: n
   tall: { at: [0.5, 0.31], on: 'eye', zoom: 1.12 },
   low: { at: [0.72, 0.5], on: 'eye', zoom: 1.24 },
   wide: { at: [0.5, 0.38], on: 'glasses', zoom: 1.46 },
+};
+/** … from 1024 px (missing.css: the same places in the part for computers) */
+const DAY: Record<Shape, { at: [number, number]; zoom: number }> = {
+  phone: { at: [0.5, 0.31], zoom: 1 },
+  tall: { at: [0.5, 0.31], zoom: 1 },
+  low: { at: [0.72, 0.5], zoom: 1.04 },
+  wide: { at: [0.65, 0.4], zoom: 1.28 },
 };
 const ASK: [Shape, string][] = [
   ['low', '(max-height: 640px) and (min-width: 560px) and (min-aspect-ratio: 5/4)'],
@@ -47,7 +58,7 @@ const onShape = (tell: () => void) => {
 export function Lead({ text }: { text: string }) {
   const [first, ...rest] = text.split(/(?<=[.!?])\s+/);
   return (
-    <p className="max-w-[48ch] leading-normal text-pretty text-white/85">
+    <p className="max-w-[48ch] leading-normal text-pretty">
       {first}
       {rest.length > 0 && <span className="lk-missing-rest"> {rest.join(' ')}</span>}
     </p>
@@ -62,19 +73,22 @@ const Fours = () => (
 );
 
 export function Missing({ title, lens, fours = true, className, children }: { title: string; lens: string; fours?: boolean; className?: string; children: ReactNode }) {
-  useGround('dark');
+  useGround('dark', { wide: 'light' });
+  const day = useWide();
   const shape = useSyncExternalStore(onShape, shapeNow);
-  const { at, on, zoom } = VIEW[shape];
+  const { at, zoom } = (day ? DAY : VIEW)[shape];
+  const { on } = VIEW[shape];
   const place = { at, atPhone: at, zoom, zoomPhone: zoom };
-  const soft = aim(SOFT, on);
+  const soft = day ? SOFT_DAY : aim(SOFT, on);
+  const sharp = day ? SHARP_DAY : aim(SHARP, on);
   return (
-    <section data-ground="dark" data-shape={shape} className={cn('lk-ground lk-missing on-dark', className)}>
+    <section data-ground={day ? 'white' : 'dark'} data-shape={shape} className={cn('lk-ground lk-missing', !day && 'on-dark', className)}>
       <div className="lk-missing-view">
-        <EyePhoto photo={soft} {...place} eager className="absolute! inset-0 -z-10" imgClassName="opacity-100! transition-none!" />
+        <EyePhoto photo={soft} {...place} eager className="lk-missing-soft absolute! inset-0 -z-10" imgClassName="opacity-100! transition-none!" />
         {fours && <Fours />}
-        <LensWindow key={shape} through drag start={at} size="var(--lens)" label={lens} className="lk-missing-lens">
+        <LensWindow key={`${shape}${day}`} through drag start={at} size="var(--lens)" label={lens} className="lk-missing-lens">
           <EyePhoto photo={soft} {...place} className="absolute! inset-0" imgClassName="opacity-100! transition-none!" />
-          <EyePhoto photo={aim(SHARP, on)} {...place} eager className="absolute! inset-0 bg-transparent!" />
+          <EyePhoto photo={sharp} {...place} eager className="absolute! inset-0 bg-transparent!" />
           {fours && <Fours />}
         </LensWindow>
       </div>
