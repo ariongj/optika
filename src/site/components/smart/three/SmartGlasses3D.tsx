@@ -47,6 +47,7 @@ function toEngine(p: SmartGlasses3DProps): EngineProps {
     zoom: p.zoom ?? 0,
     rotation: p.rotation ?? null,
     autoRotate: p.autoRotate ?? false,
+    calm: p.calm ?? false,
     interactive: p.interactive ?? false,
     activePart: p.activePart ?? null,
     showDisplayHud: p.showDisplayHud ?? false,

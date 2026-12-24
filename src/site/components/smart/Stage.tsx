@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { lazyRetry } from '@/site/pages/lazy';
 import { cn } from '@/lib/utils';
 import type { SmartGlasses3DProps } from './three/SmartGlasses3D';
+import { useWide } from '@/site/look/ground';
 import { canWebGL, lightMode } from './data';
 import { useInView } from './ui';
 
@@ -16,6 +17,10 @@ interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 
   posterMobile?: string;
   /** object-position etc. for the poster */
   posterClassName?: string;
+  /** Computers: the pair cut out (STILL in data.ts), there from the first moment until the live one stands in its place. */
+  still?: string;
+  /** its place, where the pair does not stand in the middle of the stage */
+  stillClassName?: string;
   className?: string;
   /** The canvas only exists while the stage is within this margin of the viewport (one WebGL context per region). */
   margin?: string;
@@ -27,8 +32,9 @@ interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 
  * The real-time 3D smart glasses. The canvas is mounted only near the viewport; the model fades and scales in once
  * its first frame is drawn — no still image first. The poster (a static render) is only a fallback: shown without
  * WebGL, on Save-Data/2G, or if the model hasn't drawn after a few seconds (then it crossfades to the live model).
+ * On computers a stage with a `still` is never empty: the same pair in the same pose stands there at once.
  */
-export function Stage({ poster, posterMobile, posterClassName, className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
+export function Stage({ poster, posterMobile, posterClassName, still, stillClassName, className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: false, margin, threshold: 0 });
   const [enabled] = useState(() => typeof window !== 'undefined' && canWebGL() && !lightMode());
@@ -36,6 +42,7 @@ export function Stage({ poster, posterMobile, posterClassName, className, margin
   /** the model hasn't drawn in time (slow phone, slow network): show the still meanwhile */
   const [late, setLate] = useState(false);
   const live = enabled && near;
+  const cut = useWide() ? still : undefined;
 
   // a remounted canvas has to draw again
   useEffect(() => {
@@ -46,7 +53,7 @@ export function Stage({ poster, posterMobile, posterClassName, className, margin
     const t = setTimeout(() => setLate(true), 4500);
     return () => clearTimeout(t);
   }, [live, ready]);
-  const showPoster = !enabled || (late && !ready);
+  const showPoster = !cut && (!enabled || (late && !ready));
 
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
@@ -75,6 +82,17 @@ export function Stage({ poster, posterMobile, posterClassName, className, margin
   return (
     <div ref={ref} className={cn('relative', className)}>
       {showPoster && posterEl}
+      {cut && (
+        <img
+          src={cut}
+          alt=""
+          draggable={false}
+          decoding={props.eager ? 'sync' : 'async'}
+          fetchPriority={props.eager ? 'high' : undefined}
+          data-gone={ready || undefined}
+          className={cn('sg-still', stillClassName)}
+        />
+      )}
       {live && (
         <Suspense fallback={null}>
           <SmartGlasses3D
@@ -83,7 +101,7 @@ export function Stage({ poster, posterMobile, posterClassName, className, margin
             onReady={handleReady}
             className={cn(
               'absolute inset-0 h-full w-full transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(.16,1,.3,1)]',
-              ready ? 'scale-100 opacity-100' : 'scale-[0.94] opacity-0',
+              ready ? 'scale-100 opacity-100' : cut ? 'opacity-0' : 'scale-[0.94] opacity-0',
             )}
           />
         </Suspense>

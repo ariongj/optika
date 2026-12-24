@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { useReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -129,6 +129,14 @@ export function Backdrop({ glow = 'right', grid = true, className }: { glow?: 'r
       <div className="bg-grain absolute inset-0 opacity-[0.35] mix-blend-overlay pointer-coarse:hidden" />
     </div>
   );
+}
+
+/**
+ * The light of the stage, from 1024 px: a round opening in the dark wall, with the thin gold rim of a lens, and behind it the
+ * bright room of the shop. The glasses stand in front of it. Its place and size: --x, --y, --r.
+ */
+export function Disc({ ref, className }: { ref?: Ref<HTMLSpanElement>; className?: string }) {
+  return <span ref={ref} aria-hidden className={cn('sg-disc', className)} />;
 }
 
 /** Live `matchMedia` flag (false during the first render on the server-less SPA is fine: it settles on mount). */

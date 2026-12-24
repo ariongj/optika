@@ -13,6 +13,7 @@ export interface EngineProps {
   zoom: number;
   rotation: { yaw: number; pitch: number } | null;
   autoRotate: boolean;
+  calm: boolean;
   interactive: boolean;
   activePart: SmartPart | null;
   showDisplayHud: boolean;
@@ -82,6 +83,8 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   let velPitch = 0;
   let lastInteract = -10;
   let idleT = 0;
+  /** `calm`: when the last movement ended. What glows or glides runs on for a moment, then the picture stands still */
+  let restFrom = 0;
 
   const lookKey = (p: EngineProps) => `${p.variant}|${p.colorway}|${p.shape ?? ''}|${p.background}`;
   const framingKey = (f?: SmartFraming) => JSON.stringify(f ?? {});
@@ -125,7 +128,7 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
   /** advances animation; returns true while anything still moves */
   const step = (dt: number) => {
     let moving = false;
-    const idle = !reduced && props.autoRotate && props.rotation === null;
+    const idle = !reduced && !props.calm && props.autoRotate && props.rotation === null;
 
     // explode
     const te = clamp(props.exploded, 0, 1);
@@ -202,7 +205,8 @@ export function createSmartEngine(host: HTMLElement, initial: EngineProps, cb: E
     // Ambient loops — the idle sway, and the pulsing glows / sound rings / swipe on an active part — are drawn at ~30 fps
     // once nothing else moves (no drag, inertia, scroll-driven change or transition): half the CPU and GPU work while
     // the visitor just looks, and no visible difference at these speeds.
-    const ambient = !moving && !reduced && (sway || !!props.activePart);
+    if (moving) restFrom = clock;
+    const ambient = !moving && !reduced && (sway || !!props.activePart) && (!props.calm || clock - restFrom < 1.8);
     if (ambient) moving = true;
 
     const pose: StagePose = {

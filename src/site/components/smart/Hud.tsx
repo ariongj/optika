@@ -31,7 +31,7 @@ const left = (c: Corner) => c === 'tl' || c === 'bl';
  */
 export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: string }>(function Hud({ callouts, className }, ref) {
   const dots = useRef<(HTMLSpanElement | null)[]>([]);
-  const lines = useRef<(SVGPolylineElement | null)[]>([]);
+  const lines = useRef<(SVGGElement | null)[]>([]);
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
   const list = useRef(callouts);
   list.current = callouts;
@@ -52,11 +52,11 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
       const elbow = a.x + (left(c.corner) ? 0.05 : -0.05);
       dot.style.left = `${p.x * 100}%`;
       dot.style.top = `${p.y * 100}%`;
-      line.setAttribute('points', `${p.x * 1000},${p.y * 1000} ${elbow * 1000},${a.y * 1000} ${a.x * 1000},${a.y * 1000}`);
+      for (const l of line.children) l.setAttribute('points', `${p.x * 1000},${p.y * 1000} ${elbow * 1000},${a.y * 1000} ${a.x * 1000},${a.y * 1000}`);
       const o = p.visible ? '1' : '0.28';
       dot.style.opacity = o;
-      line.style.opacity = p.visible ? '0.7' : '0.18';
-      label.style.opacity = p.visible ? '1' : '0.5';
+      line.style.opacity = p.visible ? '1' : '0.3';
+      label.style.opacity = '1';
     });
   };
 
@@ -74,17 +74,18 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
     <div aria-hidden className={cn('pointer-events-none absolute inset-0', className)}>
       <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 hidden h-full w-full overflow-visible xl:block">
         {callouts.map((c, i) => (
-          <polyline
+          // gold in a black line: it runs over the dark and over the light of the stage
+          <g
             key={`${c.part}-${c.corner}`}
             ref={(el) => {
               lines.current[i] = el;
             }}
             fill="none"
-            stroke="#d4af37"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
             style={{ opacity: 0, transition: 'opacity .35s ease' }}
-          />
+          >
+            <polyline stroke="#0d0d0d" strokeWidth={3.5} vectorEffect="non-scaling-stroke" />
+            <polyline stroke="#d4af37" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+          </g>
         ))}
       </svg>
       {callouts.map((c, i) => {
@@ -96,7 +97,7 @@ export const Hud = forwardRef<HudHandle, { callouts: Callout[]; className?: stri
               labels.current[i] = el;
             }}
             className={cn(
-              'sg-mono absolute hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-md bg-[#0d0d0d]/55 px-2.5 py-1.5 text-[11px] text-white/85 ring-1 ring-white/12 backdrop-blur-md xl:inline-flex',
+              'sg-mono absolute hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-md bg-[#0d0d0d] px-2.5 py-1.5 text-[11px] text-white/85 ring-1 ring-white/20 xl:inline-flex',
               left(c.corner) ? '-translate-x-full' : '',
             )}
             style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%`, opacity: 0, transition: 'opacity .35s ease' }}

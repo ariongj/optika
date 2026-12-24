@@ -34,7 +34,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
   const kinds = kindLabels(t);
   if (!products.length) return null;
   return (
-    <section id="modelet" className="lk-day relative isolate scroll-mt-20 overflow-hidden bg-[#0d0d0d] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
+    <section id="modelet" className="lk-day sg-models relative isolate scroll-mt-20 overflow-hidden bg-[#0d0d0d] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -61,7 +61,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
             const chips = [kinds[kind], ...(kind === 'camera' ? [kinds.audio] : []), ...(gen3 ? ['Gen 3'] : [])];
             return (
               <li key={p.id} className="w-[80%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
-                <article onPointerMove={glowMove} className="sg-card group flex h-full flex-col overflow-hidden rounded-[26px]">
+                <article onPointerMove={glowMove} className="sg-card sg-plain sg-model group flex h-full flex-col overflow-hidden rounded-[26px]">
                   <Link to={`/produkt/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-[#111111] lg:aspect-square" aria-hidden tabIndex={-1}>
                     <Img src={imageOf(p, day)} small eager={i < 2} alt={l(p.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
                     <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0d0d]/80 to-transparent lg:hidden" />
@@ -122,7 +122,7 @@ export function WhyOptician() {
     { icon: ShieldPlus, title: t('why6Title'), text: t('why6Text') },
   ];
   return (
-    <section className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section className="lk-day sg-why relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
@@ -139,8 +139,8 @@ export function WhyOptician() {
         <ul className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-7 lg:gap-4">
           {items.map(({ icon: Icon, title, text, to, link }, i) => (
             <Reveal key={title} as="li" delay={(i % 2) * 70}>
-              <div onPointerMove={glowMove} className="sg-card flex h-full items-start gap-4 rounded-[24px] p-4 sm:flex-col sm:gap-0 sm:p-6">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
+              <div onPointerMove={glowMove} className="sg-card sg-fact flex h-full items-start gap-4 rounded-[24px] p-4 sm:flex-col sm:gap-0 sm:p-6">
+                <span className="sg-ico grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col self-stretch sm:mt-4">
@@ -168,7 +168,7 @@ export function PrivacyBlock() {
   const t = useDict(SG);
   const items = [t('priv1'), t('priv2'), t('priv3'), t('priv4')];
   return (
-    <section className="lk-day relative bg-[#0d0d0d] pb-20 text-white sm:pb-28">
+    <section className="lk-day sg-priv relative bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <div className="container-x">
         <Reveal>
           <div className="sg-privacy relative isolate overflow-hidden rounded-[36px] border border-white/[0.08] bg-gradient-to-br from-[#0e1512] via-[#090c0b] to-[#070909] px-6 py-12 sm:px-10 sm:py-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-16">
@@ -191,7 +191,7 @@ export function PrivacyBlock() {
             </div>
             <ol className="relative mt-10 grid gap-3 sm:grid-cols-2 lg:col-span-7 lg:mt-0">
               {items.map((it, i) => (
-                <li key={i} onPointerMove={glowMove} className="sg-card rounded-[22px] p-5">
+                <li key={i} onPointerMove={glowMove} className="sg-card sg-fact rounded-[22px] p-5">
                   <span className="sg-mono text-[11px] text-[#d4af37]">{String(i + 1).padStart(2, '0')}</span>
                   <p className="mt-3 text-[15px] leading-relaxed text-white/80">{it}</p>
                 </li>
@@ -213,7 +213,7 @@ function FaqList({ items }: { items: { title: string; content: string }[] }) {
       {items.map((it, i) => {
         const on = open === i;
         return (
-          <li key={i} className={cn('rounded-[22px] border transition-colors duration-300', on ? 'border-[#d4af37]/30 bg-white/[0.045]' : 'border-white/[0.08] bg-white/[0.015] hover:border-white/20')}>
+          <li key={i} data-open={on || undefined} className={cn('sg-row rounded-[22px] border transition-colors duration-300', on ? 'border-[#d4af37]/30 bg-white/[0.045]' : 'border-white/[0.08] bg-white/[0.015] hover:border-white/20')}>
             <button
               type="button"
               id={`${uid}-q${i}`}
@@ -267,8 +267,8 @@ export function SmartFaq() {
   const qa = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => ({ title: t(`q${n}`), content: t(`a${n}`, { address }) }));
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
   return (
-    <section className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
-      <div aria-hidden className="absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+    <section className="lk-day sg-faq relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+      <div aria-hidden className="absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/15 to-transparent lg:hidden" />
       <Backdrop glow="right" grid={false} className="opacity-60" />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
@@ -276,7 +276,7 @@ export function SmartFaq() {
             <Kicker n="07">{t('faqEyebrow')}</Kicker>
             <Headline text={t('faqTitle')} className="mt-5 text-[36px] leading-[1.04] sm:text-[48px]" />
             {(wa || settings.phone) && (
-              <div onPointerMove={glowMove} className="sg-card mt-8 rounded-[24px] p-5 sm:p-6">
+              <div onPointerMove={glowMove} className="sg-card sg-fact mt-8 rounded-[24px] p-5 sm:p-6">
                 <div className="flex items-center gap-2.5 text-[15.5px] font-semibold">
                   <LiveDot /> {t('faqMore')}
                 </div>
@@ -332,14 +332,14 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
     );
 
   return (
-    <section id="kerkesa" className="lk-day relative isolate scroll-mt-24 overflow-hidden bg-[#0d0d0d] pb-20 text-white sm:pb-28">
+    <section id="kerkesa" className="lk-day sg-ask relative isolate scroll-mt-24 overflow-hidden bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <Reveal>
           <div className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr] lg:gap-5">
             {/* the pitch, with the chosen model */}
             <div className="sg-card flex flex-col overflow-hidden rounded-[32px]">
-              <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#111111]">
+              <div className="sg-pic relative aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#111111]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={picture}
@@ -368,7 +368,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                 <ul className="mt-6 space-y-2.5">
                   {[t('reqPoint1'), t('reqPoint2')].map((p) => (
                     <li key={p} className="flex items-center gap-3 text-[14.5px] font-medium text-white/85">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#d4af37]/15 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/30">
+                      <span className="sg-yes grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#d4af37]/15 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/30">
                         <Check className="h-3.5 w-3.5" strokeWidth={3} />
                       </span>
                       {p}
@@ -386,9 +386,9 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                   )}
                 </ul>
                 <div className="mt-auto pt-8">
-                  <div className="rounded-[22px] bg-white/[0.035] p-5 ring-1 ring-inset ring-white/10 sm:flex sm:items-center sm:gap-5 sm:p-6">
+                  <div className="sg-try rounded-[22px] bg-white/[0.035] p-5 ring-1 ring-inset ring-white/10 sm:flex sm:items-center sm:gap-5 sm:p-6">
                     <div className="flex min-w-0 flex-1 items-start gap-4">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
+                      <span className="sg-ico grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                         <CalendarCheck className="h-5 w-5" />
                       </span>
                       <div className="min-w-0">
@@ -433,7 +433,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
               {/* what happens next */}
               <ol className="mt-auto grid gap-2 pt-8 sm:grid-cols-3 sm:gap-3">
                 {[t('reqStep1'), t('reqStep2'), t('reqStep3')].map((s, i) => (
-                  <li key={s} className="relative rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-inset ring-white/[0.08] sm:p-4">
+                  <li key={s} className="sg-next relative rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-inset ring-white/[0.08] sm:p-4">
                     <span className="sg-mono text-[10.5px] text-[#d4af37]">{String(i + 1).padStart(2, '0')}</span>
                     <p className="mt-2 text-[12.5px] font-medium leading-snug text-white/70 sm:text-[13.5px]">{s}</p>
                   </li>
@@ -455,7 +455,7 @@ export function BrandStrip() {
   const day = useWide();
   const brands = ['Ray-Ban Meta', 'Oakley Meta', 'Meta'];
   return (
-    <section className="lk-day bg-[#0d0d0d] pb-14 text-white sm:pb-16">
+    <section className="lk-day sg-brands bg-[#0d0d0d] pb-14 text-white sm:pb-16">
       <div className="container-x">
         <div className="flex flex-col gap-4 border-y border-white/[0.08] py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
