@@ -2394,6 +2394,14 @@
     :is(.lk-wall-cover, .lk-wall-plain) {
       min-height: clamp(560px, 74svh, 900px);
     }
+    /* (a portrait in the dark: narrower still than the other pages have it, so that the page opens light; where the window is
+       wide enough for the glasses to stay whole in it) */
+    @media (min-width: 1280px) and (min-aspect-ratio: 3 / 2) {
+      .lk-wall-cover.lk-cover[data-wide='slim']:not([data-ground='dark']) {
+        --split: 66%;
+        --col: calc(66vw - var(--lk-edge) - 60px);
+      }
+    }
     .lk-wall-cover.lk-wall-cover:not([data-ground='dark']) .lk-title[data-size='opening'] {
       font-size: min(var(--max), var(--fit, 12svh), calc(100cqw / var(--em)));
     }
