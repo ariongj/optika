@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useDict, useLang } from '@/i18n';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,7 @@ const THUMB = cn(
   'pointer-events-none absolute inset-0 m-0 h-6 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none',
   '[&::-webkit-slider-runnable-track]:h-6 [&::-webkit-slider-runnable-track]:bg-transparent',
   '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-[2px] [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_2px_rgb(0_0_0/0.18),0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)] [&::-webkit-slider-thumb]:transition-transform active:[&::-webkit-slider-thumb]:cursor-grabbing active:[&::-webkit-slider-thumb]:scale-110',
-  'focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.25),0_0_0_6px_rgb(154_46_46/0.18)]',
+  'focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.25),0_0_0_6px_rgb(166_124_0/0.28)]',
   '[&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[10px] [&::-moz-range-thumb]:w-[10px] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-ink [&::-moz-range-thumb]:shadow-[0_0_0_1px_rgb(17_17_17/0.18),0_4px_10px_-2px_rgb(17_17_17/0.3)]',
 );
 
@@ -43,10 +43,26 @@ export function PriceRange({
   const commit = (na: number, nb: number) => {
     const x = Math.max(lo, Math.min(na, nb));
     const y = Math.min(hi, Math.max(na, nb));
-    onChange(x <= lo && y >= hi ? null : [x, y]);
+    // a handle at its end is no limit: what comes in later at 20 € belongs to "up to 100 €" too
+    onChange(x <= lo && y >= hi ? null : [x <= lo ? 0 : x, y >= hi ? Infinity : y]);
   };
 
   const fromPos = (pos: number) => (pos <= 0 ? lo : pos >= STEPS ? hi : Math.min(hi, Math.max(lo, nicePrice(scale.toValue(pos / STEPS)))));
+
+  // An arrow key moves the handle by a thousandth of the way, which the round price would take back again: with the keys it goes
+  // on to the next round price in that direction. (Not with the pointer: the handle would run ahead of the finger.)
+  const byKey = useRef(false);
+  const keys = {
+    onKeyDown: (e: KeyboardEvent) => void (byKey.current = /^(Arrow|Page)/.test(e.key)),
+    onKeyUp: () => void (byKey.current = false),
+    onPointerDown: () => void (byKey.current = false),
+  };
+  const moved = (pos: number, was: number, price: number) => {
+    let v = fromPos(pos);
+    const dir = Math.sign(pos - was);
+    if (byKey.current && dir) for (let p = pos; v === price && p > 0 && p < STEPS; ) v = fromPos((p += dir));
+    return v;
+  };
 
   // Smoothed distribution (each product spreads over neighbouring bars) so
   // a handful of products reads as soft hills rather than a barcode.
@@ -96,7 +112,8 @@ export function PriceRange({
           value={posA}
           aria-label={t('priceMin')}
           aria-valuetext={money(a, lang, { decimals: false })}
-          onChange={(e) => commit(Math.min(fromPos(+e.target.value), b), b)}
+          {...keys}
+          onChange={(e) => commit(Math.min(moved(+e.target.value, posA, a), b), b)}
           className={THUMB}
           style={{ zIndex: posA > STEPS - 40 ? 4 : 3 }}
         />
@@ -107,7 +124,8 @@ export function PriceRange({
           value={posB}
           aria-label={t('priceMax')}
           aria-valuetext={money(b, lang, { decimals: false })}
-          onChange={(e) => commit(a, Math.max(fromPos(+e.target.value), a))}
+          {...keys}
+          onChange={(e) => commit(a, Math.max(moved(+e.target.value, posB, b), a))}
           className={THUMB}
           style={{ zIndex: 3 }}
         />

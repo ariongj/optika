@@ -182,7 +182,10 @@ function ShopView({ slug }: { slug?: string }) {
   }
   if (filters.price) {
     const [a, b] = filters.price;
-    pills.push({ key: 'price', label: `${money(a, lang, { decimals: false })} – ${money(b, lang, { decimals: false })}`, onRemove: () => setFilters({ ...filters, price: null }) });
+    const eur = (v: number) => money(v, lang, { decimals: false });
+    // only the limit that was set: "Deri 115 €", "Nga 100 €"
+    const label = b === Infinity ? `${t('priceMin')} ${eur(a)}` : a <= 0 ? `${t('priceMax')} ${eur(b)}` : `${eur(a)} – ${eur(b)}`;
+    pills.push({ key: 'price', label, onRemove: () => setFilters({ ...filters, price: null }) });
   }
   for (const s of filters.shapes) {
     const label = facets.shapes.find((x) => x.id === s)?.label;
@@ -242,11 +245,12 @@ function ShopView({ slug }: { slug?: string }) {
 
       {!category && <Banners position="catalog" className="pt-5 lg:pt-8" />}
 
-      <section className="container-x pt-6 lg:pt-10">
+      {/* --stick: height of the sticky bar under the header (see app.css) */}
+      <section className="container-x pt-6 max-lg:[--stick:69px] lg:pt-10">
         <div className="lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12 xl:gap-14">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block" aria-label={t('filters')}>
-            <div className="sticky top-[96px] -mr-4 max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
+            <div className="sticky top-[96px] -mr-4 [--stick:-76px] max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('filters')}</h2>
                 {nActive > 0 && (

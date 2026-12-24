@@ -180,7 +180,7 @@ export function productColors(p: Product): ColorFamily[] {
 export interface Filters {
   /** Category ids — only used on the all-products view */
   cats: string[];
-  /** [min, max] in EUR; null = full range */
+  /** [min, max] in EUR; null = full range. "Up to 100 €" is [0, 100], "from 100 €" [100, Infinity]: no limit nobody asked for */
   price: [number, number] | null;
   avail: Avail[];
   feats: Feature[];
@@ -199,7 +199,7 @@ export function filtersToParams(f: Filters): Record<string, string | null> {
   const list = (a: string[]) => (a.length ? a.join(',') : null);
   return {
     [FILTER_KEYS.cats]: list(f.cats),
-    [FILTER_KEYS.price]: f.price ? `${f.price[0]}-${f.price[1]}` : null,
+    [FILTER_KEYS.price]: f.price ? `${f.price[0]}-${Number.isFinite(f.price[1]) ? f.price[1] : ''}` : null,
     [FILTER_KEYS.avail]: list(f.avail),
     [FILTER_KEYS.feats]: list(f.feats),
     [FILTER_KEYS.badges]: list(f.badges),
@@ -211,8 +211,10 @@ export function filtersToParams(f: Filters): Record<string, string | null> {
 export function filtersFromParams(p: URLSearchParams): Filters {
   const list = (k: string) => [...new Set((p.get(k) ?? '').split(',').map((v) => v.trim()).filter((v) => /^[\w-]{1,60}$/.test(v)))];
   const only = <T extends string>(k: string, allowed: readonly T[]) => list(k).filter((v): v is T => (allowed as readonly string[]).includes(v));
-  const m = /^(\d{1,6}(?:\.\d{1,2})?)-(\d{1,6}(?:\.\d{1,2})?)$/.exec(p.get(FILTER_KEYS.price) ?? '');
-  const price: [number, number] | null = m && +m[1] <= +m[2] ? [+m[1], +m[2]] : null;
+  // "28-100"; "100-": from 100 on, "0-100": up to 100
+  const m = /^(\d{1,6}(?:\.\d{1,2})?)-(\d{1,6}(?:\.\d{1,2})?)?$/.exec(p.get(FILTER_KEYS.price) ?? '');
+  const [from, to] = m ? [+m[1], m[2] ? +m[2] : Infinity] : [0, Infinity];
+  const price: [number, number] | null = from <= to && (from > 0 || to < Infinity) ? [from, to] : null;
   return {
     cats: list(FILTER_KEYS.cats),
     price,
