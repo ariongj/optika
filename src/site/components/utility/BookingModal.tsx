@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, CalendarDays, Clock, Eye, Phone, Ruler, X } from 'lucide-react';
 import { Modal } from '@/components/ui/Overlay';
@@ -9,7 +9,7 @@ import { useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
 import { resolveService } from '@/site/components/booking/availability';
 import { useExamPrice, useServicePrice } from '@/site/components/booking/price';
-import { MeasureForm } from '@/site/components/MeasureForm';
+import { MeasureForm, type MeasureDraft } from '@/site/components/MeasureForm';
 import { useBooking } from './Booking';
 
 const T = defineDict({
@@ -62,7 +62,9 @@ export default function BookingModal() {
   const price = useServicePrice();
   // the service chosen in the form since the window opened: heading and price follow it (opened without one = the eye exam)
   const [picked, setPicked] = useState<string>();
-  useEffect(() => setPicked(undefined), [open, service]);
+  // a touch beside the window closes it: what was typed is there again when it opens (this component stays, the form does not)
+  const draft = useRef<MeasureDraft>(null);
+  useEffect(() => setPicked(service ? undefined : draft.current?.service || undefined), [open, service]);
   const chosen = picked ?? service;
   const exam = (chosen ?? 'exam') === 'exam';
   const other = exam ? undefined : resolveService(chosen, services);
@@ -119,7 +121,7 @@ export default function BookingModal() {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} onService={setPicked} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
+          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} draft={draft} onService={setPicked} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
         </div>
       </div>
       <button
