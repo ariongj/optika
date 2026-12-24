@@ -9,8 +9,9 @@
      inside it stays what it is, and so does a gold one; `lk-night` is a part that keeps its black. */
   html:not([data-admin]) .lk-day.lk-day,
   html:not([data-admin]) .lk-day.lk-day :is(.bg-ink, .bg-obsidian, .on-dark):not(.lk-night, .lk-night *),
-  /* … and by itself every black panel of the pages that still have their former build */
-  html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, #simulatori, [data-keep] *, .sg-page *) {
+  /* … and by itself every black panel of the pages that still have their former build (small black things in a page, a chosen
+     chip or a tile with a sign, are no panels and stay black) */
+  html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, .lk-night *, [data-keep] *, .sg-page *) {
     --color-white: var(--lk-ink);
     --color-paper: var(--lk-ink);
     --color-ink: var(--lk-paper);
@@ -31,20 +32,41 @@
     --f-line: rgb(13 13 13 / 0.56);
     --f-error: var(--lk-error);
     --f-on: #fff;
-  }
-  html:not([data-admin]) .lk-day.lk-day :is(.bg-white, .bg-paper, .lk-night),
-  html:not([data-admin]) .look :is(main, [role='dialog']) :is(section, div, article, a, button).bg-ink:is(section, .lk-panel, [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[2'], [class*='rounded-[3']):not(.lk-night, #simulatori, [data-keep] *, .sg-page *) :is(.bg-white, .bg-paper) {
-    --color-white: #ffffff;
-    --color-paper: #fafafa;
-    --color-ink: #111111;
-    --color-ink-soft: #2b2b2b;
-  }
-  html:not([data-admin]) :is(.lk-day.lk-day, .look .bg-ink) :is([class*='bg-brand-'], .btn-primary) {
-    --color-ink: #111111;
-  }
-  .look :is(.lk-day, main .bg-ink) .eyebrow-dark,
-  .look :is(.lk-day, main .bg-ink) :is([class*='text-paper/4'], [class*='text-paper/5'], [class*='text-paper/6'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']):not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
-    color: var(--lk-quiet);
+
+    /* the same panels, for what the colours alone cannot turn */
+    .look.look :where(&) :is(.eyebrow-dark, [class*='text-paper/4'], [class*='text-paper/5'], [class*='text-paper/6'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']):not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
+      color: var(--lk-quiet);
+    }
+    /* the accent of a headline on light stays black */
+    .look.look :where(&) :is(h1, h2, h3):not([data-keep] *, .sg-page *, .lk-night *) {
+      --color-brand-200: var(--lk-ink);
+      --color-brand-300: var(--lk-ink);
+      --color-brand-400: var(--lk-ink);
+    }
+    .look.look :where(&) .btn.btn-light:not([data-keep] *, .sg-page *, .lk-night *) {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+    .look.look :where(&) .btn.btn-outlineLight:not([data-keep] *, .sg-page *, .lk-night *) {
+      box-shadow: inset 0 0 0 2px var(--lk-ink);
+      color: var(--lk-ink);
+    }
+    @media (hover: hover) {
+      .look.look :where(&) .btn:is(.btn-light, .btn-outlineLight):not([data-keep] *, .sg-page *, .lk-night *):hover {
+        background: #333;
+        color: #fff;
+      }
+    }
+    /* what is white inside such a panel is white, and what is gold has black words */
+    :is(.bg-white, .bg-paper, .lk-night) {
+      --color-white: var(--lk-card, #ffffff);
+      --color-paper: var(--lk-inset, #fafafa);
+      --color-ink: #111111;
+      --color-ink-soft: #2b2b2b;
+    }
+    :is([class*='bg-brand-'], .btn-primary) {
+      --color-ink: #111111;
+    }
   }
   /* ---- the edge of a dark stage (look/LensEdge.tsx) ---- */
   .lk-rim {
@@ -78,16 +100,18 @@
   .lk-band-beside > :nth-child(2) {
     padding-right: 50%;
   }
-  /* the gold of a button is the gold of the look, also in a panel that was black */
-  .look :is(.lk-day, main .bg-ink) :is(a, button).bg-brand-600:not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
-    background: var(--lk-gold);
-    color: var(--lk-night);
+  /* a gold ground is the gold of the look, with black words: badges, step numbers, bars (the darker gold of the former build,
+     meant for words on white, was a muddy brown as a surface) */
+  .look .bg-brand-600:not([data-keep] *, .sg-page *) {
+    --color-on-brand: var(--lk-on-gold);
+    background-color: var(--lk-gold);
+    color: var(--lk-on-gold);
   }
-  /* the accent of a headline on light stays black */
-  .look :is(.lk-day, main .bg-ink):not([data-keep] *, .sg-page *, .lk-night, .lk-night *) :is(h1, h2, h3) {
-    --color-brand-200: var(--lk-ink);
-    --color-brand-300: var(--lk-ink);
-    --color-brand-400: var(--lk-ink);
+  @media (hover: hover) {
+    .look :is(.hover\:bg-brand-500:hover, .group:hover .group-hover\:bg-brand-600):not([data-keep] *, .sg-page *) {
+      background-color: var(--lk-gold-over);
+      color: var(--lk-on-gold);
+    }
   }
   /* no dark over a photo: the words that stood on it stand on a ground of their own */
   .look :is(main, [role='dialog']) .absolute.inset-0:is([class*='from-ink'], [class*='to-ink']):not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
@@ -114,7 +138,7 @@
     width: 48%;
   }
   .look main .bg-ink > .absolute.top-0 span[class*='bg-white/1'] {
-    background: #fff;
+    background: var(--lk-card, #fff);
     color: var(--lk-ink);
   }
   .look .lk-past-slip {
@@ -128,20 +152,6 @@
     color: var(--lk-ink);
     text-decoration: underline var(--lk-gold) 4px;
     text-underline-offset: 6px;
-  }
-  .look :is(.lk-day, main .bg-ink) .btn.btn-light:not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
-    background: var(--lk-ink);
-    color: #fff;
-  }
-  .look :is(.lk-day, main .bg-ink) .btn.btn-outlineLight:not([data-keep] *, .sg-page *, .lk-night, .lk-night *) {
-    box-shadow: inset 0 0 0 2px var(--lk-ink);
-    color: var(--lk-ink);
-  }
-  @media (hover: hover) {
-    .look :is(.lk-day, main .bg-ink) .btn:is(.btn-light, .btn-outlineLight):not([data-keep] *, .sg-page *, .lk-night, .lk-night *):hover {
-      background: #333;
-      color: #fff;
-    }
   }
 }
 
