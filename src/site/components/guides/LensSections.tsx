@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
+import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
 import { FaqAnswer } from '@/site/components/booking/price';
 import { telHref } from '@/site/components/company/data';
@@ -146,6 +147,7 @@ const RX_ROWS: { eye: 'OD' | 'OS'; label: 'rxRight' | 'rxLeft'; values: Record<E
 
 export function RxExplainer() {
   const t = useDict(LG);
+  const ts = useDict(site);
   const l = useL();
   const [term, setTerm] = useState<RxTerm>('sph');
   const info = RX_TERMS.find((x) => x.id === term)!;
@@ -208,6 +210,7 @@ export function RxExplainer() {
       <p className="lk-lens-links">
         <More to="/faqe/receta-dhe-pd">{t('rxGuide')}</More>
         <More to="/keshilla/si-ta-lexoni-receten">{t('rxPost')}</More>
+        <More to="/matja-pd">{ts('nav_pd')}</More>
       </p>
     </>
   );
