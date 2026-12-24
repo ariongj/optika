@@ -46,6 +46,30 @@
   .look :is(.lk-day, main .bg-ink) :is([class*='text-paper/4'], [class*='text-paper/5'], [class*='text-paper/6'], [class*='text-white/4'], [class*='text-white/5'], [class*='text-white/6']):not([data-keep] *, .sg-page *, .lk-night *) {
     color: var(--lk-quiet);
   }
+  /* ---- the edge of a dark stage (look/LensEdge.tsx) ---- */
+  .lk-lens {
+    position: relative;
+    height: clamp(150px, 17vw, 330px);
+    margin-top: clamp(56px, 6vw, 112px);
+    overflow: hidden;
+    background: var(--room, #fff);
+  }
+  .lk-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0 -3vw -100%;
+    border: solid #d4af37;
+    border-width: 3px 0 0;
+    border-radius: 50%;
+    background: var(--stage);
+  }
+  .lk-lens[data-way='out'] {
+    margin-block: -1px 0;
+  }
+  .lk-lens[data-way='out']::before {
+    inset: -100% -3vw 0;
+    border-width: 0 0 3px;
+  }
   /* a band with a photo: the words keep to the left, the picture stands beside them to the edge */
   .lk-band-beside > :first-child {
     left: 54%;
@@ -263,6 +287,12 @@
     color: var(--lk-ink);
     text-decoration: underline var(--lk-gold) 0.07em;
     text-underline-offset: 0.1em;
+  }
+}
+
+@media (max-width: 1023.98px), print {
+  .lk-lens {
+    display: none;
   }
 }
 

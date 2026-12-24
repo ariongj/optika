@@ -18,46 +18,6 @@
 .anat-end {
   height: var(--foot);
 }
-/* the way in and out of the dark stage, from 1024 px: half a lens above it and half a lens below it, on the white of the page,
-   with the thin gold line of a rim */
-.anat-in,
-.anat-out {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .anat-in,
-  .anat-out {
-    position: relative;
-    display: block;
-    height: clamp(150px, 17vw, 330px);
-    margin-top: clamp(56px, 6vw, 112px);
-    overflow: hidden;
-    background: #fff;
-  }
-  .anat-in::before,
-  .anat-out::before {
-    content: '';
-    position: absolute;
-    inset: 0 -3vw -100%;
-    border: solid #d4af37;
-    border-width: 3px 0 0;
-    border-radius: 50%;
-    background: var(--stage);
-  }
-  .anat-out {
-    margin-block: -1px 0;
-  }
-  .anat-out::before {
-    inset: -100% -3vw 0;
-    border-width: 0 0 3px;
-  }
-}
-@media print {
-  .anat-in,
-  .anat-out {
-    display: none;
-  }
-}
 /* the pinned screen included: 7 screens on wide ones, 6 on tall ones */
 .anat-track {
   position: relative;

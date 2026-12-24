@@ -10,6 +10,8 @@ import { telHref, waHref } from '@/site/components/company/data';
 import { useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useSettings } from '@/store/hooks';
+import { useWide } from '@/site/look/ground';
+import { daySrc } from '@/site/look/photos';
 import { cn } from '@/lib/utils';
 import { RenderChip } from './render';
 import { SG } from './dict';
@@ -17,20 +19,22 @@ import { BOOK_SMART, POSTER, kindOf } from './data';
 import { kindLabels } from './Hero';
 import { Backdrop, Headline, Kicker, LiveDot, glowMove } from './ui';
 
-/** The dark render of a product (second image) where there is one. */
-const darkImage = (p: Product) => p.images.find((i) => /-dark\.webp$/.test(i)) ?? p.images[0];
+/** The dark render of a product where there is one; on computers the one on a light ground. */
+const isDark = (i: string) => /-dark\.webp$/.test(i);
+const imageOf = (p: Product, day: boolean) => p.images.find((i) => isDark(i) !== day) ?? p.images[0];
 
 /* ------------------------------------------------------------------ */
 /* 5 — The models (store products), dark cards                          */
 /* ------------------------------------------------------------------ */
 export function SmartModels({ products, categorySlug, onAsk }: { products: Product[]; categorySlug?: string; onAsk: (id: string) => void }) {
+  const day = useWide();
   const t = useDict(SG);
   const tc = useDict(common);
   const l = useL();
   const kinds = kindLabels(t);
   if (!products.length) return null;
   return (
-    <section id="modelet" className="relative isolate scroll-mt-20 overflow-hidden bg-[#0d0d0d] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
+    <section id="modelet" className="lk-day relative isolate scroll-mt-20 overflow-hidden bg-[#0d0d0d] pb-20 pt-20 text-white sm:pb-28 sm:pt-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -59,9 +63,9 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
               <li key={p.id} className="w-[80%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
                 <article onPointerMove={glowMove} className="sg-card group flex h-full flex-col overflow-hidden rounded-[26px]">
                   <Link to={`/produkt/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-[#111111] lg:aspect-square" aria-hidden tabIndex={-1}>
-                    <Img src={darkImage(p)} small eager={i < 2} alt={l(p.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
-                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0d0d]/80 to-transparent" />
-                    <RenderChip tone="dark" className="absolute left-4 top-4" />
+                    <Img src={imageOf(p, day)} small eager={i < 2} alt={l(p.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
+                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0d0d0d]/80 to-transparent lg:hidden" />
+                    <RenderChip tone={day ? 'light' : 'dark'} className="absolute left-4 top-4" />
                   </Link>
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex flex-wrap gap-1.5">
@@ -118,7 +122,7 @@ export function WhyOptician() {
     { icon: ShieldPlus, title: t('why6Title'), text: t('why6Text') },
   ];
   return (
-    <section className="relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
@@ -127,8 +131,8 @@ export function WhyOptician() {
             <Headline text={t('whyTitle')} className="mt-5 text-[36px] leading-[1.04] sm:text-[48px]" />
             <p className="mt-5 max-w-md text-[15.5px] leading-relaxed text-white/55">{t('whyText')}</p>
             <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-[28px] ring-1 ring-white/10 sm:mt-10 lg:aspect-[4/3]">
-              <Img src="/images/s/pershtatja.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[0.85]" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/70 via-transparent to-transparent" />
+              <Img src="/images/s/pershtatja.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[0.85] lg:opacity-100 lg:saturate-100" />
+              <div aria-hidden className="absolute inset-0 lg:hidden bg-gradient-to-t from-[#0d0d0d]/70 via-transparent to-transparent" />
             </div>
           </Reveal>
         </div>
@@ -164,17 +168,17 @@ export function PrivacyBlock() {
   const t = useDict(SG);
   const items = [t('priv1'), t('priv2'), t('priv3'), t('priv4')];
   return (
-    <section className="relative bg-[#0d0d0d] pb-20 text-white sm:pb-28">
+    <section className="lk-day relative bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <div className="container-x">
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-[36px] border border-white/[0.08] bg-gradient-to-br from-[#0e1512] via-[#090c0b] to-[#070909] px-6 py-12 sm:px-10 sm:py-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-16">
+          <div className="sg-privacy relative isolate overflow-hidden rounded-[36px] border border-white/[0.08] bg-gradient-to-br from-[#0e1512] via-[#090c0b] to-[#070909] px-6 py-12 sm:px-10 sm:py-14 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-16">
             <Backdrop glow="left" grid={false} />
             <div className="relative lg:col-span-5">
               {/* the recording LED */}
               <div aria-hidden className="relative grid h-28 w-28 place-items-center rounded-full bg-white/[0.03] ring-1 ring-white/10">
                 <span className="sg-ring absolute inset-6 rounded-full border border-white/40" />
                 <span className="sg-ring absolute inset-6 rounded-full border border-white/30 [animation-delay:1.2s]" />
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#111614] ring-1 ring-white/15">
+                <span className="lk-night grid h-10 w-10 place-items-center rounded-full bg-[#111614] ring-1 ring-white/15">
                   <span className="sg-led h-3 w-3 rounded-full bg-white" />
                 </span>
               </div>
@@ -263,7 +267,7 @@ export function SmartFaq() {
   const qa = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => ({ title: t(`q${n}`), content: t(`a${n}`, { address }) }));
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
   return (
-    <section className="relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <div aria-hidden className="absolute inset-x-0 top-0 mx-auto h-px max-w-5xl bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       <Backdrop glow="right" grid={false} className="opacity-60" />
       <div className="container-x relative grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -315,11 +319,12 @@ export function SmartFaq() {
 export function RequestSection({ products, pick, onPick }: { products: Product[]; pick: string; onPick: (id: string) => void }) {
   const t = useDict(SG);
   const l = useL();
+  const day = useWide();
   const settings = useSettings();
   const product = products.find((p) => p.id === pick);
   const message = useMemo(() => (product ? t('reqMsgModel', { name: l(product.name) }) : t('reqMsgAny')), [product, t, l]);
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
-  const picture = product ? darkImage(product) : POSTER;
+  const picture = product ? imageOf(product, day) : daySrc(POSTER, day);
   const chip = (on: boolean) =>
     cn(
       'inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200',
@@ -327,7 +332,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
     );
 
   return (
-    <section id="kerkesa" className="relative isolate scroll-mt-24 overflow-hidden bg-[#0d0d0d] pb-20 text-white sm:pb-28">
+    <section id="kerkesa" className="lk-day relative isolate scroll-mt-24 overflow-hidden bg-[#0d0d0d] pb-20 text-white sm:pb-28">
       <Backdrop glow="center" grid={false} />
       <div className="container-x relative">
         <Reveal>
@@ -344,11 +349,11 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute inset-0"
                   >
-                    <Img src={picture} small alt="" className={cn('h-full w-full object-cover', !product && 'object-[72%_50%]')} />
+                    <Img src={picture} small alt="" className={cn('h-full w-full object-cover', !product && (day ? 'object-[50%_62%]' : 'object-[72%_50%]'))} />
                   </motion.div>
                 </AnimatePresence>
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/10 to-transparent" />
-                <RenderChip tone="dark" className="absolute left-4 top-4" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/10 to-transparent lg:hidden" />
+                <RenderChip tone={day ? 'light' : 'dark'} className="absolute left-4 top-4" />
                 <div className="absolute inset-x-5 bottom-4 flex items-center gap-2.5 sm:inset-x-7 sm:bottom-5">
                   <LiveDot />
                   <span className="sg-mono truncate text-[11px] text-white/80">
@@ -415,7 +420,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
                   </button>
                 ))}
               </div>
-              <div data-ground="dark" className="mt-6 border-t border-white/[0.08] pt-6 text-white">
+              <div data-ground={day ? 'light' : 'dark'} className="mt-6 border-t border-white/[0.08] pt-6 text-white">
                 <MeasureForm
                   type="contact"
                   productId={product?.id}
@@ -447,9 +452,10 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
 /* ------------------------------------------------------------------ */
 export function BrandStrip() {
   const t = useDict(SG);
+  const day = useWide();
   const brands = ['Ray-Ban Meta', 'Oakley Meta', 'Meta'];
   return (
-    <section className="bg-[#0d0d0d] pb-14 text-white sm:pb-16">
+    <section className="lk-day bg-[#0d0d0d] pb-14 text-white sm:pb-16">
       <div className="container-x">
         <div className="flex flex-col gap-4 border-y border-white/[0.08] py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -470,7 +476,7 @@ export function BrandStrip() {
           </Link>
         </div>
         <p className="mt-5 flex max-w-3xl items-start gap-2.5 text-[12.5px] leading-relaxed text-white/50">
-          <RenderChip tone="dark" className="mt-px shrink-0 scale-90" />
+          <RenderChip tone={day ? 'light' : 'dark'} className="mt-px shrink-0 scale-90" />
           <span>{t('footnote')}</span>
         </p>
       </div>

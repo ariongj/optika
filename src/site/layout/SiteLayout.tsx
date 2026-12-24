@@ -218,7 +218,7 @@ export function SiteLayout() {
       {maintenance && <MaintenanceNotice />}
       <AnnouncementLine ground={at.ground} />
       <Header ground={at.ground} under={at.under} own={!!said} />
-      <main className={darkPage ? 'flex-1 bg-[#0d0d0d]' : 'flex-1'}>
+      <main className={darkPage ? 'flex-1 bg-[#0d0d0d] lg:bg-white' : 'flex-1'}>
         <Suspense fallback={<PageLoading ground={known.ground} />}>
           <Outlet />
         </Suspense>
