@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useSearchParams } from 'react-router';
 import { AlertCircle, CalendarClock, Clock, PhoneCall, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -7,11 +7,11 @@ import { useDict, useL, useLang, lt } from '@/i18n';
 import { useDb, type InquiryInput } from '@/store/db';
 import { useSettings } from '@/store/hooks';
 import type { Booking, Service } from '@/lib/types';
-import { readRules, slotsForDay } from '@/admin/components/appointments/rules';
+import { readRules, slotsForDay, type DaySlot } from '@/admin/components/appointments/rules';
 import { dayKey } from '@/admin/components/appointments/dates';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { bookable, dayInfo, daysFrom, firstFree, isFree, resolveService, type Ctx } from '@/site/components/booking/availability';
+import { MAX_OFFSET, WINDOW, bookable, dayInfo, daysFrom, firstFree, isFree, resolveService, tooLate, type Ctx } from '@/site/components/booking/availability';
 import { bk } from '@/site/components/booking/dict';
 import { StepCard, reveal, useNow } from '@/site/components/booking/parts';
 import { DayNav, DayPicker, NoSlots, ServicePicker, TimePicker, midDay, shortDay } from '@/site/components/booking/Pickers';
@@ -22,10 +22,6 @@ import { notifyInquiry } from '@/lib/leads';
 import { BACKEND } from '@/lib/backend/api';
 import { loadPublic } from '@/lib/backend/data';
 import { bookingErrorKey, isSlotRefusal, sendBooking } from '@/lib/backend/visitor';
-
-/** Days shown per page of the day picker, and how far ahead the visitor may page. */
-const WINDOW = 14;
-const MAX_OFFSET = 42;
 
 /**
  * /rezervo — real slot booking: service → day → time → details. Availability comes from the CMS booking rules
@@ -76,9 +72,14 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
   const [error, setError] = useState('');
   // server-backed build: the server did not take the booking for a reason other than the time (shown at the details form)
   const [sendError, setSendError] = useState('');
+  const [sending, setSending] = useState(false);
   const step2 = useRef<HTMLElement>(null);
   const step3 = useRef<HTMLElement>(null);
   const step4 = useRef<HTMLElement>(null);
+  const notice = useRef<HTMLParagraphElement>(null);
+  // the last key pressed in a list of choices ('' = finger or mouse), and when the chosen time was lost
+  const pressed = useRef('');
+  const lostAt = useRef(0);
 
   // A header / footer link to "/rezervo?sherbimi=…" while the page is open → follow it.
   if (param !== seenParam) {
@@ -102,6 +103,26 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
   const heroNext = useMemo(() => (heroService ? firstFree(heroService, ctx) : undefined), [heroService, ctx]);
   const hours = l(settings.hours).split(/\s*·\s*/)[0] || t('chipHours');
 
+  /** For the lists of services and times: an arrow key chooses at once, so whoever goes through a list with it is not carried
+   *  on to the next step (`lead`: the marked one is kept in view instead); finger, mouse, Space and Enter do lead there. */
+  const keys = (next: RefObject<HTMLElement | null>) => ({
+    onPointerDown: () => {
+      pressed.current = '';
+    },
+    onKeyDown: (e: KeyboardEvent) => {
+      if (stillTyping()) lostAt.current = Date.now();
+      else if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLInputElement).checked) reveal(next.current);
+      pressed.current = e.key;
+    },
+  });
+  const lead = (next: RefObject<HTMLElement | null>) => {
+    if (pressed.current.startsWith('Arrow')) requestAnimationFrame(() => document.activeElement?.closest('label')?.scrollIntoView({ block: 'nearest' }));
+    else reveal(next.current);
+  };
+  /** The keyboard has just been taken from the details to the times: what comes without a pause is still the visitor's text,
+   *  and a space of it must not choose a time. */
+  const stillTyping = () => Date.now() - lostAt.current < 1000;
+
   const chooseService = (id: string) => {
     setServiceId(id);
     setSeenParam(id);
@@ -116,7 +137,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       },
       { replace: true, preventScrollReset: true },
     );
-    reveal(step2.current);
+    lead(step2);
   };
   const chooseDay = (key: string) => {
     setPickedDay(key);
@@ -127,31 +148,61 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     setOffset(o);
     setPickedDay('');
     setPickedTime('');
+    setError('');
   };
   const chooseTime = (start: string) => {
+    if (pressed.current && stillTyping()) return;
+    // the day belongs to the time: if it fills up, the page does not go on to another one
+    setPickedDay(dayKey(start));
     setPickedTime(start);
     setError('');
-    reveal(step4.current);
+    lead(step4);
   };
 
-  const taken = (message = t('takenError')) => {
+  /** The chosen time is gone. The words stand at the times (a notice in the corner would cover the foot of the page on phones),
+   *  the keyboard goes there, day and details stay, and nothing is chosen in its place. */
+  const taken = (start: string, message: string) => {
+    setPickedDay(dayKey(start));
     setPickedTime('');
     setError(message);
-    toast.error(message);
-    reveal(step3.current);
+    lostAt.current = Date.now();
+    requestAnimationFrame(() => {
+      const first = step3.current?.querySelector<HTMLElement>('input[name="bk-time"]:not(:disabled)');
+      (first ?? notice.current)?.focus({ preventScroll: true });
+      reveal(notice.current?.closest('section') ?? step3.current);
+    });
   };
+  /** Somebody else has it, or it can no longer be booked at all (too late for it, the day was closed) */
+  const why = (s: DaySlot | undefined) => t(s && !tooLate(s) ? 'takenError' : 'srv_time');
 
-  /** Re-checks the slot against the live calendar, then writes inquiry + booking. */
+  // The chosen time went while the page was open: another tab, the shop's calendar fetched again, or the notice ran out.
+  // (While a request is on its way its answer decides: a time that is gone then may be gone to this very visitor.)
+  const gone = pickedTime && !slot && !sending ? pickedTime : '';
+  useLayoutEffect(() => {
+    if (gone) taken(gone, why(day?.slots.find((s) => s.start === gone)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for every lost time
+  }, [gone]);
+
   const submit = async (v: DetailsValues) => {
     if (!service || !slot) return false;
+    setSending(true);
+    try {
+      return await send(v, service, slot);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /** Re-checks the slot against the live calendar, then writes inquiry + booking. False: not booked. */
+  const send = async (v: DetailsValues, service: Service, slot: DaySlot) => {
     const st = useDb.getState();
     const live = readRules(st.settings);
     const svc = st.services.find((s) => s.id === service.id);
     const fresh = svc
-      ? slotsForDay(dayKey(slot.start), svc, '', { bookings: st.bookings, services: st.services, staff: st.staff, rules: live, web: true }).slots.find((s) => s.start === slot.start && isFree(s))
+      ? slotsForDay(dayKey(slot.start), svc, '', { bookings: st.bookings, services: st.services, staff: st.staff, rules: live, web: true }).slots.find((s) => s.start === slot.start)
       : undefined;
-    if (!svc || !fresh?.staffId) {
-      taken();
+    if (!svc || !fresh?.staffId || !isFree(fresh)) {
+      taken(slot.start, why(fresh));
       return false;
     }
     const name = v.name.trim();
@@ -190,7 +241,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
         if (isSlotRefusal(err)) {
           // this page's calendar is behind the shop's: fetch it again so the picker shows what is really free
           await loadPublic();
-          taken(text);
+          taken(slot.start, text);
         } else {
           setSendError(text);
           toast.error(text);
@@ -213,7 +264,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     });
     if (!res.ok) {
       st.deleteInquiry(inq.id);
-      taken();
+      taken(slot.start, t('takenError'));
       return false;
     }
     // addBooking marks the inquiry scheduled + seen — a web request stays new/unseen in the inbox (as in MeasureForm);
@@ -225,6 +276,12 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
     return true;
   };
 
+  const lost = error && (
+    <p ref={notice} role="alert" tabIndex={-1} className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium text-red-700 outline-none ring-1 ring-inset ring-red-600/15">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      {error}
+    </p>
+  );
   const chip = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line';
 
   return (
@@ -280,7 +337,7 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       <div className="container-x grid grid-cols-1 items-start gap-5 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
         <div className="min-w-0 space-y-4 sm:space-y-5">
           <StepCard n={1} title={t('s1')} hint={t('s1Hint')} done={!!service}>
-            <ServicePicker services={list} value={serviceId} onChange={chooseService} ctx={ctx} />
+            <ServicePicker services={list} value={serviceId} onChange={chooseService} ctx={ctx} keys={keys(step2)} />
           </StepCard>
 
           <StepCard
@@ -292,6 +349,8 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
             locked={!service && t('lockedService')}
             aside={service && <DayNav days={days} offset={offset} maxOffset={MAX_OFFSET} onOffset={page} />}
           >
+            {/* (the times are closed when it was the last free one of these two weeks) */}
+            {service && !anyFree && lost}
             {service && (anyFree ? <DayPicker days={days} value={day?.key ?? ''} onChange={chooseDay} now={now} /> : <NoSlots canNext={offset < MAX_OFFSET} onNext={() => page(offset + WINDOW)} />)}
           </StepCard>
 
@@ -304,13 +363,8 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
             locked={(!service || !day || !anyFree) && (service ? t('lockedDay') : t('lockedService'))}
             aside={day && day.free > 0 && <Badge tone="green">{day.free === 1 ? t('freeOne') : t('freeN', { n: day.free })}</Badge>}
           >
-            {error && (
-              <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium text-red-700 ring-1 ring-inset ring-red-600/15">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                {error}
-              </p>
-            )}
-            {day && <TimePicker info={day} value={slot?.start ?? ''} onChange={chooseTime} nextFree={nextFree && nextFree.key !== day.key ? nextFree : undefined} onJump={chooseDay} />}
+            {anyFree && lost}
+            {day && <TimePicker info={day} value={slot?.start ?? ''} onChange={chooseTime} nextFree={nextFree && nextFree.key !== day.key ? nextFree : undefined} onJump={chooseDay} keys={keys(step4)} />}
           </StepCard>
 
           <StepCard ref={step4} n={4} title={t('s4')} hint={t(auto ? 's4HintAuto' : 's4Hint')} locked={!slot && (service ? t('lockedTime') : t('lockedService'))}>

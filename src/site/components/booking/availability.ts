@@ -68,6 +68,10 @@ export function locationOf(service: Service | undefined, settings: Settings): St
 
 export type Ctx = SlotContext & { now: number };
 
+/** Days shown per page of the day picker, and how far ahead the visitor may page. */
+export const WINDOW = 14;
+export const MAX_OFFSET = 42;
+
 export interface DayInfo {
   key: string;
   date: Date;
@@ -79,14 +83,14 @@ export interface DayInfo {
   slots: DaySlot[];
 }
 
-/** Gone = in the past or inside the minimum notice — hidden, not shown as "taken". */
-const gone = (s: DaySlot) => !s.check.ok && (s.check.reason === 'past' || s.check.reason === 'notice');
+/** In the past or inside the minimum notice — hidden, not shown as "taken". */
+export const tooLate = (s: DaySlot) => !s.check.ok && (s.check.reason === 'past' || s.check.reason === 'notice');
 export const isFree = (s: DaySlot) => s.check.ok && !!s.staffId;
 
 export function dayInfo(day: Date, service: Service, ctx: Ctx): DayInfo {
   const key = dayKey(day);
   const { window, slots } = slotsForDay(key, service, '', { ...ctx, web: true });
-  const visible = slots.filter((s) => !gone(s));
+  const visible = slots.filter((s) => !tooLate(s));
   return { key, date: startOfDay(day), open: window.open, exception: window.exception, free: visible.filter(isFree).length, slots: visible };
 }
 
@@ -96,8 +100,8 @@ export function daysFrom(now: number, offset: number, count: number) {
   return Array.from({ length: count }, (_, i) => addDays(first, i));
 }
 
-/** First free slot within `horizon` days (service cards: "Termini i parë i lirë"). */
-export function firstFree(service: Service, ctx: Ctx, horizon = 28): DaySlot | undefined {
+/** First free slot within `horizon` days, by default as far as the day picker goes (service cards: "Termini i parë i lirë"). */
+export function firstFree(service: Service, ctx: Ctx, horizon = MAX_OFFSET + WINDOW): DaySlot | undefined {
   for (const d of daysFrom(ctx.now, 0, horizon)) {
     const slot = dayInfo(d, service, ctx).slots.find(isFree);
     if (slot) return slot;

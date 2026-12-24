@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type HTMLAttributes } from 'react';
 import { ArrowRight, CalendarX2, ChevronLeft, ChevronRight, Clock, Eye, MapPin, Phone, Tag } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { WhatsAppIcon } from '@/components/brand/Social';
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { addDays, dayKey, fromMin, sameClock, startOfDay, wallDate } from '@/admin/components/appointments/dates';
 import type { DaySlot } from '@/admin/components/appointments/rules';
 import { telHref } from '@/site/components/content/posts';
-import { SERVICE_IMAGE, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
+import { SERVICE_IMAGE, WINDOW, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
 import { bk } from './dict';
 import { Meta, cap } from './parts';
 import { useServicePrice } from './price';
@@ -32,12 +32,15 @@ export const midDay = (d: Date | string, lang: Lang) => date(wallDate(d), lang, 
 /** "E hënë 13 tetor" — standalone */
 export const longDay = (d: Date | string, lang: Lang) => cap(midDay(d, lang));
 
+/** What the page wants to know of a list of choices: by finger, mouse or which key it is used (see `keys` in BookingPage) */
+type ListKeys = Pick<HTMLAttributes<HTMLElement>, 'onKeyDown' | 'onPointerDown'>;
+
 const focusRing = 'has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25';
 
 /* ------------------------------------------------------------------ */
 /* 1 · Service                                                         */
 /* ------------------------------------------------------------------ */
-export function ServicePicker({ services, value, onChange, ctx }: { services: Service[]; value: string; onChange: (id: string) => void; ctx: Ctx }) {
+export function ServicePicker({ services, value, onChange, ctx, keys }: { services: Service[]; value: string; onChange: (id: string) => void; ctx: Ctx; keys?: ListKeys }) {
   const t = useDict(bk);
   const l = useL();
   const lang = useLang();
@@ -45,7 +48,7 @@ export function ServicePicker({ services, value, onChange, ctx }: { services: Se
   const price = useServicePrice();
   const firsts = useMemo(() => new Map(services.map((s) => [s.id, firstFree(s, ctx)] as const)), [services, ctx]);
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0" {...keys}>
       <legend className="sr-only">{t('s1')}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         {services.map((s) => {
@@ -57,7 +60,7 @@ export function ServicePicker({ services, value, onChange, ctx }: { services: Se
             <label
               key={s.id}
               className={cn(
-                'relative flex cursor-pointer gap-3.5 rounded-2xl border bg-white p-3.5 transition-[border-color,box-shadow,background-color] duration-200',
+                'relative flex scroll-my-24 cursor-pointer gap-3.5 rounded-2xl border bg-white p-3.5 transition-[border-color,box-shadow,background-color] duration-200',
                 on ? 'border-ink bg-paper/40 shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line hover:border-ink/30',
                 focusRing,
               )}
@@ -108,10 +111,10 @@ export function DayNav({ days, offset, maxOffset, onOffset }: { days: DayInfo[];
   return (
     <div className="flex items-center gap-1.5">
       <span className="hidden text-[13px] font-semibold tabular-nums text-ink-soft sm:inline">{range}</span>
-      <button type="button" className={cn(btn, 'sm:ml-2')} disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - 14))} aria-label={t('prevDays')} title={t('prevDays')}>
+      <button type="button" className={cn(btn, 'sm:ml-2')} disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - WINDOW))} aria-label={t('prevDays')} title={t('prevDays')}>
         <ChevronLeft className="h-4 w-4" />
       </button>
-      <button type="button" className={btn} disabled={offset >= maxOffset} onClick={() => onOffset(Math.min(maxOffset, offset + 14))} aria-label={t('nextDays')} title={t('nextDays')}>
+      <button type="button" className={btn} disabled={offset >= maxOffset} onClick={() => onOffset(Math.min(maxOffset, offset + WINDOW))} aria-label={t('nextDays')} title={t('nextDays')}>
         <ChevronRight className="h-4 w-4" />
       </button>
     </div>
@@ -180,12 +183,14 @@ export function TimePicker({
   onChange,
   nextFree,
   onJump,
+  keys,
 }: {
   info: DayInfo;
   value: string;
   onChange: (start: string) => void;
   nextFree?: DayInfo;
   onJump: (key: string) => void;
+  keys?: ListKeys;
 }) {
   const t = useDict(bk);
   const l = useL();
@@ -216,7 +221,7 @@ export function TimePicker({
   }).filter((g) => g.slots.length);
 
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0" {...keys}>
       <legend className="sr-only">{t('timesLabel')}</legend>
       {reduced && (
         <p className="mb-4 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900 ring-1 ring-inset ring-amber-600/20">
@@ -247,7 +252,7 @@ function SlotButton({ slot, on, onChange }: { slot: DaySlot; on: boolean; onChan
   return (
     <label
       className={cn(
-        'relative grid h-11 place-items-center rounded-xl border text-[14.5px] font-semibold tabular-nums transition-[border-color,background-color,color,box-shadow]',
+        'relative grid h-11 scroll-my-24 place-items-center rounded-xl border text-[14.5px] font-semibold tabular-nums transition-[border-color,background-color,color,box-shadow]',
         !free ? 'cursor-not-allowed border-transparent bg-paper text-muted/60 line-through decoration-muted/40' : 'cursor-pointer',
         on ? 'border-ink bg-ink text-paper shadow-[0_10px_22px_-12px_rgb(17 17 17/0.6)]' : free && 'border-line bg-white text-ink hover:border-ink/35',
         focusRing,
