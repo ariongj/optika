@@ -41,7 +41,7 @@ export const css = [
   '@media(min-width:1024px){.sh-choose-l{box-sizing:border-box;padding:var(--sh-head) 0 0 43%;background:var(--sh-o)}.sh-choose-l>div{height:max(520px,100svh - 32px - var(--sh-head))}}',
   '.sh-choose-l img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%}',
   // (the coating: a round window)
-  '@media(min-width:1024px){.sh-choose-l .sh-choose-c picture{--d:min(100cqw - 128px,86cqh);position:absolute;top:calc((100cqh - var(--d))/2);left:calc((100cqw - var(--d))/2);width:var(--d);height:var(--d);overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px #d4af37}.sh-choose-l .sh-choose-c img{object-position:84% 50%}}',
+  '@media(min-width:1024px){.sh-choose-l .sh-choose-c picture{--d:min(100cqw - 128px,72cqh);position:absolute;top:calc((100cqh - var(--d))/2);left:calc((100cqw - var(--d))/2);width:var(--d);height:var(--d);overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px #d4af37}.sh-choose-l .sh-choose-c img{object-position:84% 50%}}',
   '.sh-choose-l .sh-choose-s{--e:1.28562;--w:calc(max(100cqw,100cqh*var(--e))*var(--z,1));--h:calc(var(--w)/var(--e));inset:auto;left:clamp(100cqw - var(--w),50cqw - var(--x)*var(--w),0px);top:clamp(100cqh - var(--h),50cqh - var(--y)*var(--h),0px);width:var(--w);max-width:none;height:var(--h)}',
   '.sh-choose-l .sh-choose-sun{filter:blur(calc(var(--w)*.0055))}.sh-choose-sun~i{position:absolute;inset:0;background:#fff;mix-blend-mode:soft-light;opacity:.6}',
   '@media(max-width:1023.98px){.sh-choose-l .sh-choose-sun{--z:1.45;--y:.3!important}}@media(min-width:1024px){.sh-choose-l .sh-choose-sun{--z:1.32;--y:.34!important}}',

@@ -996,6 +996,9 @@
   html[data-room='sand'] :is(.lk-choose-opening > .lk-beside, .lk-choose-buy) {
     background: var(--lk-white);
   }
+  .lk-choose-none {
+    margin-bottom: 72px;
+  }
   .lk-choose-sheet {
     --paper: var(--lk-card, #fff);
     position: relative;
@@ -1064,8 +1067,22 @@
   .lk-choose-try .lk-title {
     --max: clamp(80px, 9.2vw, 132px);
   }
-  .on-dark + .lk-choose-row-of {
+  :is(.on-dark, .lk-choose-gold) + .lk-choose-row-of {
     padding-top: 104px;
+  }
+  /* the way to the two questions of the lens guide: a band of gold, black words */
+  .lk-choose-gold {
+    background: #d4af37;
+  }
+  .lk-choose-gold :is(.lk-choose-try, .lk-choose-try > span) {
+    color: var(--lk-ink);
+  }
+  .lk-choose-gold .lk-choose-try i {
+    background: var(--lk-ink);
+    color: #fff;
+  }
+  .lk-choose-gold .lk-choose-try:focus-visible {
+    outline-color: var(--lk-ink);
   }
   .lk-choose-try > span {
     max-width: clamp(240px, 26vw, 380px);

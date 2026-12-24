@@ -404,7 +404,7 @@
     container-type: size;
   }
   .lk-choose-test > .lk-choose-coat {
-    --d: min(100cqw - 128px, 86cqh);
+    --d: min(100cqw - 128px, 72cqh);
     inset: calc((100cqh - var(--d)) / 2) auto auto calc((100cqw - var(--d)) / 2);
     width: var(--d);
     height: var(--d);

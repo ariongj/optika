@@ -223,7 +223,7 @@ function Thin() {
 }
 
 /** How high a line of the name may be on a computer, so that the control below it is on the first screen as well. */
-const lineHeight = (name: string) => (name.length <= 24 ? '13svh' : name.length <= 32 ? '10svh' : '8.6svh');
+const lineHeight = (name: string) => (name.length <= 20 ? '13svh' : name.length <= 32 ? '10svh' : '8.6svh');
 
 const TESTS: Record<LensKind, (look: Look) => ReactNode> = { coat: Coat, all: All, screen: Screen, photo: Photo, sun: Sun, thin: Thin };
 

@@ -202,7 +202,7 @@ function ProductView({ product }: { product: Product }) {
       {isFrame(product) && <TryOn product={product} />}
       {!kind && <CloseUps product={product} />}
       <Details product={product} category={category} />
-      {isLensPackage(product) && <BigLink to="/lentet#zgjedhesi" title={tn('whichTitle')} text={tn('whichText')} />}
+      {isLensPackage(product) && <BigLink gold to="/lentet#zgjedhesi" title={tn('whichTitle')} text={tn('whichText')} />}
 
       <ProductRow title={forLenses ? tn('forLenses') : alike ? tn('similar') : t('relatedTitle')} products={forLenses ?? related}>
         {category && (
