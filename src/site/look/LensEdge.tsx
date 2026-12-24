@@ -4,5 +4,5 @@ import type { CSSProperties } from 'react';
 
 /** `way`: "in" goes before the stage, "out" after it. `room`: the colour of the page on that side. */
 export const LensEdge = ({ way, stage, room }: { way: 'in' | 'out'; stage: string; room?: string }) => (
-  <div aria-hidden className="lk-lens" data-way={way} style={{ '--stage': stage, ...(room ? { '--room': room } : {}) } as CSSProperties} />
+  <div aria-hidden className="lk-rim" data-way={way} style={{ '--stage': stage, ...(room ? { '--room': room } : {}) } as CSSProperties} />
 );

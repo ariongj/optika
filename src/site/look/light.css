@@ -47,14 +47,14 @@
     color: var(--lk-quiet);
   }
   /* ---- the edge of a dark stage (look/LensEdge.tsx) ---- */
-  .lk-lens {
+  .lk-rim {
     position: relative;
     height: clamp(150px, 17vw, 330px);
     margin-top: clamp(56px, 6vw, 112px);
     overflow: hidden;
     background: var(--room, #fff);
   }
-  .lk-lens::before {
+  .lk-rim::before {
     content: '';
     position: absolute;
     inset: 0 -3vw -100%;
@@ -63,10 +63,10 @@
     border-radius: 50%;
     background: var(--stage);
   }
-  .lk-lens[data-way='out'] {
+  .lk-rim[data-way='out'] {
     margin-block: -1px 0;
   }
-  .lk-lens[data-way='out']::before {
+  .lk-rim[data-way='out']::before {
     inset: -100% -3vw 0;
     border-width: 0 0 3px;
   }
@@ -291,7 +291,7 @@
 }
 
 @media (max-width: 1023.98px), print {
-  .lk-lens {
+  .lk-rim {
     display: none;
   }
 }
