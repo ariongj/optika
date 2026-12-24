@@ -16,12 +16,10 @@ import { More, Row, Rows } from '@/site/look/Rows';
 import { longestWord, Title } from '@/site/look/Title';
 import { Beam } from '@/site/look/visit/Beam';
 import { VISIT } from '@/site/look/visit/texts';
-import { useDay } from '@/site/look/visit/useDay';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
-import { cn } from '@/lib/utils';
 import '@/site/look/visit/visit.css';
 import '@/site/look/visit/clinic.css';
 
@@ -45,7 +43,6 @@ export default function Clinic() {
   const tb = useDict(bk);
   const tv = useDict(VISIT);
   const l = useL();
-  const { day, ground, tone } = useDay('grey');
   const settings = useSettings();
   const price = useServicePrice();
   const consult = useDb((s) => resolveService('clinic', s.services));
@@ -101,7 +98,7 @@ export default function Clinic() {
 
       {/* how a visit goes (every step is lit as it passes the middle of the screen) and what to bring: side by side on a computer */}
       <div className="lk-visit-pair">
-        <Band ground={ground} className={cn('lk-visit-steps-lit', tone)}>
+        <Band ground="dark" day="grey" className="lk-visit-steps-lit">
           <Title text={t('stepsTitle')} />
           <ol>
             {([1, 2, 3, 4] as const).map((n) => (
@@ -113,7 +110,7 @@ export default function Clinic() {
           </ol>
         </Band>
 
-        <Band ground={day ? 'white' : 'grey'} className="lk-visit-carry">
+        <Band ground="grey" day="white" className="lk-visit-carry">
           <div>
             <Title text={t('bringTitle')} />
             <p>{t('bringText')}</p>
