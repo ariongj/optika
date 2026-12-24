@@ -50,8 +50,10 @@ const ROUTES: [RegExp, GroundRule][] = [
   [/^\/lentet$/, DARK],
   [/^\/optical-lab$/, DAY],
   // (/rezervo, /kontakt and /rreth-nesh are white and start below the header: they need no line here)
-  [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|gjurmo-porosine|te-preferuarat|faqe\/[^/]+)$/, DAY],
+  [/^\/(?:sherbimet|klinika|gjej-kornizen|lookbook|gjurmo-porosine|faqe\/[^/]+)$/, DAY],
   [/^\/produktet\/[^/]+$/, DAY],
+  // (the lenses of the shop; one that the CMS adds says it itself)
+  [/^\/produkt\/lente-/, DAY],
   [/^\/provo-virtualisht$/, { ground: 'dark', wide: 'light', under: false }],
   // advice and its articles: white from the top edge (without this the page moved up by the header while loading)
   [/^\/keshilla(?:\/[^/]+)?$/, { ground: 'light', under: true }],

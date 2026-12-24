@@ -1,4 +1,1232 @@
-/* The pages "deciding": /produkt/… (frames, sunglasses, lenses), /lentet, /te-preferuarat.
-   Import it in the page file that needs it (import '@/site/look/choose/choose.css'), so it travels with that page and not with every
-   one. Class names start with lk-choose-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
-   for colours, sizes and times are in ../tokens.css. */
+/* /produkt/…: the photo to the edges and the bill beside it (ProductPage.tsx and the parts in this folder). The sheet travels
+   with the page and stays loaded afterwards: every rule hangs on a class that starts with lk-choose. Names for colours, sizes
+   and times: ../tokens.css. */
+
+/* ---- a product photo in a box of any shape: the glasses in the middle, as large as the box allows (pair.ts).
+   The static first screen has the same rule: scripts/openings/choose.mjs ---- */
+.lk-choose-pair {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.lk-choose-pair > img {
+  --iw: max(100cqw, 80cqh, min(var(--most, 150cqw), var(--fill, 0.94) * 100cqw / var(--pw, 1)));
+  --ih: calc(var(--iw) * 1.25);
+  position: absolute;
+  top: clamp(100cqh - var(--ih), 50cqh - var(--y, 0.5) * var(--ih), 0px);
+  left: clamp(100cqw - var(--iw), 50cqw - var(--x, 0.5) * var(--iw), 0px);
+  width: var(--iw);
+  max-width: none;
+  height: var(--ih);
+  object-fit: cover;
+}
+.lk-choose-pair[data-plain] > img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- the opening ---- */
+.lk-choose-opening .lk-beside-figure {
+  aspect-ratio: 1;
+}
+.lk-choose-opening .lk-beside-content {
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+.lk-choose-opening .lk-opening-words {
+  gap: 6px;
+  padding: 0;
+}
+.lk-choose-opening .lk-title {
+  --max: 44px;
+  line-height: 1;
+}
+/* the colour, small under the name */
+.lk-choose-opening .lk-title em {
+  display: block;
+  margin-top: 8px;
+  color: var(--lk-text);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+/* (the dot between name and colour is for those who hear or copy the line: here the line break says it) */
+.lk-choose-colour .lk-title em {
+  overflow: hidden;
+  text-indent: -0.58em;
+}
+.lk-choose-opening > .lk-wrap {
+  border-top: 1px solid var(--lk-line);
+}
+
+.lk-choose-photos,
+.lk-choose-track {
+  position: absolute;
+  inset: 0;
+}
+.lk-choose-track {
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  background: var(--lk-paper);
+}
+.lk-choose-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  overflow: hidden;
+  scroll-snap-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-choose-slide:focus-visible {
+  outline-offset: -5px;
+}
+.lk-choose-slide > .lk-choose-pair {
+  transition: scale 500ms ease-out;
+}
+/* no photo yet */
+.lk-choose-photos > svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(64%, 520px);
+  translate: -50% -50%;
+  color: rgb(13 13 13 / 0.24);
+}
+/* the number, and the button for the whole screen */
+.lk-choose-turn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.lk-choose-turn > * {
+  display: grid;
+  min-width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lk-card, #fff) 94%, transparent);
+  color: var(--lk-ink);
+}
+.lk-choose-turn > span {
+  padding-inline: 14px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+.lk-choose-turn svg {
+  width: 21px;
+  height: 21px;
+}
+.lk-choose-minis {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px 2px 0 0;
+  background: var(--lk-white);
+}
+.lk-choose-minis > button {
+  position: relative;
+  width: 104px;
+  height: 78px;
+}
+.lk-choose-minis > button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--lk-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--lk-open) var(--lk-ease);
+}
+.lk-choose-minis > button[aria-current='true']::after {
+  transform: none;
+}
+.lk-choose-minis > button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* what it is, the heart and "share" */
+.lk-choose-line {
+  display: flex;
+  align-items: center;
+  margin-right: -12px;
+  min-height: 56px;
+}
+.lk-choose-line > p {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  min-width: 0;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.lk-choose-line > p > * + *::before {
+  content: '';
+}
+/* (as high as a finger, without moving the line) */
+.lk-choose-line > p > a {
+  margin-block: -11px;
+  padding-block: 11px;
+  color: var(--lk-ink);
+  font-weight: 700;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.lk-choose-line > p > b {
+  color: var(--lk-gold-text);
+  font-weight: 700;
+}
+.lk-choose-line > button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--lk-ink);
+}
+.lk-choose-line svg {
+  width: 23px;
+  height: 23px;
+}
+.lk-choose-heart svg {
+  transition: scale var(--lk-fast) var(--lk-ease);
+}
+.lk-choose-heart[aria-pressed='true'] svg {
+  fill: var(--lk-gold);
+}
+.lk-choose-heart:active svg {
+  scale: 0.82;
+}
+
+/* ---- the bill ---- */
+.lk-choose-bill {
+  margin-top: 6px;
+  color: var(--lk-ink);
+}
+.lk-choose-row {
+  display: block;
+  border-top: 1px solid var(--lk-line);
+}
+.lk-choose-row:first-child {
+  border-top: 2px solid var(--lk-ink);
+}
+.lk-choose-row-in {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-choose-row-in > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.lk-choose-row-in b {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.lk-choose-row-in small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lk-choose-row-in .lk-choose-hint {
+  color: var(--lk-ink);
+  font-weight: 700;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.lk-choose-sum {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  max-width: 55%;
+  align-items: baseline;
+  justify-content: flex-end;
+  column-gap: 8px;
+  color: var(--lk-ink);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.lk-choose-sum > small {
+  display: block !important;
+  width: 100%;
+  color: var(--lk-quiet);
+  font-family: var(--font-sans);
+  font-size: 14px !important;
+}
+.lk-choose-sum > em {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+}
+.lk-choose-sum > s {
+  color: var(--lk-quiet);
+  font-size: 15px;
+}
+.lk-choose-dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(13 13 13 / 0.28);
+}
+.lk-choose-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 18px;
+}
+.look .lk-choose-chips .lk-chip > .font-mono {
+  font-size: 14px;
+}
+.lk-choose-chips [data-off]:not([aria-pressed='true']) {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+/* the lenses: a plus that turns into a cross, and large rows to choose from */
+.lk-choose-plus {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  margin-right: -2px;
+  border-radius: 999px;
+  background: var(--lk-ink);
+  transition: rotate var(--lk-open) var(--lk-ease);
+}
+.lk-choose-plus::before,
+.lk-choose-plus::after {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: 14px;
+  width: 16px;
+  height: 2px;
+  background: #fff;
+}
+.lk-choose-plus::after {
+  rotate: 90deg;
+}
+.lk-choose-open[aria-expanded='true'] > .lk-choose-plus {
+  rotate: 135deg;
+}
+.lk-choose-lenses:not([hidden]) {
+  padding-bottom: 14px;
+  animation: lk-choose-open var(--lk-open) var(--lk-ease);
+}
+@keyframes lk-choose-open {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.lk-choose-lenses > div {
+  margin-inline: calc(var(--lk-gutter) * -1);
+  background: var(--lk-paper);
+}
+.lk-choose-lenses > p {
+  margin-top: 12px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.lk-choose-lenses [role='radio'] {
+  display: flex;
+  width: 100%;
+  min-height: 84px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px var(--lk-gutter);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-choose-lenses [role='radio'] + [role='radio'] {
+  border-top: 1px solid var(--lk-line);
+}
+.lk-choose-lenses [role='radio'] > i {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-self: flex-start;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--lk-ink);
+  transition: box-shadow var(--lk-fast) var(--lk-ease);
+}
+.lk-choose-lenses [aria-checked='true'] > i {
+  box-shadow: inset 0 0 0 8px var(--lk-ink);
+}
+.lk-choose-lenses [role='radio'] > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.lk-choose-lenses [role='radio'] b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.lk-choose-lenses [role='radio'] small {
+  display: block;
+  margin-top: 2px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lk-choose-lenses .lk-choose-sum {
+  align-self: flex-start;
+  max-width: 34%;
+  font-size: 17px;
+}
+.lk-choose-lenses [data-off] {
+  color: var(--lk-quiet);
+}
+.lk-choose-lenses [role='radio']:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .lk-choose-lenses [role='radio']:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--lk-ink) 7%, var(--lk-inset, var(--lk-paper)));
+  }
+}
+
+.lk-choose-rx {
+  padding-block: 4px 18px;
+}
+.lk-choose-row > .lk-choose-rx:first-child {
+  padding-top: 18px;
+}
+.lk-choose-rx > b {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lk-choose-rx > p {
+  margin-top: 2px;
+  color: var(--lk-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.lk-choose-rx > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+.lk-choose-rx .lk-more {
+  font-size: 16px;
+}
+
+/* Care+: the whole line is the switch */
+.lk-choose-care {
+  position: relative;
+  cursor: pointer;
+}
+.lk-choose-care > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.lk-choose-switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--lk-ink);
+  transition: background-color var(--lk-fast) linear;
+}
+.lk-choose-switch::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--lk-ink);
+  transition: transform var(--lk-open) var(--lk-ease);
+}
+.lk-choose-care > input:checked + .lk-choose-row-in > .lk-choose-switch {
+  background: var(--lk-ink);
+}
+.lk-choose-care > input:checked + .lk-choose-row-in > .lk-choose-switch::after {
+  background: #fff;
+  transform: translateX(24px);
+}
+.lk-choose-care > input:focus-visible + .lk-choose-row-in {
+  outline: 3px solid var(--lk-ink);
+  outline-offset: 2px;
+}
+
+/* the total */
+.lk-choose-total {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 16px;
+  padding-block: 16px 14px;
+  border-top: 2px solid var(--lk-ink);
+}
+.lk-choose-total > span {
+  display: grid;
+  gap: 8px;
+}
+.lk-choose-total > span > b {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.lk-choose-total > strong {
+  font-size: min(clamp(44px, 14vw, 64px), (100vw - 176px) / (var(--n, 5) * 0.58));
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  /* (the last letter is moved in by its tracking) */
+  padding-right: 0.05em;
+  text-align: right;
+}
+/* (a price of ../../components/Price.tsx: at the right edge, its small words readable) */
+.lk-choose-total > strong > div {
+  justify-content: flex-end;
+}
+.lk-choose-total > strong > div > span:not(:only-child) {
+  letter-spacing: -0.02em;
+}
+.lk-choose-total > strong > div > .text-muted {
+  font-size: 15px;
+}
+.lk-choose-total > small {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 14px;
+  margin-top: 6px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  text-align: right;
+}
+.lk-choose-qty {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgb(13 13 13 / 0.56);
+}
+.lk-choose-qty > button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+}
+.lk-choose-qty > button:disabled {
+  opacity: 0.35;
+}
+.lk-choose-qty svg {
+  width: 18px;
+  height: 18px;
+}
+.lk-choose-qty > input {
+  width: 44px;
+  height: 44px;
+  background: none;
+  appearance: textfield;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  text-align: center;
+}
+.lk-choose-qty > input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.lk-choose-off {
+  padding-block: 4px 14px;
+  color: var(--lk-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.lk-choose-area {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+.lk-choose-area > p {
+  color: var(--lk-quiet);
+  font-size: 16px;
+}
+.lk-choose-area > p > b {
+  color: var(--lk-ink);
+}
+.lk-choose-stock {
+  display: grid;
+  gap: 4px;
+  padding-block: 14px 0;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.lk-choose-stock > b {
+  color: var(--lk-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lk-choose-promises {
+  margin-top: 12px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.lk-choose-promises li + li {
+  margin-top: 2px;
+}
+.lk-choose-promises li > b {
+  color: var(--lk-ink);
+  font-weight: 600;
+}
+.lk-choose-promises > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 6px;
+}
+.lk-choose-promises > p > b {
+  width: 100%;
+  margin-top: 6px;
+  color: var(--lk-ink);
+  font-weight: 700;
+}
+.lk-choose-promises > p > :is(a, button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--lk-ink);
+  font-weight: 700;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.lk-choose-say {
+  padding-bottom: 14px;
+  color: var(--lk-text);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.lk-choose-more {
+  display: grid;
+  justify-items: start;
+  margin-top: 12px;
+}
+.lk-choose-steps {
+  counter-reset: s;
+  color: var(--lk-ink);
+}
+.lk-choose-steps > li {
+  display: flex;
+  gap: 16px;
+  padding-block: 13px;
+  border-top: 1px solid var(--lk-line);
+  counter-increment: s;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.lk-choose-steps > li::before {
+  content: counter(s);
+  min-width: 1em;
+  font-family: var(--font-mono);
+}
+.lk-choose-bill .lk-choose-steps {
+  margin-bottom: 20px;
+}
+
+/* ---- on your face ---- */
+.lk-choose-try {
+  display: grid;
+  gap: 22px;
+  padding-block: 44px 40px;
+  color: #fff;
+}
+.lk-choose-try .lk-title {
+  --max: 58px;
+}
+.lk-choose-try > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--lk-quiet-dark);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.lk-choose-try i {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lk-ink);
+}
+.lk-choose-try i svg {
+  width: 30px;
+  height: 30px;
+  transition: translate var(--lk-open) var(--lk-ease);
+}
+@media (hover: hover) {
+  .lk-choose-try:hover i svg {
+    translate: 6px 0;
+  }
+}
+.lk-choose-try:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+
+/* ---- up close ---- */
+.lk-choose-close {
+  padding-top: var(--lk-section);
+}
+.lk-choose-close > ul {
+  display: flex;
+  gap: 2px;
+  margin-top: 24px;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+}
+.lk-choose-close li {
+  width: 88vw;
+  max-width: 560px;
+  flex: none;
+  scroll-snap-align: start;
+}
+.lk-choose-close li:last-child {
+  scroll-snap-align: end;
+}
+.lk-choose-close li > span {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--lk-grey);
+  container-type: size;
+}
+/* 2.4 times the box (3 on a computer), the place in the middle as far as the photo reaches */
+.lk-choose-close li img {
+  --iw: calc(var(--zoom, 2.4) * 100cqw);
+  --ih: calc(var(--iw) * 1.25);
+  position: absolute;
+  top: clamp(100cqh - var(--ih), 50cqh - var(--y) * var(--ih), 0px);
+  left: clamp(100cqw - var(--iw), 50cqw - var(--x) * var(--iw), 0px);
+  width: var(--iw);
+  max-width: none;
+  height: var(--ih);
+}
+.lk-choose-close > ul[data-in] li img {
+  animation: lk-choose-near var(--lk-clear) var(--lk-ease) backwards;
+}
+.lk-choose-close > ul[data-in] li:nth-child(2) img {
+  animation-delay: 90ms;
+}
+.lk-choose-close > ul[data-in] li:nth-child(3) img {
+  animation-delay: 180ms;
+}
+@keyframes lk-choose-near {
+  from {
+    scale: 1.28;
+  }
+}
+.lk-choose-close li > p {
+  padding: 16px var(--lk-gutter) 40px;
+  color: var(--lk-quiet);
+  font-size: 15px;
+}
+.lk-choose-close li > p > b {
+  display: block;
+  color: var(--lk-ink);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* ---- folds ---- */
+.lk-choose-folds {
+  padding-block: var(--lk-section);
+  background: var(--lk-white);
+  color: var(--lk-ink);
+}
+.lk-choose-folds .lk-fold-body {
+  max-width: none;
+  padding-right: 0;
+}
+.lk-choose-prose {
+  max-width: 62ch;
+}
+.lk-choose-folds :is(p, li, dl) {
+  color: var(--lk-text);
+}
+.lk-choose-folds p + p,
+.lk-choose-folds p + .lk-more,
+.lk-choose-folds dl + p {
+  margin-top: 14px;
+}
+.lk-choose-folds b {
+  color: var(--lk-ink);
+  font-weight: 700;
+}
+.lk-choose-folds h3 {
+  margin-bottom: 10px;
+  color: var(--lk-ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.lk-choose-folds p + h3,
+.lk-choose-folds .lk-more + h3 {
+  margin-top: 28px;
+}
+.lk-choose-two {
+  display: grid;
+  gap: 36px;
+}
+.lk-choose-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  padding-block: 13px;
+  border-top: 1px solid var(--lk-line);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.lk-choose-facts > div:last-child {
+  border-bottom: 1px solid var(--lk-line);
+}
+.lk-choose-facts dt {
+  color: var(--lk-quiet);
+}
+.lk-choose-facts dd {
+  color: var(--lk-ink);
+  font-weight: 600;
+}
+.lk-choose-facts dd.font-mono {
+  font-weight: 400;
+}
+.lk-choose-facts small {
+  display: block;
+  color: var(--lk-quiet);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+}
+.lk-choose-two .lk-choose-facts > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.lk-choose-two .lk-choose-facts dd {
+  text-align: right;
+}
+.lk-choose-list > li {
+  padding-block: 13px;
+  border-top: 1px solid var(--lk-line);
+}
+.lk-choose-list + p,
+.lk-choose-steps + .lk-more {
+  margin-top: 14px;
+}
+.lk-choose-size {
+  max-width: 560px;
+  margin-top: 36px;
+}
+.lk-choose-size svg {
+  width: 100%;
+  margin-block: 20px;
+  color: var(--lk-ink);
+}
+
+/* ---- rows of products ---- */
+.lk-choose-row-of {
+  padding-bottom: 40px;
+  background: var(--lk-white);
+}
+/* (after a black band) */
+.on-dark + .lk-choose-row-of {
+  padding-top: 44px;
+}
+.lk-choose-row-of[data-small] {
+  padding-top: 8px;
+}
+.lk-choose-row-head,
+.lk-choose-row-head > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lk-choose-tiles {
+  display: flex;
+  gap: 2px;
+  margin-top: 20px;
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+}
+/* (the small words of a price: ../../components/Price.tsx) */
+.lk-choose-tiles .text-muted {
+  font-size: 14px;
+}
+.lk-choose-tiles > .lk-tile {
+  width: 72vw;
+  max-width: 440px;
+  flex: none;
+  scroll-snap-align: start;
+}
+.lk-choose-row-of[data-small] .lk-tile {
+  width: 46vw;
+}
+.lk-choose-tiles .lk-tile-text {
+  padding-left: 14px;
+}
+
+/* ---- all photos on the whole screen ---- */
+.lk-choose-full {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--lk-black);
+  color: #fff;
+}
+.lk-choose-full-head {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 20px 8px;
+  font-size: 16px;
+}
+.lk-choose-full-head > b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-choose-full :is(.lk-choose-full-head > button, .lk-choose-full-turn > button) {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+}
+.lk-choose-full-stage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.lk-choose-full-turn {
+  position: absolute;
+  inset: auto 0 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.lk-choose-full .lk-choose-full-turn > button {
+  background: rgb(255 255 255 / 0.94);
+  color: var(--lk-ink);
+}
+.lk-choose-full-minis {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+.lk-choose-full-minis > button {
+  width: 68px;
+  height: 85px;
+}
+.lk-choose-full-minis > button[aria-current='true'] {
+  box-shadow: 0 4px 0 #fff;
+}
+.lk-choose-full-minis img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- computers ---- */
+@media (min-width: 1024px) {
+  .lk-choose-pair {
+    --fill: 0.84;
+  }
+  /* never narrower than the photo itself: on an upright tablet the glasses would be cut */
+  .lk-choose-opening .lk-beside[data-under='false'] .lk-beside-figure {
+    aspect-ratio: auto;
+    height: min(100svh - var(--head) - var(--line), 76vw);
+  }
+  /* the bill is a sheet of paper that lies on the counter, with a torn lower edge (as ../receipt.css) */
+  .lk-choose-opening > .lk-beside,
+  .lk-choose-buy {
+    background: var(--lk-paper);
+  }
+  html[data-room='sand'] :is(.lk-choose-opening > .lk-beside, .lk-choose-buy) {
+    background: var(--lk-white);
+  }
+  /* one or two do not make a row from edge to edge: they stand under their title */
+  .lk-choose-tiles:not(:has(> :nth-child(3))) {
+    padding-left: var(--lk-edge);
+  }
+  .lk-choose-none {
+    padding-bottom: 96px;
+  }
+  /* the window with the photos: the whole screen, and the glasses larger than on the page */
+  .lk-choose-window {
+    width: calc(100% + 48px);
+    max-width: none;
+    height: 100svh;
+    max-height: none;
+    margin: -24px;
+    border-radius: 0;
+  }
+  .lk-choose-full {
+    background: var(--lk-white);
+    color: var(--lk-text);
+  }
+  .lk-choose-full-head {
+    min-height: 72px;
+    padding-inline: var(--lk-edge) calc(var(--lk-edge) - 12px);
+  }
+  .lk-choose-full-stage {
+    background: var(--lk-paper);
+  }
+  .lk-choose-full-turn {
+    inset: auto 16px 16px auto;
+  }
+  .lk-choose-sheet {
+    --paper: var(--lk-card, #fff);
+    position: relative;
+    margin: 14px -24px 30px;
+    padding: 10px 24px 14px;
+    background: var(--paper);
+  }
+  .lk-choose-sheet::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    height: 12px;
+    background:
+      conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 3px 0 / 17px 8.5px repeat-x,
+      conic-gradient(from -38deg at 44% 100%, var(--paper) 83deg, transparent 0) -9px 0 / 41px 12px repeat-x;
+  }
+  .lk-choose-sheet > .lk-choose-row:first-child {
+    border-top: 0;
+  }
+  /* it stays at the foot of the screen while the lenses are being chosen */
+  .lk-choose-pay {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    margin: 0 -24px -14px;
+    padding: 0 24px 14px;
+    background: var(--paper);
+  }
+  .lk-choose-opening .lk-beside-content {
+    padding-block: 32px 40px;
+  }
+  .lk-choose-opening .lk-title {
+    --max: min(64px, 4.3vw);
+  }
+  .lk-choose-opening .lk-title em {
+    font-size: 22px;
+  }
+  .lk-choose-slide {
+    cursor: zoom-in;
+  }
+  .lk-choose-slide[data-zoom] > .lk-choose-pair {
+    scale: 1.5;
+  }
+  .lk-choose-turn {
+    right: 16px;
+    bottom: 16px;
+  }
+  .lk-choose-lenses > div {
+    margin-inline: -24px;
+    background: var(--lk-inset, var(--lk-paper));
+  }
+  .lk-choose-lenses [role='radio'] {
+    padding-inline: 24px;
+  }
+  .lk-choose-total > strong {
+    font-size: min(clamp(42px, 4.5vw, 84px), (38vw - 260px) / (var(--n, 5) * 0.58));
+  }
+  .lk-choose-try {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(32px, 4.4vw, 64px);
+    padding-block: 104px 96px;
+  }
+  .lk-choose-try .lk-title {
+    --max: clamp(80px, 9.2vw, 132px);
+  }
+  :is(.on-dark, .lk-choose-gold, .lk-choose-folds) + .lk-choose-row-of {
+    padding-top: 104px;
+  }
+  /* the way to the mirror, and to the two questions of the lens guide: a band of gold, black words */
+  .lk-choose-gold {
+    background: var(--lk-gold);
+  }
+  .lk-choose-gold :is(.lk-choose-try, .lk-choose-try > span, .lk-choose-try .lk-title) {
+    color: var(--lk-on-gold);
+  }
+  .lk-choose-gold .lk-choose-try i {
+    background: var(--lk-on-gold);
+    color: var(--lk-gold);
+  }
+  .lk-choose-gold .lk-choose-try:focus-visible {
+    outline-color: var(--lk-on-gold);
+  }
+  .lk-choose-try > span {
+    max-width: clamp(312px, 26vw, 380px);
+    font-size: 18px;
+  }
+  .lk-choose-try i {
+    width: 104px;
+    height: 104px;
+  }
+  .lk-choose-try i svg {
+    width: 42px;
+    height: 42px;
+  }
+  .lk-choose-close > ul {
+    margin-top: 40px;
+    overflow: hidden;
+  }
+  .lk-choose-close li {
+    width: auto;
+    max-width: none;
+    flex: 1;
+  }
+  .lk-choose-close li > span {
+    --zoom: 2.7;
+    aspect-ratio: var(--shape, 1);
+  }
+  .lk-choose-close > ul[data-of='2'] li > span {
+    --shape: 4 / 3;
+  }
+  .lk-choose-close li > p {
+    padding: 22px 48px 72px;
+    font-size: 16px;
+  }
+  .lk-choose-close li > p > b {
+    font-size: clamp(30px, 2.9vw, 44px);
+  }
+  .lk-choose-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px;
+  }
+  /* (light, set apart, light again: the folds between the close-ups and the row of frames) */
+  .lk-choose-folds {
+    background: var(--lk-paper);
+  }
+  .lk-choose-folds .lk-choose-facts > div {
+    font-size: 18px;
+  }
+  .lk-choose-folds .lk-choose-facts {
+    max-width: 900px;
+  }
+  .lk-choose-row-of {
+    padding-bottom: 88px;
+  }
+  .lk-choose-row-head > div {
+    flex: none;
+    align-items: center;
+  }
+  .lk-choose-tiles {
+    margin-top: 40px;
+  }
+  .lk-choose-tiles > .lk-tile {
+    width: 30vw;
+    max-width: none;
+  }
+  .lk-choose-row-of[data-small] .lk-tile {
+    width: 22vw;
+  }
+}
+/* (what a fold holds stands in the second column, where the facts of a lens stand too: not half a page of nothing beside it) */
+@media (min-width: 1280px) {
+  .lk-choose-folds .lk-fold-body {
+    margin-left: calc((100% - 32px) / 3.4 + 32px);
+  }
+  .lk-choose-two {
+    gap: 56px;
+  }
+}
+@media (min-width: 1440px) {
+  .lk-choose-tiles > .lk-tile {
+    width: 27vw;
+  }
+  .lk-choose-row-of[data-small] .lk-tile {
+    width: 18vw;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .lk-choose-opening .lk-beside-figure {
+    max-height: 62svh;
+  }
+  .lk-choose-pair {
+    --fill: 0.7;
+  }
+  .lk-choose-close li {
+    width: 48vw;
+  }
+  .lk-choose-tiles > .lk-tile {
+    width: 40vw;
+  }
+  .lk-choose-row-of[data-small] .lk-tile {
+    width: 30vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-choose-lenses:not([hidden]),
+  .lk-choose-close > ul[data-in] li img {
+    animation: none;
+  }
+  .lk-choose-slide > .lk-choose-pair,
+  .lk-choose-plus,
+  .lk-choose-switch,
+  .lk-choose-switch::after {
+    transition: none;
+  }
+}
