@@ -44,6 +44,14 @@
 .lk-line-say[data-glides] {
   mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent);
 }
+/* (a text too long for the lines, without movement: it can be pushed along by hand) */
+.lk-line-say[data-still] {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lk-line-say[data-still] > p {
+  right: auto;
+}
 .lk-line-say :is(a, button) {
   display: flex;
   align-items: center;
@@ -122,6 +130,17 @@
   font-size: 14px;
   padding-inline: 4px;
   margin-right: -4px;
+}
+
+/* ---- The keyboard: what gets the focus comes to stand clear of the header, of a bar right under it (--stick, set by the page
+   that has one) and of the black bar of phones ---- */
+.look :is(main, .lk-foot) :is(a, button, input, select, textarea, summary, .lk-swipe, [tabindex='0']) {
+  scroll-margin-block: calc(var(--head) + var(--stick, 0px) + 12px) calc(var(--under, 0px) + 12px);
+}
+@media (max-width: 1023.98px) {
+  .look {
+    --under: calc(var(--lk-dock) + 12px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ---- Header ---- */

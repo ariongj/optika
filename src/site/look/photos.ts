@@ -10,6 +10,8 @@ export interface PagePhoto {
   eyes: Focus[];
   /** its left half is light and calm: from 1024 px black words may stand on it. The part of the photo to show then ("60% 14%") */
   quiet?: string;
+  /** a picture that glows in the dark by itself: beside the words it stands narrower, so that the page stays bright */
+  night?: boolean;
   /** the same thing on a light ground, for computers (the rendered smart glasses have both) */
   day?: string;
   /** an upright version of its own for phones */
@@ -32,7 +34,7 @@ export const PHOTOS = {
   /** /rreth-nesh: mother and daughter */
   family: both(wide('/images/hero/family.webp', [0.37, 0.285, 0.16], [0.69, 0.3, 0.18]), '/images/hero/family-m.webp', [0.2, 0.285, 0.38], [0.86, 0.295, 0.3]),
   /** the page that does not exist, blurred, with a lens over her glasses */
-  optical: both(wide('/images/hero/optical.webp', [0.65, 0.335, 0.28]), '/images/hero/optical-m.webp', [0.51, 0.34, 0.7]),
+  optical: { ...both(wide('/images/hero/optical.webp', [0.65, 0.335, 0.28]), '/images/hero/optical-m.webp', [0.51, 0.34, 0.7]), night: true },
   /** /matja-pd; her pupils: PUPILS */
   editorial: { ...wide('/images/lookbook/editorial.webp', [0.725, 0.37, 0.27]), quiet: '60% 14%' },
   /** /lookbook, the first portrait */
@@ -54,10 +56,10 @@ export const PHOTOS = {
   repairs: wide('/images/s/riparime.webp', [0.585, 0.45, 0.3]),
   partners: wide('/images/s/b2b.webp', [0.5, 0.42, 0.17]),
   /** /porosia: two rings of glass */
-  rings: { ...wide('/images/s/lab-blank.webp', [0.5, 0.455, 0.41]), ratio: 16 / 9 },
+  rings: { ...wide('/images/s/lab-blank.webp', [0.5, 0.455, 0.41]), ratio: 16 / 9, night: true },
   /** /optical-lab */
-  laser: { ...wide('/images/s/lab-laser.webp', [0.48, 0.51, 0.5]), ratio: 16 / 9 },
-  polish: { ...wide('/images/s/lab-polish.webp', [0.5, 0.6, 0.58]), ratio: 16 / 9 },
+  laser: { ...wide('/images/s/lab-laser.webp', [0.48, 0.51, 0.5]), ratio: 16 / 9, night: true },
+  polish: { ...wide('/images/s/lab-polish.webp', [0.5, 0.6, 0.58]), ratio: 16 / 9, night: true },
   /** lens products without a test of their own */
   lens: wide('/images/misc/lens.webp', [0.43, 0.465, 0.34]),
   /** the answer of /gjurmo-porosine, an order without lenses */

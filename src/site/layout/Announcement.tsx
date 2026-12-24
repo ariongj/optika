@@ -28,17 +28,25 @@ function DemoNote() {
 }
 
 /** One announcement: on phones and tablets in up to two small lines, so that all of it is there at once. One that needs more
- * than that glides to its end once, on a single line that fades at both edges (without movement it stays in the lines). */
+ * than that glides to its end once, on a single line that fades at both edges (without movement it is pushed along by hand). */
 function Say({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     const box = el?.closest('.lk-line-say');
-    if (!el || !box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !box) return;
     const long = el.offsetHeight > box.clientHeight + 2;
     if (long) el.dataset.long = '';
     const more = el.scrollWidth - box.clientWidth;
     if (more < 2) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      box.setAttribute('data-still', '');
+      return () => {
+        delete el.dataset.long;
+        box.removeAttribute('data-still');
+        box.scrollLeft = 0;
+      };
+    }
     const end = `translateX(${-more - 8}px)`;
     const run = el.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.3 }, { transform: end, offset: 0.66 }, { transform: end, offset: 1 }], { duration: 4500, easing: 'ease-in-out' });
     box.setAttribute('data-glides', '');
