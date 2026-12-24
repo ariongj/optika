@@ -522,7 +522,7 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: #fff;
+    background: var(--lk-card, #fff);
     outline: none;
   }
   .lk-visit-sheet-top {
@@ -681,7 +681,45 @@
     line-height: 1.22;
     text-wrap: balance;
   }
+  /* ---- on /rezervo, computers: the service in a photo of its own light, what to bring beside it ---- */
+  .lk-visit-take {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    background: var(--lk-paper);
+  }
+  .lk-visit-take > i {
+    position: relative;
+    display: block;
+    min-height: clamp(480px, 44vw, 860px);
+    overflow: hidden;
+  }
+  .lk-visit-take > i > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lk-visit-take > div {
+    align-self: center;
+    padding: 56px var(--lk-edge) 56px 64px;
+  }
+  .lk-visit-take .lk-title {
+    font-size: clamp(44px, 4.6vw, 84px);
+  }
+  .lk-visit-take .lk-visit-bring {
+    margin-top: 32px;
+  }
+  .lk-visit-take .lk-visit-bring > li {
+    padding-block: 18px;
+    font-size: clamp(20px, 1.7vw, 28px);
+    letter-spacing: -0.02em;
+  }
   @media (min-width: 1024px) {
+    .lk-visit-bring > li {
+      border-color: var(--lk-line);
+      color: var(--lk-ink);
+    }
     .lk-visit-ok {
       gap: 48px;
       padding-top: 24px;

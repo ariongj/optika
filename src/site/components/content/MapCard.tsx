@@ -1,9 +1,10 @@
 import { useId, useMemo, type CSSProperties } from 'react';
 import { useDict } from '@/i18n';
 import { useSettings } from '@/store/hooks';
-import { rng } from '@/lib/utils';
+import { cn, rng } from '@/lib/utils';
 import { More } from '@/site/look/Rows';
 import { longestWord } from '@/site/look/Title';
+import { useDay } from '@/site/look/visit/useDay';
 import { C } from './dict';
 import '@/site/look/visit/contact.css';
 
@@ -56,22 +57,24 @@ export function MapCard() {
   const settings = useSettings();
   const blocks = useBlocks();
   const pathId = useId().replace(/:/g, '');
+  const day = useDay();
 
+  // (its colours are names in contact.css: a map at night on a phone, a paper one on a computer)
   return (
-    <section data-ground="dark" className="on-dark lk-visit-map">
+    <section data-ground={day.ground} className={cn('lk-visit-map', day.tone)}>
       <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
         <defs>
           <path id={`${pathId}-river`} d={RIVER} />
         </defs>
-        <rect width={VW} height={VH} fill="#151515" />
+        <rect width={VW} height={VH} fill="var(--m-land)" />
 
         {/* City blocks + minor streets, slightly rotated for an organic feel */}
         <g transform={`rotate(-11 ${VW / 2} ${VH / 2})`}>
           {blocks.map((b, i) => (
-            <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} fill={b.park ? '#1c211c' : '#262626'} fillOpacity={b.park ? 1 : b.o} />
+            <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} fill={b.park ? 'var(--m-park)' : 'var(--m-house)'} fillOpacity={b.park ? 1 : b.o} />
           ))}
           {Array.from({ length: 17 }, (_, k) => (k - 3) * CELL).map((p) => (
-            <g key={p} stroke="#313131" strokeLinecap="round">
+            <g key={p} stroke="var(--m-street)" strokeLinecap="round">
               <line x1={p} y1={-300} x2={p} y2={VH + 300} strokeWidth={(p / CELL) % 2 === 0 ? 7 : 4} />
               <line x1={-300} y1={p} x2={VW + 300} y2={p} strokeWidth={(p / CELL) % 2 === 0 ? 7 : 4} />
             </g>
@@ -79,9 +82,9 @@ export function MapCard() {
         </g>
 
         {/* Riverside park, rivers and a bridge */}
-        <path d={PARK} fill="#1c211c" />
-        <path d={TRIBUTARY} fill="none" stroke="#0b0b0b" strokeWidth={14} strokeLinecap="round" />
-        <path d={RIVER} fill="none" stroke="#0b0b0b" strokeWidth={34} strokeLinecap="round" />
+        <path d={PARK} fill="var(--m-park)" />
+        <path d={TRIBUTARY} fill="none" stroke="var(--m-river)" strokeWidth={14} strokeLinecap="round" />
+        <path d={RIVER} fill="none" stroke="var(--m-river)" strokeWidth={34} strokeLinecap="round" />
         <text dy={5}>
           <textPath href={`#${pathId}-river`} startOffset="12%">
             {c('map_river')}
@@ -89,11 +92,11 @@ export function MapCard() {
         </text>
 
         {/* Main roads, the bridge */}
-        <path d={CROSS_ROAD} fill="none" stroke="#4a4a4a" strokeWidth={14} strokeLinecap="round" />
-        <rect x={367} y={86} width={28} height={50} fill="#6a6a6a" transform="rotate(-6 381 111)" />
-        <path d={MAIN_ROAD} fill="none" stroke="#4a4a4a" strokeWidth={22} strokeLinecap="round" />
+        <path d={CROSS_ROAD} fill="none" stroke="var(--m-road)" strokeWidth={14} strokeLinecap="round" />
+        <rect x={367} y={86} width={28} height={50} fill="var(--m-bridge)" transform="rotate(-6 381 111)" />
+        <path d={MAIN_ROAD} fill="none" stroke="var(--m-road)" strokeWidth={22} strokeLinecap="round" />
         {/* The way to the store */}
-        <path d={ROUTE} fill="none" stroke="var(--lk-gold)" strokeWidth={6} strokeDasharray="0 12" strokeLinecap="round" />
+        <path d={ROUTE} fill="none" stroke="var(--m-way, var(--lk-gold))" strokeWidth={6} strokeDasharray="0 12" strokeLinecap="round" />
       </svg>
 
       <span aria-hidden className="lk-visit-map-pin">

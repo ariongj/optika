@@ -7,7 +7,7 @@
     grid-template-rows: minmax(119vw, 1fr) auto;
     /* down to the black bar of the phone */
     min-height: calc(100svh - var(--line) - var(--head) - var(--lk-dock) - 30px);
-    background: #fff;
+    background: var(--lk-white);
   }
   .lk-visit-about h1 {
     padding-block: 18px 0.14em;
@@ -391,9 +391,6 @@
     max-width: 52ch;
     margin-top: 14px;
   }
-  .lk-visit-houses {
-    background: var(--lk-black);
-  }
   .lk-visit-houses > a {
     position: relative;
     display: grid;
@@ -402,7 +399,7 @@
     overflow: hidden;
     color: #fff;
   }
-  .lk-visit-houses > a > img {
+  .lk-visit-houses img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -451,7 +448,7 @@
     outline-offset: -6px;
   }
   @media (hover: hover) {
-    .lk-visit-houses > a:hover > img {
+    .lk-visit-houses > a:hover img {
       transform: scale(1.03);
     }
     .lk-visit-houses > a:hover b > svg {
@@ -472,31 +469,47 @@
       margin: 0;
       font-size: 20px;
     }
+    /* three doors: each photo in its own light, its name and its words on the ground below it */
     .lk-visit-houses {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
+      gap: 0 4px;
     }
     .lk-visit-houses > a {
-      min-height: clamp(440px, 60svh, 720px);
+      min-height: 0;
+      grid-template-rows: auto 1fr;
+      align-items: stretch;
+      color: var(--lk-ink);
     }
     .lk-visit-houses > a::before {
-      background: linear-gradient(0deg, rgb(13 13 13 / 0.94), rgb(13 13 13 / 0.8) 34%, rgb(13 13 13 / 0.56) 50%, rgb(13 13 13 / 0) 70%);
+      content: none;
+    }
+    .lk-visit-houses > a > i {
+      display: block;
+      height: clamp(340px, 32vw, 640px);
+      overflow: hidden;
+    }
+    .lk-visit-houses > a > i > img {
+      position: static;
     }
     /* title, words and way onward on the same lines in all three */
     .lk-visit-houses > a > .lk-wrap {
-      grid-template-rows: auto minmax(5.6em, auto) auto;
+      grid-template-rows: auto minmax(4.2em, auto) auto;
       gap: 14px;
-      padding: 48px 32px 36px !important;
+      padding: 28px 32px 72px !important;
     }
     .lk-visit-houses > a:first-child > .lk-wrap {
       padding-left: min(var(--lk-edge), 8vw) !important;
     }
     .lk-visit-houses h3 {
-      font-size: clamp(30px, 3vw, 68px);
+      font-size: clamp(32px, 3.3vw, 72px);
     }
     .lk-visit-houses .lk-wrap > span {
       font-size: 18px;
+      color: var(--lk-text);
+    }
+    .lk-visit-houses > a:focus-visible {
+      outline-color: var(--lk-ink);
     }
     .lk-visit-houses b {
       font-size: 18px;
@@ -543,7 +556,7 @@
     .lk-visit-half {
       animation: none !important;
     }
-    .lk-visit-houses > a > img {
+    .lk-visit-houses img {
       transition: none;
     }
   }

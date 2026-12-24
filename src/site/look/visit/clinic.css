@@ -183,6 +183,12 @@
       color: #fff;
     }
   }
+  @media (hover: hover) and (min-width: 1024px) {
+    .lk-visit-places.lk-visit-places > button:not([aria-pressed='true']):hover {
+      background: var(--lk-ink);
+      color: #fff;
+    }
+  }
   @media (min-width: 640px) and (max-width: 1023.98px) {
     .lk-visit-clinic-words h1 {
       font-size: 84px;
@@ -201,14 +207,15 @@
       max-height: 1200px;
     }
     /* the bright room: the microscope in the right half, everything out of focus and light as through milk glass; to the left
-       it goes over into the white the words stand on. The slit is the only place that is sharp. */
+       it goes over into the ground the words stand on, in whichever tone. The slit is the only place that is sharp. */
     .lk-visit-beam {
+      --veil: var(--lk-white);
       --slit: 19cqw;
       --w: max(92cqw, 150cqh);
       --left: max(100cqw - var(--w), 74.5cqw - 0.495 * var(--w));
       inset: var(--head) 0 0;
       height: auto;
-      background: #fff;
+      background: var(--veil);
     }
     .lk-visit-beam img {
       top: calc((100cqh - var(--w) / 1.5) * 0.3);
@@ -218,12 +225,12 @@
     }
     .lk-visit-beam::after {
       inset: 0;
-      background: linear-gradient(90deg, #fff 27%, rgb(255 255 255 / 0.9) 42%, rgb(255 255 255 / 0.56) 58%, rgb(255 255 255 / 0.4));
+      background: linear-gradient(90deg, var(--veil) 27%, color-mix(in srgb, var(--veil) 90%, transparent) 42%, color-mix(in srgb, var(--veil) 54%, transparent) 58%, color-mix(in srgb, var(--veil) 36%, transparent));
     }
     .lk-visit-slit {
       z-index: 1;
       box-shadow:
-        0 0 0 3px #fff,
+        0 0 0 3px var(--lk-card, #fff),
         0 0 80px 6px rgb(13 13 13 / 0.2);
     }
     .lk-visit-slit::after {
@@ -264,7 +271,7 @@
     .lk-visit-places > button {
       flex: none;
       padding-inline: 28px;
-      background: var(--lk-white);
+      background: var(--lk-card, #fff);
       box-shadow: inset 0 0 0 2px var(--lk-ink);
       color: var(--lk-ink);
       font-size: 17px;
@@ -524,7 +531,7 @@
   }
   @media (hover: hover) {
     .lk-visit-request-topics > button:not([aria-pressed='true']):hover {
-      background: #dedede;
+      background: color-mix(in srgb, var(--lk-ink) 9%, var(--lk-grey));
     }
   }
   .lk-visit-request-form {
@@ -581,8 +588,16 @@
       padding-inline: 30px;
       font-size: 18px;
     }
+    /* the form is a sheet that lies on the page: ivory in the sand room, light grey in the white one */
     .lk-visit-request-form {
-      margin-top: 40px;
+      margin-top: 28px;
+    }
+    .look .lk-visit-request-form > * {
+      padding: clamp(32px, 3.2vw, 56px);
+      background: var(--lk-card, var(--lk-paper));
+    }
+    .lk-visit-request-topics > button {
+      background: var(--lk-card, var(--lk-paper));
     }
   }
 

@@ -165,7 +165,7 @@ export default function Clinic() {
             ))}
           </div>
           <div ref={form} className="lk-visit-request-form">
-            <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(topic.first)} className="p-0!" />
+            <MeasureForm type="measurement" defaultService="clinic" defaultMessage={t(topic.first)} className="max-lg:p-0!" />
           </div>
         </div>
       </Band>

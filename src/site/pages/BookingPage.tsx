@@ -4,14 +4,17 @@ import { ChevronDown, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useDict, useLang } from '@/i18n';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { bk } from '@/site/components/booking/dict';
+import { Img } from '@/components/ui/misc';
+import { SERVICE_IMAGE } from '@/site/components/booking/availability';
+import { BRING, BRING_DEFAULT, bk } from '@/site/components/booking/dict';
 import { DayPicker, NoSlots, ServicePicker, TimePicker } from '@/site/components/booking/Pickers';
 import { DetailsForm } from '@/site/components/booking/DetailsForm';
 import { Facts, What, When, whenText } from '@/site/components/booking/Summary';
 import { Confirmation } from '@/site/components/booking/Confirmation';
 import { useDock } from '@/site/look/dock';
-import { useGround } from '@/site/look/ground';
+import { useGround, useWide } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
+import { Title } from '@/site/look/Title';
 import { reveal } from '@/site/look/time';
 import { Sheet } from '@/site/look/visit/Sheet';
 import { VISIT } from '@/site/look/visit/texts';
@@ -62,6 +65,7 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
   const ruler = useRef<HTMLDivElement>(null);
   const [listed, setListed] = useState(false);
   const [asking, setAsking] = useState(false);
+  const wide = useWide();
   const flow = useBookingFlow(params.get('sherbimi') ?? '', {
     onDone,
     onTaken: () => {
@@ -143,6 +147,22 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
           <Crumbs items={[{ label: t('crumb') }]} className="lg:pt-6" />
         </div>
       </section>
+
+      {wide && service && (
+        <section data-ground="grey" className="lk-ground lk-visit-take">
+          <i>
+            <Img key={service.id} src={SERVICE_IMAGE[service.id] ?? '/images/s/kontrolli.webp'} alt="" />
+          </i>
+          <div>
+            <Title text={t('bringTitle')} />
+            <ul className="lk-visit-bring">
+              {(BRING[service.id] ?? BRING_DEFAULT).map((k) => (
+                <li key={k}>{t(k)}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <Sheet open={asking} onClose={() => setAsking(false)} title={slot && day ? whenText(day, slot, now, lang) : t('s4')}>
         {service && day && (

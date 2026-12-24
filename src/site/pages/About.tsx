@@ -10,6 +10,8 @@ import { Crumbs } from '@/site/look/openings';
 import { More, Row, Rows } from '@/site/look/Rows';
 import { Title } from '@/site/look/Title';
 import { Thirty } from '@/site/look/visit/Thirty';
+import { useDay } from '@/site/look/visit/useDay';
+import { cn } from '@/lib/utils';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
@@ -125,6 +127,7 @@ export default function About() {
   const l = useL();
   const settings = useSettings();
   const stats = useHomeData('stats');
+  const day = useDay('soft');
   usePageTitle(ts('nav_about'));
 
   const years = stats?.items.find((x) => isYears(x.label));
@@ -191,15 +194,18 @@ export default function About() {
         </div>
       </div>
 
-      {/* the three houses: strips on a phone, three doors beside each other on a computer; every one is a single link */}
+      {/* the three houses: strips on a phone, three doors beside each other on a computer (there the words stand below the
+          photos); every one is a single link */}
       <Band ground="dark" className="lk-visit-group">
         <Title text={t('groupTitle')} />
         <p>{t('groupText')}</p>
       </Band>
-      <div data-ground="dark" className="lk-visit-houses on-dark">
+      <div data-ground={day.ground} className={cn('lk-ground lk-visit-houses', day.tone)}>
         {houses.map((h) => (
           <Link key={h.name} to={h.to}>
-            <img src={h.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: h.at }} />
+            <i>
+              <img src={h.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: h.at }} />
+            </i>
             <span className="lk-wrap">
               <h3>{h.name}</h3>
               <span>{h.text}</span>

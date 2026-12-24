@@ -115,14 +115,14 @@
     width: 246%;
     max-width: none;
   }
-  /* off: the same picture under the dark of the evening */
+  /* off: the same picture in the dusk, everything in it still to be seen */
   .lk-visit-lamp::before {
     content: '';
     position: absolute;
     z-index: 1;
     inset: 0;
     border-radius: 999px;
-    background: rgb(13 13 13 / 0.8);
+    background: linear-gradient(200deg, rgb(32 26 20 / 0.62), rgb(32 26 20 / 0.44));
     transition: opacity 600ms linear;
   }
   .lk-visit-number[data-on] .lk-visit-lamp::before {
@@ -243,11 +243,19 @@
 
   /* ---- the map ---- */
   .lk-visit-map {
+    --m-land: #151515;
+    --m-house: #262626;
+    --m-street: #313131;
+    --m-park: #1c211c;
+    --m-river: #0b0b0b;
+    --m-road: #4a4a4a;
+    --m-bridge: #6a6a6a;
+    --m-word: #c4c4c4;
     position: relative;
     display: block;
     height: clamp(390px, 46svh, 760px);
     overflow: hidden;
-    background: #151515;
+    background: var(--m-land);
     color: #fff;
   }
   .lk-visit-map > svg {
@@ -257,7 +265,7 @@
     height: 100%;
   }
   .lk-visit-map text {
-    fill: #c4c4c4;
+    fill: var(--m-word);
     font-family: var(--font-sans);
     font-size: 19px;
     font-weight: 700;
@@ -305,8 +313,21 @@
     margin-top: 2px;
   }
   @media (min-width: 1024px) {
+    /* by day: a paper map in the colours of the room, the address in black on its calm lower part */
     .lk-visit-map {
-      height: clamp(380px, 46svh, 680px);
+      --m-land: var(--lk-grey);
+      --m-house: color-mix(in srgb, var(--lk-ink) 9%, var(--lk-grey));
+      --m-street: color-mix(in srgb, var(--lk-card, #fff) 62%, var(--lk-grey));
+      --m-park: color-mix(in srgb, #7d8b5e 34%, var(--lk-grey));
+      --m-river: color-mix(in srgb, #6f8a94 46%, var(--lk-grey));
+      --m-road: var(--lk-card, #fff);
+      --m-bridge: color-mix(in srgb, var(--lk-ink) 44%, var(--lk-grey));
+      --m-word: var(--lk-ink);
+      height: clamp(460px, 60svh, 760px);
+      color: var(--lk-ink);
+    }
+    .lk-visit-map::after {
+      background: linear-gradient(color-mix(in srgb, var(--lk-white) 0%, transparent) 40%, color-mix(in srgb, var(--lk-white) 86%, transparent) 66%, var(--lk-white) 88%);
     }
     .lk-visit-map text {
       font-size: 11px;
@@ -340,7 +361,7 @@
     min-height: 60px;
     padding: 8px 20px;
     border-radius: 999px;
-    background: var(--lk-white);
+    background: var(--lk-card, #fff);
     color: var(--lk-ink);
     font-size: 18px;
     font-weight: 700;
@@ -376,7 +397,7 @@
   }
   @media (hover: hover) {
     .lk-visit-topics > button:not([aria-pressed='true']):hover {
-      background: #dcdcdc;
+      background: color-mix(in srgb, var(--lk-ink) 12%, var(--lk-card, #fff));
     }
   }
   @media (min-width: 1024px) {
@@ -413,6 +434,11 @@
       gap: 80px;
       margin-top: 56px;
       padding-block: 64px 0;
+      /* the sheet that opens is lighter than the part it belongs to, and the form lies on it without an edge */
+      background: var(--lk-card, #fff);
+    }
+    .look .lk-visit-message > :is(form, [role='status']) {
+      background: transparent;
     }
     .lk-visit-message > p {
       font-size: 28px;

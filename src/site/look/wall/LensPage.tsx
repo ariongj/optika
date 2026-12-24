@@ -7,7 +7,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Link } from '@/lib/router-links';
 import { useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
-import { scrollMotion } from '@/lib/utils';
+import { cn, scrollMotion } from '@/lib/utils';
 import { Price } from '@/site/components/Price';
 import { SortSelect, Toolbar } from '@/site/components/shop/Toolbar';
 import { LensWindow } from '@/site/look/LensWindow';
@@ -15,6 +15,7 @@ import { Title } from '@/site/look/Title';
 import { useGround } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
 import { PIECES } from '@/site/look/piecesTexts';
+import { useDay } from '@/site/look/visit/useDay';
 import { LensLook, LensPick } from './LensLooks';
 import { Nothing, useFilterPanel } from './List';
 import { OpeningDock } from './OpeningDock';
@@ -36,7 +37,8 @@ export function LensPage({ list, category }: { list: ShopList; category: Categor
   const l = useL();
   const { panel, show, wish } = useFilterPanel(list);
   const { results, nActive } = list;
-  useGround('dark');
+  const day = useDay();
+  useGround('dark', { wide: 'light' });
 
   const [id, setId] = useState<string>();
   const at = results.find((p) => p.id === id) ?? results[0];
@@ -53,7 +55,7 @@ export function LensPage({ list, category }: { list: ShopList; category: Categor
 
   return (
     <div className="lk-wall-page">
-      <section data-ground="dark" className="lk-ground lk-wall-lens on-dark">
+      <section data-ground={day.ground} className={cn('lk-ground lk-wall-lens', day.tone)}>
         <div className="lk-wrap lk-wall-lens-in">
           <div className="lk-wall-lens-words" style={{ '--em': titleWidth(name) } as CSSProperties}>
             <Title as="h1" text={name} />
@@ -130,10 +132,10 @@ export function LensPage({ list, category }: { list: ShopList; category: Categor
                 })}
               </ul>
             ) : (
-              <Nothing dark list={list} className="px-0!" />
+              <Nothing dark={!day.day} list={list} className="px-0!" />
             )}
           </div>
-          <Crumbs ground="dark" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: name }]} />
+          <Crumbs ground={day.day ? 'light' : 'dark'} items={[{ label: ts('nav_products'), to: '/produktet' }, { label: name }]} />
         </div>
       </section>
       <PhotoBand src={category.image} wide={lyingPhoto(category.image)} text={l(category.description)} at={[0.7, 0.46]} className="lk-wall-photo-lens" />
