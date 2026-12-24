@@ -8,8 +8,12 @@ import { canWebGL, lightMode } from './data';
 
 /** three.js stays out of the page chunk: the model loads on demand. */
 const SmartGlasses3D = lazyRetry(() => import('./three/SmartGlasses3D'));
+/** Whether the live glasses can and should come at all (a visitor who saves data keeps the picture). */
+const comes = () => canWebGL() && !lightMode();
 /** Fetch the 3D component and its engine (three.js) together, before the stage mounts. */
-export const preload3D = () => Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+export const preload3D = async () => {
+  if (comes()) await Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+};
 
 /** still: the picture, the glasses are on their way · live · none: the picture for good */
 export type StageState = 'still' | 'live' | 'none';
@@ -56,8 +60,8 @@ export function Stage({
 }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    if (!canWebGL() || lightMode()) onState('none');
-    else setOn(true);
+    if (comes()) setOn(true);
+    else onState('none');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once
   }, []);
   if (!on) return null;
