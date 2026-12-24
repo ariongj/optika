@@ -77,7 +77,7 @@ export function Chart({ posts, head }: { posts: Post[]; head?: ReactNode }) {
     <div className="lk-mirror-chart">
       <div ref={box} className="lk-mirror-chart-lens lk-large" aria-hidden>
         <div ref={lens}>
-          <LensWindow size="min(20vw, 320px)" className="bg-ink">
+          <LensWindow size="min(20vw, 320px)" className="bg-(--lk-paper)">
             {last && last !== post && <PostCover key={last.id} post={last} small className="absolute inset-0 h-full w-full object-cover" />}
             <PostCover key={post.id} post={post} small eager className={cn('absolute inset-0 h-full w-full object-cover', 'lk-mirror-in')} />
           </LensWindow>

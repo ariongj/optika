@@ -13,7 +13,7 @@ export const css = [
   '.sh-mirror-quiz i{box-sizing:border-box;flex:none;width:var(--d);height:var(--d);margin-left:-12px;border:calc(var(--d)*.04) solid #1d1d1d;border-radius:999px;background:#d6d5d4}',
   '.sh-mirror-quiz i+i{align-self:flex-end;margin:calc(var(--d)*-.14) -12px 0 0}',
   '@media(min-width:640px) and (max-width:1023.98px){.sh-mirror-quiz{--t:min(84px,11vw)}}',
-  '@media(min-width:1024px){.sh-mirror-quiz{--t:min(calc(100vw/12.6),13.5svh,150px);--room:calc(max(100svh,692px) - 32px - 110.2px - var(--t)*1.1);--d:min(34.4vw,calc(var(--room) - 82px),760px);flex-direction:row;align-items:center;gap:1.2vw;min-height:max(100svh - 32px,660px);padding:calc(116.2px + var(--t)*.98) var(--sh-g) 74px;background:var(--sh-o)}.sh-mirror-quiz i,.sh-mirror-quiz i+i{align-self:center;margin:0;border-width:calc(var(--d)*.024);border-color:#e9e8e6}}',
+  '@media(min-width:1024px){.sh-mirror-quiz{--t:min(calc(100vw/12.6),13.5svh,150px);--room:calc(max(100svh,692px) - 32px - 110.2px - var(--t)*1.1);--d:min(34.4vw,calc(47vw - 160px),calc(var(--room) - 82px),760px);flex-direction:row;align-items:center;gap:1.2vw;min-height:max(100svh - 32px,660px);padding:calc(116.2px + var(--t)*.98) var(--sh-g) 74px;background:var(--sh-o)}.sh-mirror-quiz i,.sh-mirror-quiz i+i{align-self:center;margin:0;border-width:calc(var(--d)*.024);border-color:#e9e8e6}}',
   // /provo-virtualisht: light paper for the frame, black for the shelf (on computers the ground of the room)
   '.sh-mirror-try{background:#0d0d0d;min-height:calc(100svh - 92px)}.sh-mirror-try i{display:block;height:max(100svh - 248px,320px);background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#eee 45%,#ccc 100%)}',
   '@media(max-width:1023.98px) and (max-height:520px) and (orientation:landscape){.sh-mirror-try i{width:calc(100% - max(250px,34%));height:max(100svh - 92px,250px)}}',
@@ -50,10 +50,11 @@ const table = (() => {
   return photos;
 })();
 const TWIN = { '/images/lookbook/generations.webp': '/images/hero/family.webp', '/images/lookbook/atelier-optical.webp': '/images/hero/optical.webp' };
-/** The build may already have put the base in front of a picture's address. */
-const bare = (ctx, src = '') => (ctx.base !== '/' && src.startsWith(ctx.base) ? `/${src.slice(ctx.base.length)}` : src);
+/** The build may already have put a base in front of a picture's address: its own, or (the second version, /optika/2/) that of the first. */
+const BASES = [process.env.FILES_BASE, process.env.BASE_PATH].map((b) => `/${(b ?? '').trim().replace(/^\/+|\/+$/g, '')}/`).filter((b) => b !== '//');
+const bare = (src = '') => { const b = BASES.find((x) => src.startsWith(x)); return b ? `/${src.slice(b.length)}` : src; };
 const photoOf = (ctx, src) => {
-  const s = bare(ctx, src);
+  const s = bare(src);
   return table.get(TWIN[s] ?? s) ?? { src: s, ratio: 1.5, eyes: [{ x: 0.5, y: 0.4, w: 0.25 }] };
 };
 

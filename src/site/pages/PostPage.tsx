@@ -135,7 +135,7 @@ export default function PostPage() {
           </p>
         </Words>
         {post.cover && (
-          <div className="relative h-[62svh] overflow-hidden bg-(--lk-night) lg:h-[80svh]">
+          <div className="relative h-[62svh] overflow-hidden bg-(--lk-night) lg:h-[80svh] lg:bg-(--lk-paper)">
             {known ? (
               <EyePhoto photo={known} at={[0.5, 0.46]} alt={altOf(post.cover, title)} eager className="absolute! inset-0" imgClassName="object-cover" />
             ) : (
