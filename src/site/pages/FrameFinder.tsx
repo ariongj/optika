@@ -7,6 +7,7 @@ import { FF } from '@/site/components/guides/finderDict';
 import { FACES, FACE_GUIDE, SHAPE_NAME } from '@/site/components/guides/finderData';
 import { Band } from '@/site/look/Band';
 import { Fold } from '@/site/look/Fold';
+import { useWide } from '@/site/look/ground';
 import { Crumbs } from '@/site/look/openings';
 import { Row, Rows } from '@/site/look/Rows';
 import { SectionHead } from '@/site/look/SectionHead';
@@ -30,6 +31,7 @@ export default function FrameFinder() {
   const frames = useMemo(() => framesOnFaces(all.filter(canOrder), FACE_GUIDE), [all]);
   // with the three frames on the page there is no more to explain about shapes
   const [done, setDone] = useState(false);
+  const wide = useWide();
 
   return (
     <>
@@ -38,7 +40,7 @@ export default function FrameFinder() {
       </section>
 
       {!done && (
-        <Band ground="dark" wide className="lk-mirror-faces-band">
+        <Band ground={wide ? 'white' : 'dark'} wide className="lk-mirror-faces-band lk-mirror-day">
           <div className="lk-wrap">
             <SectionHead title={t('guideTitle')} text={t('guideText')} />
           </div>

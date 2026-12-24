@@ -9,6 +9,8 @@ import { useDict, useL } from '@/i18n';
 import { Link } from '@/lib/router-links';
 import { RenderChip } from '@/site/components/smart/render';
 import { useDockOver } from '@/site/look/dock';
+import { usePart } from '@/site/look/ground';
+import { LensEdge } from '@/site/look/LensEdge';
 import AnatomyStage, { anatomyCanRun, type AnatomyHandle } from './AnatomyStage';
 import { AnatomyStills } from './AnatomyStills';
 import { Labels, type LabelsHandle } from './Labels';
@@ -58,6 +60,11 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   const step = crowded.texts === texts ? crowded.step : 0;
   const onCrowded = useCallback(() => setCrowded({ texts, step: step + 1 }), [texts, step]);
   const section = useRef<HTMLElement>(null);
+  // the one dark stage of the light page: the header goes dark with it, from the tip of its lens-shaped edge to the other
+  usePart('dark', () => {
+    const el = section.current;
+    return el ? [el.previousElementSibling, el, el.nextElementSibling].filter((x) => x !== null) : [];
+  });
   useEffect(() => {
     const on = () => setLive(canPin());
     const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));
@@ -66,10 +73,14 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   }, []);
   const id = useId();
   return (
-    <section ref={section} id="anatomia" aria-labelledby={id} className="anat on-dark text-white" data-clear={(live && step === 1) || undefined} style={{ backgroundColor: STAGE_COLOR }}>
-      {live && step < 2 ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
-      {live && step === 1 && <NoBar over={section} />}
-    </section>
+    <>
+      <LensEdge way="in" stage={STAGE_COLOR} />
+      <section ref={section} id="anatomia" aria-labelledby={id} className="anat on-dark text-white" data-clear={(live && step === 1) || undefined} style={{ backgroundColor: STAGE_COLOR }}>
+        {live && step < 2 ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
+        {live && step === 1 && <NoBar over={section} />}
+      </section>
+      <LensEdge way="out" stage={STAGE_COLOR} />
+    </>
   );
 }
 

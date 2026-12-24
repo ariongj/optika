@@ -1,4 +1,5 @@
-// The black line above the header: what the CMS announces, one line at a time. It scrolls away with the page. On the demo
+// The line above the header: what the CMS announces, one line at a time. Black; in the white room (look/room.ts)
+// it goes with the ground of the page on computers, light over a light one. It scrolls away with the page. On the demo
 // build it also says that this is a demo shop (the shop's server never shows that: orders there are real).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from '@/lib/motion';
@@ -9,7 +10,10 @@ import { site } from '@/i18n/site';
 import { BACKEND } from '@/lib/backend/api';
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { usePlacements, useSettings } from '@/store/hooks';
+import { useWide, type Ground } from '@/site/look/ground';
+import { ROOM, TWO_ROOMS } from '@/site/look/room';
 import { LK } from '@/site/look/texts';
+import { RoomSwitch } from './RoomSwitch';
 
 /** "This is a demo shop", with the way into the CMS. */
 function DemoNote() {
@@ -26,17 +30,25 @@ function DemoNote() {
 }
 
 /** One announcement: on phones and tablets in up to two small lines, so that all of it is there at once. One that needs more
- * than that glides to its end once, on a single line that fades at both edges (without movement it stays in the lines). */
+ * than that glides to its end once, on a single line that fades at both edges (without movement it is pushed along by hand). */
 function Say({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     const box = el?.closest('.lk-line-say');
-    if (!el || !box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !box) return;
     const long = el.offsetHeight > box.clientHeight + 2;
     if (long) el.dataset.long = '';
     const more = el.scrollWidth - box.clientWidth;
     if (more < 2) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      box.setAttribute('data-still', '');
+      return () => {
+        delete el.dataset.long;
+        box.removeAttribute('data-still');
+        box.scrollLeft = 0;
+      };
+    }
     const end = `translateX(${-more - 8}px)`;
     const run = el.animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.3 }, { transform: end, offset: 0.66 }, { transform: end, offset: 1 }], { duration: 4500, easing: 'ease-in-out' });
     box.setAttribute('data-glides', '');
@@ -53,7 +65,9 @@ function Say({ children }: { children: ReactNode }) {
   );
 }
 
-export function AnnouncementLine() {
+export function AnnouncementLine({ ground }: { ground: Ground }) {
+  const wide = useWide();
+  const light = ROOM === 'white' && wide && ground === 'light';
   const settings = useSettings();
   const bar = usePlacements('bar');
   const l = useL();
@@ -72,7 +86,7 @@ export function AnnouncementLine() {
     return () => clearInterval(t);
   }, [items.length, held]);
   const demo = settings.demoBanner && !BACKEND;
-  const none = !items.length && !demo;
+  const none = !items.length && !demo && !TWO_ROOMS;
   // the openings of the pages are as tall as the screen without this line (--line in look/look.css)
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-no-line', none);
@@ -81,7 +95,7 @@ export function AnnouncementLine() {
   if (none) return null;
   const cur = items.length ? items[i % items.length] : null;
   return (
-    <div className="lk-line on-dark z-50">
+    <div data-ground={light ? 'light' : 'dark'} className={light ? 'lk-line z-50' : 'lk-line on-dark z-50'}>
       <div className="lk-line-say" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
         {cur && (
           <AnimatePresence mode="wait">
@@ -114,12 +128,13 @@ export function AnnouncementLine() {
         )}
       </div>
       <div className="lk-line-side">
+        {TWO_ROOMS && wide && <RoomSwitch />}
         {demo && <DemoNote />}
         <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="lk-large">
           {settings.phone}
         </a>
         <span className="lk-lang lk-large">
-          <LangSwitcher tone="light" compact />
+          <LangSwitcher tone={light ? 'dark' : 'light'} compact />
         </span>
       </div>
     </div>

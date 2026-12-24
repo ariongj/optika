@@ -7,6 +7,8 @@
 // Content created later in the CMS still opens through 404.html.
 //
 // usage (after `vite build`): node scripts/prerender-meta.mjs   env: BASE_PATH (default "/"), SITE_URL (origin)
+// The second version of the demo (/optika/2/, see src/site/look/room.ts) is built with FILES_BASE=/optika/ too: its pages take
+// photos and icons from the first one, name the first one's address as the real one and stay out of search engines.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,9 +28,15 @@ const DIST = process.env.OUT_DIR || 'dist';
 const LIVE_PRICES = process.env.VITE_BACKEND === '1';
 const raw = (process.env.BASE_PATH ?? '/').trim();
 const BASE = !raw || raw === '/' ? '/' : `/${raw.replace(/^\/+|\/+$/g, '')}/`;
+const FILES = process.env.FILES_BASE ? `/${process.env.FILES_BASE.trim().replace(/^\/+|\/+$/g, '')}/` : BASE;
+const SECOND = FILES !== BASE;
+const ROOM = process.env.VITE_ROOM === 'white' ? 'white' : 'sand';
+/** Is there such a file in public/ (dist holds a copy of it, except for the second version)? */
+const hasFile = (rel) => fs.existsSync(path.join('public', rel));
 const ORIGIN = (process.env.SITE_URL ?? 'https://ariongj.github.io').replace(/\/+$/, '');
 // Seeded image paths may already carry the base (the vite config prefixes "/images/…" literals at build time).
-const abs = (p = '') => `${ORIGIN}${BASE}${(BASE !== '/' && p.startsWith(BASE) ? p.slice(BASE.length) : p).replace(/^\/+/, '')}`;
+const relative = (p) => (p ? (FILES !== '/' && p.startsWith(FILES) ? p.slice(FILES.length) : p).replace(/^\/+/, '') : '');
+const abs = (p = '') => `${ORIGIN}${FILES}${relative(p)}`;
 
 /* ---- load the seed data (TypeScript + "@/" aliases) through a tiny Vite SSR build ---- */
 // (in this copy's own folder: node_modules may be shared between working copies that are built at the same time)
@@ -38,12 +46,13 @@ await build({
   publicDir: false,
   build: {
     ssr: true, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false,
-    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/components/anatomy/texts.ts'] },
+    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/look/photos.ts', 'src/site/components/anatomy/texts.ts'] },
   },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
 const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
 const { offerState } = await import(pathToFileURL(path.resolve(tmp, 'offers.js')).href);
+const { knownPhoto, besideAt } = await import(pathToFileURL(path.resolve(tmp, 'photos.js')).href);
 const anatomyTexts = await import(pathToFileURL(path.resolve(tmp, 'texts.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
@@ -119,16 +128,19 @@ const hero = db.home.find((h) => h.enabled && h.type === 'hero');
 const firstSlide = db.placements
   .filter((p) => p.position === 'home-hero' && p.status === 'active' && !p.offerId && !p.startsAt && !p.endsAt)
   .sort((a, b) => a.order - b.order)[0];
-const heroImg = hero && (firstSlide ?? hero.data.slides?.[0])?.image;
-const heroRel = heroImg ? (BASE !== '/' && heroImg.startsWith(BASE) ? heroImg.slice(BASE.length) : heroImg).replace(/^\/+/, '') : '';
-const heroPortrait = /^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '';
+const heroSlide = hero && (firstSlide ?? hero.data.slides?.[0]);
+const heroImg = heroSlide?.image;
+const heroRel = relative(heroImg);
+// (as in src/site/sections/Hero.tsx: the slide's own photo for phones, else the portrait crop of a bundled one)
+const heroPortrait = relative(heroSlide?.imageMobile) || (/^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '');
+const heroFocal = heroSlide?.focal && `${Math.round(heroSlide.focal.x)}% ${Math.round(heroSlide.focal.y)}%`;
 const heroPreload = heroRel
-  ? heroPortrait && fs.existsSync(path.join(DIST, heroPortrait))
+  ? heroPortrait && hasFile(heroPortrait)
     ? [
-        `<link rel="preload" as="image" href="${BASE}${heroPortrait}" media="(max-width: 767px)" fetchpriority="high" />`,
-        `<link rel="preload" as="image" href="${BASE}${heroRel}" media="(min-width: 768px)" fetchpriority="high" />`,
+        `<link rel="preload" as="image" href="${FILES}${heroPortrait}" media="(max-width: 767px)" fetchpriority="high" />`,
+        `<link rel="preload" as="image" href="${FILES}${heroRel}" media="(min-width: 768px)" fetchpriority="high" />`,
       ]
-    : [`<link rel="preload" as="image" href="${BASE}${heroRel}" fetchpriority="high" />`]
+    : [`<link rel="preload" as="image" href="${FILES}${heroRel}" fetchpriority="high" />`]
   : [];
 put('', { title: s.seo.title, description: s.seo.description, image: '/images/hero/optical.webp', jsonld: business, raw: true, preload: heroPreload });
 const STATIC = [
@@ -254,15 +266,15 @@ for (const po of db.posts.filter((x) => isOpen(x)))
 
 /** Prefer the 1200×630 JPG made for link previews (public/og/<dir>-<name>.jpg) over the WebP page image. */
 function ogImage(img) {
-  const rel = (BASE !== '/' && img.startsWith(BASE) ? img.slice(BASE.length) : img).replace(/^\/+/, '');
+  const rel = relative(img);
   const m = rel.match(/^images\/(.+)\.webp$/);
   const og = m ? `og/${m[1].replace(/\//g, '-')}.jpg` : null;
-  return og && fs.existsSync(path.join(DIST, og)) ? abs(og) : abs(rel);
+  return og && hasFile(og) ? abs(og) : abs(rel);
 }
 
 // the home page's exploded pair of glasses, for a browser without JavaScript
 const anatomy = db.home.find((h) => h.enabled && h.type === 'anatomy');
-const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: BASE }) : '';
+const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: FILES }) : '';
 
 /* ---- write shells ---- */
 function render(route, m, shellFor = route) {
@@ -276,7 +288,7 @@ function render(route, m, shellFor = route) {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
-    m.noindex ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow" />',
+    m.noindex || SECOND ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow" />',
     `<meta property="og:site_name" content="${esc(brand)}" />`,
     `<meta property="og:locale" content="sq_AL" />`,
     `<meta property="og:type" content="${m.type === 'article' ? 'article' : m.type === 'product' ? 'product' : 'website'}" />`,
@@ -315,22 +327,25 @@ function render(route, m, shellFor = route) {
 // (the script runs from the project root; the output folder may be anywhere)
 const logoSource = fs.readFileSync('src/components/brand/Logo.tsx', 'utf8');
 const logoPath = (name) => logoSource.match(new RegExp(`const ${name} = '([^']+)'`))[1];
-const frame = makeFrame({ logo: ['ARCH', 'LENS_L', 'LENS_R', 'WORDMARK'].map((n) => `<path d="${logoPath(n)}"/>`).join('') });
+const frame = makeFrame({ logo: ['ARCH', 'LENS_L', 'LENS_R', 'WORDMARK'].map((n) => `<path d="${logoPath(n)}"/>`).join(''), room: ROOM });
 const OPENINGS = [wall, choose, counter, visit, machine, mirror];
 /** A picture's path inside the output folder, without the base; '' when it is not there (an uploaded or outside one). */
 const relOf = (src) => {
-  const rel = src ? (BASE !== '/' && src.startsWith(BASE) ? src.slice(BASE.length) : src).replace(/^\/+/, '') : '';
-  return rel && fs.existsSync(path.join(DIST, rel)) ? rel : '';
+  const rel = relative(src);
+  return rel && hasFile(rel) ? rel : '';
 };
+/** Which part of a photo is shown beside the words of an opening, from 1024 px (object-position; src/site/look/photos.ts). */
+const atBeside = (src) => (knownPhoto(src) ? besideAt(knownPhoto(src)) : '50% 20%');
 /** What the modules in scripts/openings get to know about the shop. */
 const ctx = {
   base: BASE,
   db,
   esc,
   page: frame.page,
-  img: (src) => (relOf(src) ? `${BASE}${relOf(src)}` : ''),
+  beside: atBeside,
+  img: (src) => (relOf(src) ? `${FILES}${relOf(src)}` : ''),
   /** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
-  preloadImage: (src, media) => (relOf(src) ? [`<link rel="preload" as="image" href="${BASE}${relOf(src)}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`] : []),
+  preloadImage: (src, media) => (relOf(src) ? [`<link rel="preload" as="image" href="${FILES}${relOf(src)}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`] : []),
   category: (route) => db.categories.find((c) => `produktet/${c.slug}` === route),
   product: (route) => productOf.get(route),
   /** a smart glasses product: it has a page of its own kind (src/site/look/machine/SmartProduct.tsx) */
@@ -346,7 +361,7 @@ function firstScreen(route) {
   if (route === '' && heroRel)
     return {
       css: frame.css + frame.homeCss,
-      html: frame.home({ src: `${BASE}${heroRel}`, portrait: heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `${BASE}${heroPortrait}` : '', after: withoutScript() }),
+      html: frame.home({ src: `${FILES}${heroRel}`, portrait: heroPortrait && hasFile(heroPortrait) ? `${FILES}${heroPortrait}` : '', at: heroFocal, atWide: heroFocal ?? atBeside(heroImg), across: !!knownPhoto(heroImg)?.quiet, quiet: heroFocal ?? knownPhoto(heroImg)?.quiet, after: withoutScript() }),
     };
   // the CMS has a frame of its own: nothing of the shop's is drawn before it
   if (route === 'admin' || route.startsWith('admin/')) return { css: frame.css, html: frame.load };
@@ -376,7 +391,7 @@ function withoutScript() {
     '.sh-n1 h1{max-width:12ch;font-size:clamp(48px,8.6vw,150px);line-height:.98;letter-spacing:-.04em;font-weight:800}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
     '.sh-n2{display:grid;gap:40px;max-width:1680px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(34px,5.6vw,80px);line-height:1.02;letter-spacing:-.04em;font-weight:800}',
     '.sh-n2 ul{list-style:none;padding:0;margin-top:20px}.sh-n2 li{padding:14px 0;border-top:1px solid #e5e5e5}.sh-n2 p{margin:12px 0}',
-    '@media(min-width:768px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}}@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:48px;padding-right:48px}.sh-n1{padding-bottom:64px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
+    '@media(min-width:1024px){.sh-n1{color:#0d0d0d}.sh-n1 h1{font-size:clamp(48px,6.4vw,110px)}.sh-n1 em{color:inherit;border-bottom:.08em solid #d4af37}.sh-n1 p{max-width:34ch}.sh-n1 h1{max-width:7ch}}@media(min-width:768px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}}@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:48px;padding-right:48px}.sh-n1{padding-bottom:64px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
   ].join('');
   return (
     `<noscript><style>${css}</style><div class="sh-n"><div class="sh-n1">${slide ? `<h1>${rich(slide.title)}</h1><p>${rich(slide.text ?? slide.subtitle)}</p>` : ''}<a href="tel:${tel(s.phone)}">${t(s.phone)}</a></div><div class="sh-n2">` +
@@ -400,8 +415,9 @@ fs.writeFileSync(
 
 // <lastmod> only where the date is real (an article's publication date): a build date on every URL would tell search
 // engines that everything changed on every release, and they learn to ignore the field.
-const urls = [...pages].filter(([, m]) => !m.noindex).map(([r, m]) => ({ loc: abs(r ? `${r}/` : ''), lastmod: /^\d{4}-\d{2}-\d{2}$/.test(m.lastmod ?? '') ? m.lastmod : '' }));
-fs.writeFileSync(
+// (the second version has no sitemap and no robots.txt: the first one's speak for the site)
+const urls = SECOND ? [] : [...pages].filter(([, m]) => !m.noindex).map(([r, m]) => ({ loc: abs(r ? `${r}/` : ''), lastmod: /^\d{4}-\d{2}-\d{2}$/.test(m.lastmod ?? '') ? m.lastmod : '' }));
+if (!SECOND) fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`)
@@ -409,7 +425,7 @@ fs.writeFileSync(
 );
 // The CMS is not blocked here: its pages say noindex themselves (and the server adds X-Robots-Tag), which a crawler can
 // only read if it may fetch them. The API is not a page.
-fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\n${LIVE_PRICES ? `Disallow: ${BASE}api/\n` : ''}Allow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
+if (!SECOND) fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\n${LIVE_PRICES ? `Disallow: ${BASE}api/\n` : ''}Allow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.rmSync(path.join(DIST, '.vite'), { recursive: true, force: true }); // the build manifest isn't part of the site
 console.log(`prerender-meta: ${n} route shells, ${urls.length} URLs in sitemap.xml, robots.txt, 404.html`);

@@ -115,7 +115,10 @@ export function buildHome(now = new Date()): HomeSection[] {
         slides: [
           {
             id: 's1',
-            image: '/images/hero/optical.webp',
+            // on computers the light portrait on a sunlit wall, on phones the close one it has always been
+            image: '/images/lookbook/editorial.webp',
+            imageMobile: '/images/hero/optical-m.webp',
+            focal: { x: 72, y: 14 },
             eyebrow: T('Dioptrijske naočare', 'Syze optike', 'Optical frames'),
             title: T('Vidite *drugačije*. Budite svoji.', 'Shihni *ndryshe*. Jini vetvetja.', 'See *differently*. Be yourself.'),
             subtitle: T(

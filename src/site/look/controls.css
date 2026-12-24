@@ -13,11 +13,11 @@
   --f-line: rgb(13 13 13 / 0.56);
   --f-error: var(--lk-error);
   --f-gold: var(--lk-gold);
-  --f-on: var(--lk-white);
+  --f-on: #fff;
 }
 .look [data-ground='dark'],
 [data-ground='dark'] .look {
-  --f-ink: var(--lk-white);
+  --f-ink: #fff;
   --f-text: var(--lk-quiet-dark);
   --f-line: rgb(255 255 255 / 0.6);
   --f-error: #ff9d94;
