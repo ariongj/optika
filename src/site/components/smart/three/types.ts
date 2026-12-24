@@ -48,6 +48,8 @@ export interface SmartGlasses3DProps {
   rotation?: { yaw: number; pitch: number } | null;
   /** gentle idle motion (off under prefers-reduced-motion) */
   autoRotate?: boolean;
+  /** draws only while something changes: no idle sway, and the glow of a part comes to rest (computers) */
+  calm?: boolean;
   /** drag to rotate (pointer / horizontal touch), never blocks vertical page scroll */
   interactive?: boolean;
   /** highlight (glow) one part */

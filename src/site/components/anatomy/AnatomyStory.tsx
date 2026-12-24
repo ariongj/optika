@@ -9,7 +9,7 @@ import { useDict, useL } from '@/i18n';
 import { Link } from '@/lib/router-links';
 import { RenderChip } from '@/site/components/smart/render';
 import { useDockOver } from '@/site/look/dock';
-import { useStage } from '@/site/look/ground';
+import { usePart } from '@/site/look/ground';
 import { LensEdge } from '@/site/look/LensEdge';
 import AnatomyStage, { anatomyCanRun, type AnatomyHandle } from './AnatomyStage';
 import { AnatomyStills } from './AnatomyStills';
@@ -60,8 +60,11 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   const step = crowded.texts === texts ? crowded.step : 0;
   const onCrowded = useCallback(() => setCrowded({ texts, step: step + 1 }), [texts, step]);
   const section = useRef<HTMLElement>(null);
-  // the one dark stage of the light page: the header goes dark with it
-  useStage(section);
+  // the one dark stage of the light page: the header goes dark with it, from the tip of its lens-shaped edge to the other
+  usePart('dark', () => {
+    const el = section.current;
+    return el ? [el.previousElementSibling, el, el.nextElementSibling].filter((x) => x !== null) : [];
+  });
   useEffect(() => {
     const on = () => setLive(canPin());
     const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));

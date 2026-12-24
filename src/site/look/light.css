@@ -50,15 +50,16 @@
   .lk-rim {
     position: relative;
     height: clamp(150px, 17vw, 330px);
-    margin-top: clamp(56px, 6vw, 112px);
+    /* (one pixel over the stage on either side: no line of light between them at any size of the window) */
+    margin: var(--rim-gap, clamp(56px, 6vw, 112px)) 0 -1px;
     overflow: hidden;
-    background: var(--room, #fff);
+    background: var(--room, var(--lk-white));
   }
   .lk-rim::before {
     content: '';
     position: absolute;
     inset: 0 -3vw -100%;
-    border: solid #d4af37;
+    border: solid var(--lk-gold);
     border-width: 3px 0 0;
     border-radius: 50%;
     background: var(--stage);

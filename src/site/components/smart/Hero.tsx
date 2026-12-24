@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/lib/router-links';
 import { ArrowDown, CalendarCheck, Move3d } from 'lucide-react';
+import { useReducedMotion } from '@/lib/motion';
 import { useDict } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { scrollToId } from '@/site/components/company/data';
 import { SG, type SGT } from './dict';
-import { BOOK_SMART, KINDS, PHONE_FRAMING, POSTER, POSTER_M, type Kind } from './data';
+import { BOOK_SMART, KINDS, PHONE_FRAMING, POSTER, POSTER_M, STILL, type Kind } from './data';
 import { Stage, preload3D } from './Stage';
 import { Hud, type Callout, type HudHandle, type PartPoints } from './Hud';
-import { Backdrop, LiveDot, useMedia } from './ui';
+import { Backdrop, Disc, LiveDot, useMedia } from './ui';
 
 type T = SGT;
 
@@ -88,6 +89,9 @@ function calloutsFor(kind: Kind, t: T): Callout[] {
 /* ------------------------------------------------------------------ */
 /* 1 — Hero: the 3D glasses, HUD callouts, headline, CTAs              */
 /* ------------------------------------------------------------------ */
+/** Where the pair looks when it turns for the first time (radians). */
+const TURN = { yaw: 0.22, pitch: 0.1 };
+
 /** `onReady`: the live 3D has drawn its first frame. */
 export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
   const t = useDict(SG);
@@ -97,6 +101,23 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
   const callouts = useMemo(() => calloutsFor(kind, t), [kind, t]);
   const labels = kindLabels(t);
   const desktop = useMedia('(min-width: 1024px)');
+  // computers: once it is there the pair turns a little and comes back, so that it is seen to be a real one; then it stands still
+  const reduce = useReducedMotion();
+  const [turned, setTurned] = useState(false);
+  const [there, setThere] = useState(false);
+  const ready = useCallback(() => {
+    setThere(true);
+    onReady?.();
+  }, [onReady]);
+  useEffect(() => {
+    if (!there || !desktop || reduce) return;
+    const turn = window.setTimeout(() => setTurned(true), 500);
+    const back = window.setTimeout(() => setTurned(false), 1500);
+    return () => {
+      window.clearTimeout(turn);
+      window.clearTimeout(back);
+    };
+  }, [there, desktop, reduce]);
 
   // fetch three.js early — the hero is the first thing on screen
   useEffect(() => {
@@ -104,10 +125,10 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
   }, []);
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
+    <section className="sg-stage sg-hero relative isolate overflow-hidden bg-[#0d0d0d] text-white">
       <Backdrop glow="right" />
       {/* fade into the next (dark) section */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#0d0d0d]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#0d0d0d] lg:hidden" />
 
       <div className="container-x grid min-h-[100svh] content-center gap-y-7 pb-14 pt-[104px] sm:pt-[116px] lg:grid-cols-12 lg:gap-y-0 lg:pb-24 lg:pt-[96px]">
         {/* kicker + headline */}
@@ -122,7 +143,11 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
 
         {/* the 3D stage: in the flow on phones, the right half of the hero from lg */}
         <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-[560px] lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-[54%] lg:max-w-none xl:w-[56%]">
+          <Disc />
           <Stage
+            still={STILL[kind]}
+            calm={desktop}
+            rotation={turned && desktop ? TURN : null}
             poster={POSTER}
             posterMobile={POSTER_M}
             posterClassName="object-[84%_50%] max-lg:object-center"
@@ -132,7 +157,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
             interactive
             onParts={onParts}
             eager
-            onReady={onReady}
+            onReady={ready}
             margin="20% 0px"
             framing={desktop ? undefined : PHONE_FRAMING}
             className="aspect-[5/4] w-full touch-pan-y lg:aspect-auto lg:h-full"
@@ -140,7 +165,7 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
             <Hud ref={hud} callouts={callouts} />
           </Stage>
           {/* switch + drag hint, under the model */}
-          <div className="relative z-10 mt-1 flex flex-col items-center gap-3 px-4 lg:absolute lg:inset-x-0 lg:bottom-24 lg:mt-0">
+          <div className="relative z-10 mt-1 flex flex-col items-center gap-3 px-4 lg:absolute lg:inset-x-0 lg:bottom-14 lg:mt-0">
             <KindSwitch value={kind} onChange={setKind} labels={labels} />
             <span className="sg-mono hidden items-center gap-2 text-[10.5px] text-white/50 sm:inline-flex">
               <Move3d className="h-3.5 w-3.5" /> {t('drag')}

@@ -19,7 +19,8 @@ import '@/site/components/smart/smart.css';
  * /syze-inteligjente — smart glasses (Ray-Ban Meta, Oakley Meta, Meta Ray-Ban Display) as a dark, high-tech launch
  * page: real-time 3D hero with HUD callouts, spec bento, scroll-driven exploded view, the three kinds, the store's
  * models, why buy them at an optician, privacy, FAQ and an availability request. Phones: dark from top to bottom. From
- * 1024 px only the two stages of the live 3D glasses are dark; every other section stands in the light (`lk-day`).
+ * 1024 px only the two stages of the live 3D glasses are dark, with the light of the shop falling in through a round opening
+ * behind them; every other section stands on the ground of the room (`lk-day`), and a lens-shaped edge leads out and in.
  */
 /** The sections below the hero, in page order. */
 const SECTIONS = 9;

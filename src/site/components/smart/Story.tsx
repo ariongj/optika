@@ -3,10 +3,10 @@ import { useReducedMotion } from '@/lib/motion';
 import { useDict } from '@/i18n';
 import type { SmartPart, SmartVariant } from './three/SmartGlasses3D';
 import { SG, type SGKey } from './dict';
-import { POSTER, POSTER_M, STORY_PARTS } from './data';
+import { POSTER, POSTER_M, STILL, STORY_PARTS, canWebGL, lightMode } from './data';
 import { Stage } from './Stage';
 import { Hud, type HudHandle, type PartPoints } from './Hud';
-import { Headline, Kicker, useMedia } from './ui';
+import { Disc, Headline, Kicker, useMedia } from './ui';
 
 const TITLE: Record<string, SGKey> = {
   camera: 'hs_camera',
@@ -56,9 +56,8 @@ const YAW: Record<string, number> = {
 /** The story switches to the display variant for its last step: get that model ready while the first steps play. */
 const PREPARE: SmartVariant[] = ['display'];
 
-/** Scroll lengths, in screens: the opening (headline → the glasses open up), then one per part. */
-const INTRO = 0.75;
-const STEP = 0.95;
+/** Scroll lengths, in screens: the opening (headline → the glasses open up), then one per part. Computers scroll in larger steps. */
+const LENGTH = { phone: { INTRO: 0.75, STEP: 0.95 }, wide: { INTRO: 0.7, STEP: 0.62 } };
 
 /** The model's place on the pinned screen: a little right of centre and above the step text (phones: higher). */
 const DESKTOP_FRAMING = {
@@ -97,6 +96,9 @@ export function SmartStory() {
   const rail = useRef<HTMLSpanElement>(null);
   const hud = useRef<HudHandle>(null);
   const desktop = useMedia('(min-width: 1024px)');
+  const { INTRO, STEP } = LENGTH[desktop ? 'wide' : 'phone'];
+  const disc = useRef<HTMLSpanElement>(null);
+  const [cut] = useState(() => (canWebGL() && !lightMode() ? STILL.camera : STILL.open));
   const reduce = useReducedMotion();
   const onParts = useCallback((pts: PartPoints) => hud.current?.update(pts), []);
   /** what drives the 3D (rounded so React only re-renders on real changes): step k, progress u in it, intro s */
@@ -133,13 +135,19 @@ export function SmartStory() {
       // the product rises into place as the headline leaves (Apple-style), so the line is never over the glasses
       if (model.current) {
         const r = r3(smooth(0, INTRO * 0.85, s));
-        put(model.current, 'opacity', String(r3(0.3 + 0.7 * r)));
-        put(model.current, 'transform', still ? 'none' : `translate3d(0, ${r3((1 - r) * 22)}%, 0) scale(${r3(0.9 + 0.1 * r)})`);
+        put(model.current, 'opacity', desktop && !still ? '1' : String(r3(0.3 + 0.7 * r)));
+        put(model.current, 'transform', still ? 'none' : `translate3d(0, ${r3((1 - r) * (desktop ? 30 : 22))}%, 0) scale(${r3(0.9 + 0.1 * r)})`);
+      }
+      // computers: the light behind the pair comes up with it like a sun, from below the headline
+      if (disc.current && desktop) {
+        const r = smooth(INTRO * 0.3, INTRO, s);
+        put(disc.current, 'opacity', still ? String(r3(r)) : '1');
+        put(disc.current, 'transform', `translate3d(-50%, calc(-50% + ${still ? 0 : r3((1 - r) * 66)}svh), 0)`);
       }
       if (intro.current) {
         // once it has faded out it stays where it left (it would otherwise keep moving, invisibly, all scroll long)
         const si = Math.min(s, INTRO);
-        put(intro.current, 'opacity', String(r3(1 - smooth(0.12, INTRO * 0.8, si))));
+        put(intro.current, 'opacity', String(r3(1 - (desktop ? smooth(0.06, INTRO * 0.56, si) : smooth(0.12, INTRO * 0.8, si)))));
         put(intro.current, 'transform', still ? 'none' : `translate3d(0, ${r3(-si * 70)}px, 0) scale(${r3(1 - si * 0.05)})`);
       }
       texts.current.forEach((node, i) => {
@@ -172,7 +180,7 @@ export function SmartStory() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [n]);
+  }, [n, desktop, INTRO, STEP]);
 
   // The 3D, from the scroll: assembled under the headline, opening as it fades; then per part the camera flies in
   // (closest mid-step), the model turns with the scroll, and at the very end the glasses close up a little.
@@ -271,19 +279,20 @@ export function SmartStory() {
   );
 
   return (
-    <section id="brenda" className="relative bg-[#0d0d0d] text-white">
+    <section id="brenda" className="sg-stage sg-story relative bg-[#0d0d0d] text-white">
       <div ref={track} className="relative" style={{ height: `${(INTRO + n * STEP + 1) * 100}svh` }}>
         <div ref={screen} className="sticky top-0 h-[100svh] overflow-hidden">
           {/* the glow builds as the camera moves in */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-700 ease-out"
+            className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-700 ease-out lg:hidden"
             style={{
               background: 'radial-gradient(ellipse 50% 45% at 55% 46%, rgb(255 255 255 / 0.09), transparent 70%)',
               opacity: 0.4 + zoom * 0.9,
               transform: `scale(${1 + zoom * 0.3})`,
             }}
           />
+          <Disc ref={disc} />
           <div
             ref={model}
             className="absolute inset-0 will-change-transform"
@@ -293,6 +302,9 @@ export function SmartStory() {
             }}
           >
             <Stage
+              still={cut}
+              stillClassName="sg-still-story"
+              calm={desktop}
               poster={POSTER}
               posterMobile={POSTER_M}
               posterClassName="object-[70%_42%] max-lg:object-[50%_30%]"
@@ -311,7 +323,7 @@ export function SmartStory() {
             >
               <Hud ref={hud} callouts={callouts} />
               {/* a scan sweeps the model each time a new part comes up */}
-              {!reduce && !inIntro && (
+              {!reduce && !inIntro && !desktop && (
                 <div key={k} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                   <div className="sg-scan absolute inset-y-[10%] left-0 w-1/3">
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#d4af37]/[0.06] to-[#d4af37]/[0.13]" />
@@ -325,9 +337,9 @@ export function SmartStory() {
           {/* legibility: the text sits on a soft fade, never on bright metal */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/75 to-transparent lg:h-[46%]"
+            className="sg-floor pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/75 to-transparent"
           />
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0d0d0d] to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0d0d0d] to-transparent lg:hidden" />
 
           {/* opening: a big centred line over the assembled glasses */}
           <div ref={intro} className="container-x pointer-events-none absolute inset-x-0 top-[13svh] text-center will-change-transform lg:top-[11svh]">
@@ -353,7 +365,7 @@ export function SmartStory() {
           {/* scroll cue during the opening */}
           <div
             aria-hidden
-            className="sg-mono pointer-events-none absolute inset-x-0 bottom-[11svh] flex flex-col items-center gap-2.5 text-[10px] text-white/55 transition-opacity duration-500"
+            className="sg-mono pointer-events-none absolute inset-x-0 bottom-[11svh] flex flex-col items-center gap-2.5 text-[10px] text-white/55 transition-opacity duration-500 lg:hidden"
             style={{ opacity: s < 0.08 ? 1 : 0 }}
           >
             {t('scroll')}
@@ -363,7 +375,7 @@ export function SmartStory() {
           </div>
         </div>
       </div>
-      <p className="container-x sg-mono pb-16 pt-4 text-[10.5px] text-white/50 sm:pb-20">{t('storyNote')}</p>
+      <p className="container-x sg-mono pb-16 pt-4 text-[10.5px] text-white/50 sm:pb-20 lg:pb-0 lg:pt-0">{t('storyNote')}</p>
     </section>
   );
 }
