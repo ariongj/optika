@@ -12,6 +12,7 @@ import { useFreeShippingFrom, usePayMethods, useSettings } from '@/store/hooks';
 import { daysText, money, num, unitLabel, yearsText } from '@/lib/format';
 import { priceOnRequest } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
+import { inLang } from '@/site/components/places';
 import { PD } from './dict';
 import { frameSize, isLensPackage, labDays } from './optical';
 
@@ -262,7 +263,7 @@ function Shipping() {
           {settings.shippingZones.map((z, i) => (
             <div key={z.id} className={cn('flex items-start justify-between gap-4 px-5 py-4 sm:px-6', i > 0 && 'border-t border-line/70')}>
               <div className="min-w-0">
-                <div className="text-[14.5px] font-bold text-ink">{z.name}</div>
+                <div className="text-[14.5px] font-bold text-ink">{inLang(z.name, lang)}</div>
                 <div className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-muted">{z.cities.join(', ')}</div>
               </div>
               <div className="shrink-0 text-right">

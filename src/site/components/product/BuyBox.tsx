@@ -165,6 +165,8 @@ function StockLine({ cfg }: { cfg: Configurator }) {
   const stock = sellableStock(p);
   const toOrder = !isTracked(p) || stock <= 0;
   const low = !toOrder && stock <= 5;
+  // with prescription lenses the lab's time counts, not the frame's way to the door (the same words as in RxNote)
+  const lab = needsRx(p, cfg.options) ? (LENS_DAYS[cfg.options.lenses ?? ''] ?? '2–7') : undefined;
   if (priceOnRequest(p))
     return (
       <div className="mt-5 flex items-center gap-2 text-[13.5px] font-semibold text-brand-700">
@@ -188,10 +190,10 @@ function StockLine({ cfg }: { cfg: Configurator }) {
             </span>
             {low ? t('lowStock', { n: stock }) : t('inStock')}
           </span>
-          {days > 0 && (
+          {(lab || days > 0) && (
             <span className="inline-flex items-center gap-1.5 font-medium text-muted">
-              <Truck className="h-4 w-4" />
-              {t('delivery', { days: daysText(days, lang) })}
+              {lab ? <FlaskConical className="h-4 w-4" /> : <Truck className="h-4 w-4" />}
+              {lab ? t('rxDays', { days: daysText(lab, lang, true) }) : t('delivery', { days: daysText(days, lang) })}
             </span>
           )}
         </>

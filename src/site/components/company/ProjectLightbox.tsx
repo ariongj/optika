@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Eye, MapPin, ScanFace, X } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { Modal } from '@/components/ui/Overlay';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { openBooking } from '@/site/components/utility/Booking';
-import { defineDict, useDict, useL } from '@/i18n';
+import { inLang } from '@/site/components/places';
+import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { cn, scrollMotion } from '@/lib/utils';
 import { C } from './Blocks';
@@ -68,10 +69,23 @@ export function ProjectLightbox({
   const tc = useDict(C);
   const ts = useDict(site);
   const l = useL();
+  const lang = useLang();
   const n = projects.length;
   const i = Math.min(index, Math.max(0, n - 1));
   const p = projects[i];
-  const go = useCallback((d: number) => n > 1 && onIndex((i + d + n) % n), [i, n, onIndex]);
+  // counted from the last press, not from the last drawn picture: three quick presses are three steps
+  const at = useRef(i);
+  useLayoutEffect(() => {
+    at.current = i;
+  }, [i]);
+  const go = useCallback(
+    (d: number) => {
+      if (n < 2) return;
+      at.current = (at.current + d + n) % n;
+      onIndex(at.current);
+    },
+    [n, onIndex],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -151,7 +165,7 @@ export function ProjectLightbox({
                 <div>
                   <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('location')}</dt>
                   <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-                    <MapPin className="h-4 w-4 text-brand-600" /> {p.location || '—'}
+                    <MapPin className="h-4 w-4 text-brand-600" /> {p.location ? inLang(p.location, lang) : '—'}
                   </dd>
                 </div>
                 <div>
