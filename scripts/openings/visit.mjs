@@ -13,7 +13,7 @@ const BEAM = '/images/s/klinika.webp';
 const FAMILY = '/images/hero/family.webp';
 
 export const css = [
-  '.sh-visit-black{height:calc(100svh - 32px);background:#0d0d0d}.sh-visit-white{height:calc(100svh - 32px - var(--sh-head))}.sh-visit-white,.sh-box.sh-visit-ab{background:#fff;box-shadow:0 calc(var(--sh-head)*-1) #fff}',
+  '.sh-visit-black{height:calc(100svh - 32px);background:#0d0d0d}.sh-visit-white{height:calc(100svh - 32px - var(--sh-head))}.sh-visit-white,.sh-box.sh-visit-ab{background:var(--sh-o);box-shadow:0 calc(var(--sh-head)*-1) #fff}',
 
   '.sh-visit-cl{position:relative;height:max(calc(100svh - 32px),600px);background:#0d0d0d}',
   '.sh-visit-cl>div{--w:max(100cqw,150cqh);--l:clamp(100cqw - var(--w),50cqw - .495*var(--w),0px);--t:.35;position:absolute;inset:0 0 auto;height:66%;overflow:hidden;container-type:size}',

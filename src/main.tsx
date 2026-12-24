@@ -1,9 +1,10 @@
+import { LEAVING } from './handover';
 import { startTransition, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/fonts.css';
 import './index.css';
 import App from './App';
-import { appPath } from './lib/paths';
+import { appPath, BASE, FILES } from './lib/paths';
 import { preloadCurrentPage, reloadOnce } from './site/pages/lazy';
 
 /**
@@ -44,7 +45,9 @@ function framedByOtherSite(): boolean {
   }
 }
 
-if (framedByOtherSite()) {
+if (LEAVING) {
+  // (the other version opens)
+} else if (framedByOtherSite()) {
   const root = document.getElementById('root')!;
   const link = document.createElement('a');
   link.href = window.location.href;
@@ -74,7 +77,8 @@ if (framedByOtherSite()) {
 
 // Production only: the service worker keeps build files and photos on the device for fast repeat visits on phones
 // (pages are still fetched fresh — see public/sw.js).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// The second version of the demo has none: it may go away again, and a worker would stay behind on the devices.
+if (import.meta.env.PROD && BASE === FILES && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).catch(() => {});
   });

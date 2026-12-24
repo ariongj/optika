@@ -128,7 +128,7 @@ export default function LensGuide() {
   return (
     <>
       {/* the simulator opens the page: it is what people came to see, so the engine starts right away */}
-      <section id="simulatori" ref={simulator} data-ground="dark" className="lk-ground on-dark bg-ink text-paper lk-lens-sim">
+      <section id="simulatori" ref={simulator} data-ground="dark" className="lk-ground lk-night on-dark bg-ink text-paper lk-lens-sim">
         <div className="container-x">
           <Title as="h1" text={ts('title')} />
           {/* data-keep: the simulator keeps its own buttons (look/controls.css) */}

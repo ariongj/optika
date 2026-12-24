@@ -10,11 +10,11 @@ import { hasPoster, POSTER, posterWords } from '../../src/site/look/wall/lensWor
 export const css = [
   '.sh-wall-b{height:max(calc(100svh - 32px),620px);background:#0d0d0d}',
   // all products: white, and on phones the first four pairs below the four lines of the sentence (.lk-wall-sentence, .lk-tile)
-  '.sh-wall-w{height:100vh;background:#fff}.sh-wall-w span{display:none}',
+  '.sh-wall-w{height:100vh;background:var(--sh-o)}.sh-wall-w span{display:none}',
   '@media(min-width:340px) and (max-width:429.98px){.sh-wall-w span{position:absolute;display:block;overflow:hidden;top:calc(4*max(1.24*min(38px,9.2vw),44px) + 150px + var(--row,0)*(100vw/3 + 88.953px));left:0;width:calc(50% - 1px);aspect-ratio:3/2;background:#efefef}.sh-wall-w span:nth-child(2n){left:calc(50% + 1px)}.sh-wall-w span:nth-child(n+3){--row:1}}',
   '.sh-wall-w img{inset:auto;top:50%;left:50%;max-width:none;height:auto;aspect-ratio:4/5}',
   // the round pair with the two words in its lenses
-  '.sh-wall-o{--w:130vw;--h:max(63svh,480px);--eye:calc(var(--h)*.5);height:var(--h);background:#fff}.sh-wall-u{--h:max(80svh,620px);--eye:calc(var(--h)*.4)}',
+  '.sh-wall-o{--w:130vw;--h:max(63svh,480px);--eye:calc(var(--h)*.5);height:var(--h);background:var(--sh-o)}.sh-wall-u{--h:max(80svh,620px);--eye:calc(var(--h)*.4)}',
   '@media(min-width:1024px){.sh-wall-o{--w:100vw;--h:max(86svh,41.4vw + 178px,600px);--eye:max(var(--sh-head) + 25.2vw,var(--h)*.46)}.sh-wall-u{--h:max(92svh,41.4vw + 330px,680px);--eye:max(var(--sh-head) + 25.2vw,var(--h)*.36)}}',
   '.sh-wall-o img{inset:auto;max-width:none;top:calc(var(--eye) - var(--w)*.6806);left:calc(50% - var(--w)/2);width:var(--w);height:calc(var(--w)*1.25)}',
   '.sh-wall-o:before{content:"";position:absolute;inset:0;background:linear-gradient(#a3a1a0 30%,#ebebeb 70%)}',

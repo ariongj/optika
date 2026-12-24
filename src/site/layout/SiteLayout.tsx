@@ -13,7 +13,7 @@ import { Dock } from './Dock';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { SiteMenu } from './SiteMenu';
-import { groundOf, useSaidGround, type Ground } from '@/site/look/ground';
+import { groundFor, groundOf, HOME_GROUND, useSaidGround, useWide, type Ground } from '@/site/look/ground';
 import { BOOK_ID, openBooking, useBooking } from '@/site/components/utility/Booking';
 import { listenForLinkIntent, prefetchLikelyPages } from '@/site/pages/lazy';
 import { flushLeadOutbox } from '@/lib/leads';
@@ -145,9 +145,9 @@ export function SiteLayout() {
     document.body.classList.add('look');
     return () => document.body.classList.remove('look');
   }, []);
-  // what lies under the header: said by the page itself, else known by its address
+  // what lies under the header: said by the page itself, else known by its address (light on computers, see look/ground.ts)
   const said = useSaidGround(location.pathname);
-  const known = isHome && heroFirst ? { ground: 'dark' as const, under: true } : groundOf(location.pathname);
+  const known = groundFor(isHome && heroFirst ? HOME_GROUND : groundOf(location.pathname), useWide());
   const at = said ?? known;
   // server-backed build, before the owner's first import: there is no shop to show yet (always false in the demo)
   const notSetUp = useBackend((s) => !s.ready);
@@ -216,9 +216,9 @@ export function SiteLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       {maintenance && <MaintenanceNotice />}
-      <AnnouncementLine />
+      <AnnouncementLine ground={at.ground} />
       <Header ground={at.ground} under={at.under} own={!!said} />
-      <main className={darkPage ? 'flex-1 bg-[#0d0d0d]' : 'flex-1'}>
+      <main className={darkPage ? 'flex-1 bg-[#0d0d0d] lg:bg-white' : 'flex-1'}>
         <Suspense fallback={<PageLoading ground={known.ground} />}>
           <Outlet />
         </Suspense>

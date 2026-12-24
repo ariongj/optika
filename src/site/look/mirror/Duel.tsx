@@ -116,7 +116,7 @@ export function Duel({
             {m('duel_own')}
           </More>
         )}
-        <span className="lk-large text-[16px] text-(--lk-quiet-dark)">{m('duel_keys')}</span>
+        <span className="lk-large text-[16px] text-(--m-quiet)">{m('duel_keys')}</span>
         <span className="flex items-center gap-7">
           {onNext && (
             <More onClick={onNext} className="lk-large">

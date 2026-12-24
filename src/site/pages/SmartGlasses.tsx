@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 import { returnsToPlace } from '@/lib/scrollPlace';
 import { usePageTitle } from '@/site/layout/SiteLayout';
@@ -10,14 +10,16 @@ import { SmartSpecs } from '@/site/components/smart/Specs';
 import { SmartStory } from '@/site/components/smart/Story';
 import { SmartCompare } from '@/site/components/smart/Compare';
 import { BrandStrip, PrivacyBlock, RequestSection, SmartFaq, SmartModels, WhyOptician } from '@/site/components/smart/sections';
+import { usePart, useWide } from '@/site/look/ground';
+import { LensEdge } from '@/site/look/LensEdge';
 import { useDict } from '@/i18n';
 import '@/site/components/smart/smart.css';
 
 /**
  * /syze-inteligjente — smart glasses (Ray-Ban Meta, Oakley Meta, Meta Ray-Ban Display) as a dark, high-tech launch
  * page: real-time 3D hero with HUD callouts, spec bento, scroll-driven exploded view, the three kinds, the store's
- * models, why buy them at an optician, privacy, FAQ and an availability request — dark from top to bottom.
- * The site header and footer run in their dark mode on this route (SiteLayout).
+ * models, why buy them at an optician, privacy, FAQ and an availability request. Phones: dark from top to bottom. From
+ * 1024 px only the two stages of the live 3D glasses are dark; every other section stands in the light (`lk-day`).
  */
 /** The sections below the hero, in page order. */
 const SECTIONS = 9;
@@ -72,6 +74,8 @@ export default function SmartGlasses() {
   // Sections out of view pause their endless decorative loops (glows, equaliser, pings, LEDs, the grid — smart.css):
   // a running CSS animation restyles its element every frame even off screen, which kept phones busy all scroll long.
   const page = useRef<HTMLDivElement>(null);
+  const day = useWide();
+  usePart('light', () => (day ? [...(page.current?.querySelectorAll(':scope > .lk-day') ?? [])] : []), `${day} ${count}`);
   useEffect(() => {
     const sections = [...(page.current?.children ?? [])];
     if (!sections.length || !('IntersectionObserver' in window)) return;
@@ -87,8 +91,15 @@ export default function SmartGlasses() {
     <div ref={page} className="sg-page bg-[#0d0d0d] text-white">
       <SmartHero onReady={heroReady} />
       {[
-        <SmartSpecs key="specs" />,
-        <SmartStory key="story" />,
+        <Fragment key="specs">
+          <LensEdge way="out" stage="#0d0d0d" />
+          <SmartSpecs />
+          <LensEdge way="in" stage="#0d0d0d" />
+        </Fragment>,
+        <Fragment key="story">
+          <SmartStory />
+          <LensEdge way="out" stage="#0d0d0d" />
+        </Fragment>,
         <SmartCompare key="compare" products={products} />,
         <SmartModels key="models" products={products} categorySlug={category?.slug} onAsk={ask} />,
         <WhyOptician key="why" />,

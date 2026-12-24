@@ -39,7 +39,7 @@ export function SmartSpecs() {
   ];
 
   return (
-    <section id="specs" className="relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section id="specs" className="lk-day relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -53,21 +53,21 @@ export function SmartSpecs() {
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4">
           {/* camera — a viewfinder over a photo */}
           <div onPointerMove={glowMove} className="sg-card group relative col-span-2 min-h-[340px] overflow-hidden rounded-[28px] lg:row-span-2 lg:min-h-[460px]">
-            <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 saturate-[0.8] transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/35 to-[#0d0d0d]/50" />
+            <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 saturate-[0.8] lg:opacity-100 lg:saturate-100 transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
+            <div className="absolute inset-0 lg:hidden bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/35 to-[#0d0d0d]/50" />
             {/* viewfinder corners + crosshair */}
-            <div aria-hidden className="absolute inset-5 sm:inset-7">
+            <div aria-hidden className="lk-night absolute inset-5 sm:inset-7">
               {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
                 <span key={c} className={cn('absolute h-7 w-7 border-white/70', c)} />
               ))}
               <span className="absolute left-1/2 top-[42%] h-6 w-px -translate-x-1/2 -translate-y-1/2 bg-white/50" />
               <span className="absolute left-1/2 top-[42%] h-px w-6 -translate-x-1/2 -translate-y-1/2 bg-white/50" />
             </div>
-            <div className="sg-mono absolute left-9 top-9 flex items-center gap-2 text-[11px] text-white/85 sm:left-11 sm:top-11">
+            <div className="sg-rec lk-night sg-mono absolute left-9 top-9 flex items-center gap-2 text-[11px] text-white/85 sm:left-11 sm:top-11">
               <span className="sg-led h-2 w-2 rounded-full bg-white" /> Rec
             </div>
-            <div className="sg-mono absolute right-9 top-9 text-[11px] text-white/85 sm:right-11 sm:top-11">3K</div>
-            <div className="absolute inset-x-0 bottom-0 p-7 sm:p-10">
+            <div className="sg-rec lk-night sg-mono absolute right-9 top-9 text-[11px] text-white/85 sm:right-11 sm:top-11">3K</div>
+            <div className="sg-cam absolute inset-x-0 bottom-0 p-7 sm:p-10">
               <div className="sg-mono text-[11px] text-white/55">{t('s_cam_label')}</div>
               <div className="mt-2 flex items-baseline gap-3">
                 <span className="text-[88px] font-semibold leading-[0.9] tracking-[-0.055em] sm:text-[120px]">

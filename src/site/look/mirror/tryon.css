@@ -3,7 +3,7 @@
   .lk-try {
     --room: calc(100svh - var(--line) - var(--head));
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-try-stage {
     position: relative;
@@ -89,7 +89,7 @@
     padding: 9px 15px 9px 13px;
     border-radius: 22px;
     background: rgb(13 13 13 / 0.74);
-    color: var(--lk-white);
+    color: #fff;
     font-size: 15px;
     font-weight: 700;
     line-height: 1.25;
@@ -125,7 +125,7 @@
   }
   .lk-try-message h2 {
     margin-top: 12px;
-    color: var(--lk-white);
+    color: #fff;
     font-size: clamp(30px, 9vw, 40px);
     font-weight: 800;
     letter-spacing: -0.04em;
@@ -159,7 +159,7 @@
     place-items: center;
     border-radius: 99px;
     background: rgb(13 13 13 / 0.74);
-    color: var(--lk-white);
+    color: #fff;
     pointer-events: auto;
     transition: background-color var(--lk-fast) linear;
   }
@@ -242,7 +242,7 @@
     width: 56px;
     height: 72px;
     background: var(--lk-ink);
-    box-shadow: 0 0 0 2px var(--lk-white);
+    box-shadow: 0 0 0 2px #fff;
   }
   .lk-try-last > img {
     width: 100%;
@@ -277,7 +277,7 @@
     gap: 8px;
     padding: 0 15px;
     border-radius: 99px;
-    color: var(--lk-white);
+    color: #fff;
     font-size: 16px;
     font-weight: 700;
     white-space: nowrap;
@@ -344,7 +344,7 @@
       }
     }
     > button[aria-pressed='true'] {
-      color: var(--lk-white);
+      color: #fff;
       > span {
         border-color: var(--lk-gold);
       }
@@ -380,7 +380,7 @@
   }
   .lk-try-tools h2,
   .lk-try-compare h2 {
-    color: var(--lk-white);
+    color: #fff;
     font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -505,7 +505,7 @@
     place-items: center;
     border-radius: 99px;
     background: rgb(13 13 13 / 0.74);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-try-pair > figure > div svg {
     width: 20px;
@@ -525,7 +525,7 @@
   }
   .lk-try-chosen h2 {
     overflow: hidden;
-    color: var(--lk-white);
+    color: #fff;
     font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -594,7 +594,7 @@
   }
   .lk-try-rest {
     background: #262626;
-    color: var(--lk-white);
+    color: #fff;
     font-size: 17px;
     font-weight: 700;
   }
@@ -637,7 +637,7 @@
   /* ---- colours ---- */
   .lk-try-colors legend {
     margin-bottom: 4px;
-    color: var(--lk-white);
+    color: #fff;
     font-size: 16px;
   }
   .lk-try-colors > div {

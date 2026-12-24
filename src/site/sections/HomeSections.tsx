@@ -28,6 +28,8 @@ import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useNowAt } from '@/lib/useNowAt';
 import { RenderChip, isRender } from '@/site/components/smart/render';
+import { useWide } from '@/site/look/ground';
+import { daySrc } from '@/site/look/photos';
 import { Lead, ROOM, ROOM_TOP, SectionHead } from '@/site/look/SectionHead';
 import { Title } from '@/site/look/Title';
 import { Arrows, Count, MovingPicture, SWIPE, useNear, useRow } from '@/site/look/moving';
@@ -195,6 +197,7 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
   const h = useDict(H);
   const cats = useCategories();
   const products = useActiveProducts();
+  const day = useWide();
   const four = cats.length === 4;
   return (
     <section className={cn('lk-ground', ROOM_TOP)} data-ground="white">
@@ -204,7 +207,7 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
       {/* the pictures from edge to edge, as one wall */}
       <div
         className={cn(
-          'mt-7 grid grid-cols-2 gap-0.5 bg-(--lk-black) lg:mt-14',
+          'mt-7 grid grid-cols-2 gap-0.5 bg-(--lk-black) lg:mt-14 lg:gap-2 lg:bg-(--lk-white)',
           four ? 'grid-rows-[48vw_15vw_48vw] lg:h-[clamp(600px,86svh,920px)] lg:grid-cols-[1.45fr_1fr_1.15fr] lg:grid-rows-2' : 'lg:grid-cols-3',
         )}
       >
@@ -216,12 +219,13 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
           return (
             <div key={c.id} className={four ? MOSAIC[i] : 'aspect-[4/5] max-lg:odd:last:col-span-2 max-lg:odd:last:aspect-[16/10]'}>
               <Link to={`/produktet/${c.slug}`} className="depth group relative block h-full overflow-hidden bg-ink">
-                <MovingPicture src={c.image} alt={l(c.name)} className={cn('duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]', render ? 'object-[50%_27%] max-lg:animate-none!' : 'object-[50%_35%]')} />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-45% to-transparent to-80%" />
+                <MovingPicture src={daySrc(c.image, day)} alt={l(c.name)} className={cn('duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]', render ? 'object-[50%_27%] max-lg:animate-none! lg:object-[50%_54%]' : 'object-[50%_35%]')} />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-45% to-transparent to-80% lg:hidden" />
                 {/* rendered picture (smart glasses) → an honest "3D render" chip */}
-                {render && <RenderChip tone="dark" className="absolute left-3 top-3 lg:left-auto lg:right-5 lg:top-5" />}
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 lg:p-8">
-                  <h3 className={cn('display leading-none text-white', 'text-[clamp(20px,6.4vw,28px)] sm:text-[36px]', large ? 'lg:text-[clamp(44px,4.4vw,72px)]' : 'lg:text-[clamp(30px,2.8vw,44px)]')}>{l(c.name)}</h3>
+                {render && <RenderChip tone={day ? 'light' : 'dark'} className="absolute left-3 top-3 lg:left-auto lg:right-5 lg:top-5" />}
+                {/* (from 1024 px the words stand on a white corner cut out of the picture) */}
+                <div className={cn('lk-day lk-tab absolute inset-x-0 bottom-0 p-4 sm:p-6', four && i === 0 && 'lk-tab-edge')}>
+                  <h3 className={cn('display leading-none text-white', 'text-[clamp(20px,6.4vw,28px)] sm:text-[36px]', large ? 'lg:text-[clamp(44px,4.4vw,72px)]' : 'lg:text-[clamp(28px,2.5vw,40px)]')}>{l(c.name)}</h3>
                   <p className="mt-2 text-[14px] leading-snug text-white/90 max-sm:line-clamp-3 sm:text-[16px] lg:mt-3 lg:text-[18px]">{l(c.tagline)}</p>
                   <p className="mt-1.5 text-[14px] font-semibold text-white/80 lg:mt-2 lg:text-[16px]">{h(pluralOne(n, lang) ? 'productsOne' : 'productsMany', { n })}</p>
                 </div>
@@ -303,7 +307,7 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
           </div>
         ))}
         {/* the end of the row leads on, as large as a photo of it */}
-        <Link to="/produktet" className="group/all flex aspect-[3/2] w-[58%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-4 text-white sm:w-[38%] sm:p-5 lg:w-[calc((100%-6px)/4)] lg:p-6">
+        <Link to="/produktet" className="group/all flex aspect-[3/2] w-[58%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-4 text-white sm:w-[38%] lg:bg-(--lk-paper) lg:text-ink sm:p-5 lg:w-[calc((100%-6px)/4)] lg:p-6">
           <span className="display text-[22px] leading-[1.05] lg:text-[32px]">{h('allProducts')}</span>
           <ArrowRight aria-hidden className="h-8 w-8 transition-transform duration-200 group-hover/all:translate-x-1.5 lg:h-10 lg:w-10" />
         </Link>
@@ -540,14 +544,15 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
   const row = useRow();
   const all = useDb((s) => s.projects);
   const projects = useMemo(() => [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8), [all]);
+  const day = useWide();
   return (
-    <section className={cn('lk-ground on-dark', ROOM_TOP)} data-ground="dark">
+    <section className={cn('lk-ground', !day && 'on-dark', ROOM_TOP)} data-ground={day ? 'white' : 'dark'}>
       <div className="lk-wrap">
         <SectionHead label={l(data.eyebrow)} title={l(data.title)} text={l(data.subtitle)} link={{ to: '/lookbook', label: h('allProjects') }} max={128}>
-          <Arrows by={row.by} tone="light" />
+          <Arrows by={row.by} tone={day ? undefined : 'light'} />
         </SectionHead>
       </div>
-      <div ref={row.ref} className="no-scrollbar relative mt-7 flex snap-x snap-mandatory gap-0.5 overflow-x-auto lg:mt-14">
+      <div ref={row.ref} className="no-scrollbar relative mt-7 flex snap-x snap-mandatory gap-0.5 overflow-x-auto lg:mt-14 lg:gap-2">
         {projects.map((p, i) => (
           <Link
             key={p.id}
@@ -555,10 +560,10 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
             className={cn('pan group relative block aspect-[4/5] shrink-0 snap-start overflow-hidden bg-ink-soft sm:aspect-auto sm:h-[520px] lg:h-[clamp(560px,86svh,920px)]', i % 3 ? 'w-[86%] sm:w-[44%] lg:w-[40%]' : 'w-[86%] sm:w-[78%] lg:w-[82%]')}
           >
             <MovingPicture by="pan" src={p.image} alt={l(p.title)} className="object-[50%_28%] duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 via-40% to-transparent to-70%" />
-            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-12">
-              <h3 className={cn('display leading-[1.02] text-white', i % 3 ? 'text-[30px] lg:text-[44px]' : 'text-[30px] sm:text-[48px] lg:text-[clamp(56px,5.4vw,88px)]')}>{l(p.title)}</h3>
-              <p className="mt-2 text-[15px] leading-snug text-white/90 lg:mt-4 lg:text-[18px]">{[...p.tags.map((tg) => l(tg)), p.location, p.year].filter(Boolean).join(' · ')}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 via-40% to-transparent to-70% lg:hidden" />
+            <div className={cn('lk-day lk-tab absolute inset-x-0 bottom-0 p-5 sm:p-8', !i && 'lk-tab-edge')}>
+              <h3 className={cn('display leading-[1.02] text-white', i % 3 ? 'text-[30px] lg:text-[40px]' : 'text-[30px] sm:text-[48px] lg:text-[clamp(52px,5vw,84px)]')}>{l(p.title)}</h3>
+              <p className="mt-2 text-[15px] leading-snug text-white/90 lg:mt-3 lg:text-[18px]">{[...p.tags.map((tg) => l(tg)), p.location, p.year].filter(Boolean).join(' · ')}</p>
             </div>
           </Link>
         ))}
@@ -716,19 +721,23 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const l = useL();
   const h = useDict(H);
   const exam = useExamPrice();
+  const day = useWide();
   return (
     <section id={BOOK_ID} className="lk-ground scroll-mt-(--head)" data-ground="white">
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
-        <div className="lk-ground depth on-dark relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden" data-ground="dark">
-          <MovingPicture src={data.image} alt="" className="-z-10 opacity-75!" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
-          <div className="px-4 pb-8 pt-20 md:px-8 lg:py-16 lg:pl-(--lk-edge) lg:pr-12">
+        {/* the words on the photo; from 1024 px below it, in black */}
+        <div className={cn('lk-ground lk-day relative isolate flex min-h-[420px] flex-col justify-end', !day && 'on-dark')} data-ground={day ? 'grey' : 'dark'}>
+          <div className="depth absolute inset-0 -z-10 overflow-hidden lg:relative lg:min-h-[46svh] lg:flex-1">
+            <MovingPicture src={data.image} alt="" className="opacity-75! lg:opacity-100!" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10 lg:hidden" />
+          </div>
+          <div className="px-4 pb-8 pt-20 md:px-8 lg:pb-16 lg:pl-(--lk-edge) lg:pr-12 lg:pt-10">
             <Title text={l(data.title)} />
             <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-6" />
             <ul className="mt-5 space-y-2.5 lg:mt-8 lg:space-y-3">
               {[exam('line'), h('benefit2'), h('benefit3')].map((b) => (
                 <li key={b} className="flex items-start gap-3 text-[16px] font-medium leading-snug text-white lg:text-[18px]">
-                  <Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-(--lk-gold)" />
+                  <Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-(--lk-gold) lg:text-(--lk-gold-text)" />
                   {b}
                 </li>
               ))}
@@ -742,25 +751,29 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
 }
 
 /* ------------------------------------------------------------------ */
-/** Spotlight on a new range or page (smart glasses): a dark, wide "launch" card with the copy in the picture's dark side. */
+/**
+ * Spotlight on a new range or page (smart glasses): on phones dark, the copy under the picture; on computers the picture in its
+ * own light (the rendered pair on light grey) takes the left half to the edge, and the copy stands beside it in black.
+ */
 export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
   const l = useL();
   const points = data.points.map((p) => l(p.text)).filter(Boolean);
+  const day = useWide();
   return (
-    <section className="lk-ground depth on-dark relative isolate overflow-hidden lg:flex lg:min-h-[min(88svh,820px)] lg:items-center" data-ground="dark">
-      <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[66%]">
-        <MovingPicture src={data.image} alt="" className="object-[72%_50%] lg:object-[60%_50%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:bg-gradient-to-r lg:to-45%" />
+    <section className={cn('lk-ground lk-day depth relative isolate overflow-hidden lg:grid lg:min-h-[min(92svh,900px)] lg:grid-cols-[1.12fr_1fr]', !day && 'on-dark')} data-ground={day ? 'white' : 'dark'}>
+      <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:aspect-auto">
+        <MovingPicture src={daySrc(data.image, day)} alt="" className="object-[72%_50%] lg:object-[62%_52%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:hidden" />
       </div>
-      {isRender(data.image) && <RenderChip tone="dark" className="absolute right-4 top-4 lg:right-(--lk-edge) lg:top-8" />}
-      <div className="px-4 pb-10 md:px-8 md:pb-12 lg:w-[54%] lg:py-20 lg:pl-(--lk-edge) lg:pr-0">
+      {isRender(data.image) && <RenderChip tone={day ? 'light' : 'dark'} className="absolute right-4 top-4 lg:bottom-8 lg:left-(--lk-edge) lg:right-auto lg:top-auto" />}
+      <div className="px-4 pb-10 md:px-8 md:pb-12 lg:self-center lg:py-20 lg:pl-16 lg:pr-(--lk-edge)">
         <Title text={l(data.title)} />
         <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-7" />
         {points.length > 0 && (
           <ul className="mt-5 flex flex-col gap-x-7 gap-y-2 sm:flex-row sm:flex-wrap lg:mt-7">
             {points.map((pt) => (
               <li key={pt} className="flex items-center gap-2.5 text-[16px] font-medium leading-snug text-white">
-                <Check aria-hidden className="h-5 w-5 shrink-0 text-(--lk-gold)" />
+                <Check aria-hidden className="h-5 w-5 shrink-0 text-(--lk-gold) lg:text-(--lk-gold-text)" />
                 {pt}
               </li>
             ))}

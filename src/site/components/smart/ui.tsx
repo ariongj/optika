@@ -110,7 +110,7 @@ export function CountUp({ to, decimals = 0, duration = 1400, className }: { to: 
 export function Backdrop({ glow = 'right', grid = true, className }: { glow?: 'right' | 'center' | 'left' | 'none'; grid?: boolean; className?: string }) {
   const pos = glow === 'right' ? '68% 45%' : glow === 'left' ? '25% 45%' : '50% 50%';
   return (
-    <div aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
+    <div aria-hidden className={cn('sg-backdrop pointer-events-none absolute inset-0 overflow-hidden', className)}>
       {glow !== 'none' && (
         <div
           className="sg-glow absolute inset-0"

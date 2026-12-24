@@ -70,7 +70,7 @@ export function SmartCompare({ products }: { products: Product[] }) {
   const models = products.filter((p) => kindOf(p) === kind);
 
   return (
-    <section id="llojet" className="relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section id="llojet" className="lk-day relative isolate overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -85,7 +85,7 @@ export function SmartCompare({ products }: { products: Product[] }) {
         <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-12 lg:gap-6">
           {/* the model in the chosen variant */}
           <div className="sg-card relative overflow-hidden rounded-[28px] lg:col-span-5">
-            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 40%, rgb(255 255 255 / 0.07), transparent 70%)' }} />
+            <div aria-hidden className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 40%, rgb(255 255 255 / 0.07), transparent 70%)' }} />
             <Stage
               poster={POSTER}
               posterMobile={POSTER_M}
@@ -95,7 +95,7 @@ export function SmartCompare({ products }: { products: Product[] }) {
               autoRotate
               interactive
               margin="15% 0px"
-              className="aspect-[4/3] w-full touch-pan-y"
+              className="lk-night aspect-[4/3] w-full touch-pan-y lg:bg-[#0d0d0d]"
             />
             <div className="relative border-t border-white/[0.08] p-6 sm:p-7">
               <AnimatePresence mode="wait" initial={false}>

@@ -3,7 +3,7 @@
 @layer components {
   .lk-pd {
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-pd-stage {
     --h: 78svh;
@@ -179,7 +179,7 @@
     pointer-events: none;
   }
   .lk-pd-count > span {
-    color: var(--lk-white);
+    color: #fff;
     font-size: 150px;
     font-weight: 800;
     line-height: 1;
@@ -217,7 +217,7 @@
     color: var(--lk-on-dark);
   }
   .lk-pd-adjust h2 {
-    color: var(--lk-white);
+    color: #fff;
     font-size: 28px;
     font-weight: 800;
     letter-spacing: -0.035em;
@@ -289,7 +289,7 @@
     padding: 4px 11px;
     border-radius: 99px;
     background: rgb(13 13 13 / 0.78);
-    color: var(--lk-white);
+    color: #fff;
     font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -320,7 +320,7 @@
     line-height: 1.45;
   }
   .lk-pd-result > h2 {
-    color: var(--lk-white);
+    color: #fff;
     font-size: 24px;
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -330,7 +330,7 @@
     display: flex;
     align-items: baseline;
     gap: 12px;
-    color: var(--lk-white);
+    color: #fff;
     font-size: clamp(88px, 28.5vw, 150px);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -343,7 +343,7 @@
     letter-spacing: -0.02em;
   }
   .lk-pd-kind {
-    color: var(--lk-white);
+    color: #fff;
     font-size: 19px;
     line-height: 1.35;
   }
@@ -351,7 +351,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 28px;
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-pd-refine {
     display: flex;
@@ -359,7 +359,7 @@
     gap: 16px;
     border-block: 1px solid rgb(255 255 255 / 0.28);
     padding-block: 16px;
-    color: var(--lk-white);
+    color: #fff;
     text-align: left;
   }
   .lk-pd-refine > svg:first-child {
@@ -430,7 +430,7 @@
     border: 3px solid var(--lk-gold);
     border-radius: 999px;
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
     font-size: calc(var(--d) * 0.22);
     letter-spacing: -0.04em;
     white-space: nowrap;
@@ -467,11 +467,11 @@
     margin-top: 18px;
   }
   .lk-pd-note .lk-pd-lock {
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-pd-rulers {
     width: 100%;
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-pd-links.lk-band {
     padding-block: 8px 24px;

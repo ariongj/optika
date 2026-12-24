@@ -1,5 +1,5 @@
 // The foot of every page: is the shop open, its number in large, where it is, the newsletter, the CMS's footer menu and the
-// legal line. On the checkout only the legal line (`bare`).
+// legal line. On the checkout only the legal line (`bare`). Black; light grey on computers in the white room (look/room.ts).
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ArrowUp, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,6 +19,8 @@ import { formErrorKey, sendSubscribe, visitorErrors } from '@/lib/backend/visito
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { useLive } from '@/site/components/content/posts';
 import { waDigits } from '@/lib/format';
+import { useWide as useDay } from '@/site/look/ground';
+import { ROOM } from '@/site/look/room';
 import { useOpenLine } from '@/site/look/time';
 import { LangWords } from './LangWords';
 import { SiteLogo } from './SiteLogo';
@@ -45,9 +47,12 @@ export function Footer({ bare = false, flush = false }: { bare?: boolean; flush?
   // a longer number than "+383 43 777 667" takes a second line on a phone, broken between two groups of digits
   const digits = settings.phone.trim().split(/\s+/);
   const half = Math.ceil(digits.length / 2);
+  // on computers one large number across the page; black there in the sand room, light grey in the white one
+  const large = useDay();
+  const day = large && ROOM === 'white';
 
   return (
-    <footer className="lk-foot on-dark" data-flush={flush || bare || undefined} data-bare={bare || undefined}>
+    <footer data-ground={day ? 'light' : 'dark'} className={cn('lk-foot', !day && 'on-dark')} data-large={large || undefined} data-flush={flush || bare || undefined} data-bare={bare || undefined}>
       <div className="lk-foot-in">
         {!bare && (
           <>
@@ -85,7 +90,7 @@ export function Footer({ bare = false, flush = false }: { bare?: boolean; flush?
             <Menus />
             <div className="lk-foot-about">
               <span className="max-md:hidden">
-                <SiteLogo tone="light" className="h-8" />
+                <SiteLogo tone={day ? 'dark' : 'light'} className="h-8" />
               </span>
               <p>
                 {l(settings.about) || t('footerAbout')}{' '}

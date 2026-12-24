@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { copyText } from '@/site/components/content/posts';
 import { useDock } from '@/site/look/dock';
-import { useGround } from '@/site/look/ground';
+import { useGround, useWide } from '@/site/look/ground';
 import { Title } from '@/site/look/Title';
 import { Duel } from '@/site/look/mirror/Duel';
 import { duelAt, frameFor, kindPair, NO_PICKS, rack, rounds, stepsOf, type Duelled, type Picks } from '@/site/look/mirror/duel-steps';
@@ -17,7 +17,7 @@ import { useDict } from '@/i18n';
 import { useActiveProducts } from '@/store/hooks';
 import { canOrder } from '@/lib/inventory';
 import { href } from '@/lib/paths';
-import { scrollMotion } from '@/lib/utils';
+import { cn, scrollMotion } from '@/lib/utils';
 import { FF } from './finderDict';
 import { STEPS, type Answers, type StepKey } from './finderData';
 import { answersFromParams, answersToQuery, clearSaved, isComplete, loadSaved, save, scoreFrames } from './finderScore';
@@ -222,7 +222,9 @@ export function FrameQuiz({ onDone }: { onDone?: (done: boolean) => void }) {
     }
   };
 
-  useGround(done ? 'light' : 'dark', { under: !done });
+  // black on a phone, a white table on a computer
+  const wide = useWide();
+  useGround(done ? 'light' : 'dark', { under: !done, wide: 'light' });
   const best = matches[0]?.product;
   useDock(
     done
@@ -247,7 +249,7 @@ export function FrameQuiz({ onDone }: { onDone?: (done: boolean) => void }) {
   const names = t('stepNames').split('|');
   const title = <Title as="h1" text={m('duel_title')} className={own || !pair ? 'lk-mirror-duel-small' : undefined} />;
   return (
-    <div ref={rootRef} data-ground="dark" className="lk-ground lk-mirror-quiz on-dark">
+    <div ref={rootRef} data-ground={wide ? 'white' : 'dark'} className={cn('lk-ground lk-mirror-quiz lk-mirror-day', !wide && 'on-dark')}>
       {own ? (
         <Question
           key={key}
@@ -277,7 +279,7 @@ export function FrameQuiz({ onDone }: { onDone?: (done: boolean) => void }) {
               <div className="flex items-center gap-x-7">
                 {step > 0 ? <More arrow={false} onClick={() => goTo(step - 1, false, state.edit)}>{t('back')}</More> : <More arrow={false} onClick={byPairs}>{m('duel_title')}</More>}
               </div>
-              <Button size="lg" variant="light" onClick={next} disabled={!answers[key]} className="max-lg:hidden">
+              <Button size="lg" variant="dark" onClick={next} disabled={!answers[key]} className="max-lg:hidden">
                 {toResult || step >= LAST ? t('seeResult') : t('next')}
               </Button>
             </>

@@ -65,7 +65,7 @@
     color: var(--lk-ink);
   }
   .lk-ground[data-ground='dark'] .lk-title {
-    color: var(--lk-white);
+    color: #fff;
   }
   /* the CMS's *accent*: gold on dark, plain on light */
   .lk-ground[data-ground='dark'] .lk-title em {
@@ -177,7 +177,7 @@
   .lk-cover {
     min-height: max(calc(100svh - var(--line)), 520px);
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-cover .lk-opening-words {
     margin-top: auto;
@@ -245,7 +245,7 @@
   .lk-scene {
     min-height: max(86svh, 540px);
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-scene-picture {
     position: absolute;
@@ -400,7 +400,7 @@
     color: var(--lk-quiet-dark);
   }
   .lk-ground[data-ground='dark'] .lk-sh-lead b {
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-sh-go {
     display: flex;

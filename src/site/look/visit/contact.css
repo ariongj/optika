@@ -142,7 +142,7 @@
     margin-top: 4px;
   }
   .lk-visit-number[data-ground='dark'] :is(.lk-visit-state > p:first-child, .lk-visit-tel > h1) {
-    color: var(--lk-white);
+    color: #fff;
   }
   @media (max-width: 1023.98px) {
     /* the gold button of this screen is the one that calls, in the black bar */
