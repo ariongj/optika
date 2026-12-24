@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
 import { Link } from '@/lib/router-links';
@@ -8,6 +8,7 @@ import { Img } from '@/components/ui/misc';
 import { Guard, useLockBody, useWindowKeys } from '@/components/ui/Overlay';
 import { Price } from '@/site/components/Price';
 import { useDict, useL, useLang } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
@@ -17,10 +18,6 @@ import { searchProducts } from '@/lib/search';
 import { EYEWEAR_SEARCHES } from '@/site/components/shop/searches';
 import { SiteHits, searchSite } from '@/site/components/search/siteSearch';
 import { useDb } from '@/store/db';
-import { EyePhoto } from '@/site/look/EyePhoto';
-import { focusStyle } from '@/site/look/frameFocus';
-import { useWide } from '@/site/look/ground';
-import { dayPhoto, knownPhoto } from '@/site/look/photos';
 
 export function SearchOverlay() {
   const open = useUi((s) => s.searchOpen);
@@ -31,7 +28,6 @@ export function SearchOverlay() {
   const tc = useDict(common);
   const products = useActiveProducts();
   const cats = useCategories();
-  const day = useWide();
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -97,9 +93,9 @@ export function SearchOverlay() {
                   e.preventDefault();
                   submit();
                 }}
-                className="lk-find"
+                className="flex items-center gap-3 border-b-2 border-ink pb-3"
               >
-                <Search className="h-7 w-7 shrink-0 max-sm:hidden" />
+                <Search className="h-6 w-6 shrink-0 text-muted" />
                 <input
                   ref={input}
                   type="search"
@@ -108,6 +104,7 @@ export function SearchOverlay() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder={t('searchPlaceholder')}
+                  className="min-w-0 flex-1 appearance-none bg-transparent font-display text-2xl outline-none [&::-webkit-search-cancel-button]:hidden placeholder:text-muted/75 sm:text-4xl"
                 />
                 <button type="button" onClick={close} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label={tc('close')}>
                   <X className="h-6 w-6" />
@@ -115,30 +112,28 @@ export function SearchOverlay() {
               </form>
 
               {!q.trim() ? (
-                <div className="grid gap-7 pb-2 pt-6 lg:gap-9 lg:pt-8">
+                <div className="grid gap-8 py-8 md:grid-cols-[1fr_2fr]">
                   <div>
-                    <div className="lk-find-label">{t('popularSearches')}</div>
+                    <div className="eyebrow mb-3 text-muted">{t('popularSearches')}</div>
                     <div className="flex flex-wrap gap-2">
                       {popular.map((p) => (
-                        <button key={p} onClick={() => setQ(p)} className="lk-chip">
+                        <button key={p} onClick={() => setQ(p)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-ink/30">
                           {p}
                         </button>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <div className="lk-find-label">{t('categories')}</div>
-                    <div className="lk-find-cats" style={{ '--c': Math.min(cats.length, 4) } as CSSProperties}>
-                      {cats.map((c) => {
-                        const known = knownPhoto(c.image);
-                        const photo = known && (day ? dayPhoto(known) : known);
-                        return (
-                          <Link key={c.id} to={`/produktet/${c.slug}`} onClick={close}>
-                            {photo ? <EyePhoto photo={photo} at={[0.5, 0.4]} zoom={1.02} className="absolute! inset-0" /> : <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover" />}
-                            <span>{l(c.name)}</span>
-                          </Link>
-                        );
-                      })}
+                    <div className="eyebrow mb-3 text-muted">{t('categories')}</div>
+                    <div className={cn('grid grid-cols-2 gap-2', cats.length === 4 ? 'xl:grid-cols-4' : 'sm:grid-cols-3')}>
+                      {cats.map((c) => (
+                        <Link key={c.id} to={`/produktet/${c.slug}`} onClick={close} className="group flex items-center gap-3 rounded-xl p-2 hover:bg-white">
+                          <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-sand">
+                            <Img src={c.image} small alt="" className="h-full w-full object-cover" />
+                          </span>
+                          <span className="text-sm font-semibold">{l(c.name)}</span>
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -152,18 +147,18 @@ export function SearchOverlay() {
                 <div className="py-6">
                   <div className="mb-4 flex items-center justify-between">
                     <span className="text-sm text-muted">{t((lang === 'me' ? results.length % 10 === 1 && results.length % 100 !== 11 : results.length === 1) ? 'resultsOne' : 'results', { n: results.length })}</span>
-                    <button onClick={submit} className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-semibold text-ink underline decoration-2 underline-offset-4">
+                    <button onClick={submit} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-brand-700">
                       {t('seeAll')} <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {results.slice(0, 9).map((p) => (
-                      <Link key={p.id} to={`/produkt/${p.slug}`} onClick={close} className="lk-find-hit">
-                        <span className="lk-item-photo">
-                          <Img src={p.images[0]} small alt="" style={focusStyle(p.images[0])} />
+                      <Link key={p.id} to={`/produkt/${p.slug}`} onClick={close} className="flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-white">
+                        <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
+                          <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
                         </span>
                         <span className="min-w-0">
-                          <b className="line-clamp-2 text-[16px] leading-snug text-ink">{l(p.name)}</b>
+                          <span className="line-clamp-1 text-sm font-semibold text-ink">{l(p.name)}</span>
                           <Price product={p} size="sm" className="mt-0.5" />
                         </span>
                       </Link>

@@ -1,9 +1,0 @@
-/* The keyboard on the pages of this group: what has the focus scrolls clear of the header, and on phones of the black bar. */
-:is(.sg-page, .sm-page, main:has(> .lk-machine-lab)) :is(a, button, input, select, textarea, summary, label) {
-  scroll-margin-block: calc(var(--head) + 12px) calc(var(--lk-dock) + 28px + env(safe-area-inset-bottom));
-}
-@media (min-width: 1024px) {
-  :is(.sg-page, .sm-page, main:has(> .lk-machine-lab)) :is(a, button, input, select, textarea, summary, label) {
-    scroll-margin-bottom: 24px;
-  }
-}

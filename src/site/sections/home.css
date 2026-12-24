@@ -57,218 +57,13 @@
   }
 }
 
-/* The words of the slideshow, one weight, their accent in gold. On phones they stand in as few lines as they can be read in,
-   below the glasses in the photo (--w, --l: phoneLines in look/Title.tsx); from 768 px they are fitted by their longest word and
-   by the height of the screen */
-.hero-words {
-  font-family: var(--font-sans);
-  font-size: min(68px, calc(17svh / var(--l, 3)), calc((100vw - 32px) / var(--w, 7)));
-  font-weight: var(--heading-weight, 800);
-  letter-spacing: var(--heading-tracking, -0.04em);
-  line-height: 0.98;
-  text-wrap: balance;
-}
-/* the dark the words stand on: it belongs to them and begins just above them, so the rest of the photo keeps its light and
-   every photo the CMS is given leaves them readable */
-.hero-ink {
-  position: absolute;
-  z-index: -10;
-  inset: -96px -100vw -240px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgb(10 10 10 / 0), rgb(10 10 10 / 0.42) 48px, rgb(10 10 10 / 0.72) 94px, rgb(10 10 10 / 0.76) 60%, rgb(10 10 10 / 0.88));
-}
-@media (max-width: 1023.98px) {
-  .hero-pics [data-shade='side'] {
-    display: none;
-  }
-  .hero-pics [data-shade='foot'] {
-    background: linear-gradient(to top, rgb(17 17 17 / 0.6), rgb(17 17 17 / 0) 46%);
-  }
-}
-/* on a phone the two actions stand on one line, without their signs */
-@media (max-width: 639.98px) {
-  .hero-acts {
-    gap: 0 12px;
-    margin-top: 20px;
-  }
-  .look .hero-acts > .btn.btn {
-    font-size: 15px;
-  }
-  .hero-acts svg {
-    display: none;
-  }
-  .look .hero-acts > .btn.btn:first-child {
-    padding-inline: 16px;
-  }
-  .hero-lead {
-    margin-top: 14px;
-  }
-}
-.hero-words em {
-  font-style: normal;
-  color: var(--lk-gold);
-}
-.hero-words-card {
-  font-size: min(56px, calc(18svh / var(--l, 3)), calc((100vw - 90px) / var(--w, 7)));
-}
-/* a short phone: everything a little closer, so that the words begin below the header; on the smallest the second link stays
-   in the menu */
-@media (max-width: 639.98px) and (max-height: 719.98px) {
-  .hero-room {
-    padding-bottom: 136px;
-  }
-  .hero-lead {
-    margin-top: 12px;
-    font-size: 16px;
-    line-height: 1.4;
-  }
-  .hero-acts {
-    margin-top: 14px;
-  }
-}
-@media (max-width: 639.98px) and (max-height: 599.98px) {
-  .hero-acts > :nth-child(2) {
-    display: none;
-  }
-}
-@media (min-width: 768px) {
-  .hero-words {
-    font-size: min(120px, 10svh, 11vw);
-  }
-  .hero-words-card {
-    font-size: 64px;
-  }
-}
-/* a phone held sideways: as high as the screen, the words small enough to stand above the black bar */
-@media (max-width: 1023.98px) and (max-height: 480px) {
-  .hero-exit {
-    min-height: 300px;
-  }
-  .hero-room {
-    padding-bottom: 88px;
-  }
-  .hero-room > div {
-    max-width: none;
-  }
-  .hero-words,
-  .hero-words-card {
-    font-size: min(40px, 10.5svh, 4.6vw);
-  }
-  .hero-lead {
-    max-width: 74ch;
-    margin-top: 6px;
-    font-size: 15px;
-    line-height: 1.35;
-  }
-  .hero-acts {
-    margin-top: 10px;
-    --lk-btn: 44px;
-  }
-  /* (of the indicators only the two arrows: there is no room for more) */
-  .hero-count {
-    justify-content: flex-end;
-  }
-  .hero-count > :not(:last-child) {
-    display: none;
-  }
-  .hero-count > :last-child {
-    display: flex;
-  }
-}
-/* On a computer the shop is bright: the words in black on white, the photo beside them in its own light, from the header to the
-   lower edge and to the right one; a photo with a light, calm left half (look/photos.ts, `quiet`) goes over the whole width.
-   The words begin at the head of their column, what can be done stands at its foot. */
-@media (min-width: 1024px) {
-  .hero-exit {
-    --split: 43%;
-    --top: var(--head);
-    background: var(--lk-white);
-  }
-  .hero-exit[data-layout='inset'] {
-    --top: 0px;
-  }
-  .hero-exit .hero-pic {
-    inset: var(--top) 0 0 var(--split);
-    overflow: hidden;
-  }
-  .hero-ink {
-    display: none;
-  }
-  .hero-exit .hero-room {
-    justify-content: stretch;
-    padding-top: calc(var(--top) + 32px);
-    padding-bottom: 44px;
-  }
-  .hero-exit .hero-say {
-    --col: calc(43vw - var(--lk-edge) - 44px);
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    width: 100%;
-    max-width: var(--col);
-  }
-  .hero-exit[data-layout='inset'] .hero-say {
-    --col: calc(41vw - var(--lk-edge) - 44px);
-  }
-  .hero-exit .hero-words {
-    color: var(--lk-ink);
-    font-size: min(176px, var(--day, 11svh), calc(var(--col) / (var(--n, 9) * 0.62)));
-    line-height: 0.97;
-    text-shadow: none;
-  }
-  .hero-exit .hero-words em {
-    color: inherit;
-  }
-  .hero-exit .hero-lead {
-    margin-top: auto;
-    padding-top: 24px;
-    color: var(--lk-text);
-    font-size: clamp(18px, 1.4vw, 22px);
-  }
-  .hero-exit .hero-lead > b {
-    color: var(--lk-ink);
-  }
-  .hero-exit .hero-acts {
-    margin-top: 26px;
-  }
-  /* the indicators: a white corner cut out of the photo */
-  .hero-exit .hero-foot {
-    background: var(--lk-white);
-  }
-  .hero-exit .hero-count {
-    width: auto;
-    padding: 14px var(--lk-edge) 16px 24px;
-  }
-  .hero-exit .hero-count button:hover {
-    --color-ink: #ffffff;
-  }
-  /* the card: white, on the whole photo */
-  .hero-exit[data-layout='layered'] .hero-pic {
-    left: 0;
-  }
-  .hero-exit[data-layout='layered'] .hero-say {
-    --col: 560px;
-    flex: none;
-    width: auto;
-    max-width: 660px;
-    margin-top: auto;
-    background: var(--lk-white);
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-@media (min-width: 1024px) and (min-aspect-ratio: 5 / 4) {
-  .hero-exit .hero-pic[data-how='across'] {
-    left: 0;
-  }
-  .hero-exit:not([data-layout='layered']) .hero-say[data-how='across'] {
-    --col: calc(52vw - var(--lk-edge) - 32px);
-  }
+.hero-frame {
+  display: none;
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* ---- Hero: leaving, the picture falls behind a little ---- */
+    /* ---- Hero: leaving, the full-width picture draws in to a rounded card and falls behind a little ---- */
     .hero-exit {
       view-timeline: --hero block;
     }
@@ -277,6 +72,29 @@
       animation-timeline: --hero;
       animation-range: exit 0% exit 100%;
     }
+    /* The card is a page-coloured frame around the picture. It starts scaled up so far that its opening is larger than
+       the hero, and shrinks to its real size: only a transform moves, nothing is laid out or repainted. */
+    .hero-exit:not([data-layout='inset']) > .hero-frame {
+      --side: 12px;
+      --round: 28px;
+      position: absolute;
+      z-index: 1;
+      inset: -60px;
+      display: block;
+      border: calc(60px + var(--side)) solid var(--color-paper);
+      border-radius: calc(60px + var(--side) + var(--round));
+      pointer-events: none;
+      animation: hero-frame linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 42%;
+    }
+    @media (min-width: 1024px) {
+      .hero-exit:not([data-layout='inset']) > .hero-frame {
+        --side: 24px;
+        --round: 40px;
+      }
+    }
+
     /* ---- Depth: a picture moves a little less than its frame ---- */
     .depth {
       view-timeline: --depth block;
@@ -315,6 +133,14 @@
 @keyframes hero-pics {
   to {
     transform: translateY(16%);
+  }
+}
+@keyframes hero-frame {
+  from {
+    transform: scale(1.17);
+  }
+  to {
+    transform: scale(1);
   }
 }
 @keyframes depth {

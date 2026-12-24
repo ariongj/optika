@@ -2,13 +2,12 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/* `field-…` names carry no style here: the shop's look hangs on them (site/look/controls.css, under `.look`). */
 const control =
-  'field-in w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-muted transition-colors outline-none focus:border-ink/40 focus:ring-4 focus:ring-ink/5 disabled:bg-sand/50 disabled:text-muted aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/10';
+  'w-full rounded-xl border border-line bg-white px-3.5 text-[15px] text-ink placeholder:text-muted transition-colors outline-none focus:border-ink/40 focus:ring-4 focus:ring-ink/5 disabled:bg-sand/50 disabled:text-muted aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/10';
 
 export function Label({ children, htmlFor, className, required }: { children: ReactNode; htmlFor?: string; className?: string; required?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className={cn('field-label mb-1.5 block text-[13px] font-semibold text-ink-soft', className)}>
+    <label htmlFor={htmlFor} className={cn('mb-1.5 block text-[13px] font-semibold text-ink-soft', className)}>
       {children}
       {required && <span className="ml-0.5 text-brand-700">*</span>}
     </label>
@@ -16,12 +15,12 @@ export function Label({ children, htmlFor, className, required }: { children: Re
 }
 
 export function Hint({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('field-hint mt-1.5 text-xs text-muted', className)}>{children}</p>;
+  return <p className={cn('mt-1.5 text-xs text-muted', className)}>{children}</p>;
 }
 
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
-  return <p className="field-error mt-1.5 text-xs font-medium text-red-600">{children}</p>;
+  return <p className="mt-1.5 text-xs font-medium text-red-600">{children}</p>;
 }
 
 interface FieldWrap {
@@ -45,8 +44,8 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           {label}
         </Label>
       )}
-      <div className="field-box relative">
-        {leading && <span className="field-lead pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">{leading}</span>}
+      <div className="relative">
+        {leading && <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">{leading}</span>}
         <input
           ref={ref}
           id={fid}
@@ -54,7 +53,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           className={cn(control, 'h-11', leading && 'pl-10', trailing && 'pr-12', className)}
           {...rest}
         />
-        {trailing && <span className="field-trail absolute inset-y-0 right-3 flex items-center text-sm text-muted">{trailing}</span>}
+        {trailing && <span className="absolute inset-y-0 right-3 flex items-center text-sm text-muted">{trailing}</span>}
       </div>
       {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
     </div>
@@ -74,9 +73,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
           {label}
         </Label>
       )}
-      <div className="field-box">
-        <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} className={cn(control, 'resize-y py-3 leading-relaxed', className)} {...rest} />
-      </div>
+      <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} className={cn(control, 'resize-y py-3 leading-relaxed', className)} {...rest} />
       {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
     </div>
   );
@@ -95,11 +92,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
           {label}
         </Label>
       )}
-      <div className="field-box relative">
+      <div className="relative">
         <select ref={ref} id={fid} aria-invalid={!!error || undefined} className={cn(control, 'h-11 cursor-pointer appearance-none pr-10', className)} {...rest}>
           {children}
         </select>
-        <ChevronDown className="field-chev pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       </div>
       {error ? <FieldError>{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
     </div>
@@ -108,12 +105,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 
 export function Checkbox({ checked, onChange, label, description, className, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: ReactNode; className?: string; disabled?: boolean }) {
   return (
-    <label className={cn('check flex cursor-pointer items-start gap-3 select-none', disabled && 'cursor-not-allowed opacity-60', className)}>
+    <label className={cn('flex cursor-pointer items-start gap-3 select-none', disabled && 'cursor-not-allowed opacity-60', className)}>
       <input type="checkbox" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
         className={cn(
-          'check-box mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-600/20',
+          'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-600/20',
           checked ? 'border-ink bg-ink text-paper' : 'border-ink/25 bg-white',
         )}
       >
@@ -131,7 +128,7 @@ export function Checkbox({ checked, onChange, label, description, className, dis
 
 export function Switch({ checked, onChange, label, size = 'md', disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; size?: 'sm' | 'md'; disabled?: boolean }) {
   return (
-    <label className={cn('switch inline-flex min-h-6 cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
+    <label className={cn('inline-flex min-h-6 cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
       <button
         type="button"
         role="switch"
@@ -182,7 +179,7 @@ export function RadioCard({
       disabled={disabled}
       aria-pressed={checked}
       className={cn(
-        'radio-card flex w-full items-start gap-3.5 rounded-2xl border bg-white p-4 text-left transition-all',
+        'flex w-full items-start gap-3.5 rounded-2xl border bg-white p-4 text-left transition-all',
         checked ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line hover:border-ink/30',
         disabled && 'opacity-50',
       )}

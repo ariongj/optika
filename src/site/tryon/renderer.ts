@@ -27,7 +27,7 @@ export interface TryOnRenderer {
   setViewerAngle(yaw: number, pitch?: number): void;
   setViewerZoom(zoom: number): void;
   resetViewer(): void;
-  /** the frame turns once to each side and comes to rest at an angle (off for prefers-reduced-motion or after the first interaction) */
+  /** gentle idle sway in the viewer (off for prefers-reduced-motion or after the first interaction) */
   setAutoRotate(on: boolean): void;
   setFrame(spec: FrameModelSpec): void;
   /** renders a fresh frame and returns the WebGL canvas (for captures) */
@@ -36,9 +36,6 @@ export interface TryOnRenderer {
 }
 
 export const VIEWER_ZOOM = { min: 0.6, max: 2.2 };
-/** the opening turn ends at the outermost point of its second side */
-const AUTO_END = Math.PI * 1.5;
-const KEYS = ['x', 'y', 'scale', 'yaw', 'pitch', 'roll', 'visible'] as const;
 
 const damp = (current: number, target: number, speed: number, delta: number) => THREE.MathUtils.lerp(current, target, 1 - Math.exp(-speed * delta));
 const TAU = Math.PI * 2;
@@ -427,7 +424,7 @@ function fitViewer(bounds: THREE.Box3, yaw: number, pitch: number, aspect: numbe
       for (const z of [bounds.min.z, bounds.max.z]) rotated.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(rotation));
   const size = rotated.getSize(new THREE.Vector3());
   const center = rotated.getCenter(new THREE.Vector3());
-  const widthShare = aspect < 1 ? 0.86 : 0.66; // portrait (phone) stages have height to spare
+  const widthShare = aspect < 1 ? 0.8 : 0.64; // portrait (phone) stages have height to spare
   const scale = Math.min((2 * aspect * widthShare) / Math.max(size.x, 0.001), 1.05 / Math.max(size.y, 0.001)) * clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
   return { scale, center };
 }
@@ -497,8 +494,6 @@ export function createTryOnRenderer(
   let aspect = 1;
   let mode: RenderMode = 'viewer';
   let frame = 0;
-  /** a picture is on its way; at rest nothing is drawn, and wake() starts it again */
-  let running = false;
   let last = performance.now();
   let disposed = false;
   let contextLost = false;
@@ -509,7 +504,7 @@ export function createTryOnRenderer(
   let autoRotate = false;
   let autoBase = 0;
   let autoT = 0;
-  const current = { x: 0.5, y: 0.53, scale: 0.34, yaw: 0, pitch: 0, roll: 0, visible: 1, fit: 1 };
+  const current = { x: 0.5, y: 0.47, scale: 0.34, yaw: 0, pitch: 0, roll: 0, visible: 1, fit: 1 };
   const target = { ...current };
 
   const resize = () => {
@@ -532,11 +527,10 @@ export function createTryOnRenderer(
     const viewer = mode === 'viewer';
     if (viewer) {
       if (autoRotate) {
-        autoT = Math.min(AUTO_END, autoT + delta * 0.95);
-        viewerYaw = autoBase + 0.55 * Math.sin(autoT);
-        if (autoT === AUTO_END) autoRotate = false;
+        autoT += delta;
+        viewerYaw = autoBase + 0.55 * Math.sin(autoT * 0.55);
       }
-      Object.assign(target, { x: 0.5, y: 0.53, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: 1 });
+      Object.assign(target, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: 1 });
     }
     current.x = damp(current.x, target.x, 13, delta);
     current.y = damp(current.y, target.y, 13, delta);
@@ -549,12 +543,10 @@ export function createTryOnRenderer(
     let scale = current.scale * aspect;
     let cx = 0;
     let cy = 0;
-    let off = Math.max(...KEYS.map((k) => Math.abs(current[k] - target[k])));
     if (viewer) {
       // Fit the current (interpolated) angle so fast preset changes never crop a temple; ease the fit itself.
       const fit = fitViewer(bounds, current.yaw, current.pitch, aspect, viewerZoom);
       current.fit = damp(current.fit, fit.scale, 6, delta);
-      off = Math.max(off, Math.abs(current.fit - fit.scale) * 0.5);
       scale = current.fit;
       cx = fit.center.x * scale;
       cy = fit.center.y * scale;
@@ -565,20 +557,15 @@ export function createTryOnRenderer(
     model.rotation.set(current.pitch, current.yaw, -current.roll, 'YXZ');
     (model.userData.occluder as THREE.Object3D).visible = !viewer;
     renderer.render(scene, camera);
-    running = !document.hidden && inViewport && (autoRotate || off > 0.0004);
-    if (running) frame = requestAnimationFrame(loop);
+    if (!document.hidden && inViewport) frame = requestAnimationFrame(loop);
   };
 
   function resume() {
     if (disposed || contextLost || !compiled || document.hidden || !inViewport) return;
     cancelAnimationFrame(frame);
     last = performance.now();
-    running = true;
     frame = requestAnimationFrame(loop);
   }
-  const wake = () => {
-    if (!running) resume();
-  };
 
   // Shaders compile in the background (KHR_parallel_shader_compile where available) before the first frame, so
   // opening the studio doesn't freeze the page on a phone; the loop starts once they're ready.
@@ -630,7 +617,6 @@ export function createTryOnRenderer(
     setFacePose(pose) {
       if (!pose || ![pose.x, pose.y, pose.scale, pose.yaw, pose.pitch, pose.roll].every(Number.isFinite) || pose.x < -0.05 || pose.x > 1.05 || pose.y < -0.05 || pose.y > 1.05) {
         target.visible = 0;
-        wake();
         return;
       }
       Object.assign(target, {
@@ -644,14 +630,13 @@ export function createTryOnRenderer(
       });
       // Appearing from hidden: start in place instead of gliding in from the last position.
       if (current.visible < 0.05) Object.assign(current, { x: target.x, y: target.y, scale: target.scale, yaw: target.yaw, pitch: target.pitch, roll: target.roll });
-      wake();
+      resume();
     },
     rotateViewer(dYaw, dPitch) {
       viewerYaw += dYaw;
       viewerPitch = clamp(viewerPitch + dPitch, -0.5, 0.5);
       autoBase = viewerYaw;
       autoT = 0;
-      wake();
     },
     setViewerAngle(yaw, pitch = 0) {
       // Take the short way round from wherever the frame has been spun to.
@@ -659,11 +644,9 @@ export function createTryOnRenderer(
       viewerPitch = clamp(pitch, -0.5, 0.5);
       autoBase = viewerYaw;
       autoT = 0;
-      wake();
     },
     setViewerZoom(zoom) {
       viewerZoom = clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
-      wake();
     },
     resetViewer() {
       viewerYaw = Math.round(viewerYaw / TAU) * TAU;
@@ -671,7 +654,6 @@ export function createTryOnRenderer(
       viewerZoom = 1;
       autoBase = viewerYaw;
       autoT = 0;
-      wake();
     },
     setAutoRotate(on) {
       if (on && !autoRotate) {
@@ -679,7 +661,6 @@ export function createTryOnRenderer(
         autoT = 0;
       }
       autoRotate = on;
-      wake();
     },
     setFrame(spec) {
       const next = createGlassesModel(spec);

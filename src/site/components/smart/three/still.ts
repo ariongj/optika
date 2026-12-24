@@ -1,7 +1,7 @@
 // Offline still renderer (dev tooling): renders one art-directed frame of the model to a PNG data URL.
 // Used by the image script in the agent scratchpad (puppeteer + SwiftShader); not imported by the app.
 import { createStage, type StageFraming, type StudioTuning } from './stage';
-import type { SmartBackground, SmartColorway, SmartPart, SmartShape, SmartVariant } from './types';
+import type { SmartColorway, SmartPart, SmartShape, SmartVariant } from './types';
 
 export interface StillSpec {
   width: number;
@@ -9,7 +9,7 @@ export interface StillSpec {
   variant: SmartVariant;
   colorway: SmartColorway;
   shape?: SmartShape;
-  background: SmartBackground;
+  background: 'light' | 'dark';
   yaw: number;
   pitch: number;
   exploded?: number;

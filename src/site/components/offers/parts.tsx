@@ -49,21 +49,17 @@ export async function copyCode(code: string, say: { copied: string; failed: stri
 }
 
 /** Discount code: copy (toast) + "apply in the cart" (adds it to the shopper's codes). */
-/** A code of the shop: whether it is in the bag, and the one press that puts it there. */
-export function useApplyCode(code: string) {
+export function CodeBox({ code, className }: { code: string; className?: string }) {
   const t = useOT();
-  const applied = useUi((s) => s.codes.includes(normalizeCode(code)));
+  const codes = useUi((s) => s.codes);
+  const addCode = useUi((s) => s.addCode);
+  const setCartOpen = useUi((s) => s.setCartOpen);
+  const applied = codes.includes(normalizeCode(code));
+
   const apply = () => {
-    const { addCode, setCartOpen } = useUi.getState();
     addCode(code);
     toast.success(t('applied'), { description: code, action: { label: t('openCart'), onClick: () => setCartOpen(true) } });
   };
-  return { applied, apply };
-}
-
-export function CodeBox({ code, className }: { code: string; className?: string }) {
-  const t = useOT();
-  const { applied, apply } = useApplyCode(code);
 
   return (
     <div className={cn('flex flex-col gap-2.5 sm:flex-row sm:items-center', className)}>

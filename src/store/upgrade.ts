@@ -1,7 +1,7 @@
 // Saved demo data of earlier versions, step by step up to the present one. A step runs once, on data older than itself, so
 // whatever the shop has written itself stays: texts change only where they still read as delivered (15–17 → 18), and a
-// new section that the shop then removes does not come back (→ 19), and the home page's first photo changes only where it is
-// still the delivered one (→ 20).
+// new section that the shop then removes does not come back (→ 19). Version 20 was the redesign of 23 and 24 December 2026,
+// taken back: only its first photo of the home page is undone (→ 21).
 import { buildPlacements } from '@/data/cms';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { DEFAULT_BRAND } from '@/lib/color';
@@ -57,15 +57,10 @@ const isOf = <K extends HomeSection['type']>(type: K) => (s: HomeSection): s is 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const empty = (): L10n => ({ me: '', sq: '', en: '' });
 
-/** The home page's first photo as delivered up to version 19 (a portrait in the dark), and what was said about it. */
-const DARK_FIRST = '/images/hero/optical.webp';
-const DARK_ALT = 'Grua me syze në ngjyrë breshke, në sfond të errët';
-
 function to18(old: DbStore): DbStore {
   const seed = createSeed();
   const faq = seed.home.find(isOf('faq'))?.data.items.at(-1);
-  // (compared with what was delivered then: the first slide had its former photo)
-  const seedSlides = (seed.home.find(isOf('hero'))?.data.slides ?? []).map(({ imageMobile, focal, ...s }) => (imageMobile || focal ? { ...s, image: DARK_FIRST } : s));
+  const seedSlides = seed.home.find(isOf('hero'))?.data.slides ?? [];
   const heroSection = retext((old.home ?? []).find(isOf('hero')), SALE);
   const hero = heroSection?.data;
   const made = heroSection ? buildPlacements([heroSection]) : [];
@@ -153,24 +148,31 @@ function to19(old: DbStore): DbStore {
   return { ...old, home: add(old.home), homeDraft: add(old.homeDraft) ?? null };
 }
 
-/**
- * The first slide gets the photo a new shop has: a light one on computers, the former one on phones. Only while it still has
- * the delivered photo, without a crop, a phone photo or a description of the shop's own.
- */
-function to20(old: DbStore): DbStore {
+/** The home page's first photo as the redesign delivered it (stored with or without the base of the site in front). */
+const REDESIGN_FIRST = /(^|\/)images\/lookbook\/editorial\.webp$/;
+
+/** Data of the redesign (version 20): the first slide has its former photo again, unless the shop has chosen another one. */
+function from20(old: DbStore): DbStore {
   const seed = createSeed();
   const slide = seed.home.find(isOf('hero'))?.data.slides[0];
   const now = seed.placements.find((p) => p.id === `pl-${slide?.id}`);
   if (!slide || !now) return old;
-  const { image, imageMobile, focal } = slide;
-  const delivered = (x: { image: string; imageMobile?: string; focal?: unknown; focalMobile?: unknown }) => x.image === DARK_FIRST && !x.imageMobile && !x.focal && !x.focalMobile;
+  type Photo = { id: string; image: string; imageMobile?: string; focal?: { x: number; y: number } };
+  const back = <T extends Photo>(x: T): T => {
+    if (!REDESIGN_FIRST.test(x.image) || !x.imageMobile?.endsWith('hero/optical-m.webp') || !same(x.focal, { x: 72, y: 14 })) return x;
+    const { imageMobile: _m, focal: _f, ...rest } = x;
+    return { ...rest, image: slide.image } as T;
+  };
   const home = <T extends HomeSection[] | null | undefined>(list: T): T =>
-    list?.map((s) => (isOf('hero')(s) ? { ...s, data: { ...s.data, slides: s.data.slides.map((x) => (x.id === slide.id && delivered(x) ? { ...x, image, imageMobile, focal } : x)) } } : s)) as T;
+    list?.map((s) => (isOf('hero')(s) ? { ...s, data: { ...s.data, slides: s.data.slides.map((x) => (x.id === slide.id ? back(x) : x)) } } : s)) as T;
   return {
     ...old,
     home: home(old.home),
     homeDraft: home(old.homeDraft) ?? null,
-    placements: old.placements?.map((p) => (p.id === now.id && delivered(p) ? { ...p, image, imageMobile, focal, alt: !p.alt || p.alt.sq === DARK_ALT ? now.alt : p.alt } : p)),
+    placements: old.placements?.map((p) => {
+      const was = p.id === now.id ? back(p) : p;
+      return was === p ? p : { ...was, alt: p.alt?.sq === 'Grua me syze në ngjyrë breshke' ? now.alt : p.alt };
+    }),
   };
 }
 
@@ -178,6 +180,6 @@ export function upgradeDb(old: DbStore, from = old.version ?? 15): DbStore {
   let db = old;
   if (from < 18) db = to18(db);
   if (from < 19) db = to19(db);
-  if (from < 20) db = to20(db);
+  if (from === 20) db = from20(db);
   return { ...db, version: DB_VERSION };
 }

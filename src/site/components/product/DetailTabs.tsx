@@ -108,7 +108,7 @@ function Description({ product: p }: { product: Product }) {
           )}
           <div className="p-5 sm:p-6">
             <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('highlights')}</div>
-            <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-5 min-[360px]:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5">
               {facts.map((f, i) => {
                 const Icon = f.icon;
                 // dt/dd straight inside the group (valid <dl>); the icon sits in the term, out of the flow

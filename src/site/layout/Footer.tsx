@@ -1,15 +1,15 @@
-// The foot of every page: is the shop open, its number in large, where it is, the newsletter, the CMS's footer menu and the
-// legal line. On the checkout only the legal line (`bare`). Black; light grey on computers in the white room (look/room.ts).
-import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, ArrowUp, Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from '@/lib/router-links';
+import { ArrowRight, ChevronDown, Clock, Mail, MapPin, Phone, ArrowUp, ScanFace } from 'lucide-react';
+import { toast } from 'sonner';
+import { SiteLogo } from './SiteLogo';
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from '@/components/brand/Social';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
+import { common } from '@/i18n/common';
 import { useCategories, useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
-import { isPromo } from '@/admin/components/menus/links';
+import { isPromo, type NavNode } from '@/admin/components/menus/links';
 import { useNavMenu, useSaleHref } from '@/admin/components/menus/useNav';
 import { cn, isFilled, scrollMotion } from '@/lib/utils';
 import { notifyNewsletter } from '@/lib/leads';
@@ -19,11 +19,6 @@ import { formErrorKey, sendSubscribe, visitorErrors } from '@/lib/backend/visito
 import { isBookingHref, openBooking } from '@/site/components/utility/Booking';
 import { useLive } from '@/site/components/content/posts';
 import { waDigits } from '@/lib/format';
-import { useWide as useDay } from '@/site/look/ground';
-import { ROOM } from '@/site/look/room';
-import { useOpenLine } from '@/site/look/time';
-import { LangWords } from './LangWords';
-import { SiteLogo } from './SiteLogo';
 
 /** Footer-only copy (the shared footer strings live in `site`). */
 const F = defineDict({
@@ -32,211 +27,232 @@ const F = defineDict({
   en: { group: 'Part of Miftari Vision Group', vatNo: 'VAT no.', country: 'Kosovo', bank: 'Bank transfer' },
 });
 
+/** The three parts of the group, shown under the logo. */
 /** The member companies of Miftari Vision Group (the parent company). */
 const DIVISIONS = ['Klinika Miftari', 'Miftari Vision', 'Optical Lab'];
 
-/** `bare`: only the legal line. `flush`: the page above ends in a ground of its own (no white gap before the footer). */
-export function Footer({ bare = false, flush = false }: { bare?: boolean; flush?: boolean }) {
+const socialCls = 'grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] transition-colors hover:bg-white hover:text-ink';
+
+/** `dark`: on the dark smart-glasses page — no gap above, and the same near-black as the page. */
+export function Footer({ dark = false }: { dark?: boolean }) {
   const t = useDict(site);
   const f = useDict(F);
   const l = useL();
   const settings = useSettings();
-  const line = useOpenLine();
+  const menu = useNavMenu('footer');
+  const [email, setEmail] = useState('');
+  // server-backed build: the newsletter sign-up is on its way to the shop's server
+  const lang = useLang();
+  const tv = useDict(visitorErrors);
+  const [subscribing, setSubscribing] = useState(false);
+  const year = new Date().getFullYear();
   const ig = (settings.instagram ?? '').trim().replace(/^@/, '');
   const wa = waDigits(settings.whatsapp);
-  // a longer number than "+383 43 777 667" takes a second line on a phone, broken between two groups of digits
-  const digits = settings.phone.trim().split(/\s+/);
-  const half = Math.ceil(digits.length / 2);
-  // on computers one large number across the page; black there in the sand room, light grey in the white one
-  const large = useDay();
-  const day = large && ROOM === 'white';
-
-  return (
-    <footer data-ground={day ? 'light' : 'dark'} className={cn('lk-foot', !day && 'on-dark')} data-large={large || undefined} data-flush={flush || bare || undefined} data-bare={bare || undefined}>
-      <div className="lk-foot-in">
-        {!bare && (
-          <>
-            <div className="lk-foot-top">
-              <div className="lk-foot-reach">
-                <p className="lk-foot-open">{line.text}</p>
-                {settings.phone && (
-                  <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="lk-foot-phone" aria-label={settings.phone}>
-                    <span>{digits.slice(0, half).join(' ')}</span> <span>{digits.slice(half).join(' ')}</span>
-                  </a>
-                )}
-                <ul className="lk-foot-where">
-                  <li>
-                    <a href={settings.mapUrl} target="_blank" rel="noreferrer">
-                      {settings.address}, {settings.city}, {f('country')}
-                    </a>
-                  </li>
-                  <li>
-                    <span>{l(settings.hours)}</span>
-                  </li>
-                  <li>
-                    <a href={`mailto:${settings.email}`}>{settings.email}</a>
-                  </li>
-                  {wa && (
-                    <li>
-                      <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">
-                        WhatsApp
-                      </a>
-                    </li>
-                  )}
-                </ul>
-              </div>
-              <Newsletter />
-            </div>
-            <Menus />
-            <div className="lk-foot-about">
-              <span className="max-md:hidden">
-                <SiteLogo tone={day ? 'dark' : 'light'} className="h-8" />
-              </span>
-              <p>
-                {l(settings.about) || t('footerAbout')}{' '}
-                <span>
-                  {f('group')}: {DIVISIONS.join(' · ')}.
-                </span>
-              </p>
-              <div className="lk-foot-social">
-                {ig && (
-                  <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noreferrer" aria-label={`Instagram @${ig}`}>
-                    <InstagramIcon className="lk-ico" />
-                  </a>
-                )}
-                {settings.facebook && (
-                  <a href={settings.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
-                    <FacebookIcon className="lk-ico" />
-                  </a>
-                )}
-                {wa && (
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-                    <WhatsAppIcon className="lk-ico" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-        <Legal />
-      </div>
-    </footer>
-  );
-}
-
-function Legal() {
-  const t = useDict(site);
-  const f = useDict(F);
-  const settings = useSettings();
   const pays = [
     // (the server-backed build takes no card payments)
     ...(settings.payments.card && CARD_PAYMENTS && !BACKEND ? ['VISA', 'Mastercard', 'Maestro'] : []),
     ...(settings.payments.bank ? [f('bank')] : []),
     ...(settings.payments.cod ? [t('payCod')] : []),
   ];
-  return (
-    <div className="lk-foot-legal">
-      <p>
-        © {new Date().getFullYear()} {settings.legalName}
-        {isFilled(settings.pib) && (
-          <>
-            {' '}
-            · {t('taxId')} {settings.pib}
-          </>
-        )}
-        {isFilled(settings.pdv) && (
-          <>
-            {' '}
-            · {f('vatNo')} {settings.pdv}
-          </>
-        )}{' '}
-        · {t('rights')}
-      </p>
-      {pays.length > 0 && <p>{pays.join(' · ')}</p>}
-      <div className="lk-foot-end">
-        <LangWords />
-        <Link to="/admin">{t('adminLink')}</Link>
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: scrollMotion() })}>
-          {t('backToTop')} <ArrowUp aria-hidden className="h-4 w-4" />
-        </button>
-      </div>
-    </div>
-  );
-}
 
-function Newsletter() {
-  const t = useDict(site);
-  const lang = useLang();
-  const tv = useDict(visitorErrors);
-  const [email, setEmail] = useState('');
-  // server-backed build: the newsletter sign-up is on its way to the shop's server
-  const [subscribing, setSubscribing] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const done = () => {
-    toast.success(t('subscribed'));
-    setEmail('');
-    // out of the field: the keyboard of a phone goes away, and the black bar comes back
-    field.current?.blur();
-  };
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    // the browser itself accepts an address without a dot (ana@gmail)
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      toast.error(t('f_invalidEmail'));
-      return;
-    }
-    if (BACKEND) {
-      // The sign-up goes to the shop's server together with the words shown above the field and on the
-      // button — kept as the record of what the visitor agreed to. "Subscribed" only once it is saved.
-      if (subscribing) return;
-      setSubscribing(true);
-      sendSubscribe(email.trim(), lang, `${t('newsTitle')} — ${t('newsText')} [${t('subscribe')}]`, 'footer')
-        .then(
-          done,
-          (err) => toast.error(tv(formErrorKey(err))),
-        )
-        .finally(() => setSubscribing(false));
-      return;
-    }
-    notifyNewsletter(email.trim()); // e-mail to the shop
-    done();
-  };
   return (
-    <form onSubmit={submit} className="lk-foot-news">
-      <h2>{t('newsTitle')}</h2>
-      <p>{t('newsText')}</p>
-      <div>
-        <input ref={field} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('newsPlaceholder')} aria-label={t('newsPlaceholder')} />
-        <button type="submit" disabled={subscribing}>
-          {t('subscribe')} <ArrowRight aria-hidden className="h-4 w-4" />
-        </button>
+    <footer className={`relative overflow-hidden text-paper ${dark ? 'border-t border-white/[0.08] bg-[#0d0d0d]' : 'mt-24 bg-ink'}`}>
+      <div className="bg-grain pointer-events-none absolute inset-0 opacity-60" />
+      <div className="container-x relative">
+        {/* Newsletter */}
+        {/* minmax(0,1fr): the e-mail field's built-in width must not widen the column past a narrow phone's screen */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 border-b border-white/10 py-14 lg:grid-cols-2 lg:items-end">
+          <div className="min-w-0">
+            <h2 className="display max-w-lg text-3xl leading-tight text-white sm:text-4xl">{t('newsTitle')}</h2>
+            <p className="mt-3 max-w-md text-[15px] text-paper/60">{t('newsText')}</p>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              // the browser itself accepts an address without a dot (ana@gmail)
+              if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+                toast.error(t('f_invalidEmail'));
+                return;
+              }
+              if (BACKEND) {
+                // The sign-up goes to the shop's server together with the words shown above the field and on the
+                // button — kept as the record of what the visitor agreed to. "Subscribed" only once it is saved.
+                if (subscribing) return;
+                setSubscribing(true);
+                sendSubscribe(email.trim(), lang, `${t('newsTitle')} — ${t('newsText')} [${t('subscribe')}]`, 'footer')
+                  .then(
+                    () => {
+                      toast.success(t('subscribed'));
+                      setEmail('');
+                    },
+                    (err) => toast.error(tv(formErrorKey(err))),
+                  )
+                  .finally(() => setSubscribing(false));
+                return;
+              }
+              notifyNewsletter(email.trim()); // e-mail to the shop
+              toast.success(t('subscribed'));
+              setEmail('');
+            }}
+            className="flex w-full min-w-0 max-w-lg gap-2 rounded-full bg-white/[0.07] p-1.5 ring-1 ring-white/10 focus-within:ring-white/30 lg:justify-self-end"
+          >
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('newsPlaceholder')}
+              aria-label={t('newsPlaceholder')}
+              className="min-w-0 flex-1 bg-transparent px-4 text-[15px] text-white outline-none placeholder:text-paper/60"
+            />
+            <button type="submit" disabled={subscribing} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60">
+              {t('subscribe')} <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+
+        {/* Columns */}
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2.4fr)_minmax(0,2.4fr)_minmax(0,3.2fr)]">
+          <div>
+            <SiteLogo tone="light" className="h-10" />
+            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-paper/60">{l(settings.about) || t('footerAbout')}</p>
+            <div className="mt-5">
+              <div className="text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-paper/40">{f('group')}</div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {DIVISIONS.map((d) => (
+                  <span key={d} className="rounded-full border border-white/12 px-2.5 py-1 text-[11.5px] font-semibold text-paper/70">
+                    {d}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="mt-6 flex gap-2">
+              {ig && (
+                <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noreferrer" className={socialCls} aria-label="Instagram">
+                  <InstagramIcon className="h-[18px] w-[18px]" />
+                </a>
+              )}
+              {settings.facebook && (
+                <a href={settings.facebook} target="_blank" rel="noreferrer" className={socialCls} aria-label="Facebook">
+                  <FacebookIcon className="h-[18px] w-[18px]" />
+                </a>
+              )}
+              {wa && (
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className={socialCls} aria-label="WhatsApp">
+                  <WhatsAppIcon className="h-[18px] w-[18px]" />
+                </a>
+              )}
+            </div>
+          </div>
+
+          {menu.length ? <MenuColumns nodes={menu} /> : <DefaultColumns />}
+
+          <div>
+            <h3 className={headCls}>{t('footer_contact')}</h3>
+            <ul className="space-y-1 text-[14.5px] text-paper/80 sm:space-y-4">
+              <li className="flex items-center gap-3 sm:items-start">
+                <MapPin className="sm:mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+                <a href={settings.mapUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+                  {settings.address}, {settings.city}, {f('country')}
+                </a>
+              </li>
+              <li className="flex items-center gap-3 sm:items-start">
+                <Phone className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
+                <span>
+                  <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+                    {settings.phone}
+                  </a>
+                  {wa && (
+                    <>
+                      <span className="text-paper/35"> · </span>
+                      <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
+                </span>
+              </li>
+              <li className="flex items-center gap-3 sm:items-start">
+                <Mail className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
+                <a href={`mailto:${settings.email}`} className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+                  {settings.email}
+                </a>
+              </li>
+              <li className="flex items-center gap-3 sm:items-start">
+                <Clock className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
+                <span>{l(settings.hours)}</span>
+              </li>
+              {ig && (
+                <li className="flex items-center gap-3 sm:items-start">
+                  <InstagramIcon className="h-4 w-4 shrink-0 text-brand-400 sm:mt-0.5" />
+                  <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+                    @{ig}
+                  </a>
+                </li>
+              )}
+            </ul>
+            {pays.length > 0 && (
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                {pays.map((p) => (
+                  <span key={p} className="rounded-md border border-white/15 px-2.5 py-1 text-[11px] font-bold tracking-wide text-paper/70">
+                    {p}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-[12.5px] text-paper/45 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            © {year} {settings.legalName}
+            {isFilled(settings.pib) && (
+              <>
+                {' '}
+                · {t('taxId')} {settings.pib}
+              </>
+            )}
+            {isFilled(settings.pdv) && (
+              <>
+                {' '}
+                · {f('vatNo')} {settings.pdv}
+              </>
+            )}{' '}
+            · {t('rights')}
+          </span>
+          <span className="flex items-center gap-5">
+            <Link to="/admin" className="inline-flex min-h-10 items-center hover:text-white pointer-fine:min-h-0">
+              {t('adminLink')}
+            </Link>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: scrollMotion() })} className="inline-flex min-h-10 items-center gap-1.5 hover:text-white pointer-fine:min-h-0">
+              {t('backToTop')} <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        </div>
       </div>
-    </form>
+    </footer>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Links: the CMS footer menu, or the built-in ones while it is empty  */
+/* Link columns from the CMS footer menu                               */
 /* ------------------------------------------------------------------ */
-interface FooterLinkItem {
-  id: string;
-  label: string;
-  to: string;
-  external: boolean;
-  promo?: boolean;
-}
+const headCls = 'mb-4 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/45';
+const linkCls = 'link-u text-paper/80 hover:text-white';
+
 interface FooterGroup {
   id: string;
   heading: string;
   to: string;
   external: boolean;
-  links: FooterLinkItem[];
+  links: NavNode[];
 }
 
-function FooterLink({ node, className, children }: { node: Pick<FooterLinkItem, 'to' | 'external'>; className?: string; children: ReactNode }) {
+/** Router link or external link with the footer styling. */
+function FooterLink({ node, className, children }: { node: Pick<NavNode, 'to' | 'external'>; className: string; children: ReactNode }) {
   if (isBookingHref(node.to))
     return (
-      <button type="button" onClick={() => openBooking()} className={className}>
+      <button type="button" onClick={() => openBooking()} className={cn('text-left', className)}>
         {children}
       </button>
     );
@@ -251,40 +267,105 @@ function FooterLink({ node, className, children }: { node: Pick<FooterLinkItem, 
   );
 }
 
-/** Top-level items with sub-links are groups (heading + links); loose top-level links share one without a heading. */
-function useFooterGroups(): FooterGroup[] {
-  const nodes = useNavMenu('footer');
-  const l = useL();
-  const t = useDict(site);
-  const saleTo = useSaleHref();
-  const cats = useCategories();
-  const pages = useLive(useDb((s) => s.pages));
-  return useMemo(() => {
-    if (nodes.length) {
-      const link = (n: (typeof nodes)[number]): FooterLinkItem => ({ id: n.id, label: l(n.label), to: n.to, external: n.external, promo: isPromo(n) });
-      const out: FooterGroup[] = nodes.filter((n) => n.children.length).map((n) => ({ id: n.id, heading: l(n.label), to: n.to, external: n.external, links: n.children.map(link) }));
-      const loose = nodes.filter((n) => !n.children.length);
-      if (loose.length) out.push({ id: 'loose', heading: '', to: '', external: false, links: loose.map(link) });
-      return out;
-    }
-    const own = (to: string, label: string, promo = false): FooterLinkItem => ({ id: to, label, to, external: false, promo });
-    const help = pages.filter((p) => p.showInFooter).map((p) => own(`/faqe/${p.slug}`, l(p.title)));
-    const group = (id: string, heading: string, links: FooterLinkItem[]): FooterGroup => ({ id, heading, to: '', external: false, links });
-    return [
-      group('shop', t('footer_shop'), [
-        ...cats.map((c) => own(`/produktet/${c.slug}`, l(c.name))),
-        ...(saleTo ? [own(saleTo, t('sale'), true)] : []),
-        own('/provo-virtualisht', t('nav_tryon')),
-        own('/matja-pd', t('nav_pd')),
-      ]),
-      group('company', t('footer_company'), [own('/rreth-nesh', t('nav_about')), own('/sherbimet', t('nav_services')), own('/lookbook', t('nav_projects')), own('/keshilla', t('nav_blog')), own('/kontakt', t('nav_contact'))]),
-      ...(help.length ? [group('help', t('footer_help'), help)] : []),
-    ];
-  }, [nodes, l, t, saleTo, cats, pages]);
+/** Virtual try-on link: a small face-scan icon and a "new" tag. */
+function TryOnLabel({ label }: { label: string }) {
+  const tc = useDict(common);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <ScanFace className="h-3.5 w-3.5 text-brand-400" />
+      {label}
+      <span className="ml-1 shrink-0 whitespace-nowrap rounded-full bg-brand-400 px-1.5 py-px text-[10px] font-mono font-medium uppercase tracking-[0.08em] text-ink">{tc('badge_new')}</span>
+    </span>
+  );
 }
 
-/** md and up: the groups as columns; phones: lines that open, with full-height tap rows. */
-const WIDE = '(min-width: 768px)';
+const isTryOn = (to: string) => to.split(/[?#]/)[0] === '/provo-virtualisht';
+
+/**
+ * Top-level items with sub-links become columns (heading + links); loose top-level links share one column.
+ * Columns fill the two middle slots of the grid (1 | 2 stacked for three columns).
+ */
+function MenuColumns({ nodes }: { nodes: NavNode[] }) {
+  const l = useL();
+  const groups = useMemo(() => {
+    const out: FooterGroup[] = nodes.filter((n) => n.children.length).map((n) => ({ id: n.id, heading: l(n.label), to: n.to, external: n.external, links: n.children }));
+    const loose = nodes.filter((n) => !n.children.length);
+    if (loose.length) out.push({ id: 'loose', heading: '', to: '', external: false, links: loose });
+    return out;
+  }, [nodes, l]);
+  const split = Math.floor(groups.length / 2);
+  const slots = groups.length === 1 ? [groups] : [groups.slice(0, split), groups.slice(split)];
+  const wide = useWide();
+  if (!wide)
+    return (
+      <div className="-my-4 border-t border-white/10">
+        {groups.map((g) =>
+          g.heading ? (
+            <details key={g.id} className="group border-b border-white/10">
+              <summary className="flex h-14 cursor-pointer list-none items-center justify-between text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/70 [&::-webkit-details-marker]:hidden">
+                {g.heading}
+                <ChevronDown className="h-4 w-4 transition-transform duration-300 group-open:rotate-180" />
+              </summary>
+              <ul className="-mt-1 pb-4 text-[15px]">
+                {g.links.map((n) => (
+                  <li key={n.id}>
+                    <FooterLink node={n} className={cn('flex min-h-11 items-center', isPromo(n) ? 'font-semibold text-brand-400' : 'text-paper/80')}>
+                      {!n.external && isTryOn(n.to) ? <TryOnLabel label={l(n.label)} /> : l(n.label)}
+                    </FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <ul key={g.id} className="py-3 text-[15px]">
+              {g.links.map((n) => (
+                <li key={n.id}>
+                  <FooterLink node={n} className="flex min-h-11 items-center text-paper/80">
+                    {l(n.label)}
+                  </FooterLink>
+                </li>
+              ))}
+            </ul>
+          ),
+        )}
+      </div>
+    );
+  return (
+    <>
+      {slots.map((slot, si) => (
+        <div key={si} className={groups.length === 1 ? 'lg:col-span-2' : ''}>
+          {slot.map((g, gi) => (
+            <div key={g.id}>
+              {g.heading && (
+                <h3 className={cn(headCls, gi > 0 && 'mt-8')}>
+                  {g.to ? (
+                    <FooterLink node={g} className="transition-colors hover:text-paper/80">
+                      {g.heading}
+                    </FooterLink>
+                  ) : (
+                    g.heading
+                  )}
+                </h3>
+              )}
+              <ul className={cn('space-y-2.5 text-[14.5px]', !g.heading && gi > 0 && 'mt-8')}>
+                {g.links.map((n) => (
+                  <li key={n.id}>
+                    <FooterLink node={n} className={isPromo(n) ? 'link-u font-semibold text-brand-400 hover:text-white' : linkCls}>
+                      {!n.external && isTryOn(n.to) ? <TryOnLabel label={l(n.label)} /> : l(n.label)}
+                    </FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** sm and up: link groups as columns; phones: collapsible groups with full-height tap rows. */
+const WIDE = '(min-width: 640px)';
 function useWide() {
   return useSyncExternalStore(
     (cb) => {
@@ -297,40 +378,77 @@ function useWide() {
   );
 }
 
-function Menus() {
-  const groups = useFooterGroups();
-  const wide = useWide();
-  const list = (g: FooterGroup) => (
-    <ul>
-      {g.links.map((n) => (
-        <li key={n.id}>
-          <FooterLink node={n} className={cn(n.promo && 'lk-foot-promo')}>
-            {n.label}
-          </FooterLink>
-        </li>
-      ))}
-    </ul>
-  );
-  const letters = (g: FooterGroup) => Math.min(26, Math.max(14, ...g.links.map((n) => [...n.label].length)));
-  const cols = groups.length < 2 || groups.length > 3 ? undefined : groups.map((g) => `minmax(0, ${letters(g)}fr)`).join(' ');
+/** Built-in columns, shown while the footer menu has no visible links. */
+function DefaultColumns() {
+  const t = useDict(site);
+  const l = useL();
+  const saleTo = useSaleHref();
+  const cats = useCategories();
+  const pages = useLive(useDb((s) => s.pages)).filter((p) => p.showInFooter);
   return (
-    <div className="lk-foot-menus" style={{ '--groups': groups.length, ...(cols && { '--cols': cols }) } as React.CSSProperties}>
-      {groups.map((g) =>
-        wide || !g.heading ? (
-          <div key={g.id} data-long={g.links.length > 5 || undefined}>
-            {g.heading && <h2>{g.to ? <FooterLink node={g}>{g.heading}</FooterLink> : g.heading}</h2>}
-            {list(g)}
-          </div>
-        ) : (
-          <details key={g.id}>
-            <summary>
-              {g.heading}
-              <Plus aria-hidden className="lk-ico" strokeWidth={1.75} />
-            </summary>
-            {list(g)}
-          </details>
-        ),
-      )}
-    </div>
+    <>
+      <div>
+        <h3 className={headCls}>{t('footer_shop')}</h3>
+        <ul className="space-y-2.5 text-[14.5px]">
+          {cats.map((c) => (
+            <li key={c.id}>
+              <Link to={`/produktet/${c.slug}`} className={linkCls}>
+                {l(c.name)}
+              </Link>
+            </li>
+          ))}
+          {saleTo && (
+            <li>
+              <Link to={saleTo} className="link-u font-semibold text-brand-400 hover:text-white">
+                {t('sale')}
+              </Link>
+            </li>
+          )}
+          <li>
+            <Link to="/provo-virtualisht" className={linkCls}>
+              <TryOnLabel label={t('nav_tryon')} />
+            </Link>
+          </li>
+          <li>
+            <Link to="/matja-pd" className={linkCls}>
+              {t('nav_pd')}
+            </Link>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 className={headCls}>{t('footer_company')}</h3>
+        <ul className="space-y-2.5 text-[14.5px]">
+          {[
+            ['/rreth-nesh', t('nav_about')],
+            ['/sherbimet', t('nav_services')],
+            ['/lookbook', t('nav_projects')],
+            ['/keshilla', t('nav_blog')],
+            ['/kontakt', t('nav_contact')],
+          ].map(([to, label]) => (
+            <li key={to}>
+              <Link to={to} className={linkCls}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {pages.length > 0 && (
+          <>
+            <h3 className={cn(headCls, 'mt-8')}>{t('footer_help')}</h3>
+            <ul className="space-y-2.5 text-[14.5px]">
+              {pages.map((p) => (
+                <li key={p.id}>
+                  <Link to={`/faqe/${p.slug}`} className={linkCls}>
+                    {l(p.title)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </>
   );
 }

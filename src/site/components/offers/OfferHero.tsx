@@ -1,6 +1,5 @@
 // Offer landing — hero: badge, serif title with *accent*, text, countdown to endsAt, CTA + code, photo with the
 // offer value disc and a note on how the discount is applied.
-import type { CSSProperties } from 'react';
 import { ArrowDown, CalendarCheck, CalendarDays, Eye, Percent, Sparkles, Ticket } from 'lucide-react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 import { Accent, Badge, Img } from '@/components/ui/misc';
@@ -10,9 +9,7 @@ import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { useL, useLang } from '@/i18n';
 import { cn, scrollMotion } from '@/lib/utils';
 import type { Discount, Offer } from '@/lib/types';
-import { useDock } from '@/site/look/dock';
-import { longestWord } from '@/site/look/Title';
-import { Countdown, CodeBox, useApplyCode } from './parts';
+import { Countdown, CodeBox } from './parts';
 import { longDate } from './model';
 import { useOT } from './i18n';
 
@@ -29,18 +26,16 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
   const noteTitle = code ? `${t('codeLabel')} ${code}` : auto ? t('auto_t') : t('freeMeasure');
   const noteText = code ? t('c2_x') : auto ? t('auto_x') : t('e2_x');
 
-  const toProducts = (e?: React.MouseEvent) => {
-    e?.preventDefault();
+  const toProducts = (e: React.MouseEvent) => {
+    e.preventDefault();
     onCta();
     document.getElementById('produktet')?.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
   };
 
-  // the gold button of the black bar on phones: the code goes into the bag; without one, or once it is in, on to the frames
-  const { applied, apply } = useApplyCode(code ?? '');
-  useDock(code && !applied ? { label: t('apply'), aria: `${t('apply')}: ${code}`, onClick: apply } : { label: t('seeProducts'), onClick: () => toProducts() });
-
   return (
-    <section className="lk-past-page overflow-hidden">
+    <section className="relative isolate overflow-hidden border-b border-line">
+      <div aria-hidden className="bg-grain absolute inset-0 -z-10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_12%_0%,var(--color-sand)_0%,transparent_72%)]" />
       <div className="container-x grid items-center gap-10 pb-14 pt-8 sm:pt-10 lg:grid-cols-[1fr_1.02fr] lg:gap-16 lg:pb-20 lg:pt-12">
         <div className="min-w-0 animate-fade-up">
           <Breadcrumbs items={[{ label: t('crumb'), to: saleTo && saleTo !== `/oferta/${offer.slug}` ? saleTo : '/produktet' }, { label: l(offer.name) }]} />
@@ -56,7 +51,7 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
               {offer.endsAt ? t('activeUntil', { date: longDate(offer.endsAt, lang) }) : t('noEnd')}
             </span>
           </div>
-          <h1 className="display mt-5 text-ink" style={{ '--n': longestWord(title) } as CSSProperties}>
+          <h1 className="display mt-5 text-[44px] leading-[1.0] text-ink sm:text-[62px] xl:text-[70px]">
             <Accent text={title} />
           </h1>
           <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-muted">{l(offer.landing.text)}</p>

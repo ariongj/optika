@@ -87,9 +87,7 @@ export function dayInfo(day: Date, service: Service, ctx: Ctx): DayInfo {
   const key = dayKey(day);
   const { window, slots } = slotsForDay(key, service, '', { ...ctx, web: true });
   const visible = slots.filter((s) => !gone(s));
-  // (the sample shop's "staff training" shortens a Friday in the demo; visitors are not told of a training that nobody holds)
-  const said = window.exception?.id === 'ex-trajnim' ? undefined : window.exception;
-  return { key, date: startOfDay(day), open: window.open, exception: said, free: visible.filter(isFree).length, slots: visible };
+  return { key, date: startOfDay(day), open: window.open, exception: window.exception, free: visible.filter(isFree).length, slots: visible };
 }
 
 /** `count` consecutive days starting `offset` days from today. */

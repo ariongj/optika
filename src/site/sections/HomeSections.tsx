@@ -28,11 +28,7 @@ import { date } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useNowAt } from '@/lib/useNowAt';
 import { RenderChip, isRender } from '@/site/components/smart/render';
-import { useWide } from '@/site/look/ground';
-import { daySrc } from '@/site/look/photos';
-import { Lead, ROOM, ROOM_TOP, SectionHead } from '@/site/look/SectionHead';
-import { Title } from '@/site/look/Title';
-import { Arrows, Count, MovingPicture, SWIPE, useNear, useRow } from '@/site/look/moving';
+import { Arrows, BAND, Count, HomeHeading, Lines, MovingPicture, SEC, SNAP_ROW, useNear, useRow } from './parts';
 
 type DataOf<T extends HomeSection['type']> = Extract<HomeSection, { type: T }>['data'];
 
@@ -150,29 +146,27 @@ function trustSpans(n: number): string[] {
 }
 
 /* ------------------------------------------------------------------ */
-/** What the shop stands for, in a few words each: plain columns with a line between their rows. */
-export function TrustSection({ data }: { data: DataOf<'trust'> }) {
+export function TrustSection({ data, overlap }: { data: DataOf<'trust'>; overlap: boolean }) {
   const l = useL();
   const spans = trustSpans(data.items.length);
   return (
-    <section className="lk-ground" data-ground="white">
-      {/* (the line above the first row is cut off) */}
-      <div className="lk-wrap py-2 lg:py-8">
-        <div className="overflow-hidden">
-        <div className="-mt-px grid grid-cols-2 gap-x-5 lg:grid-cols-12 lg:gap-x-12">
+    <section className={cn('relative z-10 pb-3 lg:pb-6', overlap ? '-mt-[64px]' : 'pt-8 lg:pt-14')}>
+      <div className="container-x">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line shadow-[0_30px_70px_-35px_rgba(17,17,17,0.45)] ring-1 ring-line lg:grid-cols-12">
           {data.items.map((it, i) => {
             const Icon = ICONS[it.icon] ?? Sparkles;
             return (
-              <div key={i} className={cn('flex flex-col gap-2.5 border-t border-(--lk-line) py-5 max-lg:odd:last:col-span-2 lg:py-8', spans[i])}>
-                <Icon aria-hidden className="h-6 w-6 text-(--lk-ink) lg:h-8 lg:w-8" />
+              <div key={i} className={cn('flex flex-col gap-2.5 bg-white p-4 max-lg:odd:last:col-span-2 sm:flex-row sm:gap-4 sm:px-6 sm:py-5', spans[i])}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand text-ink sm:h-11 sm:w-11">
+                  <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                </span>
                 <div>
-                  <div className="text-[16px] font-bold leading-snug text-(--lk-ink) lg:text-[20px]">{l(it.title)}</div>
-                  <div className="mt-1 text-[14px] leading-snug text-(--lk-quiet) lg:text-[16px]">{l(it.text)}</div>
+                  <div className="text-[14px] font-bold leading-snug text-ink sm:text-[15px]">{l(it.title)}</div>
+                  <div className="mt-0.5 text-[12.5px] leading-snug text-muted sm:text-[13.5px]">{l(it.text)}</div>
                 </div>
               </div>
             );
           })}
-        </div>
         </div>
       </div>
     </section>
@@ -197,42 +191,44 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
   const h = useDict(H);
   const cats = useCategories();
   const products = useActiveProducts();
-  const day = useWide();
   const four = cats.length === 4;
   return (
-    <section className={cn('lk-ground', ROOM_TOP)} data-ground="white">
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} text={l(data.subtitle)} link={{ to: '/produktet', label: h('allProducts') }} />
-      </div>
-      {/* the pictures from edge to edge, as one wall */}
-      <div
-        className={cn(
-          'mt-7 grid grid-cols-2 gap-0.5 bg-(--lk-black) lg:mt-14 lg:gap-2 lg:bg-(--lk-white)',
-          four ? 'grid-rows-[48vw_15vw_48vw] lg:h-[clamp(600px,86svh,920px)] lg:grid-cols-[1.45fr_1fr_1.15fr] lg:grid-rows-2' : 'lg:grid-cols-3',
-        )}
-      >
-        {cats.map((c, i) => {
-          const n = products.filter((p) => p.categoryId === c.id).length;
-          // the two large ones on a wide screen
-          const large = four && (i === 0 || i === 2);
-          const render = isRender(c.image);
-          return (
-            <div key={c.id} className={four ? MOSAIC[i] : 'aspect-[4/5] max-lg:odd:last:col-span-2 max-lg:odd:last:aspect-[16/10]'}>
-              <Link to={`/produktet/${c.slug}`} className="depth group relative block h-full overflow-hidden bg-ink">
-                <MovingPicture src={daySrc(c.image, day)} alt={l(c.name)} className={cn('duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]', render ? 'object-[50%_27%] max-lg:animate-none! lg:object-[50%_54%]' : 'object-[50%_35%]')} />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-45% to-transparent to-80% lg:hidden" />
-                {/* rendered picture (smart glasses) → an honest "3D render" chip */}
-                {render && <RenderChip tone={day ? 'light' : 'dark'} className="absolute left-3 top-3 lg:left-auto lg:right-5 lg:top-5" />}
-                {/* (from 1024 px the words stand on a white corner cut out of the picture) */}
-                <div className={cn('lk-day lk-tab absolute inset-x-0 bottom-0 p-4 sm:p-6', four && i === 0 && 'lk-tab-edge')}>
-                  <h3 className={cn('display leading-none text-white', 'text-[clamp(20px,6.4vw,28px)] sm:text-[36px]', large ? 'lg:text-[clamp(44px,4.4vw,72px)]' : 'lg:text-[clamp(28px,2.5vw,40px)]')}>{l(c.name)}</h3>
-                  <p className="mt-2 text-[14px] leading-snug text-white/90 max-sm:line-clamp-3 sm:text-[16px] lg:mt-3 lg:text-[18px]">{l(c.tagline)}</p>
-                  <p className="mt-1.5 text-[14px] font-semibold text-white/80 lg:mt-2 lg:text-[16px]">{h(pluralOne(n, lang) ? 'productsOne' : 'productsMany', { n })}</p>
-                </div>
-              </Link>
-            </div>
-          );
-        })}
+    <section className={SEC}>
+      <div className="container-x">
+        <HomeHeading eyebrow={l(data.eyebrow)} title={l(data.title)} subtitle={l(data.subtitle)} link={{ to: '/produktet', label: h('allProducts') }} />
+        <div
+          className={cn(
+            'mt-6 grid grid-cols-2 gap-3 lg:mt-11 lg:gap-5',
+            four ? 'grid-rows-[168px_60px_168px] sm:grid-rows-[230px_90px_230px] lg:h-[clamp(540px,68vh,660px)] lg:grid-cols-[1.45fr_1fr_1.15fr] lg:grid-rows-2' : 'lg:grid-cols-3',
+          )}
+        >
+          {cats.map((c, i) => {
+            const n = products.filter((p) => p.categoryId === c.id).length;
+            // the two large ones on a wide screen
+            const large = four && (i === 0 || i === 2);
+            const render = isRender(c.image);
+            return (
+              <div key={c.id} className={four ? MOSAIC[i] : 'aspect-[4/5] max-lg:odd:last:col-span-2 max-lg:odd:last:aspect-[16/10]'}>
+                <Link to={`/produktet/${c.slug}`} className="depth group relative block h-full overflow-hidden rounded-[22px] bg-ink lg:rounded-[28px]">
+                  <MovingPicture src={c.image} alt={l(c.name)} className={cn('duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]', render ? 'object-[50%_27%] max-lg:animate-none!' : 'object-[50%_35%]')} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/45 via-45% to-transparent to-80%" />
+                  {/* rendered picture (smart glasses) → an honest "3D render" chip */}
+                  {render && <RenderChip tone="dark" className="absolute left-3 top-3 lg:left-auto lg:right-4 lg:top-4" />}
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-5 lg:p-6">
+                    <div className="min-w-0">
+                      <h3 className={cn('display leading-none text-white', 'text-[clamp(18px,6.2vw,25px)] sm:text-[34px]', large ? 'lg:text-[36px] xl:text-[46px]' : 'lg:text-[26px] xl:text-[34px]')}>{l(c.name)}</h3>
+                      <p className="mt-1.5 text-[12.5px] leading-snug text-white/85 sm:text-[14px]">{l(c.tagline)}</p>
+                      <p className="mt-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/75 sm:mt-2.5 sm:text-[11px]">{h(pluralOne(n, lang) ? 'productsOne' : 'productsMany', { n })}</p>
+                    </div>
+                    <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-ink transition-[rotate,background-color,color] duration-500 group-hover:-rotate-45 group-hover:bg-brand-600 group-hover:text-on-brand sm:grid">
+                      <ArrowRight className="h-5 w-5" />
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -276,41 +272,50 @@ export function FeaturedSection({ data }: { data: DataOf<'featured'> }) {
     row.ref.current?.scrollTo({ left: 0 });
   };
   return (
-    <section className={cn('lk-ground', ROOM)} data-ground="white">
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} link={{ to: '/produktet', label: h('allProducts') }} />
-        <div className="mt-3 flex min-w-0 items-center justify-between gap-5 lg:mt-6">
-          {/* On a narrow phone the row scrolls sideways rather than breaking a label onto two lines. It runs to the
-              screen's edge, so the tab that doesn't fit is seen cut off there: that is what says "there is more". */}
-          <div className="no-scrollbar -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 py-0.5 md:mx-0 md:max-w-full md:px-0">
-            <div className="flex w-max gap-1.5">
-              {tabs.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={mode === m}
-                  onClick={() => choose(m)}
-                  className={cn('min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors lg:px-5 lg:text-[16px]', mode === m ? 'bg-ink text-paper' : 'bg-(--lk-paper) text-(--lk-text) hover:bg-(--lk-grey)')}
-                >
-                  {h(`tab_${m}`)}
-                </button>
-              ))}
+    <section className={SEC}>
+      <div className="container-x">
+        <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="eyebrow">{l(data.eyebrow)}</div>
+            <h2 className="display mt-2.5 text-[32px] leading-[1.06] sm:text-[44px] lg:mt-4 lg:text-[56px] lg:leading-[1.02]">
+              <Lines text={l(data.title)} />
+            </h2>
+          </div>
+          <div className="flex min-w-0 items-center gap-5 lg:pb-1">
+            {/* On a narrow phone the row scrolls sideways rather than breaking a label onto two lines. It runs to the
+                screen's edge, so the tab that doesn't fit is seen cut off there: that is what says "there is more". */}
+            <div className="no-scrollbar -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 py-0.5 sm:mx-0 sm:max-w-full sm:px-0">
+              <div className="flex w-max gap-1 rounded-full bg-white p-1 ring-1 ring-line">
+                {tabs.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={mode === m}
+                    onClick={() => choose(m)}
+                    className={cn('min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-semibold transition-colors sm:px-4', mode === m ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink')}
+                  >
+                    {h(`tab_${m}`)}
+                  </button>
+                ))}
+              </div>
             </div>
+            <Arrows by={row.by} />
           </div>
-          <Arrows by={row.by} />
         </div>
-      </div>
-      <div ref={row.ref} className={cn(SWIPE, 'mt-5 gap-0.5 pb-1 lg:mt-9')}>
-        {list.map((p) => (
-          <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-6px)/4)]">
-            <ProductCard product={p} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
-          </div>
-        ))}
-        {/* the end of the row leads on, as large as a photo of it */}
-        <Link to="/produktet" className="group/all flex aspect-[3/2] w-[58%] shrink-0 snap-start flex-col justify-between self-start bg-ink p-4 text-white sm:w-[38%] lg:bg-(--lk-paper) lg:text-ink sm:p-5 lg:w-[calc((100%-6px)/4)] lg:p-6">
-          <span className="display text-[22px] leading-[1.05] lg:text-[32px]">{h('allProducts')}</span>
-          <ArrowRight aria-hidden className="h-8 w-8 transition-transform duration-200 group-hover/all:translate-x-1.5 lg:h-10 lg:w-10" />
-        </Link>
+        <div ref={row.ref} className={cn(SNAP_ROW, 'mt-5 pb-1 lg:mx-0 lg:mt-9 lg:gap-6 lg:px-0')}>
+          {list.map((p) => (
+            <div key={p.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] lg:w-[calc((100%-72px)/4)]">
+              <ProductCard product={p} inBag={mode === 'sale' ? onSale.get(p.id)?.cart : undefined} />
+            </div>
+          ))}
+          {/* the end of the row leads on */}
+          <Link to="/produktet" className="group/all flex aspect-[4/5] w-[44%] shrink-0 snap-start flex-col justify-between self-start rounded-2xl bg-ink p-5 text-white sm:w-[30%] lg:w-[calc((100%-72px)/4)] lg:p-7">
+            <span className="display text-[24px] leading-[1.05] lg:text-[34px]">{h('allProducts')}</span>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-ink transition-[background-color,color,translate] duration-300 group-hover/all:translate-x-1.5 group-hover/all:bg-brand-600 group-hover/all:text-on-brand">
+              <ArrowRight className="h-5 w-5" />
+            </span>
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -338,12 +343,12 @@ function Countdown({ to }: { to: string }) {
   ];
   return (
     <div ref={ref} className="mt-6 lg:mt-8">
-      <div className="text-[15px] font-semibold text-(--lk-quiet) lg:text-[16px]">{h('endsIn')}</div>
+      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{h('endsIn')}</div>
       <div className="mt-2.5 flex items-start">
         {cells.map(([v, label], i) => (
           <div key={label} className={cn('min-w-[64px] pr-4 sm:pr-6', i > 0 && 'border-l border-ink/15 pl-4 sm:pl-6')}>
-            <div className="display text-[40px] leading-none tabular-nums text-ink sm:text-[52px]">{String(v).padStart(2, '0')}</div>
-            <div className="mt-1.5 text-[14px] text-(--lk-quiet) lg:text-[15px]">{label}</div>
+            <div className="display text-[38px] leading-none tabular-nums text-ink sm:text-[46px]">{String(v).padStart(2, '0')}</div>
+            <div className="mt-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
           </div>
         ))}
       </div>
@@ -360,22 +365,25 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
   // the offer is over: the block goes with it, also on a page that is open at that moment
   if (data.endsAt && now >= new Date(data.endsAt).getTime()) return null;
   return (
-    <section className="lk-ground" data-ground="grey">
-      {/* the picture takes its half of the screen, up to three edges of it */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch lg:min-h-[min(92svh,900px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="depth relative aspect-[4/3] overflow-hidden bg-sand sm:aspect-[2/1] lg:order-2 lg:aspect-auto">
+    <section className={SEC}>
+      {/* the picture runs off the right edge of a wide screen */}
+      <div className="grid items-center gap-y-6 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-x-14">
+        <div className="depth relative aspect-[16/11] overflow-hidden bg-sand max-lg:mx-4 max-lg:rounded-[22px] sm:max-lg:mx-6 lg:order-2 lg:aspect-auto lg:h-full lg:rounded-l-[40px]">
           <MovingPicture src={data.image} alt="" className="lg:object-[70%_50%]" />
           {pct && (
-            <div className="absolute left-5 top-5 grid h-24 w-24 place-items-center rounded-full bg-[#d4af37] text-center text-ink sm:h-32 sm:w-32">
+            <div className="absolute left-5 top-5 grid h-24 w-24 rotate-[-10deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-2xl sm:h-32 sm:w-32">
               <span className="display text-[32px] leading-none sm:text-[40px]">{pct}</span>
             </div>
           )}
         </div>
-        <div className="flex flex-col justify-center px-4 py-8 md:px-8 md:py-10 lg:py-20 lg:pl-(--lk-edge) lg:pr-14">
-          <Title text={title} className="lg:[--max:clamp(72px,8vw,136px)] lg:[--title-room:calc(100vw/2.1-var(--lk-edge)-56px)] max-lg:[--max:72px] leading-[0.95]!" />
-          <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-5 lg:mt-7" />
+        <div className="px-4 sm:px-6 lg:py-8 lg:pl-[max(2rem,calc(50vw-660px+2rem))] lg:pr-0">
+          <div className="eyebrow">{l(data.eyebrow)}</div>
+          <h2 className="display mt-2.5 text-[clamp(50px,16vw,72px)] leading-[0.95] text-ink lg:mt-4 lg:text-[clamp(72px,7.4vw,116px)]">
+            <Lines text={title} accentClassName="font-bold! text-brand-600" />
+          </h2>
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted sm:text-[16px] lg:mt-6">{l(data.text)}</p>
           {data.endsAt && <Countdown to={data.endsAt} />}
-          <div className="mt-7 flex flex-wrap items-center gap-3 lg:mt-10">
+          <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-8">
             {l(data.cta.label) && data.cta.href && (
               <CtaLink to={data.cta.href} variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />} className="max-[359px]:px-5">
                 {l(data.cta.label)}
@@ -385,13 +393,13 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
               <button
                 type="button"
                 onClick={() => void copyCode(data.code, { copied: h('copied'), failed: h('copyFailed') })}
-                className="group inline-flex min-h-13 max-w-full items-center gap-3 rounded-full border border-dashed border-ink/45 px-4 py-1.5 text-left text-ink transition-colors hover:border-ink min-[360px]:px-5"
+                className="group inline-flex h-13 max-w-full items-center gap-3 rounded-full border border-dashed border-ink/35 px-4 text-left text-ink transition-colors hover:border-ink min-[360px]:px-5"
                 title={h('useCode')}
               >
-                <span className="text-[14px] font-medium leading-tight text-(--lk-quiet)">{h('useCode')}</span>
-                <span className="font-mono text-[16px] font-bold tracking-wider">{data.code}</span>
+                <span className="text-[11px] font-mono font-medium uppercase leading-tight tracking-[0.08em] text-muted">{h('useCode')}</span>
+                <span className="font-mono text-[15px] font-bold tracking-wider">{data.code}</span>
                 {/* the narrowest phones have no room for the icon: the whole button copies the code anyway */}
-                <Copy aria-hidden className="h-4 w-4 shrink-0 max-[359px]:hidden" />
+                <Copy className="h-4 w-4 shrink-0 max-[359px]:hidden" />
               </button>
             )}
           </div>
@@ -405,25 +413,25 @@ export function PromoSection({ data }: { data: DataOf<'promo'> }) {
 export function ProcessSection({ data }: { data: DataOf<'process'> }) {
   const l = useL();
   return (
-    <section className={cn('lk-ground', ROOM)} data-ground="white">
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} />
-      </div>
-      {/* the line above the step numbers sits beside the list (an <ol> may only hold <li>s) */}
-      <div className="track relative mt-7 lg:mx-(--lk-edge) lg:mt-16">
-        <div aria-hidden className="absolute inset-x-0 top-0 hidden h-px bg-(--lk-line) lg:block" />
-        <div aria-hidden className="track-line absolute inset-x-0 top-[-1px] hidden h-[3px] bg-brand-600 lg:block" />
-        <ol className={cn(SWIPE, 'lg:grid lg:snap-none lg:grid-cols-4 lg:gap-12 lg:overflow-visible lg:px-0')}>
-          {data.steps.map((s, i) => (
-            <li key={i} className="w-[72%] shrink-0 snap-start border-t border-(--lk-line) pr-6 pt-5 sm:w-[42%] lg:w-auto lg:border-0 lg:pr-0 lg:pt-10">
-              <div aria-hidden className="display text-[84px] leading-[0.8] tracking-[-0.06em] text-ink lg:text-[clamp(110px,11vw,180px)]">
-                {i + 1}
-              </div>
-              <h3 className="mt-5 text-[20px] font-bold leading-snug text-ink lg:mt-9 lg:text-[24px]">{l(s.title)}</h3>
-              <p className="mt-2 text-[16px] leading-relaxed text-(--lk-quiet) lg:text-[17px]">{l(s.text)}</p>
-            </li>
-          ))}
-        </ol>
+    <section className={cn('bg-sand/70', BAND)}>
+      <div className="container-x">
+        <HomeHeading eyebrow={l(data.eyebrow)} title={l(data.title)} />
+        {/* the line above the step numbers sits beside the list (an <ol> may only hold <li>s) */}
+        <div className="track relative mt-6 lg:mt-12">
+          <div aria-hidden className="absolute inset-x-0 top-0 hidden h-px bg-ink/15 lg:block" />
+          <div aria-hidden className="track-line absolute inset-x-0 top-[-1px] hidden h-[3px] rounded-full bg-brand-600 lg:block" />
+          <ol className={cn(SNAP_ROW, 'lg:mx-0 lg:grid lg:snap-none lg:grid-cols-4 lg:gap-10 lg:overflow-visible lg:px-0')}>
+            {data.steps.map((s, i) => (
+              <li key={i} className="w-[76%] shrink-0 snap-start rounded-[22px] bg-white p-5 ring-1 ring-line sm:w-[44%] lg:w-auto lg:rounded-none lg:bg-transparent lg:p-0 lg:pt-8 lg:ring-0">
+                <div aria-hidden className="display text-[56px] font-light! leading-none tracking-[-0.05em] text-ink lg:text-[104px]">
+                  {i + 1}
+                </div>
+                <h3 className="mt-3 text-[18px] font-bold leading-snug text-ink lg:mt-5 lg:text-xl">{l(s.title)}</h3>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted lg:text-[15px]">{l(s.text)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -442,6 +450,9 @@ function ServicePicture({ items, active, className, small }: { items: Service[];
   return (
     <div className={cn('overflow-hidden bg-sand', className)}>
       {items.map((it, i) => seen.has(i) && <Img key={i} src={it.image} small={small} alt={l(it.title)} aria-hidden={i !== active} className={cn('absolute inset-0 h-full w-full object-cover duration-500!', active === i ? 'scale-100 opacity-100!' : 'scale-[1.04] opacity-0!')} />)}
+      <div className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 font-mono text-[11px] font-medium tabular-nums text-ink lg:bottom-5 lg:left-5">
+        {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+      </div>
     </div>
   );
 }
@@ -471,24 +482,25 @@ function ServiceRows({ items }: { items: Service[] }) {
     });
   }, [open]);
   return (
-    <div className="mt-7 md:grid md:grid-cols-2 md:items-start md:gap-8 md:px-8 lg:hidden">
-      <ServicePicture items={items} active={shown} small className="relative aspect-[4/3] md:sticky md:top-[calc(var(--head)+20px)] md:aspect-[4/5]" />
-      <ul ref={list} className="overflow-hidden px-4 md:px-0">
+    <div className="mt-5 md:mt-8 md:grid md:grid-cols-2 md:items-start md:gap-8 lg:hidden">
+      <ServicePicture items={items} active={shown} small className="relative aspect-[16/10] rounded-[22px] md:sticky md:top-24 md:aspect-[4/5]" />
+      <ul ref={list} className="mt-2 overflow-hidden md:mt-0">
         {items.map((it, i) => {
           const on = open === i;
           return (
-            <li key={i} className="relative border-b border-(--lk-line) bg-(--lk-soft)">
+            <li key={i} className="relative border-b border-line bg-paper">
               <h3>
-                <button type="button" aria-expanded={on} onClick={() => toggle(i)} className="flex min-h-[60px] w-full items-center gap-3 py-3 text-left">
-                  <span className="flex-1 text-[20px] font-bold leading-snug tracking-[-0.02em] text-ink">{l(it.title)}</span>
+                <button type="button" aria-expanded={on} onClick={() => toggle(i)} className="flex min-h-[54px] w-full items-center gap-3 py-2.5 text-left">
+                  <span className={cn('w-7 shrink-0 font-mono text-[12px] tabular-nums', on ? 'text-brand-700' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 text-[17px] font-bold leading-snug tracking-[-0.02em] text-ink">{l(it.title)}</span>
                   <ChevronDown className={cn('h-5 w-5 shrink-0 text-ink transition-transform duration-300', on && 'rotate-180')} />
                 </button>
               </h3>
               {on && (
-                <div className="pb-3 pr-8">
-                  <p className="text-[16px] leading-relaxed text-(--lk-quiet)">{l(it.text)}</p>
-                  <Link to={serviceHref(i)} className="lk-more mt-1 text-[16px]">
-                    {h('serviceMore')} <ArrowRight aria-hidden />
+                <div className="pb-3 pl-10 pr-2">
+                  <p className="text-[14.5px] leading-relaxed text-muted">{l(it.text)}</p>
+                  <Link to={serviceHref(i)} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink">
+                    {h('serviceMore')} <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               )}
@@ -506,32 +518,33 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
   const [active, setActive] = useState(0);
   const items = data.items;
   return (
-    <section className={cn('lk-ground', ROOM)} data-ground="soft">
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} text={l(data.subtitle)} link={{ to: '/sherbimet', label: h('learnMore') }} />
-      </div>
+    <section className={SEC}>
+      <div className="container-x">
+        <HomeHeading eyebrow={l(data.eyebrow)} title={l(data.title)} subtitle={l(data.subtitle)} link={{ to: '/sherbimet', label: h('learnMore') }} />
 
-      {/* Wide screens: pointing at a row brings its picture and text; the picture runs to the edge of the screen */}
-      <div className="mt-14 hidden lg:grid lg:grid-cols-[1.1fr_1fr]">
-        <ul className="border-t border-(--lk-line) pl-(--lk-edge)">
-          {items.map((it, i) => (
-            <li key={i} className="border-b border-(--lk-line)">
-              <Link to={serviceHref(i)} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className="group flex w-full items-start gap-6 py-[24px] pr-10 text-left">
-                <span className="flex-1">
-                  <span className={cn('display block text-[clamp(32px,2.9vw,46px)] leading-[1.08] transition-[transform,color] duration-200', active === i ? 'translate-x-2 text-(--lk-ink)' : 'text-(--lk-quiet)')}>{l(it.title)}</span>
-                  {active === i && <span className="mt-2.5 block max-w-[46ch] translate-x-2 text-[17px] leading-relaxed text-(--lk-quiet)">{l(it.text)}</span>}
-                </span>
-                <ArrowUpRight aria-hidden className={cn('mt-2 h-8 w-8 shrink-0 transition-[color,rotate] duration-200', active === i ? 'rotate-45 text-ink' : 'text-ink/45')} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="relative">
-          <ServicePicture items={items} active={active} className="sticky top-(--head) h-full max-h-[calc(100svh-var(--head))] min-h-[640px]" />
+        {/* Wide screens: pointing at a row brings its picture and text */}
+        <div className="mt-11 hidden gap-16 lg:grid lg:grid-cols-[1.1fr_1fr]">
+          <ul className="border-t border-line">
+            {items.map((it, i) => (
+              <li key={i}>
+                <Link to={serviceHref(i)} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className="group flex w-full items-start gap-6 border-b border-line py-[22px] text-left">
+                  <span className={cn('mt-2.5 w-8 font-mono text-[13px] tabular-nums transition-colors', active === i ? 'text-brand-700' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1">
+                    <span className={cn('display block text-[36px] leading-[1.1] text-ink transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)]', active === i && 'translate-x-2')}>{l(it.title)}</span>
+                    {active === i && <span className="mt-2 block max-w-[46ch] translate-x-2 text-[15px] leading-relaxed text-muted">{l(it.text)}</span>}
+                  </span>
+                  <ArrowUpRight className={cn('mt-2 h-7 w-7 transition-[color,rotate] duration-300', active === i ? 'rotate-45 text-brand-700' : 'text-ink/45')} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="relative">
+            <ServicePicture items={items} active={active} className="sticky top-28 h-full max-h-[640px] rounded-[28px]" />
+          </div>
         </div>
-      </div>
 
-      <ServiceRows items={items} />
+        <ServiceRows items={items} />
+      </div>
     </section>
   );
 }
@@ -544,26 +557,33 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
   const row = useRow();
   const all = useDb((s) => s.projects);
   const projects = useMemo(() => [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8), [all]);
-  const day = useWide();
   return (
-    <section className={cn('lk-ground', !day && 'on-dark', ROOM_TOP)} data-ground={day ? 'white' : 'dark'}>
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} text={l(data.subtitle)} link={{ to: '/lookbook', label: h('allProjects') }} max={128}>
-          <Arrows by={row.by} tone={day ? undefined : 'light'} />
-        </SectionHead>
+    <section className={cn('relative bg-ink text-white', BAND)}>
+      <div className="bg-grain pointer-events-none absolute inset-0" />
+      <div className="container-x relative">
+        <HomeHeading big eyebrow={l(data.eyebrow)} title={l(data.title)} subtitle={l(data.subtitle)} link={{ to: '/lookbook', label: h('allProjects') }} tone="light">
+          <Arrows by={row.by} tone="light" />
+        </HomeHeading>
       </div>
-      <div ref={row.ref} className="no-scrollbar relative mt-7 flex snap-x snap-mandatory gap-0.5 overflow-x-auto lg:mt-14 lg:gap-2">
+      <div ref={row.ref} className="no-scrollbar relative mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 sm:scroll-px-6 sm:gap-4 sm:px-6 lg:mt-12 lg:scroll-px-[max(2rem,calc(50%-660px+2rem))] lg:gap-6 lg:px-[max(2rem,calc(50%-660px+2rem))]">
         {projects.map((p, i) => (
           <Link
             key={p.id}
             to={`/lookbook?p=${encodeURIComponent(p.id)}`}
-            className={cn('pan group relative block aspect-[4/5] shrink-0 snap-start overflow-hidden bg-ink-soft sm:aspect-auto sm:h-[520px] lg:h-[clamp(560px,86svh,920px)]', i % 3 ? 'w-[86%] sm:w-[44%] lg:w-[40%]' : 'w-[86%] sm:w-[78%] lg:w-[82%]')}
+            className={cn('pan group relative block aspect-[4/5] shrink-0 snap-start overflow-hidden rounded-[22px] bg-ink-soft sm:aspect-auto sm:h-[460px] lg:h-[clamp(520px,76vh,780px)] lg:rounded-[36px]', i % 3 ? 'w-[82%] sm:w-[44%] lg:w-[40%]' : 'w-[82%] sm:w-[78%] lg:w-[80%]')}
           >
             <MovingPicture by="pan" src={p.image} alt={l(p.title)} className="object-[50%_28%] duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 via-40% to-transparent to-70% lg:hidden" />
-            <div className={cn('lk-day lk-tab absolute inset-x-0 bottom-0 p-5 sm:p-8', !i && 'lk-tab-edge')}>
-              <h3 className={cn('display leading-[1.02] text-white', i % 3 ? 'text-[30px] lg:text-[40px]' : 'text-[30px] sm:text-[48px] lg:text-[clamp(52px,5vw,84px)]')}>{l(p.title)}</h3>
-              <p className="mt-2 text-[15px] leading-snug text-white/90 lg:mt-3 lg:text-[18px]">{[...p.tags.map((tg) => l(tg)), p.location, p.year].filter(Boolean).join(' · ')}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 via-40% to-transparent to-70%" />
+            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 lg:p-10">
+              <div className="flex flex-wrap gap-1.5">
+                {p.tags.map((tg, k) => (
+                  <span key={k} className="rounded-full bg-ink/45 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/20">
+                    {l(tg)}
+                  </span>
+                ))}
+              </div>
+              <h3 className={cn('display mt-3 leading-[1.02] text-white', i % 3 ? 'text-[28px] lg:text-[38px]' : 'text-[28px] sm:text-[42px] lg:text-[64px]')}>{l(p.title)}</h3>
+              <p className="mt-1.5 text-sm text-white/80 lg:mt-3 lg:text-base">{[p.location, p.year].filter(Boolean).join(' · ')}</p>
             </div>
           </Link>
         ))}
@@ -578,12 +598,12 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
   const l = useL();
   const [first, ...rest] = data.items;
   return (
-    <section className="lk-ground" data-ground="white">
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="depth relative aspect-[4/3] overflow-hidden bg-sand sm:max-lg:aspect-[2/1] lg:aspect-auto lg:h-[min(100svh,980px)] lg:min-h-[680px]">
+    <section className={SEC}>
+      <div className="grid items-center gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-16">
+        <div className="depth relative aspect-[5/4] overflow-hidden bg-sand max-lg:mx-4 max-lg:rounded-[22px] sm:max-lg:mx-6 sm:max-lg:aspect-[2/1] lg:aspect-auto lg:h-[min(88vh,820px)] lg:min-h-[640px] lg:rounded-r-[40px]">
           <MovingPicture src={data.image} alt="" className="object-[50%_60%]" />
         </div>
-        <div className="px-4 py-9 md:px-8 md:py-12 lg:py-20 lg:pl-16 lg:pr-(--lk-edge)">
+        <div className="px-4 sm:px-6 lg:pl-0 lg:pr-[max(2rem,calc(50vw-660px+2rem))]">
           {first && (
             <div className="flex items-end gap-4 lg:gap-7">
               <div className="display -ml-[0.05em] shrink-0 text-[min(calc(150vw/var(--n)),200px)] leading-[0.8] tracking-[-0.07em] text-ink lg:text-[min(calc(46vw/var(--n)),360px)]" style={{ '--n': Math.max(2, first.value.length) } as CSSProperties}>
@@ -592,15 +612,15 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
               <p className="max-w-[12ch] pb-0.5 text-[17px] font-semibold leading-tight text-ink lg:pb-2 lg:text-[24px]">{l(first.label)}</p>
             </div>
           )}
-          {l(data.quote) && <p className="display mt-6 max-w-[24ch] text-[24px] font-semibold! leading-[1.2] text-ink sm:text-[30px] lg:mt-12 lg:text-[38px]">„{l(data.quote)}“</p>}
+          {l(data.quote) && <p className="display mt-6 max-w-[24ch] text-[24px] font-medium! leading-[1.2] text-ink sm:text-[28px] lg:mt-12 lg:text-[36px]">„{l(data.quote)}“</p>}
           {rest.length > 0 && (
             <div className={cn('mt-6 grid gap-x-4 gap-y-6 lg:mt-12 lg:gap-x-8', rest.length === 1 ? 'grid-cols-1' : rest.length === 2 || rest.length === 4 ? 'grid-cols-2' : 'grid-cols-3')}>
               {rest.map((s, i) => (
-                <div key={i} className="border-t border-(--lk-line) pt-3 lg:pt-5">
+                <div key={i} className="border-t border-ink/20 pt-3 lg:pt-5">
                   <div className="display text-[44px] leading-none text-ink lg:text-[72px]">
                     <Count value={s.value} />
                   </div>
-                  <p className="mt-2 text-[14px] leading-snug text-(--lk-quiet) lg:text-[16px]">{l(s.label)}</p>
+                  <p className="mt-2 text-[13px] leading-snug text-muted lg:text-[15px]">{l(s.label)}</p>
                 </div>
               ))}
             </div>
@@ -620,24 +640,29 @@ export function BlogSection({ data }: { data: DataOf<'blog'> }) {
   if (!posts.length) return null;
   const three = posts.length === 3;
   return (
-    <section className={cn('lk-ground', ROOM)} data-ground="grey">
-      <div className="lk-wrap">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} link={{ to: '/keshilla', label: h('allPosts') }} />
-      </div>
-      <div>
+    <section className={cn('bg-sand/60', BAND)}>
+      <div className="container-x">
+        <HomeHeading eyebrow={l(data.eyebrow)} title={l(data.title)} link={{ to: '/keshilla', label: h('allPosts') }} />
         {/* a wide screen shows the newest one large and the next two beside it */}
-        <div className={cn(SWIPE, 'mt-7 gap-3 lg:mt-14 lg:grid lg:snap-none lg:gap-x-12 lg:gap-y-10 lg:overflow-visible', three ? 'lg:grid-cols-[1.35fr_1fr] lg:grid-rows-2' : 'lg:grid-cols-2')}>
+        <div className={cn(SNAP_ROW, 'mt-6 lg:mx-0 lg:mt-11 lg:grid lg:snap-none lg:gap-x-10 lg:gap-y-8 lg:overflow-visible lg:px-0', three ? 'lg:grid-cols-[1.25fr_1fr] lg:grid-rows-2' : 'lg:grid-cols-2')}>
           {posts.map((p, i) => {
             const side = three && i > 0;
             return (
               <Link key={p.id} to={`/keshilla/${p.slug}`} className={cn('group block w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto', side ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-7' : three && 'lg:row-span-2')}>
-                <div className={cn('aspect-[3/2] overflow-hidden bg-sand', side ? 'lg:aspect-auto lg:h-full lg:min-h-[270px]' : 'lg:aspect-[16/10]')}>
+                <div className={cn('aspect-[3/2] overflow-hidden rounded-[22px] bg-sand', side ? 'lg:aspect-auto lg:h-full lg:min-h-[230px]' : 'lg:aspect-[16/10] lg:rounded-[28px]')}>
                   <PostCover post={p} small={side} className="h-full w-full object-cover duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
                 </div>
                 <div>
-                  <h3 className={cn('display mt-4 text-[24px] leading-[1.1] text-ink underline-offset-4 group-hover:underline group-hover:decoration-2', side ? 'lg:mt-0 lg:text-[clamp(24px,2vw,32px)]' : 'lg:mt-6 lg:text-[clamp(36px,3.2vw,52px)]')}>{l(p.title)}</h3>
-                  <p className={cn('mt-2 line-clamp-2 text-[16px] leading-relaxed text-(--lk-quiet)', side ? 'lg:line-clamp-3' : 'lg:mt-3 lg:max-w-[56ch] lg:text-[18px]')}>{l(p.excerpt)}</p>
-                  <p className="mt-2.5 text-[14px] font-medium leading-snug text-(--lk-quiet) lg:mt-3 lg:text-[15px]">{[l(p.tag), date(p.publishedAt, lang), h('minRead', { n: p.readMinutes })].join(' · ')}</p>
+                  <div className={cn('mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-semibold text-muted', side && 'lg:mt-0')}>
+                    <span className="rounded-full bg-white px-2.5 py-1 text-ink ring-1 ring-line">{l(p.tag)}</span>
+                    <span className="whitespace-nowrap">{date(p.publishedAt, lang)}</span>
+                    <span className="whitespace-nowrap">{h('minRead', { n: p.readMinutes })}</span>
+                  </div>
+                  <h3 className={cn('display mt-2.5 text-[23px] leading-[1.12] text-ink transition-colors group-hover:text-brand-700', side ? 'lg:text-[25px]' : 'lg:text-[40px]')}>{l(p.title)}</h3>
+                  <p className={cn('mt-1.5 line-clamp-2 text-[14.5px] leading-relaxed text-muted', side ? '' : 'lg:mt-3 lg:max-w-[56ch] lg:text-[16px]')}>{l(p.excerpt)}</p>
+                  <span className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    {h('readMore')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
                 </div>
               </Link>
             );
@@ -656,14 +681,14 @@ export function FaqSection({ data }: { data: DataOf<'faq'> }) {
   const settings = useSettings();
   const phone = settings.phone.replace(/\s/g, '');
   return (
-    <section className={cn('lk-ground', ROOM)} data-ground="white">
+    <section className={SEC}>
       {/* on a phone the questions come first and the offer to help after them */}
-      <div className="lk-wrap grid gap-x-20 lg:grid-cols-[1fr_1.35fr] lg:grid-rows-[auto_1fr]">
-        <SectionHead label={l(data.eyebrow)} title={l(data.title)} />
-        <Accordion defaultOpen={null} className="mt-5 lg:col-start-2 lg:row-[1/3] lg:mt-0 [&_button]:min-h-[60px] max-lg:[&_button]:py-3.5 [&_button>span:first-child]:text-[18px]! lg:[&_button>span:first-child]:text-[24px]!" items={data.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
-        <div className="mt-7 self-start lg:mt-12 lg:max-w-[460px]">
-          <h3 className="text-[20px] font-bold text-ink lg:text-[24px]">{h('helpTitle')}</h3>
-          <p className="mt-1.5 text-[16px] leading-relaxed text-(--lk-quiet) lg:text-[17px]">{h('helpText')}</p>
+      <div className="container-x grid gap-x-20 lg:grid-cols-[1fr_1.35fr] lg:grid-rows-[auto_1fr]">
+        <HomeHeading eyebrow={l(data.eyebrow)} title={l(data.title)} />
+        <Accordion defaultOpen={null} className="mt-5 lg:col-start-2 lg:row-[1/3] lg:mt-0 [&_button]:min-h-[54px] max-lg:[&_button]:py-3 max-lg:[&_button>span:first-child]:text-[16px]" items={data.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
+        <div className="mt-5 self-start rounded-[22px] bg-white p-5 ring-1 ring-line lg:mt-10 lg:max-w-[420px] lg:p-6">
+          <h3 className="text-lg font-bold">{h('helpTitle')}</h3>
+          <p className="mt-1 text-[14.5px] text-muted">{h('helpText')}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`tel:${phone}`} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper hover:bg-ink-soft">
               <Phone className="h-4 w-4" /> {settings.phone}
@@ -685,25 +710,23 @@ export function InstagramSection({ data }: { data: DataOf<'instagram'> }) {
   const settings = useSettings();
   const url = `https://www.instagram.com/${settings.instagram}/`;
   return (
-    <section className={cn('lk-ground overflow-x-clip', ROOM_TOP)} data-ground="white">
-      <div className="lk-wrap">
-        <div className="lk-sh">
-          <Title text={l(data.title)} />
-          <div className="lk-sh-row">
-            <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[17px] font-semibold text-(--lk-quiet) hover:text-ink lg:text-[18px]">
-              <InstagramIcon className="h-5 w-5" /> @{settings.instagram}
-            </a>
-            <a href={url} target="_blank" rel="noreferrer" className="lk-more">
-              {h('follow')} <ArrowUpRight aria-hidden />
-            </a>
-          </div>
-        </div>
+    <section className={cn('overflow-x-clip', SEC)}>
+      <div className="container-x grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-2.5">
+        <a href={url} target="_blank" rel="noreferrer" className="eyebrow col-span-2 -my-3 inline-flex min-h-11 items-center gap-2 justify-self-start">
+          <InstagramIcon className="h-4 w-4" /> @{settings.instagram}
+        </a>
+        <h2 className="display min-w-0 text-[clamp(21px,7.2vw,28px)] leading-[1.06] sm:text-[44px] lg:text-[56px]">
+          <Lines text={l(data.title)} />
+        </h2>
+        <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft sm:px-5">
+          <InstagramIcon className="h-4 w-4" /> {h('follow')}
+        </a>
       </div>
-      {/* the pictures from edge to edge; on a wide screen they drift sideways with the page */}
-      <div className="mt-7 lg:mt-12">
-        <div className="strip grid grid-cols-3 gap-0.5 lg:flex lg:w-[108%] max-lg:animate-none!">
+      {/* a wide screen shows the pictures from edge to edge, drifting sideways with the page */}
+      <div className="mt-5 px-4 sm:px-6 lg:mt-9 lg:px-0">
+        <div className="strip grid grid-cols-3 gap-2 sm:gap-3 lg:flex lg:w-[108%] lg:gap-4 lg:pl-4 max-lg:animate-none!">
           {data.images.map((src, i) => (
-            <a key={i} href={url} target="_blank" rel="noreferrer" aria-label={`Instagram @${settings.instagram} (${i + 1})`} className="group relative block aspect-square overflow-hidden bg-sand focus-visible:outline-offset-[-4px] lg:min-w-0 lg:flex-1">
+            <a key={i} href={url} target="_blank" rel="noreferrer" aria-label={`Instagram @${settings.instagram} (${i + 1})`} className="group relative block aspect-square overflow-hidden rounded-2xl bg-sand lg:min-w-0 lg:flex-1 lg:rounded-3xl">
               <Img src={src} small alt="" className="h-full w-full object-cover duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 grid place-items-center bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100">
                 <InstagramIcon className="h-7 w-7" />
@@ -721,75 +744,90 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
   const l = useL();
   const h = useDict(H);
   const exam = useExamPrice();
-  const day = useWide();
   return (
-    <section id={BOOK_ID} className="lk-ground scroll-mt-(--head)" data-ground="white">
-      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
-        {/* the words on the photo; from 1024 px below it, in black */}
-        <div className={cn('lk-ground lk-day relative isolate flex min-h-[420px] flex-col justify-end', !day && 'on-dark')} data-ground={day ? 'grey' : 'dark'}>
-          <div className="depth absolute inset-0 -z-10 overflow-hidden lg:relative lg:min-h-[46svh] lg:flex-1">
-            <MovingPicture src={data.image} alt="" className="opacity-75! lg:opacity-100!" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10 lg:hidden" />
+    <section id={BOOK_ID} className="scroll-mt-28 py-8 lg:pt-14">
+      <div className="container-x">
+        <div className="grid gap-2 rounded-[28px] bg-sand p-2 sm:gap-4 sm:rounded-[36px] sm:p-4 lg:grid-cols-[1fr_1.02fr]">
+          <div className="depth relative min-h-[360px] overflow-hidden rounded-[22px] bg-ink sm:min-h-[380px] sm:rounded-[28px]">
+            <MovingPicture src={data.image} alt="" className="opacity-75!" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+            <div className="relative flex h-full flex-col justify-end p-5 sm:p-10">
+              <div className="eyebrow eyebrow-dark">{l(data.eyebrow)}</div>
+              <h2 className="display mt-2.5 text-[34px] leading-[1.02] text-white sm:text-5xl lg:text-[60px]">
+                <Lines text={l(data.title)} accentClassName="text-brand-400!" />
+              </h2>
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-paper/85 sm:text-[15.5px] lg:mt-4">{l(data.text)}</p>
+              <ul className="mt-4 space-y-2 lg:mt-6 lg:space-y-2.5">
+                {[exam('line'), h('benefit2'), h('benefit3')].map((b) => (
+                  <li key={b} className="flex items-center gap-3 text-[14.5px] font-medium leading-snug text-white sm:text-[15px]">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="px-4 pb-8 pt-20 md:px-8 lg:pb-16 lg:pl-(--lk-edge) lg:pr-12 lg:pt-10">
-            <Title text={l(data.title)} />
-            <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-6" />
-            <ul className="mt-5 space-y-2.5 lg:mt-8 lg:space-y-3">
-              {[exam('line'), h('benefit2'), h('benefit3')].map((b) => (
-                <li key={b} className="flex items-start gap-3 text-[16px] font-medium leading-snug text-white lg:text-[18px]">
-                  <Check aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-(--lk-gold) lg:text-(--lk-gold-text)" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <MeasureForm type="measurement" className="rounded-[22px]! p-5! shadow-none ring-0! sm:rounded-[28px]! sm:p-8! lg:p-10!" />
         </div>
-        <MeasureForm type="measurement" className="rounded-none! bg-transparent! px-4! py-8! shadow-none ring-0! md:px-8! lg:py-20! lg:pl-16! lg:pr-(--lk-edge)!" />
       </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/**
- * Spotlight on a new range or page (smart glasses): on phones dark, the copy under the picture; on computers the picture in its
- * own light (the rendered pair on light grey) takes the left half to the edge, and the copy stands beside it in black.
- */
+/** Spotlight on a new range or page (smart glasses): a dark, wide "launch" card with the copy in the picture's dark side. */
 export function SpotlightSection({ data }: { data: DataOf<'spotlight'> }) {
   const l = useL();
   const points = data.points.map((p) => l(p.text)).filter(Boolean);
-  const day = useWide();
   return (
-    <section className={cn('lk-ground lk-day depth relative isolate overflow-hidden lg:grid lg:min-h-[min(92svh,900px)] lg:grid-cols-[1.12fr_1fr]', !day && 'on-dark')} data-ground={day ? 'white' : 'dark'}>
-      <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:aspect-auto">
-        <MovingPicture src={daySrc(data.image, day)} alt="" className="object-[72%_50%] lg:object-[62%_52%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:hidden" />
-      </div>
-      {isRender(data.image) && <RenderChip tone={day ? 'light' : 'dark'} className="absolute right-4 top-4 lg:bottom-8 lg:left-(--lk-edge) lg:right-auto lg:top-auto" />}
-      <div className="px-4 pb-10 md:px-8 md:pb-12 lg:self-center lg:py-20 lg:pl-16 lg:pr-(--lk-edge)">
-        <Title text={l(data.title)} />
-        <Lead label={l(data.eyebrow)} text={l(data.text)} className="mt-4 lg:mt-7" />
-        {points.length > 0 && (
-          <ul className="mt-5 flex flex-col gap-x-7 gap-y-2 sm:flex-row sm:flex-wrap lg:mt-7">
-            {points.map((pt) => (
-              <li key={pt} className="flex items-center gap-2.5 text-[16px] font-medium leading-snug text-white">
-                <Check aria-hidden className="h-5 w-5 shrink-0 text-(--lk-gold) lg:text-(--lk-gold-text)" />
-                {pt}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 lg:mt-10">
-          {data.primary.href && l(data.primary.label) && (
-            <CtaLink to={data.primary.href} variant="light" size="lg" iconRight={<ArrowRight className="h-4 w-4 max-[359px]:hidden" />} className="max-[359px]:px-4 max-[359px]:text-[14px]">
-              {l(data.primary.label)}
-            </CtaLink>
-          )}
-          {data.secondary.href && l(data.secondary.label) && (
-            <CtaLink to={data.secondary.href} variant="ghost" size="lg" className="lk-more px-0! text-white! hover:bg-transparent!">
-              {l(data.secondary.label)}
-            </CtaLink>
-          )}
+    <section className={SEC}>
+      <div className="container-x">
+        <div className="depth on-dark relative isolate overflow-hidden rounded-[28px] bg-[#0d0d0d] text-white lg:flex lg:min-h-[560px] lg:items-center lg:rounded-[40px]">
+          <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[72%] lg:max-xl:inset-y-[17%] lg:max-xl:[mask-image:linear-gradient(to_bottom,transparent,black_24%,black_78%,transparent)]">
+            <MovingPicture src={data.image} alt="" className="object-[72%_50%] lg:object-[100%_50%]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] to-transparent to-35% lg:bg-gradient-to-r lg:to-45%" />
+          </div>
+          {isRender(data.image) && <RenderChip tone="dark" className="absolute right-4 top-4 lg:right-7 lg:top-7" />}
+          <div className="px-5 pb-6 sm:px-8 sm:pb-8 lg:w-[52%] lg:py-14 lg:pl-12 lg:pr-0 xl:w-[53%] xl:pl-16">
+            <div className="inline-flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-[#d4af37]" />
+              {l(data.eyebrow)}
+            </div>
+            <h2 className="mt-3 text-[31px] font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-[46px] lg:mt-5 lg:text-[44px] xl:text-[50px] min-[1400px]:text-[56px]">
+              <Lines text={l(data.title)} accentClassName="font-normal text-[#e3c766]" />
+            </h2>
+            {l(data.text) && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-[16.5px] lg:mt-6 xl:max-w-[500px]">{l(data.text)}</p>}
+            {points.length > 0 && (
+              <ul className="mt-4 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap lg:mt-6">
+                {points.map((pt) => (
+                  <li key={pt} className="flex items-center gap-2.5 text-[14px] font-medium leading-snug text-white/90">
+                    <Check className="h-4 w-4 shrink-0 text-[#d4af37]" />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 lg:mt-9 lg:gap-3">
+              {data.primary.href && l(data.primary.label) && (
+                <CtaLink
+                  to={data.primary.href}
+                  variant="ghost"
+                  size="lg"
+                  iconRight={<ArrowRight className="h-4 w-4 max-[359px]:hidden" />}
+                  className="bg-[#d4af37]! text-[#111111]! hover:bg-[#e3c766]! max-[359px]:px-4 max-[359px]:text-[14px]"
+                >
+                  {l(data.primary.label)}
+                </CtaLink>
+              )}
+              {data.secondary.href && l(data.secondary.label) && (
+                <CtaLink to={data.secondary.href} variant="outlineLight" size="lg" icon={<CalendarCheck className="h-4 w-4 text-[#d4af37]" />} className="border-white/30!">
+                  {l(data.secondary.label)}
+                </CtaLink>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

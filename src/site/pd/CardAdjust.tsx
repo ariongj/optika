@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { Check, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Check, ChevronLeft, ChevronRight, CircleAlert, RefreshCw } from 'lucide-react';
 import { useDict, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { useWide } from '@/site/look/ground';
 import { clamp } from '@/site/tryon/pose';
+import { stageBtn } from '@/site/tryon/parts';
 import { PD } from './dict';
 import type { Reading } from './measure';
 
@@ -35,7 +34,6 @@ interface Props {
  */
 export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake }: Props) {
   const t = useDict(PD);
-  const wide = useWide();
   const lang = useLang();
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
@@ -130,41 +128,45 @@ export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake 
       aria-valuenow={Math.round(value * 100)}
       onPointerDown={drag(move)}
       onKeyDown={keys(value, move)}
-      className="lk-pd-edge group"
+      className="group absolute inset-y-0 z-10 -ml-[22px] flex w-11 cursor-ew-resize touch-none justify-center outline-none"
       style={{ left: `${value * 100}%` }}
     >
-      <i />
-      <span aria-hidden>
-        <ChevronLeft />
-        <ChevronRight />
+      <span className="h-full w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.45),0_0_12px_rgba(255,255,255,0.6)]" />
+      <span className="absolute top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-lg ring-4 ring-white/25 transition group-focus-visible:ring-brand-300 group-active:scale-95">
+        <span className="flex gap-0.5">
+          <i className="h-3.5 w-0.5 rounded-full bg-ink/60" />
+          <i className="h-3.5 w-0.5 rounded-full bg-ink/60" />
+        </span>
       </span>
     </div>
   );
 
   const nudge = (label: string, onClick: () => void, dir: 'left' | 'right') => (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="lk-try-round">
-      {dir === 'left' ? <ChevronLeft /> : <ChevronRight />}
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 active:scale-95">
+      {dir === 'left' ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
     </button>
   );
 
   return (
-    <div className={cn('lk-pd-adjust', !wide && 'on-dark')} data-ground={wide ? 'white' : 'dark'} data-pd-adjust>
-      <div>
-        <h2>{t('adjustTitle')}</h2>
-        <p className={cn(bad && 'font-bold text-(--lk-gold) lg:text-(--lk-error)')} role={bad ? 'alert' : undefined}>
+    <div className="absolute inset-0 z-10 bg-ink text-white" data-pd-adjust>
+      <div className="mx-auto flex h-full w-full max-w-[600px] flex-col p-3 sm:p-6">
+      <div className="shrink-0 px-1 text-center">
+        <h2 className="display text-[21px] leading-[1.12] sm:text-[26px]">{t('adjustTitle')}</h2>
+        <p className={cn('mx-auto mt-1.5 max-w-md text-[13px] leading-snug sm:text-[14px]', bad ? 'text-amber-200' : 'text-white/70')} role={bad ? 'alert' : undefined}>
+          {bad && <CircleAlert className="-mt-0.5 mr-1.5 inline h-4 w-4" />}
           {bad ? t('cardBad') : edges.found ? t('adjustFound') : t('adjustText')}
         </p>
       </div>
 
-      <div ref={boxRef} className="lk-pd-view">
+      <div ref={boxRef} className="my-3 grid min-h-0 flex-1 place-items-center sm:my-4">
         {size && (
           <div ref={viewRef} className="relative select-none" style={{ width: size.w, height: size.h }}>
-            <canvas ref={canvasRef} role="img" aria-label={t('photoAlt')} className="block h-full w-full" />
+            <canvas ref={canvasRef} role="img" aria-label={t('photoAlt')} className="block h-full w-full rounded-2xl" />
             {/* outside the card: dimmed, so the part being measured stands out */}
-            <div className="pointer-events-none absolute inset-y-0 left-0 bg-ink/45" style={{ width: `${l * 100}%` }} />
-            <div className="pointer-events-none absolute inset-y-0 right-0 bg-ink/45" style={{ width: `${(1 - r) * 100}%` }} />
-            <div className="lk-pd-width" style={{ left: `${l * 100}%`, width: `${(r - l) * 100}%` }}>
-              <span>{lang === 'en' ? '85.6' : '85,6'} mm</span>
+            <div className="pointer-events-none absolute inset-y-0 left-0 rounded-l-2xl bg-ink/45" style={{ width: `${l * 100}%` }} />
+            <div className="pointer-events-none absolute inset-y-0 right-0 rounded-r-2xl bg-ink/45" style={{ width: `${(1 - r) * 100}%` }} />
+            <div className="pointer-events-none absolute top-2 flex items-center justify-center" style={{ left: `${l * 100}%`, width: `${(r - l) * 100}%` }}>
+              <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11.5px] font-bold tabular-nums tracking-wide text-white ring-1 ring-white/15 backdrop-blur-sm">{lang === 'en' ? '85.6' : '85,6'} mm</span>
             </div>
             {line(l, moveL, t('edgeLeft'))}
             {line(r, moveR, t('edgeRight'))}
@@ -182,13 +184,14 @@ export function CardAdjust({ still, reading, guess, edges, bad, onUse, onRetake 
           {nudge(`${t('edgeRight')}: ${t('nudgeRight')}`, () => moveR(r + px), 'right')}
         </div>
       </div>
-      <div className="lk-pd-use">
-        <Button onClick={() => onUse(toFrame(l), toFrame(r))} icon={<Check className="h-5 w-5" />}>
-          {t('useCard')}
-        </Button>
-        <button type="button" className="lk-more max-lg:text-white" onClick={onRetake}>
-          <RefreshCw /> {t('retake')}
+      <div className="mt-3 grid shrink-0 gap-2 sm:grid-cols-2">
+        <button type="button" className={cn(stageBtn(true), 'sm:order-2')} onClick={() => onUse(toFrame(l), toFrame(r))}>
+          <Check className="h-[18px] w-[18px]" /> {t('useCard')}
         </button>
+        <button type="button" className={stageBtn()} onClick={onRetake}>
+          <RefreshCw className="h-4 w-4" /> {t('retake')}
+        </button>
+      </div>
       </div>
     </div>
   );

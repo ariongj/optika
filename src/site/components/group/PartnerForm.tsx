@@ -1,6 +1,8 @@
-import { useMemo, useState, type Ref } from 'react';
+import { useMemo, useState } from 'react';
+import { CheckCircle2, Send, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/Field';
+import { Accent } from '@/components/ui/misc';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb, type InquiryInput } from '@/store/db';
@@ -8,8 +10,6 @@ import { useSettings } from '@/store/hooks';
 import { allCities } from '@/lib/pricing';
 import type { Lang } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Title } from '@/site/look/Title';
-import { showWhole } from '@/site/look/machine/keys';
 import { useFormFocus } from '@/site/components/useFormFocus';
 import { notifyInquiry } from '@/lib/leads';
 import { BACKEND } from '@/lib/backend/api';
@@ -184,9 +184,6 @@ export function PartnerForm({
   marketLabel,
   interests,
   onInterests,
-  open = true,
-  onOpen,
-  rest,
   className,
 }: {
   market: Market;
@@ -195,12 +192,6 @@ export function PartnerForm({
   /** Controlled so the page can pre-select "Technical documentation" */
   interests: Interest[];
   onInterests: (next: Interest[]) => void;
-  /** On a phone only the first question stands there until this is true; computers always show all of them */
-  open?: boolean;
-  /** the visitor has begun with the first question */
-  onOpen?: () => void;
-  /** all questions after the first */
-  rest?: Ref<HTMLDivElement>;
   className?: string;
 }) {
   const t = useDict(PF);
@@ -307,114 +298,118 @@ export function PartnerForm({
     });
   };
 
-  const head = (
-    <div className="lk-machine-form-head">
-      <Title text={t('title')} />
-      <p>{t('text')}</p>
-      <p>
-        <b>
-          {t('marketLine')}: {marketLabel}
-        </b>
-      </p>
-    </div>
-  );
+  const chip = (on: boolean) =>
+    cn('rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors', on ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/30');
 
   if (sent) {
     return (
-      <div className={cn('lk-machine-form', className)}>
-        <div ref={focus.card} tabIndex={-1} className="lk-machine-form-sent" role="status">
-          <h3>{ts('f_successTitle', { name: sent.name })}</h3>
-          <p>{t('successText', { company: sent.company, email: sent.email, phone: sent.phone })}</p>
-          <p className="lk-machine-form-ref">
-            {t('reference')} <b>#{sent.ref}</b>
-          </p>
-          <p>{t('successNote')}</p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setSent(null);
-              setForm(blank);
-              onInterests([]);
-            }}
-          >
-            {ts('f_newRequest')}
-          </Button>
+      <div ref={focus.card} tabIndex={-1} className={cn('flex flex-col items-center justify-center rounded-[28px] bg-white p-8 text-center text-ink outline-none sm:p-12', className)} role="status">
+        <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
+          <CheckCircle2 className="h-7 w-7" />
+        </span>
+        <h3 className="display mt-5 text-3xl">{ts('f_successTitle', { name: sent.name })}</h3>
+        <p className="mt-2 max-w-sm text-muted">{t('successText', { company: sent.company, email: sent.email, phone: sent.phone })}</p>
+        <div className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-sand/60 px-5 py-3 ring-1 ring-line">
+          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('reference')}</span>
+          <span className="display text-[22px] tracking-wide text-ink">#{sent.ref}</span>
         </div>
+        <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">{t('successNote')}</p>
+        <Button
+          variant="outline"
+          className="mt-6"
+          onClick={() => {
+            setSent(null);
+            setForm(blank);
+            onInterests([]);
+          }}
+        >
+          {ts('f_newRequest')}
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className={cn('lk-machine-form', className)} data-open={open || undefined}>
-      {head}
-      <form ref={focus.form} onSubmit={submit} onFocus={showWhole} noValidate>
-        <Input label={t('company')} required value={form.company} onChange={set('company')} onFocus={onOpen} error={errors.company} placeholder={t('companyPh')} autoComplete="organization" />
-        <div ref={rest} className="lk-machine-form-rest">
-          <div className="lk-machine-form-fields">
-            <Input label={t('contact')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
-            {market === 'xk' ? (
-              <Select label={ts('f_city')} value={form.cityXk} onChange={set('cityXk')}>
-                <option value="">{ts('f_chooseCity')}</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+    <div className={cn('rounded-[28px] bg-white text-ink', className)}>
+      <div className="px-6 pt-7 sm:px-8 sm:pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="display text-[28px] leading-tight sm:text-[32px]">
+            <Accent text={t('title')} />
+          </h3>
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-[11.5px] font-bold text-brand-700">
+            {t('marketLine')}: {marketLabel}
+          </span>
+        </div>
+        <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t('text')}</p>
+      </div>
+      <form ref={focus.form} onSubmit={submit} noValidate className="p-6 sm:p-8">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label={t('company')} required value={form.company} onChange={set('company')} error={errors.company} placeholder={t('companyPh')} autoComplete="organization" />
+          <Input label={t('contact')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
+          {market === 'xk' ? (
+            <Select label={ts('f_city')} value={form.cityXk} onChange={set('cityXk')} wrapClassName="sm:col-span-2">
+              <option value="">{ts('f_chooseCity')}</option>
+              {cities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              <option value={t('otherCity')}>{t('otherCity')}</option>
+            </Select>
+          ) : (
+            <>
+              <Select label={t('country')} required value={form.country} onChange={set('country')} error={errors.country} autoComplete="country">
+                <option value="">{t('chooseCountry')}</option>
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
                   </option>
                 ))}
-                <option value={t('otherCity')}>{t('otherCity')}</option>
+                <option value={OTHER}>{t('otherCountry')}</option>
               </Select>
-            ) : (
-              <>
-                <Select label={t('country')} required value={form.country} onChange={set('country')} error={errors.country} autoComplete="country">
-                  <option value="">{t('chooseCountry')}</option>
-                  {countries.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.name}
-                    </option>
-                  ))}
-                  <option value={OTHER}>{t('otherCountry')}</option>
-                </Select>
-                <Input label={ts('f_city')} value={form.cityEu} onChange={set('cityEu')} autoComplete="address-level2" />
-              </>
-            )}
-            <Input label={ts('f_phone')} required type="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder={market === 'xk' ? '+383 4_ ___ ___' : '+49 …'} autoComplete="tel" />
-            <Input label={t('email')} required type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
-            <div className="lk-machine-form-all">
-              <span className="field-label block">{t('volume')}</span>
-              <div className="lk-machine-form-chips" role="group" aria-label={t('volume')}>
-                {VOLUMES.map((v) => (
-                  <button key={v} type="button" aria-pressed={form.volume === v} onClick={() => setForm((x) => ({ ...x, volume: x.volume === v ? '' : v }))} className="lk-chip">
-                    {t(v)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="lk-machine-form-all">
-              <span className="field-label block">{t('lenses')}</span>
-              <div className="lk-machine-form-chips" role="group" aria-label={t('lenses')}>
-                {INTERESTS.map((k) => (
-                  <button key={k} type="button" aria-pressed={interests.includes(k)} onClick={() => toggle(k)} className="lk-chip">
-                    {t(`i_${k}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <Textarea label={ts('f_message')} rows={3} value={form.message} onChange={set('message')} placeholder={t('messagePh')} wrapClassName="lk-machine-form-all" />
-            <div className="lk-machine-form-all outline-none" tabIndex={-1} data-invalid={errors.consent ? '' : undefined}>
-              <Checkbox checked={form.consent} onChange={(v) => setForm((x) => ({ ...x, consent: v }))} label={t('consent')} />
-              {errors.consent && <p className="lk-machine-form-wrong">{errors.consent}</p>}
-            </div>
-          </div>
-          {sendError && (
-            <p role="alert" className="lk-machine-form-wrong">
-              {sendError}
-            </p>
+              <Input label={ts('f_city')} value={form.cityEu} onChange={set('cityEu')} autoComplete="address-level2" />
+            </>
           )}
-          <div className="lk-machine-form-send">
-            <p>{t('safety')}</p>
-            <Button type="submit" size="lg" loading={busy}>
-              {t('submit')}
-            </Button>
+          <Input label={ts('f_phone')} required type="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder={market === 'xk' ? '+383 4_ ___ ___' : '+49 …'} autoComplete="tel" />
+          <Input label={t('email')} required type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+          <div className="sm:col-span-2">
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('volume')}</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('volume')}>
+              {VOLUMES.map((v) => (
+                <button key={v} type="button" aria-pressed={form.volume === v} onClick={() => setForm((x) => ({ ...x, volume: x.volume === v ? '' : v }))} className={chip(form.volume === v)}>
+                  {t(v)}
+                </button>
+              ))}
+            </div>
           </div>
+          <div className="sm:col-span-2">
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('lenses')}</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('lenses')}>
+              {INTERESTS.map((k) => (
+                <button key={k} type="button" aria-pressed={interests.includes(k)} onClick={() => toggle(k)} className={chip(interests.includes(k))}>
+                  {t(`i_${k}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Textarea label={ts('f_message')} rows={3} value={form.message} onChange={set('message')} placeholder={t('messagePh')} wrapClassName="sm:col-span-2" />
+          <div className="outline-none sm:col-span-2" tabIndex={-1} data-invalid={errors.consent ? '' : undefined}>
+            <Checkbox checked={form.consent} onChange={(v) => setForm((x) => ({ ...x, consent: v }))} label={t('consent')} />
+            {errors.consent && <p className="mt-1.5 pl-8 text-xs font-medium text-red-600">{errors.consent}</p>}
+          </div>
+        </div>
+        {sendError && (
+          <p role="alert" className="mt-5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium leading-snug text-red-700 ring-1 ring-inset ring-red-600/15">
+            {sendError}
+          </p>
+        )}
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted sm:max-w-[55%]">
+            <ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-brand-600" /> {t('safety')}
+          </p>
+          <Button type="submit" size="lg" loading={busy} iconRight={<Send className="h-4 w-4" />}>
+            {t('submit')}
+          </Button>
         </div>
       </form>
     </div>

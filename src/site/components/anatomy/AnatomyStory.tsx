@@ -2,15 +2,12 @@
 // its layers, and the pair closes again. The page scrolls as always; the scene only follows it. Visitors without WebGL, on a
 // very slow or metered connection, or who asked for less motion read the same story in pictures (AnatomyStills.tsx), and
 // scripts/prerender-meta.mjs writes a short one for a browser without JavaScript.
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Accent } from '@/components/ui/misc';
 import { useDict, useL } from '@/i18n';
 import { Link } from '@/lib/router-links';
 import { RenderChip } from '@/site/components/smart/render';
-import { useDockOver } from '@/site/look/dock';
-import { usePart } from '@/site/look/ground';
-import { LensEdge } from '@/site/look/LensEdge';
 import AnatomyStage, { anatomyCanRun, type AnatomyHandle } from './AnatomyStage';
 import { AnatomyStills } from './AnatomyStills';
 import { Labels, type LabelsHandle } from './Labels';
@@ -19,8 +16,8 @@ import { ANATOMY, EXPLAINED, type AnatomyKey } from './texts';
 import { STAGE_COLOR, STATIONS, at, bestProgress, stationRange, type AnatomyPoints, type Station } from './timeline';
 import './anatomy.css';
 
-/** The header stays on screen and takes this much off the top. */
-const head = () => (window.matchMedia('(min-width: 1024px)').matches ? 76 : 60);
+/** The header stays on screen and takes this much off the top (also in anatomy.css). */
+const HEAD = 77;
 /** Scrolling, in screens, during which the closed pair stands still: the headline is read, the buttons at the end are used. */
 const LEAD = 0.2;
 const TAIL = 0.3;
@@ -55,16 +52,8 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   /** these texts do not fit the pinned version: the visitor's own text size is large, or the headline written in the CMS is long */
   const t = useDict(ANATOMY);
   const texts = useMemo(() => ({ data, t }), [data, t]);
-  // (on a small phone the black bar steps aside first: 1 = without it; 2 = the version in pictures)
-  const [crowded, setCrowded] = useState({ texts, step: 0 });
-  const step = crowded.texts === texts ? crowded.step : 0;
-  const onCrowded = useCallback(() => setCrowded({ texts, step: step + 1 }), [texts, step]);
-  const section = useRef<HTMLElement>(null);
-  // the one dark stage of the light page: the header goes dark with it, from the tip of its lens-shaped edge to the other
-  usePart('dark', () => {
-    const el = section.current;
-    return el ? [el.previousElementSibling, el, el.nextElementSibling].filter((x) => x !== null) : [];
-  });
+  const [crowded, setCrowded] = useState<typeof texts | null>(null);
+  const onCrowded = useCallback(() => setCrowded(texts), [texts]);
   useEffect(() => {
     const on = () => setLive(canPin());
     const all = ['(prefers-reduced-motion: reduce)', SMALL].map((q) => window.matchMedia(q));
@@ -73,20 +62,10 @@ export function AnatomySection({ data }: { data: AnatomyData }) {
   }, []);
   const id = useId();
   return (
-    <>
-      <LensEdge way="in" stage={STAGE_COLOR} />
-      <section ref={section} id="anatomia" aria-labelledby={id} className="anat on-dark text-white" data-clear={(live && step === 1) || undefined} style={{ backgroundColor: STAGE_COLOR }}>
-        {live && step < 2 ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
-        {live && step === 1 && <NoBar over={section} />}
-      </section>
-      <LensEdge way="out" stage={STAGE_COLOR} />
-    </>
+    <section id="anatomia" aria-labelledby={id} className="anat on-dark mb-8 text-white lg:mb-14" style={{ backgroundColor: STAGE_COLOR }}>
+      {live && crowded !== texts ? <Story data={data} titleId={id} onCrowded={onCrowded} /> : <AnatomyStills data={data} titleId={id} />}
+    </section>
   );
-}
-
-function NoBar({ over }: { over: RefObject<HTMLElement | null> }) {
-  useDockOver(over, false);
-  return null;
 }
 
 function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: string; onCrowded: () => void }) {
@@ -106,7 +85,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
 
   /** How far the page has to be scrolled for a moment of the story, and back. */
   const span = useCallback(() => {
-    const top = track.current!.getBoundingClientRect().top - head();
+    const top = track.current!.getBoundingClientRect().top - HEAD;
     const h = screen.current!.offsetHeight;
     const long = track.current!.offsetHeight - h;
     return { top, lead: LEAD * h, run: Math.max(1, long - (LEAD + TAIL) * h), tail: TAIL * h, w: screen.current!.offsetWidth, h };
@@ -221,7 +200,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
     const el = end.current;
     if (!el) return;
     // straight there: gliding would play the whole story in fast motion
-    window.scrollBy({ top: el.getBoundingClientRect().bottom - head(), behavior: 'instant' });
+    window.scrollBy({ top: el.getBoundingClientRect().top - HEAD, behavior: 'instant' });
     el.focus({ preventScroll: true });
   };
 
@@ -290,7 +269,7 @@ function Story({ data, titleId, onCrowded }: { data: AnatomyData; titleId: strin
           </div>
         </div>
       </div>
-      <div ref={end} tabIndex={-1} className="anat-end outline-none" />
+      <div ref={end} tabIndex={-1} className="outline-none" />
     </>
   );
 }

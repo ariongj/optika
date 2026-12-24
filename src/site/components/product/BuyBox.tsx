@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
 import { AnimatePresence, motion } from '@/lib/motion';
@@ -29,6 +29,7 @@ export function BuyBox({
   onAdd,
   onQuote,
   onBook,
+  ctaRef,
 }: {
   cfg: Configurator;
   category?: Category;
@@ -36,6 +37,7 @@ export function BuyBox({
   onQuote: () => void;
   /** Opens the eye-exam booking modal */
   onBook: () => void;
+  ctaRef?: Ref<HTMLDivElement>;
 }) {
   const t = useDict(PD);
   const l = useL();
@@ -84,16 +86,16 @@ export function BuyBox({
       <div className="my-7 h-px bg-line" />
 
       {priceOnRequest(p) ? (
-        <SmartPanel cfg={cfg} onRequest={onQuote} />
+        <SmartPanel cfg={cfg} onRequest={onQuote} ctaRef={ctaRef} />
       ) : p.quoteOnly ? (
-        <QuotePanel cfg={cfg} onQuote={onQuote} />
+        <QuotePanel cfg={cfg} onQuote={onQuote} ctaRef={ctaRef} />
       ) : (
         <div className="space-y-6">
           <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} />
           <RxNote cfg={cfg} onBook={onBook} />
           <QuantityPicker cfg={cfg} />
           {cfg.canInstall && <CareCard cfg={cfg} />}
-          <Summary cfg={cfg} onAdd={onAdd} />
+          <Summary cfg={cfg} onAdd={onAdd} ctaRef={ctaRef} />
         </div>
       )}
 
@@ -306,7 +308,7 @@ function CareCard({ cfg }: { cfg: Configurator }) {
 }
 
 /* ------------------------------------------------------------------ */
-function Summary({ cfg, onAdd }: { cfg: Configurator; onAdd: () => void }) {
+function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void; ctaRef?: Ref<HTMLDivElement> }) {
   const t = useDict(PD);
   const lang = useLang();
   const p = cfg.product;
@@ -342,12 +344,12 @@ function Summary({ cfg, onAdd }: { cfg: Configurator; onAdd: () => void }) {
         </div>
         <div className="shrink-0 text-right text-[30px] font-bold leading-none tracking-tight tabular-nums sm:text-[34px]">{eur(total, lang, cfg.total)}</div>
       </div>
-      <div className="mt-5 flex gap-2.5">
+      <div ref={ctaRef} className="mt-5 flex gap-2.5">
         <button
           type="button"
           onClick={add}
           disabled={cfg.notSold}
-          className="relative inline-flex h-14 flex-1 max-lg:hidden items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-white/15 disabled:text-paper/70 min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
+          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-white/15 disabled:text-paper/70 min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {justAdded ? (
@@ -361,7 +363,7 @@ function Summary({ cfg, onAdd }: { cfg: Configurator; onAdd: () => void }) {
             )}
           </AnimatePresence>
         </button>
-        <WishButton productId={p.id} className="max-lg:ml-auto" />
+        <WishButton productId={p.id} />
       </div>
       {cfg.notSold && <p role="status" className="mt-3 text-[13px] leading-snug text-paper/75">{t('comboOff')}</p>}
       {isFrame(p) && (
@@ -407,7 +409,7 @@ export function WishButton({ productId, tone = 'dark', className }: { productId:
 }
 
 /* ------------------------------------------------------------------ */
-function QuotePanel({ cfg, onQuote }: { cfg: Configurator; onQuote: () => void }) {
+function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () => void; ctaRef?: Ref<HTMLDivElement> }) {
   const t = useDict(PD);
   const lang = useLang();
   const settings = useSettings();
@@ -427,11 +429,11 @@ function QuotePanel({ cfg, onQuote }: { cfg: Configurator; onQuote: () => void }
             </li>
           ))}
         </ol>
-        <div className="mt-6 flex gap-2.5">
+        <div ref={ctaRef} className="mt-6 flex gap-2.5">
           <button
             type="button"
             onClick={onQuote}
-            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 max-lg:hidden text-[15.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
+            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 text-[15.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
           >
             <FileText className="h-5 w-5" /> {t('quoteTitle')}
           </button>
@@ -447,7 +449,7 @@ function QuotePanel({ cfg, onQuote }: { cfg: Configurator; onQuote: () => void }
 
 /* ------------------------------------------------------------------ */
 /** Smart glasses (no online price): options as a preference, then "request availability" + "book a try-on". */
-function SmartPanel({ cfg, onRequest }: { cfg: Configurator; onRequest: () => void }) {
+function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: () => void; ctaRef?: Ref<HTMLDivElement> }) {
   const t = useDict(PD);
   const p = cfg.product;
   const steps = [t('sg_step1'), t('sg_step2'), t('sg_step3')];
@@ -465,11 +467,11 @@ function SmartPanel({ cfg, onRequest }: { cfg: Configurator; onRequest: () => vo
             </li>
           ))}
         </ol>
-        <div className="mt-6 flex gap-2.5">
+        <div ref={ctaRef} className="mt-6 flex gap-2.5">
           <button
             type="button"
             onClick={onRequest}
-            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 max-lg:hidden text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
+            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
           >
             {/* the narrowest phones get the short wording, so the label is never cut */}
             <Send className="hidden h-5 w-5 shrink-0 min-[380px]:block" /> <span className="truncate min-[350px]:hidden">{t('sg_requestShort')}</span>
@@ -500,7 +502,7 @@ function SmartTrustRow() {
     { icon: Wrench, title: t('sg_trust_service'), text: t('sg_trust_serviceText') },
   ];
   return (
-    <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden min-[360px]:grid-cols-2 rounded-2xl bg-line ring-1 ring-line">
+    <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line">
       {items.map(({ icon: Icon, title, text, to }) => {
         const inner = (
           <>
@@ -563,7 +565,7 @@ function TrustRow({ warrantyYears, onBook }: { warrantyYears?: number; onBook: (
     { icon: Wrench, title: t('trust_fit'), text: t('trust_fitText') },
   ];
   return (
-    <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden min-[360px]:grid-cols-2 rounded-2xl bg-line ring-1 ring-line">
+    <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line">
       {items.map((it, i) => {
         const Icon = it.icon;
         const inner = (

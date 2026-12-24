@@ -187,7 +187,7 @@ function Root() {
       </Suspense>
       {/* Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
           Shop: bottom right, and at the top while the bag is open, whose buttons are at the bottom right. */}
-      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : { bottom: 'var(--toast-bottom)' }} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : { bottom: 'var(--toast-bottom)' }} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : undefined} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
     </>
   );
 }
@@ -333,13 +333,12 @@ const router = createBrowserRouter([
 /**
  * A soft cross-fade between storefront pages, where it can be had without risk: only Chromium, the engine it has been
  * tried on (iOS Safari gets the plain swap); only to a page whose code is here, because the browser holds the screen still
- * while the next page renders; and not within a page, in the CMS or out of an open layer (menu, bag, search: it goes away
- * over the new page by itself, and would be in both pictures). See ::view-transition in app.css. A product opened
+ * while the next page renders; and not within a page or in the CMS. See ::view-transition in app.css. A product opened
  * from its card takes its photo along (lib/photoTravel.ts).
  */
 function fadesTo(to: To | null) {
   const path = (typeof to === 'string' ? to : to?.pathname ?? '').split(/[?#]/)[0].replace(/(.)\/$/, '$1');
-  if (!path.startsWith('/') || path.startsWith('/admin') || document.body.style.overflow === 'hidden') return false;
+  if (!path.startsWith('/') || path.startsWith('/admin')) return false;
   return path !== router.state.location.pathname.replace(/(.)\/$/, '$1') && isPageReady(path);
 }
 if ('startViewTransition' in document && 'userAgentData' in navigator && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

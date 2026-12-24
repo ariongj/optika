@@ -239,7 +239,7 @@ export default function SearchPage() {
   return (
     <>
       {/* ---------------------------------------------------------------- Search header */}
-      <section className="lk-past-ink border-b border-line bg-paper">
+      <section className="border-b border-line bg-paper">
         <div className="container-x pb-8 pt-8 sm:pb-10 sm:pt-12">
           <Breadcrumbs items={[{ label: t('title') }]} />
           <h1 className="sr-only">{urlQ ? `${t('title')}: ${urlQ}` : t('title')}</h1>
@@ -394,7 +394,7 @@ export default function SearchPage() {
 
         {(noResults || !hasQuery) && (
           <section className="mt-16 sm:mt-20">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div className="mb-7 flex items-end justify-between gap-4">
               <h2 className="display text-[30px] leading-[1.05] text-ink sm:text-[40px]">
                 <Accent text={t('browse')} />
               </h2>

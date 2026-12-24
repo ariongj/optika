@@ -70,7 +70,7 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
           <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100 max-md:hidden">
             <ArrowUpRight className="h-4 w-4" />
           </span>
-          <div className="lk-tab absolute inset-x-0 bottom-0 p-4 sm:p-5">
+          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
             <h3 className="display text-[24px] leading-none text-white sm:text-[28px]">{l(c.name)}</h3>
             <p className="mt-2 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/65">{count(c.id)}</p>
           </div>

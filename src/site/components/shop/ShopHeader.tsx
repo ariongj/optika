@@ -1,15 +1,9 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from '@/lib/router-links';
-import { ArrowRight, FlaskConical, Glasses, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarCheck, FlaskConical, Glasses, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
 import type { Category, Product } from '@/lib/types';
-import { Img } from '@/components/ui/misc';
-import { ButtonLink } from '@/components/ui/Button';
+import { Accent, Img } from '@/components/ui/misc';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
-import { EyePhoto } from '@/site/look/EyePhoto';
-import { Crumbs } from '@/site/look/openings';
-import { useWide } from '@/site/look/ground';
-import { besideAt, dayPhoto, knownPhoto } from '@/site/look/photos';
-import { longestWord, Title } from '@/site/look/Title';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { basePrice, priceOnRequest } from '@/lib/pricing';
@@ -39,7 +33,7 @@ export function shopHref(slug: string | null, params: URLSearchParams, patch: Re
 // The category photo the static first screen already shows, standing still (scripts/prerender-meta.mjs). The app draws it
 // still too, rather than zooming it in again once its script has arrived. (Read when this chunk loads: main.tsx waits for
 // it before React replaces that first screen.)
-const shellSrc = typeof document === 'undefined' ? null : (document.querySelector('#root > .sh-wall-cat img')?.getAttribute('src') ?? null);
+const shellSrc = typeof document === 'undefined' ? null : (document.querySelector('#root > .sh-hero.sh-cat img')?.getAttribute('src') ?? null);
 const shellPhoto = shellSrc ? (shellSrc.startsWith(BASE) ? shellSrc : href(shellSrc)) : null;
 
 export function CategoryBanner({ category, products, sale, onSale }: { category: Category; products: Product[]; sale: boolean; onSale: SaleMap }) {
@@ -52,27 +46,21 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
   const lab = products.length > 0 && products.every(isLensPackage);
   const rx = !lab && products.some(rxReady);
   const maxPct = maxSalePct(products, onSale);
-  const photo = knownPhoto(category.image);
   const pill = 'inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur-md';
 
   // Smart glasses (rendered category picture, sold on request): the dark launch-style banner.
   if (isRender(category.image)) return <SmartBanner category={category} products={products} />;
 
   return (
-    // (from 1024 px the photo stands beside the words, in its own light: light.css)
-    <section className="lk-cat lk-day relative isolate overflow-hidden bg-ink">
-      <div className="lk-cat-photo absolute inset-0 -z-10 overflow-hidden" style={photo && ({ '--at-w': besideAt(photo) } as CSSProperties)}>
-        <Img src={category.image} eager alt="" className="h-full w-full object-cover object-[50%_24%]" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
-      </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)] lg:hidden" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30 lg:hidden" />
-      <div className="lk-cat-in container-x flex min-h-[560px] flex-col pb-10 pt-[calc(var(--head)+16px)] sm:min-h-[530px] sm:pb-14 sm:pt-[calc(var(--head)+24px)]">
+    <section className="relative isolate overflow-hidden bg-ink">
+      <Img src={category.image} eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" style={shellPhoto && href(category.image) === shellPhoto ? undefined : { animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/30" />
+      <div className="container-x flex min-h-[400px] flex-col pb-10 pt-7 sm:min-h-[460px] sm:pb-14 sm:pt-9">
         <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <div className="mt-auto pt-14 animate-fade-up">
           <div className="eyebrow eyebrow-dark">{l(category.tagline)}</div>
-          <h1 className="lk-cat-name display mt-3 text-[56px] leading-[0.95] text-white sm:text-[84px]" style={{ '--n': Math.max(longestWord(l(category.name)), l(category.name).split(' ').length > 2 ? 8.4 : 0) } as CSSProperties}>
-            {l(category.name)}
-          </h1>
+          <h1 className="display mt-3 text-[56px] leading-[0.95] text-white sm:text-[84px]">{l(category.name)}</h1>
           <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-paper/75 sm:text-[17px]">{l(category.description)}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             <span className={pill}>
@@ -113,7 +101,7 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
   );
 }
 
-/** Category banner for smart glasses (sold on request): the pair on black, without a frame around it; on computers on light grey. */
+/** Dark category banner for smart glasses (sold on request) — the same launch look as /syze-inteligjente. */
 function SmartBanner({ category, products }: { category: Category; products: Product[] }) {
   const t = useDict(T);
   const ts = useDict(site);
@@ -121,38 +109,54 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
   const l = useL();
   const lang = useLang();
   const onReq = products.length > 0 && products.every(priceOnRequest);
-  const facts = [countLabel(t, lang, products.length), onReq && tc('priceOnRequest'), t('smartTry')].filter(Boolean);
-  const known = knownPhoto(category.image);
-  const day = useWide();
-  const photo = known && (day ? dayPhoto(known) : known);
+  const pill = 'inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold text-white/85 ring-1 ring-inset ring-white/12 backdrop-blur-md';
   return (
-    <section className={cn('lk-smart-top lk-day', !day && 'on-dark')}>
-      <div className="lk-smart-pair" aria-hidden>
-        {photo ? <EyePhoto photo={photo} at={[0.54, 0.46]} zoom={1.08} eager className="h-full w-full" /> : <Img src={category.image} eager alt="" className="h-full w-full object-contain" />}
-      </div>
-      <div className="lk-wrap lk-smart-in">
-        <div className="lk-smart-words">
-          <Title as="h1" text={l(category.name)} max={104} />
-          <p className="lk-lead">
-            <b>{l(category.tagline).replace(/[.:]?\s*$/, '. ')}</b>
-            {l(category.description)}
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <ButtonLink to="/syze-inteligjente" size="lg" variant={day ? 'primary' : 'light'} iconRight={<ArrowRight className="h-4 w-4" />}>
-              {t('smartGuide')}
-            </ButtonLink>
-            <Link to="/rezervo?sherbimi=sv-smart" className="lk-more">
-              {t('smartBook')}
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(ellipse 45% 70% at 78% 50%, rgb(255 255 255 / 0.09), transparent 75%)' }} />
+      <div className="bg-grain pointer-events-none absolute inset-0 -z-10 opacity-40 mix-blend-overlay" />
+      <div className="container-x grid items-center gap-8 pb-10 pt-7 sm:pb-12 sm:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)] lg:gap-14">
+        <div className="min-w-0 animate-fade-up">
+          <Breadcrumbs tone="light" items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
+          <div className="mt-8 inline-flex items-center gap-2.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-[#d4af37] sm:mt-10">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37] shadow-[0_0_10px_2px_rgb(212_175_55/0.7)]" />
+            {l(category.tagline)}
+          </div>
+          <h1 className="mt-3 text-[46px] font-semibold leading-[0.98] tracking-[-0.045em] text-white sm:text-[68px]">{l(category.name)}</h1>
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/60 sm:text-[17px]">{l(category.description)}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <span className={pill}>
+              <LayoutGrid className="h-3.5 w-3.5 text-[#d4af37]" /> {countLabel(t, lang, products.length)}
+            </span>
+            {onReq && (
+              <span className={pill}>
+                <Tag className="h-3.5 w-3.5 text-[#d4af37]" /> {tc('priceOnRequest')}
+              </span>
+            )}
+            <span className={cn(pill, 'max-sm:hidden')}>
+              <CalendarCheck className="h-3.5 w-3.5 text-[#d4af37]" /> {t('smartTry')}
+            </span>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              to="/syze-inteligjente"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#d4af37] px-5 text-sm font-semibold text-[#111111] shadow-[0_0_36px_-10px_rgb(212_175_55/0.8)] transition-colors hover:bg-[#e3c766]"
+            >
+              {t('smartGuide')} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/rezervo?sherbimi=sv-smart"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-white/[0.06] px-5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.11]"
+            >
+              <CalendarCheck className="h-4 w-4 text-[#d4af37]" /> {t('smartBook')}
             </Link>
           </div>
-          <p className="lk-past-facts">{facts.join(' · ')}</p>
         </div>
-        <RenderChip tone={day ? 'light' : 'dark'} className="mb-2 self-start" />
-        <Crumbs ground={day ? 'light' : 'dark'} items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
-        <p className="pb-5 text-[14px] leading-snug text-white/75">
-          {t('smartNote')}
-        </p>
+        <div className="relative hidden aspect-[4/3] overflow-hidden rounded-3xl bg-[#111111] ring-1 ring-white/10 sm:block lg:aspect-[4/4.2]">
+          <Img src={category.image} eager alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <RenderChip tone="dark" className="absolute left-4 top-4" />
+        </div>
       </div>
+      <p className="container-x relative pb-5 text-[12px] leading-snug text-white/40">{t('smartNote')}</p>
     </section>
   );
 }
@@ -162,6 +166,7 @@ function SmartBanner({ category, products }: { category: Category; products: Pro
 /* ------------------------------------------------------------------ */
 export function AllHeader({ products, categories, sale, onSale, params }: { products: Product[]; categories: Category[]; sale: boolean; onSale: SaleMap; params: URLSearchParams }) {
   const t = useDict(T);
+  const ts = useDict(site);
   const l = useL();
   const lang = useLang();
   const reduced = useMemo(() => products.filter((p) => onSale.has(p.id)), [products, onSale]);
@@ -170,25 +175,67 @@ export function AllHeader({ products, categories, sale, onSale, params }: { prod
   const shown = sale ? reduced : products;
 
   return (
-    <section className="lk-all-top">
-      <div className="lk-wrap">
-        <div className="lk-all-words">
-          <Title as="h1" text={sale ? t('saleTitle') : t('allTitle')} max={96} />
-          <p>{sale ? (maxPct > 0 ? t(inBag ? 'saleSubtitleBag' : 'saleSubtitle', { pct: maxPct }) : t('saleSubtitleNone')) : t('allSubtitle')}</p>
+    <section className="relative overflow-hidden border-b border-line bg-paper">
+      <div className="bg-grain pointer-events-none absolute inset-0 opacity-70" />
+      <div className="container-x relative pb-10 pt-7 sm:pb-12 sm:pt-9">
+        <Breadcrumbs items={sale ? [{ label: ts('nav_products'), to: '/produktet' }, { label: ts('sale') }] : [{ label: ts('nav_products') }]} />
+        <div className="mt-8 grid gap-8 animate-fade-up sm:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <div className="eyebrow">{sale ? t('saleEyebrow') : t('catalog')}</div>
+            <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
+              <Accent text={sale ? t('saleTitle') : t('allTitle')} />
+            </h1>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{sale ? (maxPct > 0 ? t(inBag ? 'saleSubtitleBag' : 'saleSubtitle', { pct: maxPct }) : t('saleSubtitleNone')) : t('allSubtitle')}</p>
+          </div>
+          {sale ? (
+            maxPct > 0 && (
+            <div className="hidden h-36 w-36 rotate-[-8deg] place-items-center rounded-full bg-brand-600 text-center text-on-brand shadow-[0_24px_50px_-20px_var(--color-brand-700)] lg:grid">
+              <div>
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em]">{t('upTo')}</div>
+                <div className="display text-[44px] leading-none">−{maxPct}%</div>
+              </div>
+            </div>
+            )
+          ) : (
+            <dl className="hidden gap-10 lg:flex">
+              {[
+                [products.length, t('statProducts')],
+                [categories.length, t('statCategories')],
+                [reduced.length, t('statSale')],
+              ]
+                // "0 on sale" is not worth a headline
+                .filter(([v]) => (v as number) > 0)
+                .map(([v, label]) => (
+                <div key={label as string} className="text-right">
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="display text-[44px] leading-none text-ink">{v}</dd>
+                  <dd className="mt-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
-        {/* The categories as pictures (on phones they are the row of round choices below) */}
-        <div className="lk-all-cats" style={{ '--c': categories.length } as CSSProperties}>
-          {categories.map((c) => {
+        {/* Category tiles */}
+        <div className={cn('mt-10 hidden gap-3 sm:grid', categories.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3', categories.length > 4 && 'lg:grid-cols-6')}>
+          {categories.map((c, i) => {
             const n = shown.filter((p) => p.categoryId === c.id).length;
-            const known = knownPhoto(c.image);
-            const photo = known && dayPhoto(known);
             return (
-              <Link key={c.id} to={shopHref(c.slug, params)} data-none={(sale && n === 0) || undefined}>
-                {photo ? <EyePhoto photo={photo} at={photo !== known ? [0.5, 0.36] : [0.5, 0.4]} zoom={1.02} className="absolute inset-0" /> : <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover" />}
-                <span>
-                  <b>{l(c.name)}</b> {sale ? t('saleCount', { n }) : countLabel(t, lang, n)}
+              <Link
+                key={c.id}
+                to={shopHref(c.slug, params)}
+                className={cn('group relative block overflow-hidden rounded-2xl bg-ink animate-fade-up', categories.length > 4 ? 'aspect-[5/4]' : 'aspect-[16/9]', sale && n === 0 && 'opacity-50')}
+                style={{ animationDelay: `${120 + i * 60}ms` }}
+              >
+                <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-110" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+                <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-all duration-300 group-hover:opacity-100">
+                  <ArrowUpRight className="h-4 w-4" />
                 </span>
+                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+                  <div className={cn('font-semibold leading-tight text-white', categories.length > 4 ? 'text-[15px]' : 'text-[17px]')}>{l(c.name)}</div>
+                  <div className="mt-0.5 text-[12px] text-white/65">{sale ? t('saleCount', { n }) : countLabel(t, lang, n)}</div>
+                </div>
               </Link>
             );
           })}
@@ -244,8 +291,7 @@ export function CategoryChips({
     );
 
   return (
-    // (all products: from 1024 px the pictures above are the choice)
-    <div className={cn('border-b border-line bg-paper', !active && 'lg:hidden')}>
+    <div className="border-b border-line bg-paper">
       <div className="container-x">
         <div ref={row} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
           <Link to={shopHref(null, params)} className={cn(chip(!active), 'px-4')} aria-current={!active ? 'page' : undefined}>

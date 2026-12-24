@@ -1,4 +1,0 @@
-/* The pages "searching, paying, following": /shporta and the bag, /pagesa, /porosia, /gjurmo-porosine, /kerko and the search layer, /oferta/….
-   Import it in the page file that needs it (import '@/site/look/counter/counter.css'), so it travels with that page and not with every
-   one. Class names start with lk-counter-, or the rules hang on one: the sheet stays loaded when the visitor goes on. The names
-   for colours, sizes and times are in ../tokens.css. */

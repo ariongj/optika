@@ -3,17 +3,12 @@ import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-route
 import { Link, slashed } from '@/lib/router-links';
 import { isWayBack } from '@/lib/scrollPlace';
 import { scrollToSection } from '@/lib/utils';
-import { Construction, MessageCircle, Phone } from 'lucide-react';
+import { Construction, LayoutDashboard, MessageCircle, Phone } from 'lucide-react';
 import { FONT_PAIRS, readTheme } from '@/admin/components/store/theme';
 import { LogoStacked } from '@/components/brand/Logo';
 import { waDigits } from '@/lib/format';
-import '@/site/look/look.css';
-import { AnnouncementLine } from './Announcement';
-import { Dock } from './Dock';
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { SiteMenu } from './SiteMenu';
-import { groundFor, groundOf, HOME_GROUND, useSaidGround, useWide, type Ground } from '@/site/look/ground';
 import { BOOK_ID, openBooking, useBooking } from '@/site/components/utility/Booking';
 import { listenForLinkIntent, prefetchLikelyPages } from '@/site/pages/lazy';
 import { flushLeadOutbox } from '@/lib/leads';
@@ -23,6 +18,7 @@ import type { Lang } from '@/lib/types';
 import { site } from '@/i18n/site';
 import { usePlacements, useSettings, useTidyCart } from '@/store/hooks';
 import { useDb } from '@/store/db';
+import { BACKEND } from '@/lib/backend/api';
 import { useBackend } from '@/lib/backend/mode';
 
 // Overlays are loaded the first time they open, then stay mounted (so their exit animations still run).
@@ -43,13 +39,38 @@ function useOpenedOnce(open: boolean) {
  * Shown while a page chunk downloads. At least a full screen tall, so the footer starts below the fold and doesn't
  * visibly jump when the page arrives (that jump was the only layout shift Lighthouse measured on desktop pages).
  */
-function PageLoading({ ground }: { ground: Ground }) {
+function PageLoading() {
   return (
-    <div data-page-loading className={ground === 'dark' ? 'min-h-[100svh] bg-[#0d0d0d]' : 'min-h-[100svh]'} aria-busy="true">
-      <div className="late-in grid min-h-[100svh] place-items-center">
-        <div className={ground === 'dark' ? 'h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-brand-400' : 'h-8 w-8 animate-spin rounded-full border-2 border-ink/15 border-t-brand-600'} />
-      </div>
+    <div data-page-loading className="late-in grid min-h-[100svh] place-items-center" aria-busy="true">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/15 border-t-brand-600" />
     </div>
+  );
+}
+
+function DemoBadge() {
+  const t = useDict(site);
+  const settings = useSettings();
+  // The try-on stage fills the phone screen (status pill bottom-left) and the smart-glasses story pins its text
+  // cards to the bottom-left — keep the badge out of their way on phones.
+  const { pathname } = useLocation();
+  const tryOn = pathname.startsWith('/provo-virtualisht') || pathname.startsWith('/syze-inteligjente');
+  // The lens simulator opens on its stage and scene photos: only the icon there, where it clears them, and the words on hover or focus.
+  // The PD measurement has its buttons along the bottom of its stage: the same there.
+  const compact = pathname.startsWith('/lentet') || pathname.startsWith('/matja-pd');
+  // never on the server-backed shop, whatever a restored backup says: orders there are real
+  if (!settings.demoBanner || BACKEND) return null;
+  return (
+    <Link
+      to="/admin"
+      aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`}
+      className={`group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 z-30 ${compact ? 'hidden min-[1400px]:flex' : tryOn ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink sm:left-4 sm:pr-4 [@media(max-height:480px)]:pr-1.5!`}
+    >
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-brand-400 sm:h-7 sm:w-7">
+        <LayoutDashboard className="h-3.5 w-3.5" />
+      </span>
+      <span className={compact ? 'hidden group-hover:inline group-focus-visible:inline' : 'hidden sm:inline [@media(max-height:480px)]:hidden!'}>{t('demoBanner')}</span>
+      <span className={`hidden text-brand-400 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline [@media(max-height:480px)]:hidden!'}`}>{t('demoBannerCta')} →</span>
+    </Link>
   );
 }
 
@@ -109,9 +130,9 @@ export function SiteLayout() {
   const navigate = useNavigate();
   const lang = useLang();
   const isHome = location.pathname === '/';
-  // the smart-glasses launch page is dark all the way down (GitHub Pages serves the prerendered shell with a trailing slash)
+  // the smart-glasses launch page is dark from the top: transparent header over its hero, dark glass once scrolled
+  // (GitHub Pages serves the prerendered shell with a trailing slash)
   const darkPage = /^\/syze-inteligjente\/?$/.test(location.pathname);
-  const checkout = /^\/pagesa\/?$/.test(location.pathname);
   const opening = useDb((s) => s.home.find((h) => h.enabled));
   const liveSlides = usePlacements('home-hero').length > 0;
   const cartOpened = useOpenedOnce(useUi((s) => s.cartOpen));
@@ -129,10 +150,8 @@ export function SiteLayout() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const { fontWeight, letterSpacing } = FONT_PAIRS[font]?.heading ?? FONT_PAIRS.classic.heading;
-    // the look's own headline (one weight, 800) stands for the CMS's "classic"; the other two pairs keep their weights
-    const own = !FONT_PAIRS[font] || font === 'classic';
-    root.style.setProperty('--heading-weight', own ? '800' : String(fontWeight));
-    root.style.setProperty('--heading-tracking', own ? '-0.04em' : String(letterSpacing));
+    root.style.setProperty('--heading-weight', String(fontWeight));
+    root.style.setProperty('--heading-tracking', String(letterSpacing));
     if (density !== 'comfortable') root.dataset.density = density;
     return () => {
       root.style.removeProperty('--heading-weight');
@@ -140,15 +159,6 @@ export function SiteLayout() {
       delete root.dataset.density;
     };
   }, [font, density]);
-  // the shop's look (look/look.css) hangs on this class: on the body, because windows and drawers are put there. Gone in the CMS.
-  useLayoutEffect(() => {
-    document.body.classList.add('look');
-    return () => document.body.classList.remove('look');
-  }, []);
-  // what lies under the header: said by the page itself, else known by its address (light on computers, see look/ground.ts)
-  const said = useSaidGround(location.pathname);
-  const known = groundFor(isHome && heroFirst ? HOME_GROUND : groundOf(location.pathname), useWide());
-  const at = said ?? known;
   // server-backed build, before the owner's first import: there is no shop to show yet (always false in the demo)
   const notSetUp = useBackend((s) => !s.ready);
 
@@ -216,21 +226,19 @@ export function SiteLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       {maintenance && <MaintenanceNotice />}
-      <AnnouncementLine ground={at.ground} />
-      <Header ground={at.ground} under={at.under} own={!!said} />
-      <main className={darkPage ? 'flex-1 bg-[#0d0d0d] lg:bg-white' : 'flex-1'}>
-        <Suspense fallback={<PageLoading ground={known.ground} />}>
+      <Header transparentTop={(isHome && heroFirst) || darkPage} dark={darkPage} />
+      <main className={darkPage ? 'flex-1 bg-[#0d0d0d]' : 'flex-1'}>
+        <Suspense fallback={<PageLoading />}>
           <Outlet />
         </Suspense>
       </main>
-      <Footer bare={checkout} flush={darkPage || isHome || !!said} />
-      <Dock />
-      <SiteMenu />
+      <Footer dark={darkPage} />
       <Suspense fallback={null}>
         {cartOpened && <CartDrawer />}
         {searchOpened && <SearchOverlay />}
         {bookingOpened && <BookingModal />}
       </Suspense>
+      <DemoBadge />
     </div>
   );
 }

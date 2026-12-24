@@ -371,10 +371,6 @@ export interface Cta { label: L10n; href: string }
 export interface HeroSlide {
   id: string;
   image: string;
-  /** Another photo for phones (without one: the portrait crop of a bundled photo, or the photo itself) */
-  imageMobile?: string;
-  /** What must stay visible when the photo is cut, in percent from the left and from the top */
-  focal?: { x: number; y: number };
   eyebrow: L10n;
   title: L10n;
   subtitle: L10n;

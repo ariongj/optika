@@ -1,204 +1,135 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronDown, CircleAlert, X } from 'lucide-react';
-import { AnimatePresence, motion } from '@/lib/motion';
-import { Guard, useLockBody, useWindowKeys } from '@/components/ui/Overlay';
-import { Button } from '@/components/ui/Button';
-import { useDict, useLang } from '@/i18n';
+import { useEffect, useState } from 'react';
+import { Link } from '@/lib/router-links';
+import { ArrowRight, CalendarDays, Clock, Eye, Phone, Ruler, X } from 'lucide-react';
+import { Modal } from '@/components/ui/Overlay';
+import { Img } from '@/components/ui/misc';
+import { defineDict, useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useSettings } from '@/store/hooks';
-import { waDigits } from '@/lib/format';
-import { DayPicker, NoSlots, ServicePicker, TimePicker } from '@/site/components/booking/Pickers';
-import { DetailsForm } from '@/site/components/booking/DetailsForm';
-import { useConfirmation } from '@/site/components/booking/Confirmation';
-import { What, When, whenText } from '@/site/components/booking/Summary';
-import { bk } from '@/site/components/booking/dict';
-import { telHref } from '@/site/components/content/posts';
-import { More } from '@/site/look/Rows';
-import { VISIT } from '@/site/look/visit/texts';
-import { useBackCloses } from '@/site/look/visit/useBack';
-import { useBookingFlow, type Booked } from '@/site/look/visit/useBookingFlow';
+import { useDb } from '@/store/db';
+import { resolveService } from '@/site/components/booking/availability';
+import { useExamPrice, useServicePrice } from '@/site/components/booking/price';
+import { MeasureForm } from '@/site/components/MeasureForm';
 import { useBooking } from './Booking';
-import '@/site/look/visit/window.css';
 
-/**
- * The booking window, rendered by SiteLayout after the first openBooking(): the same days, ruler and details as /rezervo, with
- * the first free time chosen. Phones: the whole screen, time first, details after a press. Computers: both side by side.
- */
+const T = defineDict({
+  me: {
+    eyebrow: 'Pregled vida',
+    title: 'Zakažite pregled vida',
+    anyEyebrow: 'Zakazivanje',
+    anyTitle: 'Zakažite termin',
+    text: 'Izaberite dan, a tačan termin vam potvrđujemo telefonom.',
+    p1: 'Stručan pregled i provera dioptrije',
+    p2: 'Merenje PD-a i savet za sočiva — besplatno',
+    p3: 'Pon–Sub 10:00–19:30',
+    calendar: 'Ili izaberite tačan termin u kalendaru',
+  },
+  sq: {
+    eyebrow: 'Kontroll i syve',
+    title: 'Rezervoni kontrollin e syve',
+    anyEyebrow: 'Rezervim',
+    anyTitle: 'Rezervoni një termin',
+    text: 'Zgjidhni ditën, ndërsa orarin e saktë jua konfirmojmë me telefon.',
+    p1: 'Kontroll profesional dhe verifikim i dioptrisë',
+    p2: 'Matje e PD-së dhe këshillë për lentet — falas',
+    p3: 'Hën–Sht 10:00–19:30',
+    calendar: 'Ose zgjidhni orarin e saktë në kalendar',
+  },
+  en: {
+    eyebrow: 'Eye exam',
+    title: 'Book an eye exam',
+    anyEyebrow: 'Booking',
+    anyTitle: 'Book an appointment',
+    text: 'Pick a day and we’ll confirm the exact time by phone.',
+    p1: 'Professional exam and prescription check',
+    p2: 'PD measurement and lens advice — free',
+    p3: 'Mon–Sat 10:00–19:30',
+    calendar: 'Or pick an exact time in the calendar',
+  },
+});
+
+/** The global booking modal — rendered by SiteLayout after the first openBooking(). */
 export default function BookingModal() {
   const open = useBooking((s) => s.open);
   const service = useBooking((s) => s.service);
   const hide = useBooking((s) => s.hide);
-  const t = useDict(bk);
-  useLockBody(open);
-  const panel = useWindowKeys(open, hide);
-  useBackCloses(open, hide);
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div className="lk-visit-window-over">
-          <motion.div className="absolute inset-0 bg-[rgb(13_13_13/0.6)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={hide} />
-          <Guard panel={panel} />
-          <motion.div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('pageTitle')} data-ground="white" className="lk-visit-window" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.45 }}>
-            <Content wanted={service ?? 'exam'} onClose={hide} />
-          </motion.div>
-          <Guard panel={panel} after />
-        </div>
-      )}
-    </AnimatePresence>,
-    document.body,
-  );
-}
-
-function Content({ wanted, onClose }: { wanted: string; onClose: () => void }) {
-  const [done, setDone] = useState<Booked | null>(null);
-  return done ? <Done {...done} onClose={onClose} /> : <Flow wanted={wanted} onDone={setDone} onClose={onClose} />;
-}
-
-function Close({ onClose }: { onClose: () => void }) {
+  const t = useDict(T);
   const tc = useDict(common);
-  return (
-    <button type="button" onClick={onClose} aria-label={tc('close')} className="lk-visit-window-x">
-      <X aria-hidden />
-    </button>
-  );
-}
-
-function Flow({ wanted, onDone, onClose }: { wanted: string; onDone: (d: Booked) => void; onClose: () => void }) {
-  const t = useDict(bk);
-  const tv = useDict(VISIT);
-  const lang = useLang();
+  const l = useL();
   const settings = useSettings();
-  const [listed, setListed] = useState(false);
-  // phones only: the time first, then the details (computers show both)
-  const [asking, setAsking] = useState(false);
-  useBackCloses(asking, () => setAsking(false));
-  const change = useRef<HTMLButtonElement>(null);
-  const closeList = () => {
-    setListed(false);
-    change.current?.focus({ preventScroll: true });
-  };
-  const body = useRef<HTMLDivElement>(null);
-  const flow = useBookingFlow(wanted, {
-    onDone,
-    // the details step aside: the eye goes to the message, the keyboard to the free times under it
-    onTaken: () => {
-      setAsking(false);
-      requestAnimationFrame(() => {
-        body.current?.querySelector('.lk-visit-taken')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-        body.current?.querySelector<HTMLElement>('input[name="bw-time"]:not(:disabled)')?.focus({ preventScroll: true });
-      });
-    },
-  });
-  const { service, day, slot, now } = flow;
-  useEffect(() => {
-    body.current?.scrollTo({ top: 0, behavior: 'instant' });
-  }, [asking]);
-  const wa = waDigits(settings.whatsapp);
+  const services = useDb((s) => s.services);
+  const examPrice = useExamPrice();
+  const price = useServicePrice();
+  // the service chosen in the form since the window opened: heading and price follow it (opened without one = the eye exam)
+  const [picked, setPicked] = useState<string>();
+  useEffect(() => setPicked(undefined), [open, service]);
+  const chosen = picked ?? service;
+  const exam = (chosen ?? 'exam') === 'exam';
+  const other = exam ? undefined : resolveService(chosen, services);
+  const title = t(exam ? 'title' : 'anyTitle');
+  const hours = l(settings.hours).split(/\s*·\s*/)[0] || t('p3');
+  const perks = [
+    ...(exam ? [{ icon: Eye, text: t('p1') }] : []),
+    { icon: Ruler, text: t('p2') },
+    { icon: Clock, text: hours },
+  ];
   return (
-    <div className="lk-visit-window-in" data-step={asking ? 'who' : 'when'} ref={body}>
-      <Close onClose={onClose} />
-      <div className="lk-visit-window-when">
-        <When as="h2" day={slot ? day : undefined} slot={slot} now={now} />
-        {service && (
-          <What service={service} day={slot ? day : undefined} now={now}>
-            <button ref={change} type="button" className="lk-more" aria-expanded={listed} aria-label={tv('otherServiceAria')} onClick={() => setListed((o) => !o)}>
-              <span>{tv('otherService')}</span>
-              <ChevronDown aria-hidden />
-            </button>
-          </What>
-        )}
-        {listed && <ServicePicker group="bw" services={flow.list} value={service?.id ?? ''} onChange={flow.chooseService} onClose={closeList} />}
-        <DayPicker group="bw" days={flow.days} value={day?.key ?? ''} onChange={flow.chooseDay} now={now} offset={flow.offset} onOffset={flow.goTo} />
-        {flow.error && (
-          <p role="alert" className="lk-visit-taken pb-0!">
-            <CircleAlert aria-hidden />
-            {flow.error}
-          </p>
-        )}
-        <div className="lk-visit-window-day">
-          {day ? <TimePicker group="bw" info={day} step={flow.rules.slotStepMin} duration={service?.durationMin ?? 30} value={slot?.start ?? ''} onChange={flow.chooseTime} nextFree={flow.nextFree} onJump={flow.chooseDay} /> : <NoSlots offset={flow.offset} onOffset={flow.goTo} />}
-        </div>
-        {/* a person instead of the calendar */}
-        <p className="flex flex-wrap items-center gap-x-6 text-[17px]">
-          {t('preferPhone')}
-          <More href={telHref(settings.phone)} arrow={false}>
-            {settings.phone}
-          </More>
-          {wa && <More href={`https://wa.me/${wa}`}>{t('whatsapp')}</More>}
-        </p>
-      </div>
-      {slot && !asking && (
-        <div className="lk-visit-window-go">
-          <Button
-            variant="primary"
-            size="lg"
-            className="w-full"
-            onClick={() => {
-              flow.chooseTime(slot.start);
-              setAsking(true);
-            }}
-          >
-            {tv('bookTime', { time: slot.label })}
-          </Button>
-        </div>
-      )}
-      {slot && day && service && (
-        <div className="lk-visit-window-who">
-          <button type="button" className="lk-visit-window-back" onClick={() => setAsking(false)}>
-            <ArrowLeft aria-hidden />
-            <span>{whenText(day, slot, now, lang)}</span>
-          </button>
-          <h3>{t('s4')}</h3>
-          <DetailsForm group="bw" value={flow.details} onChange={flow.setDetails} askRx={service.id !== 'sv-marrja'} auto={flow.auto} error={flow.sendError} onSubmit={flow.submit} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Done({ booking, service, onClose }: Booked & { onClose: () => void }) {
-  const t = useDict(bk);
-  const c = useConfirmation({ booking, service });
-  const head = useRef<HTMLDivElement>(null);
-  useEffect(() => head.current?.focus({ preventScroll: true }), []);
-  return (
-    <div className="lk-visit-window-in" data-step="done">
-      <Close onClose={onClose} />
-      <div ref={head} tabIndex={-1} role="status" className="lk-visit-window-done outline-none">
-        <h2 style={c.fit}>{c.title}</h2>
-        <p className="lk-visit-ok-lead">
-          <b>{c.thanks}</b> {c.text}
-        </p>
-        <p className="lk-visit-ok-lead">
-          <b>{c.what}</b>
-          <br />
-          {c.place}
-          {c.streetByPhone && ` · ${c.streetByPhone}`}
-          <br />
-          {c.state}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-          <Button variant="primary" size="lg" onClick={c.addToCalendar} className="max-sm:w-full">
-            {t('addCal')}
-          </Button>
-          {c.whatsapp && <More href={c.whatsapp}>{t('waConfirm')}</More>}
-        </div>
-        <div>
-          <h3>{t('bringTitle').replace(/\*/g, '')}</h3>
-          <ul>
-            {c.bring.map((x) => (
-              <li key={x}>{x}</li>
+    <Modal open={open} onClose={hide} size="xl" className="sm:max-w-[1040px]" label={title}>
+      <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
+        <div className="relative isolate hidden flex-col justify-end overflow-hidden bg-ink p-8 text-white lg:flex">
+          <Img src="/images/s/kontrolli.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/5" />
+          <ul className="space-y-3">
+            {perks.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-[14.5px] font-medium text-white/90">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur">
+                  <Icon className="h-4 w-4" />
+                </span>
+                {text}
+              </li>
             ))}
           </ul>
-        </div>
-        <p className="lk-visit-ok-lead">
-          {c.cancel}{' '}
-          <a href={telHref(c.phone)} className="font-bold whitespace-nowrap underline underline-offset-4">
-            {c.phone}
+          <a
+            href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
+            className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
+          >
+            <Phone className="h-4 w-4" /> {settings.phone}
           </a>
-        </p>
+        </div>
+        <div className="min-w-0">
+          <div className="px-6 pb-1 pr-16 pt-7 sm:px-8 sm:pt-8">
+            <div className="eyebrow">{t(exam ? 'eyebrow' : 'anyEyebrow')}</div>
+            <h2 className="display mt-2 text-[30px] leading-[1.06] text-ink sm:text-[36px]">{title}</h2>
+            {other && (
+              <p className="mt-2.5 text-[14.5px] font-semibold text-ink">
+                {l(other.name)} · {price(other)}
+              </p>
+            )}
+            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-muted">
+              {exam && `${examPrice('says')} `}
+              {t('text')}
+            </p>
+            <Link
+              to={`/rezervo${chosen ? `?sherbimi=${encodeURIComponent(chosen)}` : ''}`}
+              onClick={hide}
+              className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-700 underline-offset-4 hover:underline"
+            >
+              <CalendarDays className="h-4 w-4" />
+              {t('calendar')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} onService={setPicked} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
+        </div>
       </div>
-    </div>
+      <button
+        type="button"
+        onClick={hide}
+        aria-label={tc('close')}
+        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-md ring-1 ring-line backdrop-blur transition hover:bg-white sm:right-4 sm:top-4"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </Modal>
   );
 }

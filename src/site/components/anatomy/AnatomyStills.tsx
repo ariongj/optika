@@ -34,7 +34,7 @@ export function AnatomyStills({ data, titleId }: { data: AnatomyData; titleId: s
     const { href } = EXPLAINED[i];
     return (
       <div className={className}>
-        <div className="flex items-center gap-2.5 text-[15px] font-semibold text-white/70">
+        <div className="flex items-center gap-2.5 font-mono text-[11.5px] font-medium uppercase tracking-[0.08em] text-white/65">
           <span className="text-brand-400">{String(i + 1).padStart(2, '0')}</span>
           <span aria-hidden className="h-px w-5 bg-brand-400" />
           {t(`${id}_name`)}
@@ -115,7 +115,7 @@ export function AnatomyStills({ data, titleId }: { data: AnatomyData; titleId: s
               {(['bounce', 'antireflex'] as const).map((id, i) => (
                 <div key={id} className={cn('relative aspect-[5/8] overflow-hidden md:aspect-[1/2]', i && 'border-l border-white/10')}>
                   <Picture id={id} card className="h-full object-cover" />
-                  <span className="absolute inset-x-0 bottom-0 px-3 pb-3 text-[14px] font-semibold text-white/90">{t(i ? 'with' : 'without')}</span>
+                  <span className="absolute inset-x-0 bottom-0 px-3 pb-3 text-[12px] font-semibold text-white/85">{t(i ? 'with' : 'without')}</span>
                 </div>
               ))}
             </div>,

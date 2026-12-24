@@ -4,9 +4,9 @@
 // see a non-live offer (offer editor device preview), with a notice.
 import { useParams } from 'react-router';
 import { ArrowRight, Eye, Info } from 'lucide-react';
-import { framesFirst } from '@/site/look/order';
-import { Wall } from '@/site/look/Wall';
+import { ProductCard } from '@/site/components/ProductCard';
 import { SectionHeading } from '@/site/components/SectionHeading';
+import { HelpBand } from '@/site/components/shop/HelpBand';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/misc';
@@ -37,7 +37,7 @@ export default function OfferPage() {
   const cta = () => !preview && bumpOfferMetric(offer.id, 'ctaClicks');
   // the discount's own products have no listing elsewhere (they carry no sale price): show them all here
   const listAll = !collectionSlug && scope === 'offer';
-  const shown = listAll ? products : framesFirst(products, SHOWN).slice(0, SHOWN);
+  const shown = listAll ? products : products.slice(0, SHOWN);
   const n = products.length;
   const count = t((lang === 'me' ? n % 10 === 1 && n % 100 !== 11 : n === 1) ? 'prod_one' : 'prod_many', { n });
   const viewAllTo = collectionSlug ? `/koleksioni/${collectionSlug}` : '/produktet';
@@ -81,7 +81,13 @@ export default function OfferPage() {
               {t('priceNote')}
             </p>
           )}
-          <Wall products={shown} bleed className="mt-8" />
+          <div className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4">
+            {shown.map((p, i) => (
+              <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
+                <ProductCard product={p} priority={i < 4} />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -101,6 +107,7 @@ export default function OfferPage() {
         </section>
       )}
 
+      <HelpBand />
     </>
   );
 }

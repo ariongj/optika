@@ -129,11 +129,11 @@ export function CtaBand({ image, className }: { image: string; className?: strin
     <section className={cn('pt-24 sm:pt-28', className)}>
       <div className="container-x">
         <Reveal>
-          <div className="lk-panel-side relative isolate overflow-hidden rounded-[36px] bg-ink px-6 py-14 sm:px-12 sm:py-20 lg:px-20 lg:py-24">
+          <div className="relative isolate overflow-hidden rounded-[36px] bg-ink px-6 py-14 sm:px-12 sm:py-20 lg:px-20 lg:py-24">
             <Img src={image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-ink/30 sm:bg-gradient-to-r sm:from-ink sm:via-ink/80 sm:to-ink/10" />
             <div className="bg-grain absolute inset-0 -z-10" />
-            <div className="max-w-2xl lg:max-w-[calc(52%-40px)]">
+            <div className="max-w-2xl">
               <div className="eyebrow eyebrow-dark">{t('ctaEyebrow')}</div>
               <h2 className="display mt-4 text-[40px] leading-[1.03] text-white sm:text-[58px]">
                 <Accent text={t('ctaTitle')} accentClassName="text-brand-400!" />

@@ -1,256 +1,214 @@
-// The opening of /syze-inteligjente: one word across the whole window, SEE, HEAR or SHOW, and the live glasses in front of it.
-// Scrolling on, gold runs over the black and the glasses come apart on it (Story.tsx); one pinned stage for both.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { ArrowDown } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { scrollMotion } from '@/lib/utils';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link } from '@/lib/router-links';
+import { ArrowDown, CalendarCheck, Move3d } from 'lucide-react';
 import { useDict } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { scrollToId } from '@/site/components/company/data';
-import { useGround } from '@/site/look/ground';
-import { More } from '@/site/look/Rows';
-import { accented } from '@/site/look/Title';
-import { MACHINE } from '@/site/look/machine/texts';
-import { wordWidth } from '@/site/look/machine/words';
-import { SG, type SGKey, type SGT } from './dict';
-import { BOOK_SMART, KINDS, STORY_PARTS, type Kind } from './data';
-import { Inside, YAW } from './Story';
-import { REST, Stage, framingAt, placeIn, preload3D, type Place, type StageState } from './Stage';
-import type { EngineProps, SmartEngine, SmartPartPoints } from './three/SmartGlasses3D';
+import { SG, type SGT } from './dict';
+import { BOOK_SMART, KINDS, PHONE_FRAMING, POSTER, POSTER_M, type Kind } from './data';
+import { Stage, preload3D } from './Stage';
+import { Hud, type Callout, type HudHandle, type PartPoints } from './Hud';
+import { Backdrop, LiveDot, useMedia } from './ui';
 
-export const kindLabels = (t: SGT): Record<Kind, string> => ({ camera: t('v_camera'), audio: t('v_audio'), display: t('v_display') });
-export const STAND_IN: Record<Kind, string> = { camera: '/images/smart/stand-camera.webp', audio: '/images/smart/stand-audio.webp', display: '/images/smart/stand-display.webp' };
-const TEXT: Record<Kind, SGKey> = { camera: 'type1Text', audio: 'type2Text', display: 'type3Text' };
-/** The glasses each word is said with (the colours of the still pictures). */
-const LOOK: Record<Kind, Pick<EngineProps, 'variant' | 'colorway'>> = {
-  camera: { variant: 'camera', colorway: 'black' },
-  audio: { variant: 'audio', colorway: 'tortoise' },
-  display: { variant: 'display', colorway: 'black' },
-};
+type T = SGT;
 
-/** Screens of scrolling in which the glasses open, and how long they then stay before the page goes on. */
-const OPEN = 0.75;
-const STAY = 0.15;
-/** The pictures of the open glasses (16:10) leave more room at the sides than those of the closed ones. */
-const APART = 0.76 / 0.92;
-
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp01((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** `onReady`: the live glasses are there, or it is clear that they won't come. */
-export function SmartHero({ onReady }: { onReady?: () => void }) {
+/** Segmented "Kamerë · Audio · Ekran" switch (sliding white pill). */
+export function KindSwitch({ value, onChange, labels, className }: { value: Kind; onChange: (k: Kind) => void; labels: Record<Kind, string>; className?: string }) {
   const t = useDict(SG);
-  const tm = useDict(MACHINE);
-  useGround('dark');
-  const [kind, setKind] = useState<Kind>('camera');
-  const [last, setLast] = useState<Kind | null>(null);
-  const [state, setState] = useState<StageState>('still');
-  /** the glasses are open, and the part that is shown (0: all of them) */
-  const [open, setOpen] = useState(false);
-  const [part, setPart] = useState(0);
-  const labels = kindLabels(t);
-
-  const track = useRef<HTMLElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
-  const boxA = useRef<HTMLDivElement>(null);
-  const boxB = useRef<HTMLDivElement>(null);
-  const disc = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
-  const engine = useRef<SmartEngine | null>(null);
-  /** what the glasses show: how far the page has come (0 closed, 1 open), and what is chosen */
-  const now = useRef({ p: 0, kind, part, swing: 0, w: 1, h: 1, a: null as Place | null, b: null as Place | null });
-  now.current.kind = kind;
-  now.current.part = part;
-
-  const view = useCallback((): EngineProps => {
-    const { p, kind, part, swing, w, h, a, b } = now.current;
-    const name = p > 0.9 && part ? STORY_PARTS[part - 1] : null;
-    // a part that the chosen kind does not have is shown on the glasses that have it
-    const of: Kind = name === 'display' ? 'display' : name === 'camera' || name === 'led' ? 'camera' : name && kind === 'display' ? 'camera' : kind;
-    const e = smooth(0.1, 1, p);
-    // (closer up, a part is shown a little lower: the title of the whole is gone, there is room)
-    const at = a && b ? { x: mix(a.x, b.x, e), y: mix(a.y, b.y, e) + (name && w >= 1024 ? h * (name === 'display' || name === 'battery' ? 0.05 : 0.01) : 0), w: mix(a.w, b.w, e) } : { x: w / 2, y: h / 2, w: w * 0.6 };
-    return {
-      ...LOOK[of],
-      exploded: e,
-      spread: 1.35,
-      // (a window that is hardly wider than high would cut the frame: it stays a little further away)
-      zoom: name ? (innerWidth >= 1024 && innerWidth < innerHeight * 1.5 ? 0.46 : 0.68) : 0,
-      rotation: p < 0.01 ? null : { yaw: mix(REST.restYaw, name ? YAW[name] : -0.62, name ? 1 : e), pitch: mix(REST.restPitch, 0.14, e) },
-      greet: true,
-      interactive: true,
-      activePart: name,
-      showDisplayHud: of === 'display',
-      background: 'transparent',
-      framing: framingAt(w, h, at),
-      wantParts: true,
-      prepare: [LOOK.audio, LOOK.display],
-      swing,
-    };
-  }, []);
-  const show = useCallback(() => engine.current?.set(view()), [view]);
-  useEffect(show, [show, kind, part, open]);
-
-  // the scroll position opens the glasses; nothing else of the page moves with it
-  useEffect(() => {
-    let raf = 0;
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const box = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
     const measure = () => {
-      const s = screen.current;
-      if (!s || !boxA.current || !boxB.current) return;
-      const n = now.current;
-      n.w = s.clientWidth;
-      n.h = s.clientHeight;
-      n.a = placeIn(s, boxA.current);
-      const b = placeIn(s, boxB.current);
-      n.b = { ...b, w: b.w * APART };
-      // the gold is a circle around the glasses that reaches the farthest corner
-      const r = Math.hypot(Math.max(n.a.x, n.w - n.a.x), Math.max(n.a.y, n.h - n.a.y)) + 4;
-      const d = disc.current;
-      if (d) Object.assign(d.style, { left: `${n.a.x - r}px`, top: `${n.a.y - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
-      update();
-    };
-    const update = () => {
-      raf = 0;
-      const n = now.current;
-      if (!track.current) return;
-      const raw = clamp01(-track.current.getBoundingClientRect().top / (OPEN * n.h));
-      // reduced motion: closed or open, nothing in between
-      const p = still.matches ? Number(raw > 0.45) : raw;
-      if (disc.current) disc.current.style.transform = `scale(${still.matches ? 1 : Math.round(smooth(0.06, 0.8, p) ** 1.4 * 1000) / 1000})`;
-      if (p === n.p && raf === 0 && engine.current) {
-        show();
-        return;
-      }
-      n.p = p;
-      if (track.current) {
-        track.current.dataset.far = p > 0.1 ? (p > 0.7 ? 'open' : 'on') : '';
-      }
-      setOpen(p > 0.7);
-      show();
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      const on = el.querySelector<HTMLElement>('[aria-checked="true"]');
+      if (!on) return;
+      // fractions of a pixel, or the pill sits visibly off the label's button
+      const r = on.getBoundingClientRect();
+      setPill({ x: r.left - el.getBoundingClientRect().left, w: r.width });
     };
     measure();
     const ro = new ResizeObserver(measure);
-    if (screen.current) ro.observe(screen.current);
-    window.addEventListener('scroll', schedule, { passive: true });
-    still.addEventListener('change', schedule);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      window.removeEventListener('scroll', schedule);
-      still.removeEventListener('change', schedule);
-    };
-  }, [show]);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value]);
+  return (
+    <div ref={box} role="radiogroup" aria-label={t('typeLabel')} className={cn('relative isolate inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-inset ring-white/12 backdrop-blur-md', className)}>
+      {pill && (
+        <span
+          aria-hidden
+          style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
+          className="absolute inset-y-1 left-0 -z-10 rounded-full bg-white shadow-[0_0_24px_-4px_rgb(212_175_55/0.55)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.3,1.25,0.5,1)] motion-reduce:transition-none"
+        />
+      )}
+      {KINDS.map((k) => {
+        const on = k === value;
+        return (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(k)}
+            className={cn('relative isolate h-10 rounded-full px-4 text-[13px] font-semibold transition-colors sm:px-5', on ? 'text-[#111111]' : 'text-white/70 hover:text-white')}
+          >
+            {labels[k]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-  // fetch three.js early: the glasses are the first thing on screen
+export const kindLabels = (t: T): Record<Kind, string> => ({ camera: t('v_camera'), audio: t('v_audio'), display: t('v_display') });
+
+/** HUD callouts per kind (facts as in the catalogue: Gen 3 camera, Audio battery & weight, Display in-lens screen). */
+function calloutsFor(kind: Kind, t: T): Callout[] {
+  if (kind === 'audio')
+    return [
+      { part: 'hinge', label: t('hud_weight'), corner: 'tl' },
+      { part: 'touch', label: t('hud_touch'), corner: 'tr' },
+      { part: 'battery', label: t('hud_batt12'), corner: 'bl' },
+      { part: 'speaker', label: t('hud_ear'), corner: 'br' },
+    ];
+  if (kind === 'display')
+    return [
+      { part: 'display', label: t('hud_display'), corner: 'tl' },
+      { part: 'mics', label: t('hud_voice'), corner: 'tr' },
+      { part: 'speaker', label: t('hud_ear'), corner: 'br' },
+    ];
+  return [
+    { part: 'camera', label: t('hud_cam'), corner: 'tl' },
+    { part: 'mics', label: t('hud_mic'), corner: 'tr' },
+    { part: 'battery', label: t('hud_batt9'), corner: 'bl' },
+    { part: 'speaker', label: t('hud_ear'), corner: 'br' },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* 1 — Hero: the 3D glasses, HUD callouts, headline, CTAs              */
+/* ------------------------------------------------------------------ */
+/** `onReady`: the live 3D has drawn its first frame. */
+export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
+  const t = useDict(SG);
+  const [kind, setKind] = useState<Kind>('camera');
+  const hud = useRef<HudHandle>(null);
+  const onParts = useCallback((pts: PartPoints) => hud.current?.update(pts), []);
+  const callouts = useMemo(() => calloutsFor(kind, t), [kind, t]);
+  const labels = kindLabels(t);
+  const desktop = useMedia('(min-width: 1024px)');
+
+  // fetch three.js early — the hero is the first thing on screen
   useEffect(() => {
     void preload3D();
   }, []);
 
-  const choose = (k: Kind) => {
-    if (k === kind) return;
-    now.current.swing++;
-    setLast(kind);
-    setKind(k);
-  };
-  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const i = (KINDS.indexOf(kind) + d + KINDS.length) % KINDS.length;
-    choose(KINDS[i]);
-    (e.currentTarget.children[i] as HTMLElement).focus();
-  };
-  const goInside = () => {
-    const el = track.current;
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + now.current.h * (OPEN + STAY * 0.5), behavior: scrollMotion() });
-  };
-
-  // a ring around the part that is shown
-  const onParts = useCallback((pts: SmartPartPoints) => {
-    const el = mark.current;
-    if (!el) return;
-    const n = now.current;
-    const at = n.p > 0.9 && n.part ? pts[STORY_PARTS[n.part - 1]] : undefined;
-    el.toggleAttribute('data-on', !!at);
-    if (at) el.style.transform = `translate(${Math.round(at.x * n.w * 10) / 10}px, ${Math.round(at.y * n.h * 10) / 10}px)`;
-  }, []);
-
-  const words = useMemo<Record<Kind, string>>(() => ({ camera: tm('wordSee'), audio: tm('wordHear'), display: tm('wordShow') }), [tm]);
   return (
-    <section ref={track} className="sg-words on-dark" data-ground="dark" data-3d-state={state} style={{ height: `calc(${(1 + OPEN + STAY) * 100}svh)` }}>
-      <div ref={screen} className="sg-words-screen">
-        <div aria-hidden className="sg-words-back">
-          {last && (
-            <b key={`out-${last}`} data-out style={{ '--w': wordWidth(words[last]) } as CSSProperties}>
-              {words[last]}
-            </b>
-          )}
-          <b key={kind} data-in={last ? '' : undefined} style={{ '--w': wordWidth(words[kind]) } as CSSProperties}>
-            {words[kind]}
-          </b>
-        </div>
-        <div ref={disc} aria-hidden className="sg-words-gold" />
+    <section className="relative isolate overflow-hidden bg-[#0d0d0d] text-white">
+      <Backdrop glow="right" />
+      {/* fade into the next (dark) section */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#0d0d0d]" />
 
-        {/* the glasses: a picture of them first; the live ones lie exactly over it */}
-        <div ref={boxA} aria-hidden className="sg-words-stand">
-          {KINDS.map((k) => (k === kind || k === last || state === 'none' ? <img key={k} src={STAND_IN[k]} alt="" width={1400} height={700} data-on={k === kind || undefined} fetchPriority={k === 'camera' ? 'high' : 'auto'} decoding={k === 'camera' ? 'sync' : 'async'} /> : null))}
-        </div>
-        <div ref={boxB} aria-hidden className="sg-words-apart">
-          {(state === 'none' || (open && state === 'still')) &&
-            [0, ...STORY_PARTS.map((_, i) => i + 1)].map((i) => (state === 'none' || i === part ? <img key={i} src={`/images/smart/inside-${i}.webp`} alt="" width={1280} height={800} loading="lazy" decoding="async" data-on={i === part || undefined} /> : null))}
-        </div>
-        <Stage
-          first={view}
-          engine={engine}
-          onState={(s) => {
-            setState(s);
-            onReady?.();
-          }}
-          onParts={onParts}
-          className="sg-words-live"
-        />
-        <div ref={mark} aria-hidden className="sg-words-mark">
-          <i />
-        </div>
-
-        <div className="sg-words-in" inert={open}>
-          <h1>{accented(t('title'))}</h1>
-          <div className="sg-words-kinds">
-            <div role="radiogroup" aria-label={t('typeLabel')} onKeyDown={keys}>
-              {KINDS.map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={k === kind} tabIndex={k === kind ? 0 : -1} onClick={() => choose(k)} className="lk-chip">
-                  {labels[k]}
-                </button>
-              ))}
-            </div>
-            {state !== 'none' && <small className="lk-large">{t('drag')}</small>}
+      <div className="container-x grid min-h-[100svh] content-center gap-y-7 pb-14 pt-[104px] sm:pt-[116px] lg:grid-cols-12 lg:gap-y-0 lg:pb-24 lg:pt-[96px]">
+        {/* kicker + headline */}
+        <div className="relative z-10 lg:col-span-6">
+          <div className="sg-mono inline-flex animate-fade-up items-center gap-2.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-[11px] text-white/75 ring-1 ring-inset ring-white/10">
+            <LiveDot /> {t('kicker')}
           </div>
-          <div className="sg-words-next">
-            <p aria-live="polite">{t(TEXT[kind])}</p>
-            <div>
-              <Button variant="light" size="lg" className="lk-large" onClick={() => scrollToId('modelet')}>
-                {t('ctaModels')}
-              </Button>
-              <More to={BOOK_SMART} arrow={false}>
-                {t('ctaBook')}
-              </More>
-              <button type="button" className="lk-more" onClick={goInside}>
-                {t('storyEyebrow')} <ArrowDown aria-hidden />
-              </button>
-            </div>
+          <h1 className="mt-6 animate-fade-up font-sans text-[44px] font-semibold leading-[1] tracking-[-0.045em] text-white [animation-delay:80ms] sm:text-[64px] lg:text-[68px] xl:text-[84px]">
+            <HeadlineWords text={t('title')} />
+          </h1>
+        </div>
+
+        {/* the 3D stage: in the flow on phones, the right half of the hero from lg */}
+        <div className="relative -mx-4 sm:mx-auto sm:w-full sm:max-w-[560px] lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-[54%] lg:max-w-none xl:w-[56%]">
+          <Stage
+            poster={POSTER}
+            posterMobile={POSTER_M}
+            posterClassName="object-[84%_50%] max-lg:object-center"
+            variant={kind}
+            showDisplayHud={kind === 'display'}
+            autoRotate
+            interactive
+            onParts={onParts}
+            eager
+            onReady={onReady}
+            margin="20% 0px"
+            framing={desktop ? undefined : PHONE_FRAMING}
+            className="aspect-[5/4] w-full touch-pan-y lg:aspect-auto lg:h-full"
+          >
+            <Hud ref={hud} callouts={callouts} />
+          </Stage>
+          {/* switch + drag hint, under the model */}
+          <div className="relative z-10 mt-1 flex flex-col items-center gap-3 px-4 lg:absolute lg:inset-x-0 lg:bottom-24 lg:mt-0">
+            <KindSwitch value={kind} onChange={setKind} labels={labels} />
+            <span className="sg-mono hidden items-center gap-2 text-[10.5px] text-white/50 sm:inline-flex">
+              <Move3d className="h-3.5 w-3.5" /> {t('drag')}
+            </span>
           </div>
         </div>
 
-        <Inside open={open} part={part} onPart={setPart} />
+        {/* copy + CTAs */}
+        <div className="relative z-10 lg:col-start-1 lg:col-end-7 lg:mt-7 xl:col-end-6">
+          <p className="max-w-[520px] animate-fade-up text-[16px] leading-relaxed text-white/65 [animation-delay:160ms] sm:text-[17.5px]">{t('text')}</p>
+          <div className="mt-8 flex animate-fade-up flex-wrap items-center gap-3 [animation-delay:240ms]">
+            <button
+              type="button"
+              onClick={() => scrollToId('modelet')}
+              className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#d4af37] px-7 text-[15px] font-semibold text-[#111111] shadow-[0_0_44px_-10px_rgb(212_175_55/0.75)] transition-[background,transform,box-shadow] duration-200 hover:bg-[#e3c766] hover:shadow-[0_0_54px_-8px_rgb(212_175_55/0.9)] active:scale-[0.98] max-sm:w-full max-sm:justify-center"
+            >
+              {t('ctaModels')} <ArrowDown className="h-4 w-4" />
+            </button>
+            <Link
+              to={BOOK_SMART}
+              className="inline-flex h-13 items-center gap-2.5 rounded-full bg-white/[0.06] px-7 text-[15px] font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.11] max-sm:w-full max-sm:justify-center"
+            >
+              <CalendarCheck className="h-4 w-4 text-[#d4af37]" /> {t('ctaBook')}
+            </Link>
+          </div>
+          {/* below xl: compact spec chips instead of the HUD labels */}
+          <ul className="mt-7 flex flex-wrap gap-2 xl:hidden">
+            {callouts.map((c) => (
+              <li key={c.label} className="sg-mono rounded-md bg-white/[0.05] px-2.5 py-1.5 text-[10.5px] text-white/75 ring-1 ring-inset ring-white/10">
+                {c.label}
+              </li>
+            ))}
+          </ul>
+          <p className="sg-mono mt-10 hidden text-[10.5px] leading-relaxed text-white/50 xl:block">Ray-Ban Meta · Oakley Meta · Meta Ray-Ban Display</p>
+        </div>
       </div>
-      <span id="brenda" aria-hidden className="sg-words-anchor" style={{ top: `${(OPEN + STAY * 0.4) * 100}svh` }} />
+
+      {/* scroll cue */}
+      <button
+        type="button"
+        onClick={() => scrollToId('specs')}
+        className="sg-mono absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 text-[10px] text-white/50 transition-colors hover:text-white/70 lg:flex"
+      >
+        {t('scroll')}
+        <span className="relative block h-10 w-px overflow-hidden bg-white/10">
+          <span className="sg-cue absolute inset-0 bg-[#d4af37]" />
+        </span>
+      </button>
     </section>
+  );
+}
+
+/** The h1 with its accent word (kept inline so the line breaks naturally). */
+function HeadlineWords({ text }: { text: string }) {
+  return (
+    <>
+      {text
+        .split(/(\*[^*]+\*)/g)
+        .filter(Boolean)
+        .map((p, i) =>
+          p.startsWith('*') ? (
+            <em key={i} className="sg-accent font-normal">
+              {p.slice(1, -1)}
+            </em>
+          ) : (
+            <span key={i}>{p}</span>
+          ),
+        )}
+    </>
   );
 }

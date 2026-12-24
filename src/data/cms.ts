@@ -677,7 +677,6 @@ const plain = (s: string) => s.replace(/\*/g, '').trim();
 
 /** Alt text for the bundled hero photographs (fallback: the slide title). */
 const HERO_ALT: Record<string, L10n> = {
-  '/images/lookbook/editorial.webp': T('Žena sa naočarima boje kornjačevine', 'Grua me syze në ngjyrë breshke', 'Woman wearing tortoiseshell glasses'),
   '/images/hero/optical.webp': T(
     'Žena sa naočarima boje kornjačevine na tamnoj pozadini',
     'Grua me syze në ngjyrë breshke, në sfond të errët',
@@ -712,8 +711,6 @@ export function buildPlacements(home: HomeSection[]): Placement[] {
     cta: s.primary,
     secondary: s.secondary,
     image: s.image,
-    ...(s.imageMobile && { imageMobile: s.imageMobile }),
-    ...(s.focal && { focal: s.focal }),
     alt: HERO_ALT[s.image] ?? T(plain(s.title.me), plain(s.title.sq), plain(s.title.en)),
     overlay: 35,
     order: i + 1,

@@ -15,15 +15,6 @@ function basePath(): string {
 const base = basePath();
 
 /**
- * Two versions of the demo stand side by side on GitHub Pages: /optika/ and, one tone lighter, /optika/2/ (look/room.ts). The
- * second is a build of its own that shares the photos, fonts and icons of the first: FILES_BASE=/optika/ says where they lie, and
- * public/ is not copied again. Without it the files lie under the base, as always.
- */
-const files = process.env.FILES_BASE ? `/${process.env.FILES_BASE.trim().replace(/^\/+|\/+$/g, '')}/`.replace('//', '/') : base;
-const shared = files !== base;
-const room = process.env.VITE_ROOM === 'white' ? 'white' : 'sand';
-
-/**
  * Seeded data and JSX reference bundled pictures as absolute "/images/…" strings. Under a sub-path those
  * would 404, so at build time every string literal in src/**\/*.ts(x) that starts with "/images/" is
  * prefixed with the base ('/images/a.webp' → '/optika/images/a.webp'). Checks like
@@ -74,11 +65,8 @@ function asyncCss(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        // The build may split what every page needs into several sheets: all of them load this way, but the first
-        // screen's own <style> is written once (App.tsx removes one element with this id, not a list).
-        let shell = false;
-        return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g, (_m, href: string) => {
-          const lines = [
+        return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g, (_m, href: string) =>
+          [
             `<link rel="preload" as="style" crossorigin href="${href}">`,
             // no inline onload (the CSP allows no inline script): main.tsx switches media to "all"
             `<link rel="stylesheet" crossorigin href="${href}" media="print" data-app-css>`,
@@ -86,11 +74,8 @@ function asyncCss(): Plugin {
             // until the first commit: no default body margin and the page colour (App.tsx removes it — unlayered, it
             // would otherwise beat the sheet's layered base styles). prerender-meta.mjs adds the first screen's rules.
             '<style id="shell-css">body{margin:0;background:#fafafa}</style>',
-          ];
-          if (shell) lines.pop();
-          shell = true;
-          return lines.join('\n    ');
-        });
+          ].join('\n    '),
+        );
       },
     },
   };
@@ -136,11 +121,6 @@ const HEADERS = {
   'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
-/** The tone of this build, there before the first picture: <html data-room="sand">. */
-function roomMark(): Plugin {
-  return { name: 'optika-room', transformIndexHtml: (html) => html.replace(/<html(?=[ >])/, `<html data-room="${room}"`) };
-}
-
 function securityMeta(prefix: string): Plugin {
   return {
     name: 'optika-security-meta',
@@ -169,9 +149,7 @@ function securityMeta(prefix: string): Plugin {
 
 export default defineConfig({
   base,
-  define: { 'import.meta.env.VITE_FILES_BASE': JSON.stringify(files) },
-  ...(shared && { experimental: { renderBuiltUrl: (name: string, { type }: { type: 'asset' | 'public' }) => (type === 'public' ? files + name : undefined) } }),
-  plugins: [roomMark(), baseImages(files), preloadFonts(base), asyncCss(), securityMeta(base), react(), tailwindcss()],
+  plugins: [baseImages(base), preloadFonts(base), asyncCss(), securityMeta(base), react(), tailwindcss()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -182,7 +160,6 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     manifest: true,
-    copyPublicDir: !shared,
     target: ['es2020', 'safari15', 'ios15', 'chrome100', 'edge100', 'firefox100'],
   },
 });

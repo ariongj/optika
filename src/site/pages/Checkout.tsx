@@ -21,7 +21,6 @@ import { addressLine, pickupLocations } from '@/lib/locations';
 import type { Customer, DeliveryMethod, Lang, PaymentMethod } from '@/lib/types';
 import { cn, scrollMotion } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDock } from '@/site/look/dock';
 import { CheckoutSteps, CompactLine, CouponBox, OrderNotice, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
 import { PaymentSim } from '@/site/components/checkout/PaymentSim';
 import { RX_CHOICES, ck, rxNoteLine, type RxChoice } from '@/site/components/checkout/dict';
@@ -566,10 +565,6 @@ export default function Checkout() {
     }
   };
 
-  const submitLabel = payment === 'card' ? t('payNow', { amount: money(totals.total, lang) }) : t('placeOrder');
-  // the gold button of the black bar on phones sends the form: what is missing is shown, as with the button at its end
-  useDock(totals.lines.length ? { label: submitLabel, onClick: () => document.querySelector<HTMLFormElement>('#checkout-form')?.requestSubmit(), disabled: busy } : null);
-
   if (!totals.lines.length) {
     return placed.current ? <div className="min-h-[60vh]" /> : <Navigate to="/shporta" replace />;
   }
@@ -606,6 +601,7 @@ export default function Checkout() {
 
   const payIcon = { cod: Banknote, bank: Landmark, card: CreditCard } as const;
   const payDesc = { cod: t('codDesc'), bank: t('bankDesc', { bank: settings.bankName }), card: t('cardDesc') } as const;
+  const submitLabel = payment === 'card' ? t('payNow', { amount: money(totals.total, lang) }) : t('placeOrder');
   const n = needsRx ? { rx: 2, delivery: 3, payment: 4 } : { rx: 0, delivery: 2, payment: 3 };
 
   const summaryLines = (
@@ -617,7 +613,7 @@ export default function Checkout() {
   );
 
   return (
-    <div className="lk-past-ink pb-4">
+    <div className="pb-4">
       {/* Checkout bar */}
       <div className="border-b border-line bg-white/55">
         <div className="container-x flex h-[60px] items-center justify-between gap-4">
@@ -952,7 +948,7 @@ export default function Checkout() {
           </form>
 
           {/* Sticky summary (desktop) */}
-          <aside className="hidden lg:sticky lg:top-[calc(var(--head)+24px)] lg:block">
+          <aside className="hidden lg:sticky lg:top-[100px] lg:block">
             <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
               <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
                 <h2 className="text-[15px] font-bold text-ink">

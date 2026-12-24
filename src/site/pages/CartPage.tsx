@@ -15,10 +15,8 @@ import { money } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { CartLine, FreeShippingBar } from '@/site/layout/CartDrawer';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDock } from '@/site/look/dock';
-import { LK } from '@/site/look/texts';
 import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
-import { Wall } from '@/site/look/Wall';
+import { ProductCard } from '@/site/components/ProductCard';
 import { CheckoutSteps, CouponBox, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
 
 const T = defineDict({
@@ -122,8 +120,6 @@ export default function CartPage() {
   usePageTitle(t('pageTitle'));
 
   const empty = totals.lines.length === 0;
-  const tk = useDict(LK);
-  useDock(empty ? undefined : { label: `${tk('next')} · ${money(totals.total, lang)}`, aria: t('toCheckout'), to: '/pagesa' });
   const recos = useMemo(() => {
     const inCart = new Set(cart.map((c) => c.productId));
     const cats = [...new Set(totals.lines.map((l) => l.product.categoryId))];
@@ -139,7 +135,7 @@ export default function CartPage() {
   };
 
   return (
-    <div className="lk-past-ink pb-4">
+    <div className="pb-4">
       <div className="container-x pt-8 sm:pt-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <Breadcrumbs items={[{ label: t('pageTitle') }]} />
@@ -186,10 +182,12 @@ export default function CartPage() {
               {/* Lines */}
               <section className="min-w-0">
                 <FreeShippingBar remaining={totals.freeShippingRemaining} threshold={totals.freeShippingThreshold} reason={totals.freeShippingReason} />
-                <div className="divide-y divide-line border-b border-line">
-                  {totals.lines.map((line) => (
-                    <CartLine key={line.item.key} line={line} />
-                  ))}
+                <div className="mt-4 rounded-3xl bg-white px-4 ring-1 ring-line sm:px-6">
+                  <div className="divide-y divide-line">
+                    {totals.lines.map((line) => (
+                      <CartLine key={line.item.key} line={line} />
+                    ))}
+                  </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 px-1 sm:justify-end">
                   <Link to="/produktet" className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-soft hover:text-ink sm:hidden">
@@ -219,7 +217,7 @@ export default function CartPage() {
               </section>
 
               {/* Summary */}
-              <aside className="lg:sticky lg:top-[calc(var(--head)+24px)]">
+              <aside className="lg:sticky lg:top-[100px]">
                 <div className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-7">
                   <h2 className="text-lg font-bold text-ink">{t('summary')}</h2>
                   <CouponBox totals={totals} className="mt-5" />
@@ -251,7 +249,11 @@ export default function CartPage() {
               </Link>
             }
           />
-          <Wall products={recos} eager={0} bleed className="mt-10 md:grid-cols-4" />
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+            {recos.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
         </section>
       )}
     </div>

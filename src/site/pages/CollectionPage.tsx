@@ -1,15 +1,17 @@
 // /koleksioni/:slug — public collection page (CMS proposal p.14). Only ACTIVE products of a PUBLISHED collection show;
 // staff can preview an unpublished one with ?preview=1 while logged into the CMS.
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { Link } from '@/lib/router-links';
-import { ArrowRight, ChevronDown, Eye } from 'lucide-react';
-import { CT, countLabel } from '@/site/components/collections/dict';
+import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGrid, Percent, ShieldPlus, Tag } from 'lucide-react';
+import { ProductCard } from '@/site/components/ProductCard';
+import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { HelpBand } from '@/site/components/shop/HelpBand';
+import { CT, accentTitle, countLabel } from '@/site/components/collections/dict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useHistoryState } from '@/site/components/utility/useHistoryState';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
-import { Img } from '@/components/ui/misc';
+import { Accent, EmptyState, Img, Reveal } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
@@ -19,35 +21,14 @@ import { collectionProducts, sortProducts } from '@/lib/collections';
 import { basePrice, discountPct } from '@/lib/pricing';
 import { discountState } from '@/lib/discounts';
 import { money, perUnit } from '@/lib/format';
-import { cn, scrollToSection, thumb } from '@/lib/utils';
+import { cn, scrollToSection } from '@/lib/utils';
 import type { Collection, CollectionSort, Product } from '@/lib/types';
-import { Fold } from '@/site/look/Fold';
-import { Title } from '@/site/look/Title';
-import { Tile } from '@/site/look/Tile';
-import { Wall } from '@/site/look/Wall';
-import { focusStyle, frameFocus } from '@/site/look/frameFocus';
-import { SWIPE } from '@/site/look/moving';
-import { useDay } from '@/site/look/visit/useDay';
-import { Words } from '@/site/look/openings';
-import { CollectionCover } from '@/site/look/wall/CollectionCover';
-import { CollectionDock } from '@/site/look/wall/CollectionDock';
-import { MoreButton } from '@/site/look/wall/MoreButton';
-import { Shelves, shelvesOf } from '@/site/look/wall/Shelves';
-import { coverOf } from '@/site/look/wall/coverOf';
-import { firstSentence } from '@/site/look/wall/facts';
-import { tileClass } from '@/site/look/wall/studio';
-import { useGoOn } from '@/site/look/wall/useGoOn';
-import { PAGE } from '@/site/look/wall/useShop';
-import { WALL } from '@/site/look/wall/texts';
-import { useSteadyReturn } from '@/site/look/wall/useSteadyReturn';
-import '@/site/look/wall/wall.css';
 
 type SortKey = 'featured' | Exclude<CollectionSort, 'manual'>;
 const SORTS: SortKey[] = ['featured', 'bestselling', 'price-asc', 'price-desc', 'newest'];
 
 export default function CollectionPage() {
   const { slug } = useParams();
-  useSteadyReturn();
   const [params] = useSearchParams();
   const { search, hash } = useLocation();
   const { collection, products } = useCollection(slug);
@@ -80,6 +61,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   const title = l(collection.title);
   const cheapest = useMemo(() => products.filter((p) => !p.quoteOnly).sort((a, b) => basePrice(a) - basePrice(b))[0], [products]);
   const maxPct = Math.max(0, ...products.map(discountPct));
+  const care = products.some((p) => p.installation?.available);
   // an automatic product discount on this collection (e.g. "Fund sezoni — syze dielli −20%") is applied in the cart — say so up front
   const discounts = useDb((s) => s.discounts);
   const now = useDiscountsNow(discounts);
@@ -87,138 +69,166 @@ function CollectionView({ collection, products, preview }: { collection: Collect
     () => discounts.find((d) => d.kind === 'products' && d.method === 'auto' && d.audience.type === 'all' && d.appliesTo.scope === 'collections' && d.appliesTo.ids.includes(collection.id) && discountState(d, now) === 'active'),
     [discounts, collection.id, now],
   );
-  const w = useDict(WALL);
-  const photo = collection.image || products[0]?.images[0];
-  const [lead, rest] = firstSentence(l(collection.description));
-  const few = list.length < 13;
-  const open = params.get('forma')?.split(',').filter(Boolean) ?? [];
-  // who asks for an order gets one list in that order, 24 at a time; shelves are the collection's own arrangement
-  const shelves = useMemo(() => (few || sort !== 'featured' ? [] : shelvesOf(products)), [few, sort, products]);
-  const [paging, setPaging] = useHistoryState('koleksioni', { sort, n: PAGE });
-  const limit = paging.sort === sort ? paging.n : PAGE;
-  const shown = list.slice(0, limit);
-  const box = useRef<HTMLDivElement>(null);
-  const goOn = useGoOn(box, shown.length);
-  const cover = useRef<HTMLDivElement>(null);
-  const put = (key: string, value: string | null) =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
-    );
-
-  const facts = (
-    <p className="lk-wall-cover-facts">
-      {[countLabel(t, lang, products.length), cheapest && t('fromPrice', { price: money(basePrice(cheapest), lang, { decimals: basePrice(cheapest) % 1 !== 0 }) }) + (cheapest.unit !== 'kom' ? ` ${perUnit(cheapest.unit, lang)}` : '')].filter(Boolean).join(' · ')}
-      {(auto || maxPct > 0) && <strong>{auto ? (auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })) : t('upTo', { pct: maxPct })}</strong>}
-    </p>
-  );
-  const crumbs = [{ label: ts('nav_products'), to: '/produktet' }, { label: title }];
+  const pill = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink-soft ring-1 ring-inset ring-line';
 
   return (
-    <div className="lk-wall-page">
-      {products.length > 0 && photo ? (
-        <div ref={cover}>
-          <CollectionCover src={photo} title={title} lead={lead || undefined} crumbs={crumbs}>
-            {facts}
-            <a
-              href="#proizvodi"
-              onClick={(e) => {
-                const el = document.getElementById('proizvodi');
-                if (!el) return;
-                e.preventDefault();
-                scrollToSection(el);
-              }}
-              className={buttonClass({ variant: 'primary', className: 'lk-large' })}
-            >
-              {t('browse')}
-            </a>
-          </CollectionCover>
-          <CollectionDock of={cover} shelves={shelves} few={few} sorts={SORTS.map((key) => ({ key, label: t(`sort_${key}`) }))} sort={sort} onSort={(key) => put('sort', key === 'featured' ? null : key)} />
-        </div>
-      ) : (
-        // nothing to show yet: the words say so, and lead on
-        <Words title={title.replace(' — ', '\u00a0— ')} lead={lead || undefined} crumbs={crumbs} max={140}>
-          <div className="lk-wall-soon">
-            <p>
-              <b>{t('emptyTitle')}</b> {t('emptyText')}
-            </p>
-            <ButtonLink to="/produktet" variant="primary">
-              {ts('allProducts')}
-            </ButtonLink>
-          </div>
-        </Words>
-      )}
-
+    <>
       {preview && (
-        <div data-ground="gold" className="lk-wall-preview">
-          <div className="lk-wrap">
-            <span>
-              <Eye aria-hidden /> {t('previewBanner')}
+        <div className="border-b border-amber-200 bg-amber-50 text-amber-900">
+          <div className="container-x flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-[13.5px]">
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <Eye className="h-4 w-4" /> {t('previewBanner')}
             </span>
-            <Link to={`/admin/kolekcije/${collection.id}`}>{t('editInCms')}</Link>
+            <Link to={`/admin/kolekcije/${collection.id}`} className="font-semibold underline underline-offset-2 hover:no-underline">
+              {t('editInCms')}
+            </Link>
           </div>
         </div>
       )}
 
-      <section id="proizvodi" className="lk-wall-coll">
-        {products.length > 0 && (
+      {/* ------------------------------ header ------------------------------ */}
+      <section className="relative overflow-hidden border-b border-line bg-paper">
+        <div className="bg-grain pointer-events-none absolute inset-0 opacity-70" />
+        <div className="container-x relative pb-12 pt-7 sm:pb-16 sm:pt-9">
+          <Breadcrumbs items={[{ label: ts('nav_products'), to: '/produktet' }, { label: title }]} />
+          <div className="mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
+            <div className="animate-fade-up">
+              <div className="eyebrow">{t('eyebrow')}</div>
+              <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
+                <Accent text={accentTitle(title)} />
+              </h1>
+              {l(collection.description) && <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-ink-soft sm:text-[19px]">{l(collection.description)}</p>}
+              <div className="mt-7 flex flex-wrap gap-2">
+                <span className={pill}>
+                  <LayoutGrid className="h-3.5 w-3.5 text-brand-600" /> {countLabel(t, lang, products.length)}
+                </span>
+                {cheapest && (
+                  <span className={pill}>
+                    <Tag className="h-3.5 w-3.5 text-brand-600" />
+                    {t('fromPrice', { price: money(basePrice(cheapest), lang, { decimals: basePrice(cheapest) % 1 !== 0 }) })}
+                    {cheapest.unit !== 'kom' ? ` ${perUnit(cheapest.unit, lang)}` : ''}
+                  </span>
+                )}
+                {care && (
+                  <span className={cn(pill, 'max-sm:hidden')}>
+                    <ShieldPlus className="h-3.5 w-3.5 text-brand-600" /> {t('install')}
+                  </span>
+                )}
+                {auto && (
+                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
+                    <Percent className="h-3.5 w-3.5" /> {auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })}
+                  </span>
+                )}
+                {!auto && maxPct > 0 && (
+                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
+                    <Percent className="h-3.5 w-3.5" /> {t('upTo', { pct: maxPct })}
+                  </span>
+                )}
+              </div>
+              {products.length > 0 && (
+                <a
+                  href="#proizvodi"
+                  onClick={(e) => {
+                    const el = document.getElementById('proizvodi');
+                    if (!el) return;
+                    e.preventDefault();
+                    scrollToSection(el);
+                  }}
+                  className={buttonClass({ variant: 'dark', size: 'lg', className: 'mt-8 max-sm:w-full' })}>
+                  {t('browse')} <ArrowDown className="h-4 w-4" />
+                </a>
+              )}
+            </div>
+
+            <div className="relative animate-fade-up [animation-delay:120ms]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand shadow-[0_40px_80px_-40px_rgb(17_17_17/0.55)]">
+                {collection.image ? (
+                  <Img src={collection.image} eager alt={title} className="absolute inset-0 h-full w-full object-cover" style={{ animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
+                ) : (
+                  products[0]?.images[0] && <Img src={products[0].images[0]} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
+              </div>
+              {products.length > 0 && (
+                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(17_17_17/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
+                  <div className="flex -space-x-3">
+                    {products.slice(0, 3).map((p) => (
+                      <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />
+                    ))}
+                  </div>
+                  <div className="leading-tight">
+                    <div className="text-[15px] font-bold tabular-nums text-ink">{products.length}</div>
+                    <div className="text-[12px] text-muted">{t('inCollection')}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------ products ------------------------------ */}
+      <section id="proizvodi" className="container-x scroll-mt-24 pt-10 sm:pt-14">
+        {products.length === 0 ? (
+          <EmptyState
+            className="rounded-3xl border border-dashed border-line bg-white/50"
+            icon={<LayoutGrid className="h-6 w-6" />}
+            title={t('emptyTitle')}
+            text={t('emptyText')}
+            action={
+              <ButtonLink to="/produktet" variant="dark" iconRight={<ArrowRight className="h-4 w-4" />}>
+                {ts('allProducts')}
+              </ButtonLink>
+            }
+          />
+        ) : (
           <>
-            <div className="lk-wrap lk-wall-bar">
-              <p className="lk-wall-count" aria-live="polite">
-                <span>{countLabel(t, lang, products.length)}</span>
+            <h2 className="sr-only">{countLabel(t, lang, products.length)}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <p className="text-[15px] text-muted" aria-live="polite">
+                <span className="font-bold text-ink">{countLabel(t, lang, products.length)}</span>
               </p>
-              <label className="lk-wall-sort">
-                <span>{t('sortBy')}</span>
-                <select value={sort} onChange={(e) => put('sort', e.target.value === 'featured' ? null : e.target.value)}>
+              <label className="relative inline-flex h-11 min-w-0 cursor-pointer items-center rounded-full border border-line bg-white pl-4 pr-10 text-[14px] transition-colors focus-within:border-ink/40 focus-within:ring-4 focus-within:ring-ink/5 hover:border-ink/30 max-sm:flex-1">
+                <ArrowUpDown className="mr-2 h-4 w-4 shrink-0 text-muted" />
+                <span className="mr-1 shrink-0 text-muted max-sm:sr-only">{t('sortBy')}:</span>
+                <select
+                  value={sort}
+                  onChange={(e) =>
+                    setParams(
+                      (prev) => {
+                        const next = new URLSearchParams(prev);
+                        if (e.target.value === 'featured') next.delete('sort');
+                        else next.set('sort', e.target.value);
+                        return next;
+                      },
+                      { replace: true, preventScrollReset: true },
+                    )
+                  }
+                  className="min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent font-semibold text-ink outline-none"
+                >
                   {SORTS.map((s) => (
                     <option key={s} value={s}>
                       {t(`sort_${s}`)}
                     </option>
                   ))}
                 </select>
-                <ChevronDown aria-hidden />
+                <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted" />
               </label>
             </div>
-            {shelves.length === 0 ? (
-              <div ref={box}>
-                <h2 className="sr-only">{countLabel(t, lang, products.length)}</h2>
-                <Wall large={few} className={few ? cn('lk-wall-few', [1, 2, 4].includes(list.length) && 'lk-wall-two') : undefined}>
-                  {shown.map((p, i) => (
-                    <Tile key={p.id} product={p} className={tileClass(p.images[0])} priority={i < (few ? 2 : 6)} large={few} />
-                  ))}
-                </Wall>
-                {shown.length < list.length && (
-                  <MoreButton
-                    shown={shown.length}
-                    of={list.length}
-                    onMore={() => {
-                      goOn();
-                      setPaging({ sort, n: limit + PAGE });
-                    }}
-                  />
-                )}
-              </div>
-            ) : (
-              <Shelves shelves={shelves} open={open} onOpen={(key, on) => put('forma', (on ? [...open, key] : open.filter((k) => k !== key)).join(',') || null)} />
-            )}
+            <div key={sort} className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:mt-8 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4 xl:gap-x-5">
+              {list.map((p, i) => (
+                <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
+                  <ProductCard product={p} priority={i < 8} />
+                </div>
+              ))}
+            </div>
           </>
-        )}
-        {rest && (
-          <div className="lk-wrap">
-            <Fold title={w('readMore')} as="h2">
-              <p>{rest}</p>
-            </Fold>
-          </div>
         )}
       </section>
 
       <OtherCollections current={collection.id} />
-    </div>
+      <HelpBand />
+    </>
   );
 }
 
@@ -238,43 +248,53 @@ function usePublishedCollections(exclude?: string) {
   );
 }
 
-/** The other collections: their photos side by side to the edges, the names on them; on a computer on a corner cut out of them. */
-function OtherCollections({ current }: { current?: string }) {
+function CollectionTiles({ list }: { list: { c: Collection; items: Product[] }[] }) {
   const t = useDict(CT);
   const l = useL();
   const lang = useLang();
-  const day = useDay();
-  const list = usePublishedCollections(current);
-  if (!list.length) return null;
   return (
-    <section data-ground={day.ground} className={cn('lk-wall-others', day.tone)}>
-      <div className="lk-wrap">
-        <Title text={t('otherTitle')} />
-      </div>
-      <div className={cn(SWIPE, 'lk-wall-others-row')}>
-        {list.map(({ c, items }) => {
-          const src = c.image || items[0]?.images[0];
-          const pair = frameFocus(src);
-          return (
-            <Link key={c.id} to={`/koleksioni/${c.slug}`}>
-              <i>{src && <Img src={thumb(src)} alt="" style={pair ? focusStyle(src, { ratio: 0.8, fill: 0.9 }) : { objectPosition: at(src) }} className={pair ? undefined : 'absolute inset-0 h-full w-full object-cover'} />}</i>
-              <span>
-                <b>{l(c.title)}</b>
-                <small>{countLabel(t, lang, items.length)}</small>
-              </span>
-              <ArrowRight aria-hidden />
-            </Link>
-          );
-        })}
-      </div>
-    </section>
+    <div className={cn('grid grid-cols-2 gap-3 sm:gap-4', list.length >= 4 ? 'lg:grid-cols-4' : list.length === 3 ? 'lg:grid-cols-3' : '')}>
+      {list.slice(0, 4).map(({ c, items }, i) => (
+        <Link
+          key={c.id}
+          to={`/koleksioni/${c.slug}`}
+          className={cn('group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink animate-fade-up sm:aspect-[5/4]', list.length > 1 && i === Math.min(list.length, 4) - 1 && Math.min(list.length, 4) % 2 === 1 && 'max-lg:hidden')}
+          style={{ animationDelay: `${i * 60}ms` }}
+        >
+          <Img src={c.image || items[0]?.images[0]} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-110" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+          <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-all duration-300 group-hover:opacity-100">
+            <ArrowRight className="h-4 w-4" />
+          </span>
+          <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+            <div className="text-[15px] font-semibold leading-tight text-white sm:text-[17px]">{l(c.title)}</div>
+            <div className="mt-0.5 text-[12px] text-white/70">{countLabel(t, lang, items.length)}</div>
+          </div>
+        </Link>
+      ))}
+    </div>
   );
 }
 
-/** The point of a photo that stays in sight in a narrower frame. */
-function at(src: string) {
-  const { eye } = coverOf(src);
-  return eye ? `${eye[0] * 100}% ${eye[1] * 100}%` : '50% 40%';
+function OtherCollections({ current }: { current: string }) {
+  const t = useDict(CT);
+  const list = usePublishedCollections(current);
+  if (!list.length) return null;
+  return (
+    <section className="container-x mt-20 sm:mt-28">
+      <Reveal>
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <div className="eyebrow">{t('otherEyebrow')}</div>
+            <h2 className="display mt-2 text-[34px] leading-[1.05] text-ink sm:text-[44px]">
+              <Accent text={t('otherTitle')} />
+            </h2>
+          </div>
+        </div>
+        <CollectionTiles list={list} />
+      </Reveal>
+    </section>
+  );
 }
 
 /* ================================================================== */
@@ -284,21 +304,45 @@ function NotFoundCollection({ current }: { current?: string }) {
   const saleTo = useSaleHref();
   const t = useDict(CT);
   const ts = useDict(site);
+  const list = usePublishedCollections(current);
   return (
-    <div className="lk-wall-page">
-      <Words title={t('notFoundTitle')} lead={t('notFoundText')} max={130}>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/produktet" variant="primary">
-            {ts('allProducts')}
-          </ButtonLink>
-          {saleTo && (
-            <ButtonLink to={saleTo} variant="outline">
-              {ts('sale')}
+    <>
+      <section className="relative isolate overflow-hidden border-b border-line">
+        <div aria-hidden className="bg-grain absolute inset-0 -z-10" />
+        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(70%_55%_at_50%_0%,var(--color-sand)_0%,transparent_75%)]" />
+        <div className="container-x flex flex-col items-center pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
+          <span className="grid h-14 w-14 animate-fade-up place-items-center rounded-full bg-white text-brand-600 shadow-sm ring-1 ring-line">
+            <Compass className="h-6 w-6" />
+          </span>
+          <div className="eyebrow mt-6 animate-fade-up">{t('eyebrow')}</div>
+          <h1 className="display mt-3 max-w-3xl animate-fade-up text-[40px] leading-[1.04] text-ink [animation-delay:60ms] sm:text-[60px]">
+            <Accent text={t('notFoundTitle')} />
+          </h1>
+          <p className="mt-5 max-w-xl animate-fade-up text-[16px] leading-relaxed text-muted [animation-delay:120ms] sm:text-[17px]">{t('notFoundText')}</p>
+          <div className="mt-8 flex w-full animate-fade-up flex-col justify-center gap-3 [animation-delay:180ms] sm:w-auto sm:flex-row">
+            <ButtonLink to="/produktet" variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
+              {ts('allProducts')}
             </ButtonLink>
-          )}
+            {saleTo && (
+              <ButtonLink to={saleTo} variant="outline" size="lg" icon={<Percent className="h-4 w-4" />}>
+                {ts('sale')}
+              </ButtonLink>
+            )}
+          </div>
         </div>
-      </Words>
-      <OtherCollections current={current} />
-    </div>
+      </section>
+      {list.length > 0 && (
+        <section className="container-x mt-14 sm:mt-20">
+          <div className="mb-7">
+            <div className="eyebrow">{t('otherEyebrow')}</div>
+            <h2 className="display mt-2 text-[34px] leading-[1.05] text-ink sm:text-[44px]">
+              <Accent text={t('otherTitle')} />
+            </h2>
+          </div>
+          <CollectionTiles list={list} />
+        </section>
+      )}
+      <HelpBand />
+    </>
   );
 }

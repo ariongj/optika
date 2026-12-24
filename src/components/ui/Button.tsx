@@ -28,11 +28,9 @@ const SIZES: Record<ButtonSize, string> = {
   iconSm: 'h-8 w-8',
 };
 
-/* `btn`, `btn-primary`, `btn-lg`… carry no style here: the shop's look hangs on them (site/look/controls.css, under `.look`). */
 export function buttonClass(opts: { variant?: ButtonVariant; size?: ButtonSize; shape?: 'pill' | 'rounded'; className?: string } = {}) {
   const { variant = 'primary', size = 'md', shape = 'pill', className } = opts;
   return cn(
-    `btn btn-${variant} btn-${size}`,
     'inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-[background,color,border,box-shadow,transform] duration-200 ease-out select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
     shape === 'pill' ? 'rounded-full' : 'rounded-lg',
     VARIANTS[variant],

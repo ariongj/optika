@@ -7,20 +7,11 @@
 // Content created later in the CMS still opens through 404.html.
 //
 // usage (after `vite build`): node scripts/prerender-meta.mjs   env: BASE_PATH (default "/"), SITE_URL (origin)
-// The second version of the demo (/optika/2/, see src/site/look/room.ts) is built with FILES_BASE=/optika/ too: its pages take
-// photos and icons from the first one, name the first one's address as the real one and stay out of search engines.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import { anatomyNoscript } from './anatomy-noscript.mjs';
-import { makeFrame } from './openings/_frame.mjs';
-import * as wall from './openings/wall.mjs';
-import * as choose from './openings/choose.mjs';
-import * as counter from './openings/counter.mjs';
-import * as visit from './openings/visit.mjs';
-import * as machine from './openings/machine.mjs';
-import * as mirror from './openings/mirror.mjs';
 
 const DIST = process.env.OUT_DIR || 'dist';
 // Server-backed build (VITE_BACKEND=1): prices and stock are edited in the CMS after this build, so the static pages
@@ -28,31 +19,23 @@ const DIST = process.env.OUT_DIR || 'dist';
 const LIVE_PRICES = process.env.VITE_BACKEND === '1';
 const raw = (process.env.BASE_PATH ?? '/').trim();
 const BASE = !raw || raw === '/' ? '/' : `/${raw.replace(/^\/+|\/+$/g, '')}/`;
-const FILES = process.env.FILES_BASE ? `/${process.env.FILES_BASE.trim().replace(/^\/+|\/+$/g, '')}/` : BASE;
-const SECOND = FILES !== BASE;
-const ROOM = process.env.VITE_ROOM === 'white' ? 'white' : 'sand';
-/** Is there such a file in public/ (dist holds a copy of it, except for the second version)? */
-const hasFile = (rel) => fs.existsSync(path.join('public', rel));
 const ORIGIN = (process.env.SITE_URL ?? 'https://ariongj.github.io').replace(/\/+$/, '');
 // Seeded image paths may already carry the base (the vite config prefixes "/images/…" literals at build time).
-const relative = (p) => (p ? (FILES !== '/' && p.startsWith(FILES) ? p.slice(FILES.length) : p).replace(/^\/+/, '') : '');
-const abs = (p = '') => `${ORIGIN}${FILES}${relative(p)}`;
+const abs = (p = '') => `${ORIGIN}${BASE}${(BASE !== '/' && p.startsWith(BASE) ? p.slice(BASE.length) : p).replace(/^\/+/, '')}`;
 
 /* ---- load the seed data (TypeScript + "@/" aliases) through a tiny Vite SSR build ---- */
-// (in this copy's own folder: node_modules may be shared between working copies that are built at the same time)
-const tmp = path.join('.vite', 'optika-seed');
+const tmp = path.join('node_modules', '.optika-seed');
 await build({
   logLevel: 'warn',
   publicDir: false,
   build: {
     ssr: true, outDir: tmp, emptyOutDir: true, minify: false, copyPublicDir: false,
-    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/look/photos.ts', 'src/site/components/anatomy/texts.ts'] },
+    rollupOptions: { input: ['src/data/seed.ts', 'src/lib/publishing.ts', 'src/lib/offers.ts', 'src/site/components/anatomy/texts.ts'] },
   },
 });
 const { createSeed } = await import(pathToFileURL(path.resolve(tmp, 'seed.js')).href);
 const { isOpen } = await import(pathToFileURL(path.resolve(tmp, 'publishing.js')).href);
 const { offerState } = await import(pathToFileURL(path.resolve(tmp, 'offers.js')).href);
-const { knownPhoto, besideAt } = await import(pathToFileURL(path.resolve(tmp, 'photos.js')).href);
 const anatomyTexts = await import(pathToFileURL(path.resolve(tmp, 'texts.js')).href);
 const db = createSeed(new Date());
 const s = db.settings;
@@ -128,19 +111,16 @@ const hero = db.home.find((h) => h.enabled && h.type === 'hero');
 const firstSlide = db.placements
   .filter((p) => p.position === 'home-hero' && p.status === 'active' && !p.offerId && !p.startsAt && !p.endsAt)
   .sort((a, b) => a.order - b.order)[0];
-const heroSlide = hero && (firstSlide ?? hero.data.slides?.[0]);
-const heroImg = heroSlide?.image;
-const heroRel = relative(heroImg);
-// (as in src/site/sections/Hero.tsx: the slide's own photo for phones, else the portrait crop of a bundled one)
-const heroPortrait = relative(heroSlide?.imageMobile) || (/^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '');
-const heroFocal = heroSlide?.focal && `${Math.round(heroSlide.focal.x)}% ${Math.round(heroSlide.focal.y)}%`;
+const heroImg = hero && (firstSlide ?? hero.data.slides?.[0])?.image;
+const heroRel = heroImg ? (BASE !== '/' && heroImg.startsWith(BASE) ? heroImg.slice(BASE.length) : heroImg).replace(/^\/+/, '') : '';
+const heroPortrait = /^images\/hero\/[^/]+\.webp$/.test(heroRel) ? heroRel.replace(/\.webp$/, '-m.webp') : '';
 const heroPreload = heroRel
-  ? heroPortrait && hasFile(heroPortrait)
+  ? heroPortrait && fs.existsSync(path.join(DIST, heroPortrait))
     ? [
-        `<link rel="preload" as="image" href="${FILES}${heroPortrait}" media="(max-width: 767px)" fetchpriority="high" />`,
-        `<link rel="preload" as="image" href="${FILES}${heroRel}" media="(min-width: 768px)" fetchpriority="high" />`,
+        `<link rel="preload" as="image" href="${BASE}${heroPortrait}" media="(max-width: 767px)" fetchpriority="high" />`,
+        `<link rel="preload" as="image" href="${BASE}${heroRel}" media="(min-width: 768px)" fetchpriority="high" />`,
       ]
-    : [`<link rel="preload" as="image" href="${FILES}${heroRel}" fetchpriority="high" />`]
+    : [`<link rel="preload" as="image" href="${BASE}${heroRel}" fetchpriority="high" />`]
   : [];
 put('', { title: s.seo.title, description: s.seo.description, image: '/images/hero/optical.webp', jsonld: business, raw: true, preload: heroPreload });
 const STATIC = [
@@ -196,16 +176,24 @@ const PAGE_SOURCE = {
 function pageChunkLinks(route) {
   const [first, second] = route.split('/');
   const name = first === 'keshilla' ? (second ? 'PostPage' : 'Blog') : PAGE_SOURCE[first];
-  // (not the 3D program of the smart glasses: a link here would fetch it for visitors who save data too, and the page asks for
-  // it itself as soon as it runs)
-  return name ? chunkLinks([`src/site/pages/${name}.tsx`]) : [];
+  const extra = first === 'syze-inteligjente' ? ['src/site/components/smart/three/SmartGlasses3D.tsx', 'src/site/components/smart/three/engine.ts'] : [];
+  return name ? chunkLinks([`src/site/pages/${name}.tsx`, ...extra]) : [];
 }
+/** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
+const openingImage = (src) => {
+  const rel = (BASE !== '/' && src.startsWith(BASE) ? src.slice(BASE.length) : src).replace(/^\/+/, '');
+  return fs.existsSync(path.join(DIST, rel)) ? [`<link rel="preload" as="image" href="${BASE}${rel}" fetchpriority="high" />`] : [];
+};
+pages.get('lentet').preload = openingImage('/images/sim/street-poster.webp');
+pages.get('sherbimet').preload = openingImage('/images/hero/exam.webp');
 for (const [r, t] of [['shporta', 'Shporta'], ['pagesa', 'Pagesa'], ['kerko', 'Kërko'], ['te-preferuarat', 'Të preferuarat'], ['gjurmo-porosine', 'Gjurmo porosinë'], ['admin', 'CMS'], ['admin/login', 'Hyrje në CMS']])
   put(r, { title: t, description: s.seo.description, image: '/images/hero/optical.webp', noindex: true });
 
 const catName = new Map(db.categories.map((c) => [c.id, c.name.sq]));
+/** Product route → its first photo (file path inside dist) and whether a thumbnail strip stands beside it. */
+const productPhoto = new Map();
 for (const c of db.categories)
-  put(`produktet/${c.slug}`, { title: fitTitle(c.name.sq, c.tagline.sq), description: c.description.sq, image: c.image, jsonld: crumbs([['Produktet', 'produktet'], [c.name.sq, `produktet/${c.slug}`]]) });
+  put(`produktet/${c.slug}`, { title: fitTitle(c.name.sq, c.tagline.sq), description: c.description.sq, image: c.image, preload: openingImage(c.image), jsonld: crumbs([['Produktet', 'produktet'], [c.name.sq, `produktet/${c.slug}`]]) });
 const catSlug = new Map(db.categories.map((c) => [c.id, c.slug]));
 // Frames photographed in several colours can share the same short text: those descriptions start with the product's
 // own name, so no two pages hand search engines the same summary.
@@ -215,10 +203,13 @@ for (const p of db.products.filter((x) => x.status === 'active' && (x.channels ?
   const price = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price; // as the page shows it (basePrice)
   // "price on request" listings (smart glasses): no price in the text and no Offer in the structured data
   const onRequest = !!p.quoteOnly && !(p.price > 0);
+  const firstRel = (BASE !== '/' && (p.images[0] ?? '').startsWith(BASE) ? p.images[0].slice(BASE.length) : (p.images[0] ?? '')).replace(/^\/+/, '');
+  if (firstRel && fs.existsSync(path.join(DIST, firstRel))) productPhoto.set(`produkt/${p.slug}`, { rel: firstRel, many: p.images.length > 1 });
   put(`produkt/${p.slug}`, {
     title: p.seo?.title || fitTitle(p.name.sq, catName.get(p.categoryId)),
     description: p.seo?.description || `${shortCount.get(plain(p.short.sq)) > 1 ? `${plain(p.name.sq)}. ` : ''}${plain(p.short.sq)} ${onRequest ? 'Çmimi sipas kërkesës' : LIVE_PRICES ? '' : `${price} €`} · ${brand}, Mitrovicë.`.replace(/\s+·/, ' ·'),
     image: p.images[0],
+    preload: p.images[0] ? openingImage(p.images[0]) : [],
     type: 'product',
     jsonld: [{
       '@context': 'https://schema.org',
@@ -252,6 +243,7 @@ for (const po of db.posts.filter((x) => isOpen(x)))
     description: po.seo?.description || po.excerpt.sq,
     image: po.cover,
     type: 'article',
+    preload: openingImage(po.cover),
     lastmod: String(po.publishedAt ?? '').slice(0, 10),
     jsonld: [{
       '@context': 'https://schema.org',
@@ -267,19 +259,18 @@ for (const po of db.posts.filter((x) => isOpen(x)))
 
 /** Prefer the 1200×630 JPG made for link previews (public/og/<dir>-<name>.jpg) over the WebP page image. */
 function ogImage(img) {
-  const rel = relative(img);
+  const rel = (BASE !== '/' && img.startsWith(BASE) ? img.slice(BASE.length) : img).replace(/^\/+/, '');
   const m = rel.match(/^images\/(.+)\.webp$/);
   const og = m ? `og/${m[1].replace(/\//g, '-')}.jpg` : null;
-  return og && hasFile(og) ? abs(og) : abs(rel);
+  return og && fs.existsSync(path.join(DIST, og)) ? abs(og) : abs(rel);
 }
 
 // the home page's exploded pair of glasses, for a browser without JavaScript
 const anatomy = db.home.find((h) => h.enabled && h.type === 'anatomy');
-const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: FILES }) : '';
+const homeNoscript = anatomy ? anatomyNoscript({ data: anatomy.data, texts: anatomyTexts.ANATOMY, steps: anatomyTexts.EXPLAINED, shop: s, base: BASE }) : '';
 
 /* ---- write shells ---- */
 function render(route, m, shellFor = route) {
-  const { opening, css, html } = firstScreen(shellFor);
   const url = abs(route ? `${route}/` : '');
   // a long title (an article's) keeps its own words rather than losing them to the brand name at the cut-off
   const title = m.raw || titled(m.title).length > 70 ? plain(m.title) : titled(m.title);
@@ -289,7 +280,7 @@ function render(route, m, shellFor = route) {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
-    m.noindex || SECOND ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow" />',
+    m.noindex ? '<meta name="robots" content="noindex, follow" />' : '<meta name="robots" content="index, follow" />',
     `<meta property="og:site_name" content="${esc(brand)}" />`,
     `<meta property="og:locale" content="sq_AL" />`,
     `<meta property="og:type" content="${m.type === 'article' ? 'article' : m.type === 'product' ? 'product' : 'website'}" />`,
@@ -301,7 +292,7 @@ function render(route, m, shellFor = route) {
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(desc)}" />`,
     `<meta name="twitter:image" content="${esc(image)}" />`,
-    ...(m.preload ?? opening?.preload(shellFor, ctx) ?? []),
+    ...(m.preload ?? []),
     ...(shellFor === '404' ? [] : pageChunkLinks(route)),
     ...[m.jsonld ?? []].flat().map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
   ]
@@ -314,65 +305,68 @@ function render(route, m, shellFor = route) {
     .replace(/\s*<meta name="twitter:[^>]*>/g, '')
     .replace(/\s*<link rel="canonical"[^>]*>/, '')
     .replace(/\s*<meta name="robots"[^>]*>/, '')
-    .replace('body{margin:0;background:#fafafa}', css)
+    .replace('body{margin:0;background:#fafafa}', SHELL_CSS)
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${html}</div>${shellFor === '' ? homeNoscript : ''}`);
+    .replace('<div id="root"></div>', `<div id="root">${appShell(shellFor)}</div>${shellFor === '' ? homeNoscript : ''}`);
 }
 
 /*
  * Static first screen inside #root, painted before any JavaScript runs (React replaces it on mount): the announcement
- * line, the header, the black bar of phones and what the page opens on, each exactly where the real page draws it. A phone
- * on a slow network sees the page at once instead of a blank screen, and nothing moves when React takes over. The drawings
- * are in scripts/openings: the frame and the home page in _frame.mjs, every other page in the module of its group.
+ * strip, the header laid out as the real one (src/site/layout/Header.tsx), the colour the page opens on and, on the
+ * homepage, the first hero photo exactly where the real hero draws it (portrait crop on phones). A phone on a slow network
+ * sees the page at once instead of a blank screen, and the header doesn't move when React takes over. The words in the
+ * header depend on the visitor's language, which this page can't read (no inline script), so they come with React.
  */
 // (the script runs from the project root; the output folder may be anywhere)
 const logoSource = fs.readFileSync('src/components/brand/Logo.tsx', 'utf8');
 const logoPath = (name) => logoSource.match(new RegExp(`const ${name} = '([^']+)'`))[1];
-const frame = makeFrame({ logo: ['ARCH', 'LENS_L', 'LENS_R', 'WORDMARK'].map((n) => `<path d="${logoPath(n)}"/>`).join(''), room: ROOM });
-const OPENINGS = [wall, choose, counter, visit, machine, mirror];
-/** A picture's path inside the output folder, without the base; '' when it is not there (an uploaded or outside one). */
-const relOf = (src) => {
-  const rel = relative(src);
-  return rel && hasFile(rel) ? rel : '';
-};
-/** Which part of a photo is shown beside the words of an opening, from 1024 px (object-position; src/site/look/photos.ts). */
-const atBeside = (src) => (knownPhoto(src) ? besideAt(knownPhoto(src)) : '50% 20%');
-/** What the modules in scripts/openings get to know about the shop. */
-const ctx = {
-  base: BASE,
-  db,
-  esc,
-  page: frame.page,
-  beside: atBeside,
-  img: (src) => (relOf(src) ? `${FILES}${relOf(src)}` : ''),
-  /** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
-  preloadImage: (src, media) => (relOf(src) ? [`<link rel="preload" as="image" href="${FILES}${relOf(src)}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`] : []),
-  category: (route) => db.categories.find((c) => `produktet/${c.slug}` === route),
-  product: (route) => productOf.get(route),
-  /** a smart glasses product: it has a page of its own kind (src/site/look/machine/SmartProduct.tsx) */
-  smart: (route) => {
-    const p = productOf.get(route);
-    return p?.categoryId === 'cat-smart' && !!p.quoteOnly && !(p.price > 0);
-  },
-};
-const productOf = new Map(db.products.map((p) => [`produkt/${p.slug}`, p]));
-
-/** The first screen of a page: who draws it, its rules and its HTML. */
-function firstScreen(route) {
-  if (route === '' && heroRel)
-    return {
-      css: frame.css + frame.homeCss,
-      html: frame.home({ src: `${FILES}${heroRel}`, portrait: heroPortrait && hasFile(heroPortrait) ? `${FILES}${heroPortrait}` : '', at: heroFocal, atWide: heroFocal ?? atBeside(heroImg), across: !!knownPhoto(heroImg)?.quiet, quiet: heroFocal ?? knownPhoto(heroImg)?.quiet, after: withoutScript() }),
-    };
-  // the CMS has a frame of its own: nothing of the shop's is drawn before it
-  if (route === 'admin' || route.startsWith('admin/')) return { css: frame.css, html: frame.load };
-  for (const opening of OPENINGS) {
-    const html = opening.html(route, ctx);
-    if (html !== null) return { opening, css: frame.css + opening.css, html };
-  }
-  return { css: frame.css, html: frame.page() };
-}
-
+const LOGO =
+  '<svg class="sh-logo" viewBox="0 0 1557 274">' +
+  ['ARCH', 'LENS_L', 'LENS_R', 'WORDMARK'].map((n) => `<path d="${logoPath(n)}"/>`).join('') +
+  '</svg>';
+const icon = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
+const MENU = icon('<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>');
+const SEARCH = icon('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>');
+const HEART = icon('<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>');
+const BAG = icon('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>');
+const SHELL_CSS = [
+  'body{margin:0;background:#fafafa}',
+  '.sh-bar{height:36px;background:#111111}',
+  // content-box: 76px + the 1px border, as the real header — also once the app stylesheet (border-box everywhere) has
+  // arrived but React hasn't mounted yet, so what stands below the header doesn't move by a pixel in between
+  '.sh-h{box-sizing:content-box;height:76px;border-bottom:1px solid rgb(229 229 229/.8);color:#111111}',
+  '.sh-over{position:absolute;inset:36px 0 auto;z-index:1;border-color:transparent;color:#fff}',
+  '.sh-c{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;max-width:1320px;height:76px;margin:0 auto;padding:0 16px}',
+  '.sh-logo{display:block;flex:none;height:28px;fill:currentColor}@media(min-width:360px){.sh-logo{height:30px}}',
+  '.sh-i{display:grid;place-items:center;width:40px;height:40px}',
+  '.sh-i svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+  '.sh-m{margin-left:-8px}.sh-m svg{width:20px;height:20px}',
+  '.sh-r{display:flex;align-items:center;gap:2px;margin-left:auto}',
+  '.sh-w,.sh-b{display:none}',
+  '.sh-dark{height:calc(100svh - 113px);min-height:560px;background:#111111}',
+  // measured heights of those heroes (the dark box's own min-height must not stretch them): services 681 / 634 / 602 px,
+  // categories 409 / 460 px (a long description makes a phone's a little taller; the app's box then takes over)
+  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:681px}.sh-cat{height:409px}',
+  '@media(min-width:640px){.sh-srv{height:634px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:602px}}',
+  // services and category heroes: the photo covers the whole dark box (PageHero / ShopHeader), under the same shading
+  '.sh-hero{position:relative;overflow:hidden}.sh-hero img,.sh-hero i{position:absolute;inset:0;width:100%;height:100%}.sh-hero img{object-fit:cover}',
+  // product page: the main photo where the gallery draws it (src/site/pages/ProductPage.tsx, product/Gallery.tsx):
+  // page padding, one line of breadcrumb (19.5px), the gap, then a 4:5 rounded box; from 1024px the 7-of-12 column,
+  // with room on its left for the thumbnail strip (84px + 16px) when the product has more than one photo
+  '.sh-p{box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;padding:24px 16px 0}',
+  '.sh-pg{margin-top:43.5px}',
+  '.sh-pm{aspect-ratio:4/5;overflow:hidden;border-radius:24px;background:#f2f2f2}',
+  '.sh-pm img{display:block;width:100%;height:100%;object-fit:cover}',
+  '.sh-load{position:fixed;inset:0 0 auto;z-index:2;height:2px;overflow:hidden;animation:sh-in .2s .9s both}',
+  '.sh-load:before{content:"";display:block;width:40%;height:100%;background:#d4af37;animation:sh-run 1.1s ease-in-out infinite}',
+  '@keyframes sh-in{from{opacity:0}}@keyframes sh-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}',
+  '@media(prefers-reduced-motion:reduce){.sh-load:before{width:100%;animation:none}}',
+  '@media(min-width:640px){.sh-c{padding:0 24px}.sh-w{display:grid}.sh-p{padding:32px 24px 0}.sh-pg{margin-top:51.5px}}',
+  '@media(min-width:1024px){.sh-c{padding:0 32px}.sh-m{display:none}' +
+    '.sh-p{padding:32px 32px 0}.sh-pg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}.sh-pl{grid-column:span 7/span 7}.sh-pt{padding-left:100px}}',
+  '@media(min-width:1280px){.sh-b{display:block;flex:none;width:166px;margin-left:8px}.sh-pg{gap:64px}}',
+  '@media(min-width:1024px){.sh-logo{height:27px}}@media(min-width:1536px){.sh-logo{height:30px}}',
+].join('');
 /*
  * The homepage without JavaScript: what the first slide says, over its photo, then the services, the address and the phone,
  * all from the shop's own data. Browsers that run the app never build this. In Albanian: the page can't read a choice.
@@ -388,16 +382,60 @@ function withoutScript() {
     '.sh-load{display:none}',
     '.sh-n,.sh-n *{box-sizing:border-box;margin:0}.sh-n{font:400 16px/1.6 "Montserrat Variable",system-ui,sans-serif;color:#111111}.sh-n em{font-style:normal;color:#a67c00}',
     '.sh-n a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:600;text-decoration:none;background:#111111;color:#fafafa}',
-    '.sh-n1{position:absolute;inset:32px 0 auto;height:calc(100svh - 32px);min-height:560px;max-height:1100px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:20px;width:100%;max-width:1680px;margin:0 auto!important;padding:0 16px 104px;color:#fff}.sh-n1 em{color:#d4af37}',
-    '.sh-n1 h1{max-width:12ch;font-size:clamp(48px,8.6vw,150px);line-height:.98;letter-spacing:-.04em;font-weight:800}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
-    '.sh-n2{display:grid;gap:40px;max-width:1680px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(34px,5.6vw,80px);line-height:1.02;letter-spacing:-.04em;font-weight:800}',
+    '.sh-n1{position:absolute;inset:36px 0 auto;height:calc(100svh - 36px);min-height:600px;max-height:1000px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:20px;width:100%;max-width:1320px;margin:0 auto!important;padding:0 16px 56px;color:#fff}.sh-n1 em{color:#d4af37}',
+    '.sh-n1 h1{font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-.03em;font-weight:600}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
+    '.sh-n2{display:grid;gap:40px;max-width:1320px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.02em;font-weight:600}',
     '.sh-n2 ul{list-style:none;padding:0;margin-top:20px}.sh-n2 li{padding:14px 0;border-top:1px solid #e5e5e5}.sh-n2 p{margin:12px 0}',
-    '@media(min-width:1024px){.sh-n1{color:#0d0d0d}.sh-n1 h1{font-size:clamp(48px,6.4vw,110px)}.sh-n1 em{color:inherit;border-bottom:.08em solid #d4af37}.sh-n1 p{max-width:34ch}.sh-n1 h1{max-width:7ch}}@media(min-width:768px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}}@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:48px;padding-right:48px}.sh-n1{padding-bottom:64px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
+    '@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
   ].join('');
   return (
     `<noscript><style>${css}</style><div class="sh-n"><div class="sh-n1">${slide ? `<h1>${rich(slide.title)}</h1><p>${rich(slide.text ?? slide.subtitle)}</p>` : ''}<a href="tel:${tel(s.phone)}">${t(s.phone)}</a></div><div class="sh-n2">` +
     (services ? `<div><h2>${rich(services.title)}</h2><ul>${services.items.map((i) => `<li><b>${t(i.title)}</b><br>${t(i.text)}</li>`).join('')}</ul></div>` : '') +
     `<div><h2>${esc(brand)}</h2><p>${[t(s.address), t(s.city)].filter(Boolean).join(', ')}<br>${t(s.hours)}<br>${t(s.email)}</p><p>Dyqani online ka nevojë për JavaScript. Na telefononi ose na vizitoni në optikë.</p></div></div></div></noscript>`
+  );
+}
+
+function appShell(route) {
+  const bar = '<div class="sh-load" aria-hidden="true"></div><div class="sh-bar"></div>';
+  const header = (over) =>
+    `<div class="sh-h${over ? ' sh-over' : ''}" aria-hidden="true"><div class="sh-c"><span class="sh-i sh-m">${MENU}</span>${LOGO}` +
+    `<span class="sh-r"><span class="sh-i">${SEARCH}</span><span class="sh-i sh-w">${HEART}</span><span class="sh-i">${BAG}</span><span class="sh-b"></span></span></div></div>`;
+  // the smart-glasses launch page is dark from the top
+  if (route === 'syze-inteligjente') return `${bar}${header(true)}<div style="height:calc(100svh - 36px);min-height:600px;background:#0d0d0d"></div>`;
+  // pages that open on something dark, so a light page doesn't flash first
+  const first = route.split('/')[0];
+  if (first === 'lentet' || first === 'optical-lab') return `${bar}${header()}<div class="sh-dark"></div>`;
+  // the services and category pages open on a photo: drawn here (it is the largest thing on the first screen), so a slow
+  // phone shows it seconds before the JavaScript does; the app's own picture then takes its place without a fade
+  const heroBox = (cls, img, shades) => {
+    const rel = img ? (BASE !== '/' && img.startsWith(BASE) ? img.slice(BASE.length) : img).replace(/^\/+/, '') : '';
+    if (!rel || !fs.existsSync(path.join(DIST, rel))) return `<div class="sh-dark ${cls}"></div>`;
+    return `<div class="sh-dark sh-hero ${cls}" aria-hidden="true"><img src="${BASE}${rel}" alt="" fetchpriority="high" decoding="sync"${shades.img}>${shades.layers.map((bg) => `<i style="background:${bg}"></i>`).join('')}</div>`;
+  };
+  if (first === 'sherbimet')
+    return `${bar}${header()}${heroBox('sh-srv', '/images/hero/exam.webp', { img: ' style="opacity:.55"', layers: ['linear-gradient(to top,#111111,rgb(17 17 17/.5),rgb(17 17 17/.2))'] })}`;
+  if (route.startsWith('produktet/')) {
+    const cat = db.categories.find((c) => `produktet/${c.slug}` === route);
+    // smart glasses open on their own dark launch banner, not on a photo
+    const photo = cat && !/\/images\/(?:smart\/|cat\/smart)/.test(cat.image) ? cat.image : '';
+    return `${bar}${header()}${heroBox('sh-cat', photo, { img: '', layers: ['linear-gradient(90deg,rgb(17 17 17/.9) 0%,rgb(17 17 17/.62) 42%,rgb(17 17 17/.12) 100%)', 'linear-gradient(to top,rgb(17 17 17/.7),transparent,rgb(17 17 17/.3))'] })}`;
+  }
+  // a product: its first photo, in place. On a slow phone that is seconds before the JavaScript has it.
+  const photo = productPhoto.get(route);
+  if (photo)
+    return (
+      `${bar}${header()}<div class="sh-p" aria-hidden="true"><div class="sh-pg"><div class="sh-pl${photo.many ? ' sh-pt' : ''}">` +
+      `<div class="sh-pm"><img src="${BASE}${photo.rel}" alt="" fetchpriority="high" decoding="sync"></div></div></div></div>`
+    );
+  if (route !== '' || !heroRel) return `${bar}${header()}`;
+  const src = `${BASE}${heroRel}`;
+  const portrait = heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `<source media="(max-width: 767px)" srcset="${BASE}${heroPortrait}">` : '';
+  return (
+    `${bar}${header(true)}<div aria-hidden="true" style="position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#111111">` +
+    `<picture>${portrait}<img src="${src}" alt="" fetchpriority="high" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>` +
+    '<div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></div>' +
+    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></div></div>' +
+    withoutScript()
   );
 }
 
@@ -416,9 +454,8 @@ fs.writeFileSync(
 
 // <lastmod> only where the date is real (an article's publication date): a build date on every URL would tell search
 // engines that everything changed on every release, and they learn to ignore the field.
-// (the second version has no sitemap and no robots.txt: the first one's speak for the site)
-const urls = SECOND ? [] : [...pages].filter(([, m]) => !m.noindex).map(([r, m]) => ({ loc: abs(r ? `${r}/` : ''), lastmod: /^\d{4}-\d{2}-\d{2}$/.test(m.lastmod ?? '') ? m.lastmod : '' }));
-if (!SECOND) fs.writeFileSync(
+const urls = [...pages].filter(([, m]) => !m.noindex).map(([r, m]) => ({ loc: abs(r ? `${r}/` : ''), lastmod: /^\d{4}-\d{2}-\d{2}$/.test(m.lastmod ?? '') ? m.lastmod : '' }));
+fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`)
@@ -426,7 +463,7 @@ if (!SECOND) fs.writeFileSync(
 );
 // The CMS is not blocked here: its pages say noindex themselves (and the server adds X-Robots-Tag), which a crawler can
 // only read if it may fetch them. The API is not a page.
-if (!SECOND) fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\n${LIVE_PRICES ? `Disallow: ${BASE}api/\n` : ''}Allow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\n${LIVE_PRICES ? `Disallow: ${BASE}api/\n` : ''}Allow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.rmSync(path.join(DIST, '.vite'), { recursive: true, force: true }); // the build manifest isn't part of the site
 console.log(`prerender-meta: ${n} route shells, ${urls.length} URLs in sitemap.xml, robots.txt, 404.html`);

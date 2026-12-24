@@ -215,39 +215,20 @@ export function answersToQuery(a: Answers) {
   return q.toString();
 }
 
-/** What is kept between visits. `at`, `picks` and `own` belong to the way by comparing frames (look/mirror/duel.ts). */
-export interface Saved {
-  answers: Answers;
-  /** the question on screen, when they are answered one by one */
-  step: number;
-  done: boolean;
-  at?: number;
-  picks?: { style: string[]; material: string[] };
-  own?: boolean;
-}
-
-export function loadSaved(): Saved | null {
+export function loadSaved(): { answers: Answers; step: number; done: boolean } | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { answers?: Record<string, unknown>; step?: unknown; done?: unknown; at?: unknown; picks?: Record<string, unknown>; own?: unknown };
+    const v = JSON.parse(raw) as { answers?: Record<string, unknown>; step?: unknown; done?: unknown };
     const answers = cleanAnswers(v.answers);
     const step = typeof v.step === 'number' && v.step >= 0 && v.step < STEPS.length ? Math.floor(v.step) : 0;
-    const picked = (key: 'style' | 'material') => (Array.isArray(v.picks?.[key]) ? (v.picks[key] as unknown[]).filter((id): id is string => VALID[key].includes(id as string)).slice(0, 3) : []);
-    return {
-      answers,
-      step,
-      done: v.done === true && isComplete(answers),
-      at: typeof v.at === 'number' && v.at >= 0 && v.at < 12 ? Math.floor(v.at) : undefined,
-      picks: { style: picked('style'), material: picked('material') },
-      own: v.own === true,
-    };
+    return { answers, step, done: v.done === true && isComplete(answers) };
   } catch {
     return null;
   }
 }
 
-export function save(state: Saved) {
+export function save(state: { answers: Answers; step: number; done: boolean }) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
