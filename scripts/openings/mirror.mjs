@@ -17,14 +17,14 @@ export const css = [
   // /provo-virtualisht: light paper for the frame, black for the shelf (on computers the ground of the room)
   '.sh-mirror-try{background:#0d0d0d;min-height:calc(100svh - 92px)}.sh-mirror-try i{display:block;height:max(100svh - 248px,320px);background:radial-gradient(120% 90% at 50% 38%,#fff 0%,#eee 45%,#ccc 100%)}',
   '@media(max-width:1023.98px) and (max-height:520px) and (orientation:landscape){.sh-mirror-try i{width:calc(100% - max(250px,34%));height:max(100svh - 92px,250px)}}',
-  '@media(min-width:1024px){.sh-mirror-try{background:var(--sh-o)}.sh-mirror-try i{width:72%;height:max(100svh - 108px,560px)}html[data-room=sand] .sh-mirror-try i{background:radial-gradient(120% 90% at 50% 38%,#fffdf9 0%,#f3ede3 45%,#d9d0c1 100%)}}',
+  '@media(min-width:1024px){.sh-mirror-try{background:var(--sh-o)}.sh-mirror-try i{width:72%;height:max(100svh - 108px,560px)}@media(max-width:1279.98px){.sh-mirror-try i{width:67%}}html[data-room=sand] .sh-mirror-try i{background:radial-gradient(120% 90% at 50% 38%,#fffdf9 0%,#f3ede3 45%,#d9d0c1 100%)}}',
   // a photo turned to the glasses in it (EyePhoto)
   '.sh-mirror-eye{container-type:size}.sh-mirror-eye>div{--w:calc(max(100cqw,100cqh*var(--er))*var(--ez));--h:calc(var(--w)/var(--er));position:absolute;left:clamp(100cqw - var(--w),var(--ax)*100cqw - var(--ex)*var(--w),0px);top:clamp(100cqh - var(--h),var(--ay)*100cqh - var(--ey)*var(--h),0px);width:var(--w);height:var(--h)}',
   '@media(max-width:767px){.sh-mirror-eye>div{--er:var(--er-m)!important;--ex:var(--ex-m)!important;--ey:var(--ey-m)!important;--ax:var(--ax-m)!important;--ay:var(--ay-m)!important;--ez:var(--ez-m)!important}}',
   // (another place from 1024 px, where the photo stands beside the words)
   '@media(min-width:1024px){.sh-mirror-eye>div[data-d]{--ax:var(--ax-d)!important;--ay:var(--ay-d)!important;--ez:var(--ez-d)!important}}',
   // /matja-pd
-  '.sh-mirror-pd{height:max(78svh,480px)}@media(min-width:1024px){.sh-mirror-pd{height:max(85svh,480px)}}',
+  '.sh-mirror-pd{height:max(78svh,480px)}@media(min-width:1024px){.sh-mirror-pd{height:max(min(85svh,76vw),560px)}}',
   '@media(max-width:767px) and (max-height:640px){.sh-mirror-pd{height:max(78svh,520px)}}.sh-mirror-pd>i{top:auto;height:62%;background:linear-gradient(rgb(247 243 236/0),rgb(247 243 236/.9) 46%,rgb(247 243 236/.97))}@media(min-width:1024px){.sh-mirror-pd>i{display:none}}',
   // /faqe/…: a photo of what the page is about, on computers beside its name
   '.sh-mirror-info{height:max(50svh,380px)}.sh-mirror-info>.sh-mirror-eye{position:absolute;inset:0}.sh-mirror-info>i{inset:22% 0 0;height:auto;background:linear-gradient(rgb(13 13 13/0),rgb(13 13 13/.6) 45%,rgb(13 13 13/.82))}@media(min-width:1024px){.sh-mirror-info{height:max(72svh,540px);background:var(--sh-o)}.sh-mirror-info>.sh-mirror-eye{inset:var(--sh-head) 0 0 50%}.sh-mirror-info>i{display:none}}',
@@ -34,6 +34,7 @@ export const css = [
   // (on computers it stands beside the words, from the lower edge of the header)
   '@media(min-width:1024px){.sh-mirror-story{height:max(100svh - 32px,700px);background:var(--sh-o)}.sh-mirror-story>i{display:none}.sh-mirror-story .sh-mirror-eye{inset:calc(var(--sh-head) - 32px) 0 auto 43%;height:calc(100svh - var(--sh-head));clip-path:inset(32px 0 0)}}',
   '@media(min-width:1024px) and (prefers-reduced-motion:reduce){.sh-mirror-story .sh-mirror-eye{inset:var(--sh-head) 0 0 43%;height:auto;clip-path:none}}',
+  '@media(min-width:1024px) and (max-aspect-ratio:11/10){.sh-mirror-story{height:max(min(100svh - var(--sh-head),86vw),600px)}.sh-mirror-story .sh-mirror-eye{inset:var(--sh-head) 0 0 43%;height:auto;clip-path:none}}',
 ].join('');
 
 /** The table of photos and their eye points: read from the page's own (photos.ts), so that there is only one. */

@@ -681,7 +681,7 @@
     }
     /* everything side by side, the picture above the word */
     .lk-mirror-choices:is([data-q='face'], [data-q='fit']) {
-      --h: clamp(170px, calc(100svh - 662px - var(--more, 0px)), 23vw);
+      --h: clamp(170px, calc(100svh - 612px - var(--more, 0px)), 21vw);
       gap: 0 2vw;
     }
     .lk-mirror-choices[data-q='face'] {

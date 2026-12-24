@@ -929,6 +929,9 @@
     .lk-try {
       display: grid;
       grid-template-columns: 72fr 28fr;
+      @media (max-width: 1279.98px) {
+        grid-template-columns: 67fr 33fr;
+      }
     }
     /* the one with a word */
     .lk-try-round:has(> span) {
@@ -957,6 +960,13 @@
     .lk-try-top > h1.lk-title {
       --max: min(7.4vw, 13.6svh, 148px);
       margin-left: -0.05em;
+      /* (beside the button with the word) */
+      @media (max-width: 1279.98px) {
+        --max: min(6vw, 13.6svh);
+      }
+      @media (max-height: 740px) {
+        --max: min(6vw, 9svh);
+      }
     }
     .lk-try-chip {
       font-size: 16px;

@@ -543,7 +543,8 @@
   }
   @media (min-width: 1024px) {
     .lk-pd-stage {
-      --h: 85svh;
+      /* (in an upright window not higher than it is wide: her face stays beside the words) */
+      --h: max(min(85svh, 76vw), 560px);
     }
     .lk-pd-way {
       --d: min(23vw, 400px);
@@ -596,10 +597,22 @@
       --max: min(120px, 15svh, calc(99vw / var(--l, 13)));
       margin-left: -0.05em;
     }
+    @media (max-height: 740px) {
+      .lk-pd-words {
+        gap: 16px;
+      }
+      .lk-pd-words > .lk-title {
+        --max: min(11svh, calc(99vw / var(--l, 13)));
+      }
+    }
     .lk-pd-words > .lk-lead {
       max-width: 44ch;
       font-size: 20px;
       font-weight: 600;
+      /* (it ends before her hair) */
+      @media (max-width: 1279.98px) {
+        max-width: 34ch;
+      }
     }
     .lk-pd-lock {
       max-width: 48ch;
@@ -705,7 +718,7 @@
       }
     }
     .lk-pd-stage[data-phase='cardGuide'] > .lk-try-message {
-      background: color-mix(in srgb, var(--lk-white) 94%, transparent);
+      background: var(--lk-white);
       padding-left: 24px;
       > div {
         max-width: 860px;

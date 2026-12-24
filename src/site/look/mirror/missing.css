@@ -122,7 +122,7 @@
     .lk-missing[data-shape='wide'] {
       --cx: 0.65;
       --eye: 0.4;
-      --digit: min(30vw, 54svh);
+      --digit: min(30vw, 50svh);
     }
     /* (her hair goes up behind the header) */
     .lk-missing-view::after {
