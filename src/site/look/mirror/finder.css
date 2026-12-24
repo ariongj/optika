@@ -1038,7 +1038,7 @@
     padding: 0.27em 0.62em 0.27em var(--lk-edge);
     border-radius: 0 9em 9em 0;
     background: var(--lk-ink);
-    color: var(--lk-white);
+    color: #fff;
     font-size: min(17.4vw, 260px);
     font-weight: 800;
     letter-spacing: -0.05em;

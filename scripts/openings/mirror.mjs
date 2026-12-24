@@ -5,7 +5,7 @@ import fs from 'node:fs';
 // The measures are those of src/site/look/mirror/{finder,tryon,pd,mirror}.css and of EyePhoto (src/site/look/scene.css).
 export const css = [
   // white paper under the header: pages that open with words
-  '.sh-mirror-paper{height:100svh;background:#fff}',
+  '.sh-mirror-paper{height:100svh;background:var(--sh-o)}',
   // /gjej-kornizen: two round windows, still empty
   '.sh-mirror-quiz{--t:min(48px,calc((100vw - 32px)/8.6));--room:calc(max(100svh,592px) - 32px - 87px - var(--t)*1.1);--d:min(63vw,calc((var(--room) - 158px)/1.86));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-height:max(100svh - 32px,560px);padding:calc(93px + var(--t)*.98) 0 144px;overflow:hidden;background:#0d0d0d}',
   '.sh-mirror-quiz i{box-sizing:border-box;flex:none;width:var(--d);height:var(--d);margin-left:-12px;border:calc(var(--d)*.04) solid #1d1d1d;border-radius:999px;background:#d6d5d4}',

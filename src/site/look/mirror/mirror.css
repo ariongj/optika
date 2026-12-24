@@ -7,7 +7,7 @@
      that has the class sets data-ground (dark, or a light one from 1024 px: useWide) for the buttons and fields in it. */
   .lk-mirror-day {
     --m-ground: var(--lk-black);
-    --m-ink: var(--lk-white);
+    --m-ink: #fff;
     --m-text: var(--lk-on-dark);
     --m-quiet: var(--lk-quiet-dark);
     --m-off: rgb(255 255 255 / 0.62);
@@ -317,7 +317,7 @@
     color: var(--lk-quiet-dark);
   }
   .on-dark .lk-mirror-words > button:is([aria-selected='true'], [aria-pressed='true'], :hover) {
-    color: var(--lk-white);
+    color: #fff;
   }
   @media (min-width: 1024px) {
     .lk-mirror-words > button {
@@ -487,7 +487,7 @@
       margin: 26px 0 0 calc(var(--lk-edge) * -1);
       padding: 34px var(--lk-edge) 38px;
       background: var(--lk-black);
-      color: var(--lk-white);
+      color: #fff;
       font-size: min(31px, 7.7vw);
       strong {
         color: inherit;
@@ -593,7 +593,7 @@
     min-height: max(50svh, 380px);
     overflow: clip;
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-mirror-info::after {
     content: '';
@@ -608,7 +608,7 @@
     padding-top: calc(var(--head) + 70px);
     padding-bottom: 4px;
     .lk-title {
-      color: var(--lk-white);
+      color: #fff;
       text-wrap: balance;
     }
     @media (max-width: 1023.98px) {
@@ -695,7 +695,7 @@
     padding: 12px var(--lk-edge) 13px;
     overflow: hidden;
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -717,7 +717,7 @@
       background: linear-gradient(rgb(13 13 13 / 0.1), rgb(13 13 13 / 0.62) 55%, rgb(13 13 13 / 0.8));
     }
     &:focus-visible {
-      outline: 3px solid var(--lk-white);
+      outline: 3px solid #fff;
       outline-offset: -6px;
     }
   }
@@ -750,7 +750,7 @@
     min-height: 460px;
     overflow: clip;
     background: var(--lk-black);
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-mirror-story[data-first] {
     height: calc(100svh - var(--line));
@@ -920,7 +920,7 @@
     outline: none;
   }
   .lk-mirror-story-open:focus-visible::after {
-    outline: 3px solid var(--lk-white);
+    outline: 3px solid #fff;
     outline-offset: -8px;
   }
   .lk-mirror-story h3 {
@@ -973,7 +973,7 @@
   }
   .lk-mirror-story-head .lk-title {
     --max: 42px;
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-mirror-story-head .lk-title em {
     color: var(--lk-gold);
@@ -988,7 +988,7 @@
   }
   .lk-mirror-story-head .lk-mirror-words > button {
     flex: none;
-    color: var(--lk-white);
+    color: #fff;
   }
   .lk-mirror-story-head .lk-mirror-words {
     position: relative;
