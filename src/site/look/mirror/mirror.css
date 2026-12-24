@@ -289,6 +289,10 @@
     .lk-mirror-chart-sheet .lk-mirror-lines a {
       padding-inline: 92px;
     }
+    /* (the reading time stands at the edge of the sheet, clear of a long title) */
+    .lk-mirror-chart-sheet .lk-mirror-lines > li > .lk-mirror-line-no {
+      right: -12px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .lk-mirror-chart-lens > div {
@@ -1203,7 +1207,7 @@
     }
     .lk-mirror-story-words,
     .lk-mirror-story[data-first] > .lk-mirror-story-words {
-      position: relative;
+      /* (without a place of its own: the button's area is the whole story, photo and words) */
       width: var(--split);
       gap: 12px;
       padding: 52px 56px 44px var(--lk-edge);
@@ -1242,7 +1246,7 @@
     }
     .lk-mirror-story:is([data-first], :not([data-pair], [data-side])) .lk-mirror-story-go {
       position: absolute;
-      right: 56px;
+      right: calc(100% - var(--split) + 56px);
       bottom: 44px;
     }
     .lk-mirror-story[data-turn] .lk-mirror-story-go {
@@ -1324,6 +1328,9 @@
       > button[aria-pressed='true'] {
         color: var(--lk-ink);
       }
+    }
+    .lk-mirror-story[data-first] .lk-mirror-story-open::after {
+      top: var(--head);
     }
     .lk-mirror-story-open:focus-visible::after {
       outline-color: var(--lk-ink);
