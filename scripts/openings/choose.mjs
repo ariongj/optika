@@ -46,7 +46,7 @@ export const css = [
   '.sh-choose-l .sh-choose-sun{filter:blur(calc(var(--w)*.0055))}.sh-choose-sun~i{position:absolute;inset:0;background:#fff;mix-blend-mode:soft-light;opacity:.6}',
   '@media(max-width:1023.98px){.sh-choose-l .sh-choose-sun{--z:1.45;--y:.3!important}}@media(min-width:1024px){.sh-choose-l .sh-choose-sun{--z:1.32;--y:.34!important}}',
   '.sh-choose-l .sh-choose-g{display:flex;box-sizing:border-box;padding:64px 12% 64px}.sh-choose-g svg{flex:1 1 0;min-width:0;height:100%;overflow:visible;fill:rgb(190 215 219/.22);stroke:rgb(255 255 255/.85);stroke-width:.16;stroke-linejoin:round}.sh-choose-g svg+svg{stroke:#d4af37;stroke-width:.34}',
-  '@media(min-width:1024px){.sh-choose-l .sh-choose-g{padding:24px 15% 87.6px}.sh-choose-g svg{fill:rgb(63 104 112/.22);stroke:#1f3c42}.sh-choose-g svg+svg{stroke:#a67c00}}',
+  '@media(min-width:1024px){.sh-choose-l .sh-choose-g{padding:24px 15% 95.6px}.sh-choose-g svg{fill:rgb(63 104 112/.22);stroke:#1f3c42}.sh-choose-g svg+svg{stroke:#a67c00}}',
   // the simulator: black, and its first picture where it stands (guide.css: .lk-lens-sim; simulator/LensSimulator.tsx)
   '.sh-choose-sim{box-sizing:border-box;height:max(100svh - 32px,560px);padding:261.7px 16px 0;background:#111111}@media(min-width:336px){.sh-choose-sim{padding-top:227.8px}}@media(min-width:640px){.sh-choose-sim{padding:135.9px 24px 0}}@media(min-width:768px){.sh-choose-sim{padding:135.9px 32px 0}}',
   '.sh-choose-sim div{overflow:hidden;aspect-ratio:1;border-radius:28px;background:#0a0a0b;box-shadow:0 0 0 1px rgb(255 255 255/.1)}.sh-choose-sim img{display:block;width:100%;height:100%;object-fit:cover}',
