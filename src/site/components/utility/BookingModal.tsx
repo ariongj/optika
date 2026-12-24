@@ -79,7 +79,17 @@ function Flow({ wanted, onDone, onClose }: { wanted: string; onDone: (d: Booked)
     change.current?.focus({ preventScroll: true });
   };
   const body = useRef<HTMLDivElement>(null);
-  const flow = useBookingFlow(wanted, { onDone, onTaken: () => setAsking(false) });
+  const flow = useBookingFlow(wanted, {
+    onDone,
+    // the details step aside: the eye goes to the message, the keyboard to the free times under it
+    onTaken: () => {
+      setAsking(false);
+      requestAnimationFrame(() => {
+        body.current?.querySelector('.lk-visit-taken')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        body.current?.querySelector<HTMLElement>('input[name="bw-time"]:not(:disabled)')?.focus({ preventScroll: true });
+      });
+    },
+  });
   const { service, day, slot, now } = flow;
   useEffect(() => {
     body.current?.scrollTo({ top: 0, behavior: 'instant' });

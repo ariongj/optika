@@ -82,7 +82,7 @@
     margin-bottom: 18px;
     color: var(--lk-ink);
     font-size: 30px;
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.035em;
     line-height: 1.05;
   }
@@ -110,7 +110,7 @@
     max-width: calc(100% - 44px);
     color: var(--lk-ink);
     font-size: min(58px, 14.4vw, calc((100vw - 78px) / (var(--w) * 0.6)));
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.045em;
     line-height: 0.98;
     text-wrap: balance;

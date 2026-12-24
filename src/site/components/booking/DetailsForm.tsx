@@ -8,6 +8,9 @@ import { BACKEND } from '@/lib/backend/api';
 import { validEmail, validPhone } from './availability';
 import { bk } from './dict';
 
+/** Letters a note may have. The server keeps a few more: the words "booked online" are put before it. */
+const NOTE_MAX = 600;
+
 export type RxAnswer = '' | 'yes' | 'no' | 'unsure';
 export interface DetailsValues {
   name: string;
@@ -31,6 +34,10 @@ export function DetailsForm({ value: v, onChange, askRx, auto, error, onSubmit, 
     onChange({ ...v, [k]: e.target.value });
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
   };
+
+  // (a longer text that is pasted in ends here: say so, before somebody believes that all of it arrived)
+  const left = NOTE_MAX - v.note.length;
+  const noteHint = left > 60 ? undefined : left > 0 ? t('noteLeft', { n: left }) : t('noteFull', { n: NOTE_MAX });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +105,7 @@ export function DetailsForm({ value: v, onChange, askRx, auto, error, onSubmit, 
           </div>
         </fieldset>
       )}
-      <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} maxLength={600} />
+      <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} maxLength={NOTE_MAX} hint={noteHint} />
       <div>
         <div id={`${group}-f-consent`} tabIndex={-1} className="outline-none">
           <Checkbox

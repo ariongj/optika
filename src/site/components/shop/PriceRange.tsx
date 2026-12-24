@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useDict, useLang } from '@/i18n';
 import { money } from '@/lib/format';
 import { T } from './dict';
@@ -38,6 +38,21 @@ export function PriceRange({
 
   const fromPos = (pos: number) => (pos <= 0 ? lo : pos >= STEPS ? hi : Math.min(hi, Math.max(lo, nicePrice(scale.toValue(pos / STEPS)))));
 
+  // An arrow key moves the handle by a thousandth of the way, which the round price would take back again: with the keys it goes
+  // on to the next round price in that direction. (Not with the pointer: the handle would run ahead of the finger.)
+  const byKey = useRef(false);
+  const keys = {
+    onKeyDown: (e: KeyboardEvent) => void (byKey.current = /^(Arrow|Page)/.test(e.key)),
+    onKeyUp: () => void (byKey.current = false),
+    onPointerDown: () => void (byKey.current = false),
+  };
+  const moved = (pos: number, was: number, price: number) => {
+    let v = fromPos(pos);
+    const dir = Math.sign(pos - was);
+    if (byKey.current && dir) for (let p = pos; v === price && p > 0 && p < STEPS; ) v = fromPos((p += dir));
+    return v;
+  };
+
   // Smoothed distribution (each product spreads over neighbouring bars) so
   // a handful of products reads as soft hills rather than a barcode.
   const bins = useMemo(() => {
@@ -75,7 +90,8 @@ export function PriceRange({
           value={posA}
           aria-label={t('priceMin')}
           aria-valuetext={money(a, lang, { decimals: false })}
-          onChange={(e) => commit(Math.min(fromPos(+e.target.value), b), b)}
+          {...keys}
+          onChange={(e) => commit(Math.min(moved(+e.target.value, posA, a), b), b)}
           style={{ zIndex: posA > STEPS - 40 ? 4 : 3 }}
         />
         <input
@@ -85,7 +101,8 @@ export function PriceRange({
           value={posB}
           aria-label={t('priceMax')}
           aria-valuetext={money(b, lang, { decimals: false })}
-          onChange={(e) => commit(a, Math.max(fromPos(+e.target.value), a))}
+          {...keys}
+          onChange={(e) => commit(a, Math.max(moved(+e.target.value, posB, b), a))}
           style={{ zIndex: 3 }}
         />
       </div>

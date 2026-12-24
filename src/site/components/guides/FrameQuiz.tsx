@@ -232,10 +232,11 @@ export function FrameQuiz({ onDone }: { onDone?: (done: boolean) => void }) {
       : own
         ? answers[key]
           ? { label: toResult || step >= LAST ? t('seeResult') : t('next'), onClick: next }
-          : undefined
+          : { label: t('next'), disabled: true, onClick: next }
         : answered
           ? { label: at + 1 < steps.length ? t('next') : t('seeResult'), onClick: onward }
-          : undefined,
+          : // (nothing chosen yet: the next step of the finder, not the shop's general "Rezervo")
+            { label: t('next'), disabled: true, onClick: onward },
   );
 
   if (done)

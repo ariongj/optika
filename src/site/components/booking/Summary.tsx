@@ -21,15 +21,15 @@ import type { DaySlot } from '@/admin/components/appointments/rules';
 export const whenText = (day: DayInfo, slot: DaySlot, now: number, lang: Lang) => `${cap(headDay(day.date, now, lang))}, ${slot.label}`;
 
 /** The same as the headline. `--days`: the letters it always has room for, `--fit`: those it has now (a long month is smaller,
- *  and nothing below it moves). */
+ *  and nothing below it moves). Without a day it says "Rezervo termin", which is longer than most days. */
 export function When({ day, slot, now, as: H = 'h1', className }: { day?: DayInfo; slot?: DaySlot; now: number; as?: 'h1' | 'h2'; className?: string }) {
   const t = useDict(bk);
   const lang = useLang();
   const word = day ? cap(headDay(day.date, now, lang)) : t('pageTitle');
   const room = longestDay(lang) + 1;
   return (
-    <H className={cn('lk-visit-when', className)} style={{ '--days': room, '--fit': day ? Math.max(room, [...word].length + 1) : room } as CSSProperties}>
-      <span className="sr-only">{t('pageTitle')}: </span>
+    <H className={cn('lk-visit-when', className)} style={{ '--days': room, '--fit': Math.max(room, [...word].length + 1) } as CSSProperties}>
+      {day && <span className="sr-only">{t('pageTitle')}: </span>}
       <span>
         {word}
         {slot && ','}{' '}

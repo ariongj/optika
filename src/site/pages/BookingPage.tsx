@@ -71,6 +71,8 @@ function BookingFlow({ onDone }: { onDone: (d: Booked) => void }) {
     onTaken: () => {
       setAsking(false);
       reveal(ruler.current);
+      // (the button that opened the details is gone together with their time: the keyboard goes on at the free times)
+      requestAnimationFrame(() => ruler.current?.querySelector<HTMLElement>('input[name="bk-time"]:not(:disabled)')?.focus({ preventScroll: true }));
     },
   });
   const { service, day, slot, now } = flow;

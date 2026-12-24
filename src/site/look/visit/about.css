@@ -12,7 +12,7 @@
   .lk-visit-about h1 {
     padding-block: 18px 0.14em;
     font-size: min(52px, calc((100vw - 32px) / 7.6), calc((100vw - 32px) * 4.1 / var(--l)));
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.045em;
     line-height: 0.98;
     text-wrap: balance;
@@ -338,7 +338,7 @@
     display: inline;
   }
   .lk-visit-values li > h3 {
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     color: #000;
   }
   .lk-visit-values li > p {
@@ -423,7 +423,7 @@
   }
   .lk-visit-houses h3 {
     font-size: min(46px, calc((100vw - 32px) / 7.6));
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.045em;
     line-height: 1;
   }

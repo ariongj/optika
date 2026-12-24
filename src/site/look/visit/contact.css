@@ -76,7 +76,7 @@
   }
   .lk-visit-tel > h1 {
     font-size: inherit;
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.03em;
     line-height: 0.96;
     font-variant-numeric: lining-nums;
@@ -300,7 +300,7 @@
   }
   .lk-visit-map-in > h2 {
     font-size: min(var(--max, 56px), calc((100vw - 32px) / (var(--n, 8) * 0.62)));
-    font-weight: 800;
+    font-weight: var(--heading-weight, 800);
     letter-spacing: -0.04em;
     line-height: 1;
     text-wrap: balance;

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Search } from 'lucide-react';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { defineDict, useDict } from '@/i18n';
+import { defineDict, useDict, useL } from '@/i18n';
+import { useActiveProducts, useCategories } from '@/store/hooks';
+import { Link } from '@/lib/router-links';
 import { More } from '@/site/look/Rows';
 import { Lead, Missing } from '@/site/look/mirror/Missing';
 import { MIRROR } from '@/site/look/mirror/texts';
@@ -45,6 +47,9 @@ export default function NotFound() {
   const m = useDict(MIRROR);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const l = useL();
+  const cats = useCategories();
+  const products = useActiveProducts();
   const [q, setQ] = useState('');
   usePageTitle(t('pageTitle'));
 
@@ -75,6 +80,16 @@ export default function NotFound() {
         <More to="/">{t('home')}</More>
         <More to="/produktet">{t('products')}</More>
       </div>
+      {/* straight to a shelf, with what stands on it */}
+      <ul className="lk-missing-quiet flex flex-wrap gap-x-6 text-[15px]">
+        {cats.map((c) => (
+          <li key={c.id}>
+            <Link to={`/produktet/${c.slug}`} className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline">
+              {l(c.name)} <span className="font-mono text-[14px]">{products.filter((p) => p.categoryId === c.id).length}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Missing>
   );
 }
