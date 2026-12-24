@@ -168,7 +168,7 @@
     height: 24px;
   }
   .lk-try-round:is([aria-pressed='true'], [aria-expanded='true']) {
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
   }
   /* too dark for the camera: this one helps */
@@ -178,7 +178,7 @@
   }
   @media (hover: hover) {
     .lk-try-round:hover {
-      background: var(--lk-white);
+      background: #fff;
       color: var(--lk-ink);
     }
   }
@@ -222,10 +222,10 @@
     height: 72px;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     box-shadow:
       0 0 0 4px rgb(13 13 13 / 0.74),
-      0 0 0 7px var(--lk-white);
+      0 0 0 7px #fff;
     color: var(--lk-ink);
     transition: transform var(--lk-fast) var(--lk-ease);
   }
@@ -258,7 +258,7 @@
     height: 26px;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
     font-size: 15px;
     font-weight: 700;
@@ -288,7 +288,7 @@
     height: 19px;
   }
   .lk-try-modes > button[aria-selected='true'] {
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
   }
 
@@ -357,7 +357,7 @@
     flex: none;
     place-items: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
     > svg {
       width: 22px;
@@ -399,7 +399,7 @@
   }
   @media (hover: hover) {
     .lk-try-angles > button:hover {
-      background: var(--lk-white);
+      background: #fff;
       color: var(--lk-ink);
     }
   }
@@ -663,7 +663,7 @@
   .lk-try-colors button[aria-pressed='true'] > span {
     box-shadow:
       0 0 0 2px var(--lk-black),
-      0 0 0 4px var(--lk-white);
+      0 0 0 4px #fff;
   }
   .lk-try-colors[data-compact] {
     position: absolute;

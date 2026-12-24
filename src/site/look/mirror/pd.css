@@ -250,7 +250,7 @@
   .lk-pd-edge > i {
     width: 2px;
     height: 100%;
-    background: var(--lk-white);
+    background: #fff;
     box-shadow: 0 0 0 1px rgb(13 13 13 / 0.6);
   }
   .lk-pd-edge > span {
@@ -262,7 +262,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 99px;
-    background: var(--lk-white);
+    background: #fff;
     color: var(--lk-ink);
     translate: 0 -50%;
   }
@@ -501,8 +501,8 @@
       inset: 0 0 auto;
       height: 26px;
       background:
-        repeating-linear-gradient(90deg, var(--lk-white) 0 1px, transparent 1px 60px) 0 0 / 100% 26px no-repeat,
-        repeating-linear-gradient(90deg, var(--lk-white) 0 1px, transparent 1px 30px) 0 0 / 100% 18px no-repeat,
+        repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 60px) 0 0 / 100% 26px no-repeat,
+        repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 30px) 0 0 / 100% 18px no-repeat,
         repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 1px, transparent 1px 6px) 0 0 / 100% 10px no-repeat;
     }
     .lk-pd-note p {
