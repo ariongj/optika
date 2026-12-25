@@ -139,6 +139,8 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
         );
       })}
       </div>
+      {/* short phones (the browser's bars take their part): the headline reaches up to the bright face, the shade goes with it */}
+      {layout !== 'layered' && <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_top,transparent_46%,rgb(17_17_17/.52)_60%,rgb(17_17_17/.52)_78%,transparent_97%)] max-sm:[@media(max-height:700px)]:block" />}
       <div aria-hidden className="hero-frame" />
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
