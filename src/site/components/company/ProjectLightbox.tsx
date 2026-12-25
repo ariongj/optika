@@ -114,14 +114,23 @@ export function ProjectLightbox({
     if (el) strip.current?.scrollTo({ left: el.offsetLeft - (strip.current.clientWidth - el.clientWidth) / 2, behavior: scrollMotion() });
   }, [open, i]);
 
+  // a story starts at its picture and its title, also when it was picked in the strip at the foot of the one before
+  const body = useRef<HTMLDivElement>(null);
+  const details = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    details.current?.scrollTo({ top: 0 });
+    body.current?.parentElement?.scrollTo({ top: 0 });
+  }, [open, i]);
+
   const touchX = useRef<number | null>(null);
 
-  const arrow = 'grid h-12 w-12 place-items-center rounded-full bg-white/90 text-ink shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white';
+  const arrow = 'grid h-12 w-12 place-items-center rounded-full bg-white text-ink shadow-float ring-1 ring-line transition hover:bg-sand';
 
   return (
     <Modal open={open && !!p} onClose={onClose} size="full" label={l(p?.title)}>
       {p && (
-        <div className="grid grid-cols-1 lg:h-[min(84vh,760px)] lg:grid-cols-[1.62fr_1fr]">
+        <div ref={body} className="grid grid-cols-1 lg:h-[min(84vh,760px)] lg:grid-cols-[1.62fr_1fr]">
           {/* Image */}
           <div
             className="relative aspect-[4/3] overflow-hidden bg-ink lg:aspect-auto lg:h-full"
@@ -145,43 +154,43 @@ export function ProjectLightbox({
                 </button>
               </>
             )}
-            <div className="absolute bottom-4 left-4 rounded-full bg-ink/55 px-3 py-1.5 text-[12px] font-bold tabular-nums tracking-[0.16em] text-white ring-1 ring-white/15 backdrop-blur-md">
+            <div className="absolute bottom-4 left-4 meta rounded-full bg-ink/70 px-3 py-1.5 tabular-nums text-white">
               {pad2(i + 1)} / {pad2(n)}
             </div>
           </div>
 
           {/* Details */}
-          <div className="flex min-h-0 flex-col p-6 sm:p-8 lg:overflow-y-auto lg:p-10">
+          <div ref={details} className="flex min-h-0 flex-col p-6 sm:p-8 lg:overflow-y-auto">
             <div key={p.id} className="animate-fade-in">
               <div className="flex flex-wrap gap-1.5 pr-12">
                 {p.tags.map((tg, k) => (
-                  <span key={k} className="rounded-full bg-sand px-3 py-1 text-[12px] font-semibold text-ink-soft">
+                  <span key={k} className="meta rounded-full bg-sand px-3 py-1.5 text-ink">
                     {l(tg)}
                   </span>
                 ))}
               </div>
-              <h2 className="display mt-4 text-[30px] leading-[1.06] text-ink sm:text-[38px]">{l(p.title)}</h2>
-              <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5">
+              <h2 className="display mt-4 text-[30px] leading-[1.08] text-ink sm:text-[32px]">{l(p.title)}</h2>
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-line py-4">
                 <div>
-                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('location')}</dt>
+                  <dt className="meta">{t('location')}</dt>
                   <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
                     <MapPin className="h-4 w-4 text-brand-600" /> {p.location ? inLang(p.location, lang) : '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('year')}</dt>
+                  <dt className="meta">{t('year')}</dt>
                   <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold text-ink">
                     <CalendarDays className="h-4 w-4 text-brand-600" /> {p.year}
                   </dd>
                 </div>
               </dl>
-              <p className="mt-6 text-[16px] leading-relaxed text-ink-soft">{l(p.summary)}</p>
+              <p className="mt-5 text-[15.5px] leading-relaxed text-ink-soft">{l(p.summary)}</p>
             </div>
 
-            <div className="mt-8 rounded-2xl bg-sand/70 p-5">
+            <div className="mt-6 rounded-2xl bg-sand p-4">
               <div className="font-bold text-ink">{t('similar')}</div>
               <p className="mt-1 text-[14px] leading-relaxed text-muted">{t('similarText')}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 grid gap-2">
                 <ButtonLink to="/provo-virtualisht" onClick={onClose} size="sm" icon={<ScanFace className="h-3.5 w-3.5" />}>
                   {ts('nav_tryon')}
                 </ButtonLink>
@@ -197,15 +206,15 @@ export function ProjectLightbox({
                   {tc('bookFree')}
                 </Button>
               </div>
-              <ButtonLink to="/produktet" onClick={onClose} variant="ghost" size="sm" className="-ml-3 mt-2" iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
+              <ButtonLink to="/produktet" onClick={onClose} variant="ghost" size="sm" className="mt-1 w-full" iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
                 {t('shop')}
               </ButtonLink>
             </div>
 
             {n > 1 && (
-              <div className="mt-auto pt-8">
+              <div className="mt-auto pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
+                  <span className="meta">{t('more')}</span>
                   <span className="hidden text-[12px] text-muted lg:inline">{t('keys')}</span>
                 </div>
                 <div ref={strip} className="no-scrollbar relative -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
@@ -236,7 +245,7 @@ export function ProjectLightbox({
         onClick={onClose}
         aria-label={t('close')}
         title={t('close')}
-        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-md backdrop-blur transition hover:bg-white lg:right-4 lg:top-4"
+        className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-float ring-1 ring-line transition hover:bg-sand lg:right-4 lg:top-4"
       >
         <X className="h-5 w-5" />
       </button>
