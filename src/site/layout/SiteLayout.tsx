@@ -47,29 +47,30 @@ function PageLoading() {
   );
 }
 
+/**
+ * The way into the CMS on the demo: a small round sign in the margin beside the page, which only screens from 1400 px have; the
+ * words slide out under the mouse and on keyboard focus. Everywhere, the same sentence and link stand in the last line of the
+ * footer, so nothing lies on the page on smaller screens.
+ */
 function DemoBadge() {
   const t = useDict(site);
   const settings = useSettings();
-  // The try-on stage fills the phone screen (status pill bottom-left) and the smart-glasses story pins its text
-  // cards to the bottom-left — keep the badge out of their way on phones.
-  const { pathname } = useLocation();
-  const tryOn = pathname.startsWith('/provo-virtualisht') || pathname.startsWith('/syze-inteligjente');
-  // The lens simulator opens on its stage and scene photos: only the icon there, where it clears them, and the words on hover or focus.
-  // The PD measurement has its buttons along the bottom of its stage: the same there.
-  const compact = pathname.startsWith('/lentet') || pathname.startsWith('/matja-pd');
   // never on the server-backed shop, whatever a restored backup says: orders there are real
   if (!settings.demoBanner || BACKEND) return null;
   return (
     <Link
       to="/admin"
       aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`}
-      className={`group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 z-30 ${compact ? 'hidden min-[1400px]:flex' : tryOn ? 'hidden lg:flex' : 'flex'} items-center gap-2.5 rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink sm:left-4 sm:pr-4 [@media(max-height:480px)]:pr-1.5!`}
+      className="group fixed bottom-4 left-4 z-30 hidden h-10 items-center rounded-full bg-ink text-[12px] font-semibold text-paper ring-1 ring-white/15 min-[1400px]:flex"
     >
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-brand-400 sm:h-7 sm:w-7">
-        <LayoutDashboard className="h-3.5 w-3.5" />
+      <span className="grid h-10 w-10 shrink-0 place-items-center text-brand-400">
+        <LayoutDashboard className="h-4 w-4" />
       </span>
-      <span className={compact ? 'hidden group-hover:inline group-focus-visible:inline' : 'hidden sm:inline [@media(max-height:480px)]:hidden!'}>{t('demoBanner')}</span>
-      <span className={`hidden text-brand-400 group-hover:text-white ${compact ? 'group-hover:inline group-focus-visible:inline' : 'sm:inline [@media(max-height:480px)]:hidden!'}`}>{t('demoBannerCta')} →</span>
+      <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 ease-out group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr]">
+        <span className="min-w-0 overflow-hidden whitespace-nowrap">
+          {t('demoBanner')} <span className="ml-1.5 mr-4 text-brand-400">{t('demoBannerCta')} →</span>
+        </span>
+      </span>
     </Link>
   );
 }
@@ -133,6 +134,8 @@ export function SiteLayout() {
   // the smart-glasses launch page is dark from the top: transparent header over its hero, dark glass once scrolled
   // (GitHub Pages serves the prerendered shell with a trailing slash)
   const darkPage = /^\/syze-inteligjente\/?$/.test(location.pathname);
+  // pages that end on a tinted section: the footer joins it, without a strip of the page's own ground in between
+  const tintedEnd = /^\/(?:keshilla\/[^/]+|provo-virtualisht|matja-pd)\/?$/.test(location.pathname);
   const opening = useDb((s) => s.home.find((h) => h.enabled));
   const liveSlides = usePlacements('home-hero').length > 0;
   const cartOpened = useOpenedOnce(useUi((s) => s.cartOpen));
@@ -232,7 +235,7 @@ export function SiteLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <Footer dark={darkPage} />
+      <Footer dark={darkPage} flush={tintedEnd} />
       <Suspense fallback={null}>
         {cartOpened && <CartDrawer />}
         {searchOpened && <SearchOverlay />}
