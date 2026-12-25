@@ -6,7 +6,7 @@ export interface Choice<T extends string> {
   id: T;
   label: ReactNode;
   hint?: ReactNode;
-  /** Illustration / icon shown above (tile) or beside (row) the label. */
+  /** Illustration / icon shown above (tile: over its full width) or beside (row) the label. */
   visual?: ReactNode;
   className?: string;
 }
@@ -27,6 +27,7 @@ export function ChoiceGroup<T extends string>({
   variant = 'tile',
   tone = 'light',
   indicator = true,
+  flat = false,
   className,
 }: {
   options: Choice<T>[];
@@ -40,6 +41,8 @@ export function ChoiceGroup<T extends string>({
   tone?: 'light' | 'dark';
   /** show the round check mark on tiles / rows */
   indicator?: boolean;
+  /** tiles with a drawing: on a phone the drawing stands beside the words (for questions with one answer to a line) */
+  flat?: boolean;
   className?: string;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -63,6 +66,8 @@ export function ChoiceGroup<T extends string>({
     <div role="radiogroup" aria-labelledby={labelledBy} aria-label={ariaLabel} aria-describedby={describedBy} className={className}>
       {options.map((o, i) => {
         const checked = o.id === value;
+        // a drawing stands on its own ground, close to the edge of the tile
+        const drawn = variant === 'tile' && !!o.visual;
         return (
           <button
             key={o.id}
@@ -93,9 +98,13 @@ export function ChoiceGroup<T extends string>({
                         : 'bg-white text-ink-soft ring-line hover:ring-ink/30',
                   )
                 : cn(
-                    'flex rounded-2xl ring-1 active:scale-[0.99]',
-                    variant === 'tile' ? 'flex-col items-start gap-3 p-4 sm:p-5' : cn('items-center gap-4 p-3.5 sm:p-4', indicator && 'pr-11 sm:pr-12'),
-                    checked ? 'bg-brand-50 ring-2 ring-brand-600' : 'bg-white ring-line hover:ring-ink/25 hover:shadow-[0_14px_30px_-22px_rgba(17,17,17,0.45)]',
+                    'flex rounded-2xl active:scale-[0.99]',
+                    drawn
+                      ? cn('flex-col gap-3 p-2.5 pb-4 sm:p-3 sm:pb-5', flat && 'max-sm:flex-row max-sm:items-center max-sm:gap-4 max-sm:pb-2.5 max-sm:pr-12')
+                      : variant === 'tile'
+                        ? 'flex-col items-start gap-3 p-4 sm:p-5'
+                        : cn('items-center gap-4 p-3.5 sm:p-4', indicator && 'pr-11 sm:pr-12'),
+                    checked ? 'bg-white ring-2 ring-brand-600' : 'bg-white ring-1 ring-line hover:ring-ink/30',
                   ),
               o.className,
             )}
@@ -105,18 +114,18 @@ export function ChoiceGroup<T extends string>({
                 aria-hidden
                 className={cn(
                   'absolute grid h-6 w-6 place-items-center rounded-full border transition-colors motion-reduce:transition-none',
-                  variant === 'row' ? 'right-3.5 top-1/2 -translate-y-1/2' : 'right-3 top-3',
-                  checked ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-transparent',
+                  variant === 'row' ? 'right-3.5 top-1/2 -translate-y-1/2' : drawn ? cn('right-4 top-4 sm:right-5 sm:top-5', flat && 'max-sm:right-3.5 max-sm:top-1/2 max-sm:-translate-y-1/2') : 'right-3 top-3',
+                  checked ? 'border-ink bg-ink text-paper' : 'border-ink/20 bg-white text-transparent',
                 )}
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </span>
             )}
-            {o.visual && <span className={cn('shrink-0', variant === 'pill' && 'inline-flex')}>{o.visual}</span>}
+            {o.visual && <span className={cn('shrink-0', variant === 'pill' && 'inline-flex', flat && drawn && 'max-sm:w-[116px]')}>{o.visual}</span>}
             {variant === 'pill' ? (
               <span>{o.label}</span>
             ) : (
-              <span className={cn('min-w-0', variant === 'tile' && indicator && 'pr-6')}>
+              <span className={cn('min-w-0', drawn ? cn('px-1.5', flat && 'max-sm:px-0') : variant === 'tile' && indicator && 'pr-6')}>
                 <span className="block text-[15px] font-semibold leading-snug text-ink">{o.label}</span>
                 {o.hint && <span className="mt-1 block text-[13px] leading-snug text-muted">{o.hint}</span>}
               </span>

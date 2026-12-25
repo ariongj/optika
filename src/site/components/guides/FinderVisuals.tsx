@@ -88,14 +88,14 @@ const SWATCH: Record<Material, CSSProperties> = {
     background:
       'radial-gradient(circle at 26% 30%,#d79a52 0 11%,transparent 12%),radial-gradient(circle at 68% 62%,#2d190d 0 15%,transparent 16%),radial-gradient(circle at 44% 76%,#e0aa66 0 8%,transparent 9%),radial-gradient(circle at 66% 24%,#3a2214 0 10%,transparent 11%),radial-gradient(circle at 22% 66%,#4a2c18 0 9%,transparent 10%),linear-gradient(135deg,#9a5d2b,#5a3620)',
   },
-  clear: { background: 'linear-gradient(135deg,rgba(255,255,255,0.95) 0%,rgba(226,220,210,0.7) 55%,rgba(255,255,255,0.9) 100%)' },
+  clear: { background: 'linear-gradient(135deg,rgba(255,255,255,0.98) 0%,rgba(214,214,214,0.75) 55%,rgba(255,255,255,0.95) 100%)' },
 };
 
 export function MaterialSwatch({ material, className }: { material: Material; className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn('relative block rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_6px_14px_-8px_rgba(17,17,17,0.5)] ring-1 ring-ink/10', material === 'clear' && 'ring-ink/20', className)}
+      className={cn('relative block rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.6)] ring-1 ring-ink/10', material === 'clear' && 'ring-ink/20', className)}
       style={SWATCH[material]}
     >
       {material === 'clear' && <span className="absolute inset-[18%] rounded-full border border-dashed border-ink/20" />}
@@ -142,12 +142,12 @@ export function MatchRing({ pct, label, className }: { pct: number; label: strin
   const r = 20;
   const c = 2 * Math.PI * r;
   return (
-    <span className={cn('grid h-14 w-14 place-items-center rounded-full bg-white/95 shadow-md backdrop-blur', className ?? 'relative')} title={label}>
+    <span className={cn('relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white', className)} title={label}>
       <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#f2f2f2" strokeWidth="3.5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#a67c00" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#e5e5e5" strokeWidth="3" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#a67c00" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
       </svg>
-      <span aria-hidden className="relative text-[13px] font-bold tabular-nums text-ink">
+      <span aria-hidden className="relative text-[12.5px] font-bold tabular-nums text-ink">
         {pct}
         <span className="text-[10px]">%</span>
       </span>

@@ -10,6 +10,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Field';
 import { Price } from '@/site/components/Price';
 import { ProductBadges } from '@/site/components/ProductCard';
+import { ProductName } from '@/site/components/ProductName';
 import { copyText } from '@/site/components/content/posts';
 import { tryOnPath } from '@/site/components/product/optical';
 import { openBooking } from '@/site/components/utility/Booking';
@@ -49,27 +50,29 @@ function initialState(params: URLSearchParams): QuizState {
 
 /** Visual per answer value. */
 function visualFor(key: StepKey, id: string): ReactNode {
-  const box = (n: ReactNode) => <span className="flex h-14 items-center sm:h-16">{n}</span>;
+  const box = (n: ReactNode, low?: boolean) => <span className={cn('flex w-full items-center justify-center rounded-xl bg-sand text-ink sm:h-28', low ? 'h-20' : 'h-24')}>{n}</span>;
+  const glasses = 'h-14 w-[70%] max-w-36';
   switch (key) {
     case 'kind':
       if (id === 'both')
         return box(
-          <span className="relative block h-12 w-28 text-ink">
-            <FrameGlyph shape="rectangle" className="absolute left-0 top-0 h-9 w-[86px]" />
-            <FrameGlyph shape="aviator" tint="sun" build="metal" className="absolute bottom-0 right-0 h-9 w-[86px]" />
+          <span className="relative block h-14 w-[104px] sm:h-[72px] sm:w-40">
+            <FrameGlyph shape="rectangle" className="absolute left-0 top-0 h-8 w-20 sm:h-11 sm:w-[110px]" />
+            <FrameGlyph shape="aviator" tint="sun" build="metal" className="absolute bottom-0 right-0 h-8 w-20 sm:h-11 sm:w-[110px]" />
           </span>,
+          true,
         );
-      return box(id === 'sun' ? <FrameGlyph shape="square" tint="sun" className="h-11 w-28 text-ink" /> : <FrameGlyph shape="rectangle" className="h-11 w-28 text-ink" />);
+      return box(id === 'sun' ? <FrameGlyph shape="square" tint="sun" className={glasses} /> : <FrameGlyph shape="rectangle" className={glasses} />, true);
     case 'face':
-      return box(<FaceGlyph face={id as Face} className="h-16 w-14 text-ink sm:h-[68px] sm:w-[58px]" />);
+      return box(<FaceGlyph face={id as Face} className="h-[78px] w-[65px] sm:h-[92px] sm:w-[78px]" />);
     case 'style': {
       const g = { classic: <FrameGlyph shape="rectangle" />, minimal: <FrameGlyph shape="round" build="metal" />, bold: <FrameGlyph shape="square" />, sport: <FrameGlyph shape="wrap" tint="sun" /> }[id];
-      return box(<span className="block h-11 w-28 text-ink [&>svg]:h-full [&>svg]:w-full">{g}</span>);
+      return box(<span className={cn('block [&>svg]:h-full [&>svg]:w-full', glasses)}>{g}</span>);
     }
     case 'material':
-      return box(<MaterialSwatch material={id as Material} className="h-12 w-12 sm:h-14 sm:w-14" />);
+      return box(<MaterialSwatch material={id as Material} className="h-16 w-16 sm:h-[72px] sm:w-[72px]" />);
     case 'fit':
-      return box(<WidthGlyph fit={id as Fit} className="h-11 w-28 text-ink" />);
+      return box(<WidthGlyph fit={id as Fit} className={glasses} />);
     default:
       return null;
   }
@@ -169,7 +172,7 @@ export function FrameQuiz() {
   const answered = STEPS.filter((s) => answers[s.key]).length;
   const motionProps = reduce
     ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } }
-    : { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const } };
+    : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.18, ease: 'linear' as const } };
 
   const options: Choice<string>[] = (OPTIONS[key] as readonly { id: string; label: L10n; hint: L10n }[]).map((o) => ({
     id: o.id,
@@ -183,10 +186,10 @@ export function FrameQuiz() {
       <AnimatePresence mode="wait" initial={false}>
         {!done ? (
           <motion.div key="quiz" {...(reduce ? { initial: false } : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } })}>
-            <div className="mx-auto max-w-5xl overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-56px_rgba(17,17,17,0.55)] ring-1 ring-line sm:rounded-[36px]">
+            <div className="mx-auto max-w-5xl overflow-hidden rounded-[24px] bg-white shadow-card ring-1 ring-line sm:rounded-[32px]">
               {/* Step header */}
               <div className="flex items-center justify-between gap-4 px-5 pb-4 pt-5 sm:px-10 sm:pt-7">
-                <span className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('step', { n: step + 1, total: STEPS.length })}</span>
+                <span className="meta">{t('step', { n: step + 1, total: STEPS.length })}</span>
                 <ol className="hidden items-center gap-1 md:flex">
                   {STEPS.map((s, i) => (
                     <li key={s.key}>
@@ -212,8 +215,9 @@ export function FrameQuiz() {
               </div>
 
               {/* Question */}
-              <div className="min-h-[320px] px-5 py-7 sm:px-10 sm:py-9">
-                <AnimatePresence mode="wait" initial={false}>
+              {/* (one height for every question from 640 px; the old question fades while the new one is there already) */}
+              <div className="relative min-h-[320px] px-5 py-7 sm:min-h-[430px] sm:px-10 sm:py-9">
+                <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div key={key} {...motionProps}>
                     <h2 ref={headingRef} id={`ff-q-${key}`} tabIndex={-1} className="display text-[30px] leading-[1.08] text-ink outline-none sm:text-[40px]">
                       {t(`q_${key}`)}
@@ -228,6 +232,7 @@ export function FrameQuiz() {
                       onChange={(v) => choose(key, v)}
                       onPick={(v) => pick(key, v)}
                       variant="tile"
+                      flat={key === 'kind'}
                       className={cn('mt-7', GRID[key])}
                       options={options}
                     />
@@ -237,11 +242,15 @@ export function FrameQuiz() {
               </div>
 
               {/* Back / next */}
-              <div className="flex items-center justify-between gap-3 border-t border-line bg-paper/60 px-5 py-4 sm:px-10">
-                <Button variant="ghost" onClick={() => goTo(step - 1)} disabled={step === 0} icon={<ArrowLeft className="h-4 w-4" />}>
-                  {t('back')}
-                </Button>
-                <Button variant="dark" onClick={next} disabled={!answers[key]} iconRight={<ArrowRight className="h-4 w-4" />}>
+              <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-4 sm:px-10">
+                {step > 0 ? (
+                  <Button variant="ghost" onClick={() => goTo(step - 1)} className="-ml-3" icon={<ArrowLeft className="h-4 w-4" />}>
+                    {t('back')}
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <Button variant={answers[key] ? 'dark' : 'outline'} onClick={next} disabled={!answers[key]} className={answers[key] ? undefined : 'text-muted! opacity-100!'} iconRight={<ArrowRight className="h-4 w-4" />}>
                   {toResult || step >= LAST ? t('seeResult') : t('next')}
                 </Button>
               </div>
@@ -278,9 +287,9 @@ function WidthCalculator({ onUse }: { onUse: (v: Fit) => void }) {
   const width = ok ? Math.round(2 * a + b + 16) : null;
   const fit: Fit | null = width == null ? null : width < 135 ? 'narrow' : width <= 140 ? 'medium' : 'wide';
   return (
-    <div className="mt-6 rounded-[22px] bg-paper p-4 ring-1 ring-line sm:p-5">
+    <div className="mt-6 rounded-2xl bg-white p-4 ring-1 ring-line sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600 ring-1 ring-line">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand text-ink">
           <Ruler className="h-4 w-4" />
         </span>
         <div>
@@ -347,7 +356,7 @@ function Results({
           <Button variant="outline" onClick={onShare} icon={<Link2 className="h-4 w-4" />}>
             {t('share')}
           </Button>
-          <Button onClick={() => openBooking('exam')} icon={<CalendarCheck className="h-4 w-4" />}>
+          <Button variant="outline" onClick={() => openBooking('exam')} icon={<CalendarCheck className="h-4 w-4" />}>
             {t('book')}
           </Button>
         </div>
@@ -355,7 +364,7 @@ function Results({
 
       {/* Answers — each chip jumps back to its question */}
       <div className="mt-8 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('yourAnswers')}</span>
+        <span className="meta mr-1">{t('yourAnswers')}</span>
         {STEPS.map((s, i) => {
           const opt = (OPTIONS[s.key] as readonly { id: string; label: L10n }[]).find((o) => o.id === answers[s.key]);
           if (!opt) return null;
@@ -382,10 +391,10 @@ function Results({
           ))}
         </ol>
       ) : (
-        <p className="mt-8 rounded-[24px] bg-white p-6 text-[15px] text-muted ring-1 ring-line">{t('empty')}</p>
+        <p className="mt-8 rounded-[20px] bg-white p-6 text-[15px] text-muted ring-1 ring-line">{t('empty')}</p>
       )}
 
-      {sportNote && <p className="mt-5 rounded-[20px] bg-brand-50 p-4 text-[14px] text-ink-soft ring-1 ring-brand-600/15">{t('sportNote')}</p>}
+      {sportNote && <p className="mt-5 rounded-2xl bg-white p-4 text-[14px] text-ink-soft ring-1 ring-line">{t('sportNote')}</p>}
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-[13.5px] leading-relaxed text-muted">{t('honest')}</p>
@@ -408,35 +417,39 @@ function MatchCard({ match, rank }: { match: FrameMatch; rank: number }) {
   const ordered = match.colourId ? [...colours].sort((a, b) => Number(b.id === match.colourId) - Number(a.id === match.colourId)) : colours;
   const to = `/produkt/${p.slug}`;
   return (
-    <li className={cn('group flex flex-col overflow-hidden rounded-[28px] bg-white ring-1', rank === 1 ? 'ring-2 ring-brand-600' : 'ring-line')}>
+    <li className={cn('group flex flex-col overflow-hidden rounded-[20px] bg-white sm:rounded-[24px]', rank === 1 ? 'ring-2 ring-brand-600' : 'ring-1 ring-line')}>
       <div className="relative aspect-[4/3] overflow-hidden bg-sand">
         <Link to={to} aria-label={l(p.name)} className="absolute inset-0">
-          <Img src={p.images[0]} small alt={l(p.name)} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] motion-reduce:transition-none" />
+          <Img src={p.images[0]} small alt={l(p.name)} className="h-full w-full object-cover" />
         </Link>
-        <span className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-2">
-          <span className="display grid h-9 w-9 place-items-center rounded-full bg-ink text-[16px] text-paper">{rank}</span>
-          <ProductBadges product={p} />
-        </span>
-        <MatchRing pct={match.pct} label={t('match', { pct: match.pct })} className="pointer-events-none absolute right-4 top-4" />
+        <ProductBadges product={p} className="pointer-events-none absolute left-4 top-4" />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{category ? l(category.name) : ''}</span>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <span className="flex items-center gap-2.5">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[13px] font-bold text-paper">{rank}</span>
+              <span className="meta truncate">{category ? l(category.name) : ''}</span>
+            </span>
+            <h3 className="display mt-3.5 text-[26px] sm:min-h-[58px] leading-[1.1] text-ink">
+              <Link to={to} className="link-u">
+                <ProductName name={l(p.name)} secondClassName="mt-1 text-[14.5px]!" />
+              </Link>
+            </h3>
+          </div>
+          <MatchRing pct={match.pct} label={t('match', { pct: match.pct })} className="-mr-1 -mt-1" />
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <Price product={p} size="sm" />
           {ordered.length > 0 && (
             <span className="flex shrink-0 items-center -space-x-1" title={ordered.map((v) => l(v.label)).join(' · ')}>
               {ordered.slice(0, 4).map((v) => (
-                <span key={v.id} className={cn('h-4 w-4 rounded-full border-2 border-white ring-1', v.id === match.colourId ? 'ring-brand-600' : 'ring-ink/10')} style={{ background: v.swatch }} />
+                <span key={v.id} className={cn('h-[18px] w-[18px] rounded-full border-2 border-white ring-1', v.id === match.colourId ? 'ring-brand-600' : 'ring-ink/15')} style={{ background: v.swatch }} />
               ))}
             </span>
           )}
         </div>
-        <h3 className="display mt-2 text-[27px] leading-[1.08] text-ink">
-          <Link to={to} className="link-u">
-            {l(p.name)}
-          </Link>
-        </h3>
-        <Price product={p} size="sm" className="mt-1.5" />
-        <div className="mt-5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('why')}</div>
+        <div className="meta mt-5 border-t border-line pt-5">{t('why')}</div>
         <ul className="mt-2.5 space-y-2">
           {match.reasons.map((r, i) => (
             <li key={i} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink-soft">
@@ -448,7 +461,7 @@ function MatchCard({ match, rank }: { match: FrameMatch; rank: number }) {
           ))}
         </ul>
         <div className="mt-auto flex flex-wrap gap-2 pt-6">
-          <ButtonLink to={tryOnPath(p.slug)} size="sm" icon={<ScanFace className="h-4 w-4" />}>
+          <ButtonLink to={tryOnPath(p.slug)} size="sm" variant={rank === 1 ? 'primary' : 'dark'} icon={<ScanFace className="h-4 w-4" />}>
             {t('tryOn')}
           </ButtonLink>
           <ButtonLink to={to} size="sm" variant="outline" iconRight={<ArrowUpRight className="h-4 w-4" />}>
