@@ -13,6 +13,13 @@ const T = defineDict({
   en: { one: '{n} product', many: '{n} products' },
 });
 
+/** The shop's own category pictures in a small square: whole glasses, and the whole lens (from its wide picture). A picture from
+ *  the CMS stands from its upper edge, where faces and glasses are. */
+const SQUARE: Record<string, { src?: string; cls: string }> = {
+  '/images/cat/smart.webp': { cls: 'object-[50%_0%] translate-y-[5%] scale-[1.1]' },
+  '/images/cat/lente.webp': { src: '/images/misc/lens.webp', cls: 'object-[34%_50%]' },
+};
+
 /**
  * Category links with photos.
  * - `tile`: tall photo cards with a serif name (search "no results" / start state)
@@ -42,15 +49,15 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
           <Link
             key={c.id}
             to={`/produktet/${c.slug}`}
-            className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-2.5 pr-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-[0_18px_40px_-24px_rgba(17,17,17,0.35)]"
+            className="group flex items-center gap-4 rounded-[20px] border border-line bg-white p-2.5 pr-4 transition-colors duration-300 hover:border-ink/25 sm:gap-5 sm:rounded-[24px] sm:p-3 sm:pr-5"
           >
-            <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand">
-              <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[14px] bg-sand sm:h-28 sm:w-28 sm:rounded-2xl">
+              <Img src={SQUARE[c.image]?.src ?? c.image} small alt="" className={cn('absolute inset-0 h-full w-full object-cover', SQUARE[c.image]?.cls ?? 'object-[50%_4%]')} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15.5px] font-bold text-ink">{l(c.name)}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-muted">{l(c.tagline)}</span>
-              <span className="mt-1 block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{count(c.id)}</span>
+              <span className="block text-[16px] font-bold leading-snug text-ink sm:text-[17px]">{l(c.name)}</span>
+              <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">{l(c.tagline)}</span>
+              <span className="meta mt-2 block">{count(c.id)}</span>
             </span>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white">
               <ArrowRight className="h-4 w-4" />
@@ -64,15 +71,15 @@ export function CategoryTiles({ variant = 'tile', limit, className }: { variant?
   return (
     <div className={cn('grid grid-cols-2 gap-3 sm:gap-4', list.length === 4 ? 'lg:grid-cols-4' : 'sm:grid-cols-3 xl:grid-cols-6', className)}>
       {list.map((c) => (
-        <Link key={c.id} to={`/produktet/${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink sm:rounded-3xl">
-          <Img src={c.image} small alt={l(c.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.07]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-          <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100 max-md:hidden">
+        <Link key={c.id} to={`/produktet/${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[20px] bg-ink sm:rounded-[24px]">
+          <Img src={c.image} small alt={l(c.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.9),rgb(17_17_17/.5)_26%,transparent_58%)]" />
+          <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white text-ink opacity-0 transition-all duration-300 group-hover:opacity-100 max-md:hidden">
             <ArrowUpRight className="h-4 w-4" />
           </span>
           <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
             <h3 className="display text-[24px] leading-none text-white sm:text-[28px]">{l(c.name)}</h3>
-            <p className="mt-2 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/65">{count(c.id)}</p>
+            <p className="meta meta-dark mt-2">{count(c.id)}</p>
           </div>
         </Link>
       ))}
