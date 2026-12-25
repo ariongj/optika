@@ -6,7 +6,7 @@ import { CoverGround, LogoMark } from '@/components/brand/Logo';
 import { useDict, useL, useLang } from '@/i18n';
 import { usePhotoAlt } from '@/store/hooks';
 import { date } from '@/lib/format';
-import { cn, initials } from '@/lib/utils';
+import { cn, initials, keepDash } from '@/lib/utils';
 import { C } from './dict';
 import { postHref } from './posts';
 
@@ -15,7 +15,7 @@ export function AuthorAvatar({ name, className }: { name: string; className?: st
   const team = /optika|miftari|optical lab|klinika|ekipi|team/i.test(name);
   return (
     <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1', team ? 'bg-white ring-line' : 'bg-ink text-paper ring-ink', className)} aria-hidden>
-      {team ? <LogoMark className="h-[80%] w-auto" /> : <span className="text-[11px] font-bold tracking-wider">{initials(name)}</span>}
+      {team ? <LogoMark className="h-[52%]!" /> : <span className="text-[11px] font-bold tracking-wider">{initials(name)}</span>}
     </span>
   );
 }
@@ -26,9 +26,12 @@ export function PostMeta({ post, className, long }: { post: Post; className?: st
   const c = useDict(C);
   return (
     <div className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-semibold text-muted', className)}>
-      <time dateTime={post.publishedAt}>{date(post.publishedAt, lang, long ? { day: 'numeric', month: 'long', year: 'numeric' } : undefined)}</time>
-      <span className="h-1 w-1 rounded-full bg-current opacity-40" />
-      <span className="inline-flex items-center gap-1.5">
+      <time dateTime={post.publishedAt} className="whitespace-nowrap">
+        {date(post.publishedAt, lang, long ? { day: 'numeric', month: 'long', year: 'numeric' } : undefined)}
+      </time>
+      {/* (the dot belongs to what follows it: no line ends with one) */}
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span className="mr-1 h-1 w-1 rounded-full bg-current opacity-40" />
         <Clock className="h-3.5 w-3.5" />
         {c('minRead', { n: post.readMinutes })}
       </span>
@@ -36,8 +39,9 @@ export function PostMeta({ post, className, long }: { post: Post; className?: st
   );
 }
 
-function TagChip({ children, className }: { children: string; className?: string }) {
-  return <span className={cn('rounded-full bg-white/92 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-ink shadow-sm backdrop-blur', className)}>{children}</span>;
+/** The theme of an article or a story on its photo: one white label everywhere. */
+export function TagChip({ children, className }: { children: string; className?: string }) {
+  return <span className={cn('meta whitespace-nowrap rounded-full bg-white/92 px-3 py-1.5 leading-[1.35] text-ink', className)}>{children}</span>;
 }
 
 /** An article's photo, filling the frame around it; without one, the monogram on black. No `alt` = decorative. */
@@ -60,8 +64,8 @@ export function PostCard({ post, layout = 'vertical', className, priority }: { p
   const title = plain(l(post.title));
 
   const cover = (
-    <div className={cn('relative overflow-hidden rounded-3xl bg-sand', layout === 'horizontal' ? 'aspect-[4/3] sm:aspect-[5/4]' : 'aspect-[4/3]')}>
-      <PostCover post={post} small eager={priority} alt={title} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
+    <div className={cn('relative overflow-hidden rounded-[20px] bg-sand sm:rounded-[24px]', layout === 'horizontal' ? 'aspect-[4/3] sm:aspect-[5/4]' : 'aspect-[4/3]')}>
+      <PostCover post={post} small eager={priority} alt={title} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <TagChip className="absolute left-4 top-4">{l(post.tag)}</TagChip>
     </div>
@@ -70,7 +74,7 @@ export function PostCard({ post, layout = 'vertical', className, priority }: { p
   const body = (
     <div className={cn('flex flex-1 flex-col', layout === 'vertical' && 'pt-5')}>
       <PostMeta post={post} />
-      <h3 className={cn('display mt-2.5 leading-[1.12] text-ink transition-colors group-hover:text-brand-700', layout === 'horizontal' ? 'text-[24px] sm:text-[26px]' : 'text-[25px] sm:text-[27px]')}>{title}</h3>
+      <h3 className={cn('display mt-2.5 leading-[1.12] text-ink', layout === 'horizontal' ? 'text-[24px] sm:text-[26px]' : 'text-[25px] sm:text-[27px]')}>{keepDash(title)}</h3>
       <p className="mt-2.5 line-clamp-3 text-[15px] leading-relaxed text-muted">{l(post.excerpt)}</p>
       <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-ink">
         <span className="link-u">{c('readArticle')}</span>

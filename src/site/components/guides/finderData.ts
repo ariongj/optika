@@ -65,9 +65,9 @@ export const MATERIALS: Opt<Material>[] = [
 ];
 
 export const FITS: Opt<Fit>[] = [
-  { id: 'narrow', label: tri('Uže', 'E ngushtë', 'Narrow'), hint: tri('Okviri ispod 135 mm', 'Korniza nën 135 mm', 'Frames under 135 mm') },
-  { id: 'medium', label: tri('Srednje', 'Mesatare', 'Medium'), hint: tri('Okviri 135–140 mm', 'Korniza 135–140 mm', 'Frames 135–140 mm') },
-  { id: 'wide', label: tri('Šire', 'E gjerë', 'Wide'), hint: tri('Okviri preko 140 mm', 'Korniza mbi 140 mm', 'Frames over 140 mm') },
+  { id: 'narrow', label: tri('Uže', 'E ngushtë', 'Narrow'), hint: tri('Okviri ispod 135 mm', 'Korniza nën 135 mm', 'Frames under 135 mm') },
+  { id: 'medium', label: tri('Srednje', 'Mesatare', 'Medium'), hint: tri('Okviri 135–140 mm', 'Korniza 135–140 mm', 'Frames 135–140 mm') },
+  { id: 'wide', label: tri('Šire', 'E gjerë', 'Wide'), hint: tri('Okviri preko 140 mm', 'Korniza mbi 140 mm', 'Frames over 140 mm') },
   { id: 'unknown', label: tri('Ne znam', 'Nuk e di', 'Not sure'), hint: tri('Izmerićemo u optici, besplatno', 'Ua masim në optikë, falas', 'We’ll measure in store, free') },
 ];
 

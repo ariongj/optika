@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
-import { ArrowRight, ChevronRight, Clock, FileSearch, FileText, Mail, Phone, RefreshCw, Send } from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, FileSearch, FileText, Lock, Mail, Phone, RefreshCw, RotateCcw, Ruler, Scale, Send, ShieldCheck, Truck, type LucideIcon } from 'lucide-react';
 import { CoverGround } from '@/components/brand/Logo';
 import { Markdown } from '@/components/ui/Markdown';
 import { ButtonLink } from '@/components/ui/Button';
@@ -64,11 +64,30 @@ const T = defineDict({
 });
 
 const PROSE = cn(
-  'text-[16.5px] sm:text-[17px]',
-  '[&_p]:leading-[1.8] [&_li]:leading-[1.7] [&_ul]:space-y-2 [&_li::marker]:text-brand-700',
-  '[&_h2]:mt-12 [&_h2]:border-t [&_h2]:border-line [&_h2]:pt-10 [&_h2]:text-[28px] [&_h2]:leading-tight sm:[&_h2]:text-[30px]',
-  '[&>p:first-child]:mt-0 [&>p:first-child]:text-[19px] [&>p:first-child]:leading-[1.65] [&>p:first-child]:text-ink sm:[&>p:first-child]:text-[20px]',
+  'text-[16px] sm:text-[17px]',
+  '[&_p]:leading-[1.75] [&_li]:leading-[1.7] [&_ul:not([data-prices])]:space-y-2 [&_li::marker]:text-brand-700',
+  '[&_h2]:mb-4 [&_h2]:mt-0 [&_h2]:text-[23px] [&_h2]:leading-[1.15] sm:[&_h2]:text-[26px]',
+  '[&_ul[data-prices]]:list-none [&_ul[data-prices]]:space-y-0 [&_ul[data-prices]]:pl-0',
+  '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&>ul[data-prices]:last-child]:border-b-0',
 );
+const LEAD = 'text-[18px] sm:text-[20px] [&_p]:leading-[1.6] [&_p]:text-ink [&>*:first-child]:mt-0 [&>*:last-child]:mb-0';
+const PART = 'rounded-[20px] bg-white p-6 ring-1 ring-line sm:rounded-[24px] sm:p-8';
+
+/** What stands before the first "## " is the lead, every "## " begins a part of its own. */
+function partsOf(source: string) {
+  const [first, ...rest] = source.replace(/\r\n/g, '\n').split(/^(?=## )/m);
+  return first.startsWith('## ') ? { lead: '', parts: [first, ...rest] } : { lead: first.trim(), parts: rest };
+}
+
+/** The shop's own pages have a sign of their own in the list, any other page the sheet of paper. */
+const PAGE_ICON: Record<string, LucideIcon> = {
+  'dergesa-dhe-pagesa': Truck,
+  'kthimet-dhe-garancia': RotateCcw,
+  'kujdes-plus': ShieldCheck,
+  'receta-dhe-pd': Ruler,
+  privatesia: Lock,
+  'kushtet-e-perdorimit': Scale,
+};
 
 export default function CmsPageView() {
   const { slug } = useParams();
@@ -83,11 +102,12 @@ export default function CmsPageView() {
   usePageTitle(page ? l(page.title) : t('nf_eyebrow'));
 
   const nav = (
-    <nav aria-label={t('pages')} className="rounded-3xl bg-white p-3 ring-1 ring-line">
-      <div className="px-3 pb-2 pt-3 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('pages')}</div>
+    <nav aria-label={t('pages')} className="rounded-[20px] bg-white p-3 ring-1 ring-line sm:rounded-[24px]">
+      <div className="meta px-3 pb-2 pt-3">{t('pages')}</div>
       <ul>
         {live.map((p) => {
           const current = p.id === page?.id;
+          const Icon = PAGE_ICON[p.slug] ?? FileText;
           return (
             <li key={p.id}>
               <Link
@@ -95,14 +115,14 @@ export default function CmsPageView() {
                 aria-current={current ? 'page' : undefined}
                 className={cn(
                   'group flex items-center gap-3 rounded-2xl px-3 py-3 text-[14.5px] font-semibold transition-colors',
-                  current ? 'bg-sand/80 text-ink' : 'text-ink-soft hover:bg-sand/50 hover:text-ink',
+                  current ? 'bg-sand text-ink' : 'text-ink-soft hover:bg-sand/50 hover:text-ink',
                 )}
               >
-                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors', current ? 'bg-ink text-paper' : 'bg-paper text-muted group-hover:text-brand-700')}>
-                  <FileText className="h-4 w-4" />
+                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors', current ? 'bg-ink text-paper' : 'bg-sand text-ink-soft group-hover:bg-white')}>
+                  <Icon className="h-4 w-4" strokeWidth={1.8} />
                 </span>
                 <span className="flex-1">{l(p.title)}</span>
-                <ChevronRight className={cn('h-4 w-4 transition-transform group-hover:translate-x-0.5', current ? 'text-brand-700' : 'text-ink/25')} />
+                <ChevronRight className={cn('h-4 w-4 transition-transform group-hover:translate-x-0.5', current ? 'text-brand-600' : 'text-ink/30')} />
               </Link>
             </li>
           );
@@ -135,44 +155,60 @@ export default function CmsPageView() {
   }
 
   const title = l(page.title);
+  const { lead, parts } = partsOf(l(page.body));
 
   return (
     <>
       {preview && <PreviewBar editTo={`/admin/stranice/${page.id}`} />}
-      <PageHero eyebrow={t('eyebrow')} title={title} crumbs={[{ label: title }]}>
-        <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-muted ring-1 ring-line">
-          <RefreshCw className="h-3.5 w-3.5 text-brand-600" />
-          <time dateTime={page.updatedAt}>{t('updated', { date: date(page.updatedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' }) })}</time>
-        </div>
-      </PageHero>
+      <PageHero
+        eyebrow={t('eyebrow')}
+        title={title}
+        crumbs={[{ label: title }]}
+        aside={
+          <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-muted ring-1 ring-line">
+            <RefreshCw className="h-3.5 w-3.5 text-brand-600" />
+            <time dateTime={page.updatedAt}>{t('updated', { date: date(page.updatedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' }) })}</time>
+          </div>
+        }
+      />
 
-      <section className="py-14 sm:py-20">
-        <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20">
-          <article className="min-w-0 max-w-[740px] animate-fade-up">
-            <Markdown source={l(page.body)} className={PROSE} />
+      <section className="pt-8 sm:pt-12">
+        <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-16">
+          <article className="min-w-0 animate-fade-up space-y-4">
+            {lead && (
+              // (a page without any "## " is one card)
+              <div className={parts.length ? 'max-w-[760px] pb-4' : PART}>
+                <Markdown source={lead} className={parts.length ? LEAD : PROSE} prices />
+              </div>
+            )}
+            {parts.map((part, i) => (
+              <section key={i} className={PART}>
+                <Markdown source={part} className={cn(PROSE, 'max-w-[760px]')} prices />
+              </section>
+            ))}
             {/* the privacy notice says whether forms are actually delivered (a Web3Forms key in the build) */}
             {/* (the server-backed shop receives its forms itself: its notice says so in the text) */}
             {page.slug === 'privatesia' && !BACKEND && (
-              <p className="mt-12 flex gap-3 rounded-2xl bg-white p-5 text-[15px] leading-relaxed text-ink-soft ring-1 ring-line">
+              <p className="flex gap-3 rounded-[20px] bg-white p-6 text-[15px] leading-relaxed text-ink-soft ring-1 ring-line sm:rounded-[24px] sm:px-8">
                 <Send className="mt-1 h-4 w-4 shrink-0 text-brand-600" />
                 <span>{t(leadsLive ? 'forms_on' : 'forms_off')}</span>
               </p>
             )}
           </article>
 
-          <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             {live.some((p) => p.id !== page.id) && nav}
 
-            <div className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-7">
+            <div className="relative overflow-hidden rounded-[20px] bg-ink p-6 text-white sm:rounded-[24px] sm:p-7">
               <div className="bg-grain pointer-events-none absolute inset-0" />
               <CoverGround />
               <div className="relative">
-                <h2 className="display text-[28px] leading-tight">{t('help_title')}</h2>
+                <h2 className="display text-[26px] leading-tight">{t('help_title')}</h2>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-paper/65">{t('help_text')}</p>
                 <ul className="mt-6 space-y-3 text-[14.5px]">
                   <li>
                     <a href={telHref(settings.phone)} className="group flex items-center gap-3 font-semibold text-white">
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/10 transition-colors group-hover:bg-brand-600 group-hover:text-on-brand">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/10 transition-colors group-hover:bg-white/20">
                         <Phone className="h-4 w-4" />
                       </span>
                       {settings.phone}
@@ -180,7 +216,7 @@ export default function CmsPageView() {
                   </li>
                   <li>
                     <a href={`mailto:${settings.email}`} className="group flex items-center gap-3 font-semibold text-white">
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/10 transition-colors group-hover:bg-brand-600 group-hover:text-on-brand">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/10 transition-colors group-hover:bg-white/20">
                         <Mail className="h-4 w-4" />
                       </span>
                       {settings.email}

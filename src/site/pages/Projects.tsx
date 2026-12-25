@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Images, MapPin, Maximize2 } from 'lucide-react';
 import type { Project } from '@/lib/types';
@@ -8,6 +8,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CtaBand } from '@/site/components/company/Blocks';
 import { ProjectLightbox } from '@/site/components/company/ProjectLightbox';
 import { useHomeData } from '@/site/components/company/data';
+import { TagChip } from '@/site/components/content/PostCard';
 import { tagKey } from '@/site/components/content/posts';
 import { inLang } from '@/site/components/places';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
@@ -99,6 +100,16 @@ const ASPECT: Record<Size, string> = {
   pairNarrow: 'aspect-[5/4] sm:aspect-[4/5]',
 };
 
+/** Where the picture of a story has its people (the shop's own photos): whole heads and glasses in every shape a tile takes. */
+const FOCUS: Record<string, string> = {
+  'atelier-sun': '50% 10%',
+  'atelier-optical': '68% 24%',
+  editorial: '78% 24%',
+  'generations-craft': '50% 50%',
+  craft: '46% 40%',
+};
+const focusOf = (src: string) => FOCUS[src.replace(/^.*\//, '').replace(/\.\w+$/, '')] ?? '50% 24%';
+
 function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Size; onOpen: () => void }) {
   const l = useL();
   const t = useDict(T);
@@ -108,38 +119,39 @@ function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Siz
     <button
       type="button"
       onClick={onOpen}
-      className={cn('group relative block w-full overflow-hidden rounded-3xl bg-ink text-left lg:aspect-auto lg:h-full', ASPECT[size])}
+      className={cn('group relative block w-full overflow-hidden rounded-[20px] bg-ink text-left sm:rounded-[24px] lg:aspect-auto lg:h-full', ASPECT[size])}
     >
       <span className="sr-only">{t('view')}: </span>
       <Img
         src={p.image}
-        small={!big}
+        // (the wide one of a pair is up to 725 px broad: the small file, 640 px, would look soft in it)
+        small={!big && size !== 'pairWide'}
         alt=""
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
+        style={{ objectPosition: focusOf(p.image) }}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" />
-      <div className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/30" />
+      {/* the shade lies under the words only, the faces stay in full light */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.92),rgb(17_17_17/.72)_18%,rgb(17_17_17/.4)_38%,transparent_60%)]" />
+      <div className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/25" />
 
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-5 sm:p-6">
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap gap-1.5">
           {p.tags.map((tg, k) => (
-            <span key={k} className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/10 backdrop-blur-md">
-              {l(tg)}
-            </span>
+            <TagChip key={k}>{l(tg)}</TagChip>
           ))}
         </div>
-        <span className="grid h-11 w-11 shrink-0 translate-y-1 scale-90 place-items-center rounded-full bg-white text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="grid h-11 w-11 shrink-0 translate-y-1 scale-90 place-items-center rounded-full bg-white text-ink opacity-0 shadow-float transition-all duration-300 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100">
           <Maximize2 className="h-4 w-4" />
         </span>
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-        <div className="flex items-center gap-1.5 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/70">
+        <div className="meta meta-dark flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5" />
           {inLang(p.location, lang)} · {p.year}
         </div>
         <h3 className={cn('display mt-2 max-w-xl leading-[1.08] text-white', big ? 'text-[28px] sm:text-[38px] lg:text-[44px]' : 'text-[24px] sm:text-[28px]')}>{l(p.title)}</h3>
-        <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100">
+        <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100">
           <div className="overflow-hidden">
             <p className="max-w-lg pt-2.5 text-[14.5px] leading-relaxed text-white/80">{l(p.summary)}</p>
           </div>
@@ -211,6 +223,14 @@ export default function Projects() {
     ];
   }, [all, t]);
 
+  // the row of themes is swiped below 1280 px: a theme that comes with the address is brought into it
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (el && chip && el.scrollWidth > el.clientWidth) el.scrollTo({ left: chip.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2, behavior: 'auto' });
+  }, []);
+
   const chip = (on: boolean) =>
     cn(
       'inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold transition-colors',
@@ -224,30 +244,37 @@ export default function Projects() {
         eyebrow={head ? l(head.eyebrow) : t('eyebrow')}
         title={head ? l(head.title) : t('title')}
         subtitle={head && l(head.subtitle) ? l(head.subtitle) : t('subtitle')}
-      >
-        {all.length > 0 && (
-          <ul className="mt-10 flex flex-wrap gap-x-12 gap-y-6">
-            {facts.map((f) => (
-              <li key={f.label} className="border-l-2 border-brand-600 pl-4">
-                <div className="display text-[40px] leading-none text-ink">{f.value}</div>
-                <div className="mt-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{f.label}</div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </PageHero>
+        aside={
+          all.length > 0 && (
+            <ul className="flex gap-x-7 sm:gap-x-10">
+              {facts.map((f) => (
+                <li key={f.label} className="border-l-2 border-brand-600 pl-3 sm:pl-4">
+                  <div className="display text-[24px] leading-none text-ink sm:text-[34px]">{f.value}</div>
+                  <div className="meta mt-1.5">{f.label}</div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      />
 
       {all.length === 0 ? (
         <div className="container-x py-16">
           <EmptyState icon={<Images className="h-6 w-6" />} title={t('emptyTitle')} text={t('emptyText')} />
         </div>
       ) : (
-        <>
+        // one wrapper: the bar goes with the photos and does not hang over what follows them
+        <div>
           <h2 className="sr-only">{t('showing', { n: list.length, total: all.length })}</h2>
           {/* Filter bar */}
-          <div className="sticky top-[76px] z-30 border-b border-line bg-paper/90 backdrop-blur-xl">
-            <div className="container-x flex items-center gap-4 py-3">
-              <div role="group" aria-label={t('filter')} className="no-scrollbar -mx-4 flex flex-1 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          <div className="sticky top-[76px] z-30 border-b border-line bg-paper">
+            <div className="container-x flex items-center gap-6 py-2">
+              <div
+                ref={row}
+                role="group"
+                aria-label={t('filter')}
+                className="no-scrollbar relative -mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pl-4 pr-7 [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] sm:mx-0 sm:pl-px xl:flex-wrap xl:pr-0 xl:[mask-image:none]"
+              >
                 <button type="button" aria-pressed={!active} onClick={() => patchParams('tag', null)} className={chip(!active)}>
                   {t('all')}
                   <span className={cn('text-[12px] tabular-nums', !active ? 'text-paper/55' : 'text-muted')}>{all.length}</span>
@@ -262,16 +289,16 @@ export default function Projects() {
                   );
                 })}
               </div>
-              <div className="hidden shrink-0 text-[13px] text-muted md:block">{t('showing', { n: list.length, total: all.length })}</div>
+              <div className="hidden shrink-0 text-[13px] text-muted xl:block">{t('showing', { n: list.length, total: all.length })}</div>
             </div>
           </div>
 
           {/* Bento grid (--stick: height of the bar above it, see app.css) */}
-          <section className="pb-4 pt-10 [--stick:69px] sm:pt-14">
+          <section className="pb-4 pt-6 [--stick:65px] sm:pt-8">
             <div className="container-x">
-              <div key={active ?? '*'} className="grid grid-cols-1 gap-4 sm:grid-flow-row-dense sm:grid-cols-2 lg:auto-rows-[300px] lg:grid-flow-row lg:grid-cols-12 lg:gap-6">
+              <div key={active ?? '*'} className="grid grid-cols-1 gap-4 sm:grid-flow-row-dense sm:grid-cols-2 lg:auto-rows-[340px] lg:grid-flow-row lg:grid-cols-12 lg:gap-6">
                 {list.map((p, i) => (
-                  <Reveal key={p.id} delay={(i % 3) * 90} className={SPAN[sizes[i]]}>
+                  <Reveal key={p.id} delay={(i % 3) * 60} className={SPAN[sizes[i]]}>
                     <ProjectTile
                       project={p}
                       size={sizes[i]}
@@ -285,7 +312,7 @@ export default function Projects() {
               </div>
             </div>
           </section>
-        </>
+        </div>
       )}
 
       <CtaBand image="/images/hero/family.webp" />

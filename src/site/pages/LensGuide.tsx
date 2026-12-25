@@ -43,7 +43,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
   return (
     <>
       {/* 03 — lens types: the chooser's own bottom padding is the gap, on the same background */}
-      <section className="below-fold pb-20 sm:pb-28">
+      <section className="below-fold pb-16 sm:pb-20 lg:pb-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -64,7 +64,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       </section>
 
       {/* 04 — coatings */}
-      <section id="shtresat" className="below-fold scroll-mt-24 border-y border-line bg-white/50 py-20 sm:py-28">
+      <section id="shtresat" className="below-fold scroll-mt-24 border-y border-line bg-sand py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('coatEyebrow')} title={t('coatTitle')} subtitle={t('coatText')} />
@@ -76,7 +76,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       </section>
 
       {/* 05 — index table */}
-      <section className="below-fold py-20 sm:py-28">
+      <section className="below-fold py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('indexEyebrow')} title={t('indexTitle')} subtitle={t('indexText')} />
@@ -89,7 +89,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       </section>
 
       {/* 06 — prescription */}
-      <section id="receta" className="below-fold scroll-mt-24 border-y border-line bg-sand/40 py-20 sm:py-28">
+      <section id="receta" className="below-fold scroll-mt-24 border-y border-line bg-sand py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('rxEyebrow')} title={t('rxTitle')} subtitle={t('rxText')} />
@@ -106,7 +106,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       </section>
 
       {/* Optical Lab */}
-      <section className="below-fold pt-20 sm:pt-28">
+      <section className="below-fold pt-16 sm:pt-20 lg:pt-24">
         <div className="container-x">
           <Reveal>
             <LabBlock />
@@ -116,7 +116,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
 
       {/* Advice */}
       {advice.length > 0 && (
-        <section className="below-fold pt-20 sm:pt-28">
+        <section className="below-fold pt-16 sm:pt-20 lg:pt-24">
           <div className="container-x">
             <Reveal>
               <SectionHeading
@@ -132,7 +132,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
             {/* (-mb-5 pb-5: as in LensSections) */}
             <div className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 -mb-5 pb-5 sm:mx-0 sm:mb-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {advice.map((p, i) => (
-                <Reveal key={p.id} delay={i * 70} className="w-[78%] shrink-0 snap-start sm:w-auto">
+                <Reveal key={p.id} delay={i * 40} className="w-[78%] shrink-0 snap-start sm:w-auto">
                   <PostCard post={p} />
                 </Reveal>
               ))}
@@ -142,7 +142,7 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
       )}
 
       {/* FAQ */}
-      <section className="below-fold py-20 sm:py-28">
+      <section className="below-fold py-16 sm:py-20 lg:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <Reveal>
             <SectionHeading eyebrow={t('faqEyebrow')} title={t('faqTitle')} />
@@ -208,7 +208,7 @@ export default function LensGuide() {
       </section>
 
       {/* 02 — chooser */}
-      <section id="zgjedhesi" className="scroll-mt-24 pb-20 pt-16 sm:pb-28 sm:pt-24">
+      <section id="zgjedhesi" className="scroll-mt-24 pb-16 pt-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('chooserEyebrow')} title={t('chooserTitle')} subtitle={t('chooserText')} />

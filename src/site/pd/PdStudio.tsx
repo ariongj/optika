@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
 import { ArrowRight, CalendarCheck, Camera, CameraOff, Check, CircleAlert, Copy, CreditCard, Eye, Glasses, Layers, Loader2, LockKeyhole, RefreshCw, Ruler, ScanFace, Smartphone } from 'lucide-react';
-import { Img } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { useDict, useLang } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { clamp, coverRect, createCameraSession, stopMediaStream, type Point } from '@/site/tryon/pose';
 import { createFaceTracker, trackerAssetsLoaded, type FaceLandmarkerResult, type FaceTracker } from '@/site/tryon/tracker';
 import { cameraSupport, copyText, describeError, isHandheld, isInAppBrowser, playVideo, videoConstraints, type CameraSupport } from '@/site/tryon/device';
-import { Disclosure, InAppNote, StageCard, StageIconButton, stageBtn } from '@/site/tryon/parts';
+import { Disclosure, InAppNote, StageBackdrop, StageCard, StageIconButton, stageBtn } from '@/site/tryon/parts';
 import { CardAdjust, type CardGuess } from './CardAdjust';
 import { PD } from './dict';
 import { createSampler, expectedCard, findCardEdges, fromCard, isReading, readFrame, type Hint, type PdResult, type Reading } from './measure';
@@ -54,7 +53,7 @@ const MAX_DETECT_ERRORS = 3;
 const GPU_EMPTY_MS = 6000;
 /** After the countdown, how long to wait for a frame the measurement can be taken from. */
 const CARD_WAIT_MS = 3000;
-const STAGE_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
+const STAGE_BG = 'radial-gradient(120% 90% at 50% 42%, #3a3a3a 0%, #262626 42%, #151515 82%)';
 const GOLD = '#e3cf9f';
 
 /** Rounded rectangle path; a plain one where the browser has no roundRect (Safari before 16). */
@@ -731,7 +730,7 @@ export function PdStudio() {
           {loadPct != null && (
             <div className="mx-auto w-full max-w-[240px]">
               <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-brand-200 transition-[width] duration-300" style={{ width: `${Math.max(4, loadPct)}%` }} />
+                <div className="h-full rounded-full bg-brand-400 transition-[width] duration-300" style={{ width: `${Math.max(4, loadPct)}%` }} />
               </div>
               <div className="mt-2 text-[12px] font-semibold tabular-nums text-white/60">{loadPct}%</div>
             </div>
@@ -762,7 +761,7 @@ export function PdStudio() {
     if (phase === 'cardGuide')
       return (
         <div className="no-scrollbar absolute inset-0 z-10 flex overflow-y-auto p-3 sm:p-5" data-pd-guide>
-          <div className="m-auto w-full max-w-[400px] motion-safe:animate-fade-up rounded-3xl bg-ink/60 p-5 text-center text-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/12 backdrop-blur-xl sm:p-6">
+          <div className="m-auto w-full max-w-[400px] motion-safe:animate-fade-up rounded-[16px] bg-ink/75 p-5 text-center text-white ring-1 ring-white/12 backdrop-blur-xl sm:rounded-[20px] sm:p-6">
             <CardPicture />
             <h2 className="display mt-3 text-[22px] leading-[1.12] sm:text-[26px]">{t('cardTitle')}</h2>
             <p className={cn('mt-2 text-[13.5px] leading-relaxed', cardFailed ? 'text-amber-200' : 'text-white/70')} role={cardFailed ? 'alert' : undefined}>
@@ -824,13 +823,13 @@ export function PdStudio() {
       data-pd-stage
       data-phase={phase}
       data-hint={live ? hint : undefined}
-      className="relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] -mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]"
+      className="relative isolate -mx-1 h-[min(68svh,600px)] min-h-[420px] select-none overflow-hidden rounded-[20px] bg-ink shadow-card ring-1 ring-line sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[24px] lg:aspect-auto lg:h-full lg:max-h-[760px] lg:min-h-[560px]"
       onClick={() => {
         if (videoPaused) videoRef.current?.play().catch(() => undefined);
       }}
     >
       <div className="absolute inset-0" style={{ background: STAGE_BG }} />
-      {showBackdrop && <Img src="/images/hero/optical.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[72%_35%] opacity-20 blur-[3px]" />}
+      {showBackdrop && <StageBackdrop />}
       {/* Always in the DOM, so the stream is never attached to an element React is still creating. */}
       <video
         ref={videoRef}
@@ -887,8 +886,8 @@ export function PdStudio() {
 
   /* ---------------------------------------------------------------- the panel beside (below) the stage */
   const links = (
-    <div className="grid gap-2.5">
-      <ButtonLink to={FITTING} size="lg" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
+      <ButtonLink to={FITTING} size="lg" className="w-full min-w-0 max-[359px]:px-3! max-[359px]:text-[14px]!" icon={<CalendarCheck className="h-4 w-4" />}>
         {t('book')}
       </ButtonLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
@@ -904,10 +903,10 @@ export function PdStudio() {
 
   const panel = result ? (
     <div className="space-y-4">
-      <section aria-live="polite" data-pd-result className="rounded-[28px] bg-ink p-6 text-paper shadow-[0_30px_70px_-40px_rgba(17,17,17,0.9)] sm:p-7">
+      <section aria-live="polite" data-pd-result className="rounded-[20px] bg-ink p-6 text-paper sm:rounded-[24px] sm:p-7">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('resultEyebrow')}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-paper/85">
+          <span className="meta text-brand-400">{t('resultEyebrow')}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-paper/85">
             {result.method === 'card' ? <CreditCard className="h-3.5 w-3.5" /> : <ScanFace className="h-3.5 w-3.5" />}
             {t('noteBadge')}
           </span>
@@ -951,7 +950,7 @@ export function PdStudio() {
         )}
       </section>
 
-      <div className="rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-6">
+      <div className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-6">
         <p className="flex gap-2.5 text-[13.5px] leading-relaxed text-ink-soft">
           <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
           <span>
@@ -962,12 +961,12 @@ export function PdStudio() {
       </div>
     </div>
   ) : (
-    <div className="rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-7">
+    <div className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
       <div className="eyebrow hidden lg:block">{t('stepsEyebrow')}</div>
       <ol className="mt-4 hidden space-y-3.5 lg:block">
         {prep.map(({ icon: Icon, text }, i) => (
           <li key={text} className="flex items-center gap-3.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper text-brand-600 ring-1 ring-line">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sand text-ink">
               <Icon className="h-5 w-5" />
             </span>
             <span className="min-w-0 text-[14.5px] font-semibold leading-snug text-ink">
@@ -977,7 +976,7 @@ export function PdStudio() {
           </li>
         ))}
       </ol>
-      <div className="flex gap-3 rounded-2xl bg-paper p-4 text-[12.5px] leading-relaxed text-ink-soft lg:mt-5">
+      <div className="flex gap-3 rounded-2xl bg-sand p-4 text-[12.5px] leading-relaxed text-ink-soft lg:mt-5">
         <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
         <span>{t('privacy')}</span>
       </div>
@@ -994,7 +993,7 @@ export function PdStudio() {
       <div className="min-w-0">{stage}</div>
       <aside className="min-w-0 self-start lg:sticky lg:top-24">{panel}</aside>
       {/* phones and tablets: how it works and the honest note, folded */}
-      <div className="rounded-3xl bg-white px-4 ring-1 ring-line lg:hidden">
+      <div className="rounded-[20px] bg-white px-4 ring-1 ring-line sm:rounded-[24px] lg:hidden">
         <Disclosure icon={<ScanFace className="h-4 w-4" />} title={t('howOpen')} sub={t('stepsTitle').replace(/\*/g, '')}>
           <ol className="space-y-3">
             {(

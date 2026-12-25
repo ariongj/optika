@@ -472,6 +472,9 @@ function visualBounds(model: THREE.Object3D) {
   return bounds;
 }
 
+/** The view in which the 3D stage opens. */
+const THREE_QUARTER = -0.42;
+
 /** Scale + centre that fit the rotated model bounds into the stage (viewer mode). */
 function fitViewer(bounds: THREE.Box3, yaw: number, pitch: number, aspect: number, zoom: number) {
   const rotation = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
@@ -481,8 +484,12 @@ function fitViewer(bounds: THREE.Box3, yaw: number, pitch: number, aspect: numbe
       for (const z of [bounds.min.z, bounds.max.z]) rotated.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(rotation));
   const size = rotated.getSize(new THREE.Vector3());
   const center = rotated.getCenter(new THREE.Vector3());
-  const widthShare = aspect < 1 ? 0.8 : 0.64; // portrait (phone) stages have height to spare
+  const widthShare = aspect < 1 ? 0.9 : 0.8; // portrait (phone) stages have height to spare
   const scale = Math.min((2 * aspect * widthShare) / Math.max(size.x, 0.001), 1.05 / Math.max(size.y, 0.001)) * clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
+  // Turned to the side, the temples reach far to one side of the front: aim between the middle of the whole and the middle of
+  // the front, so that the glasses stand in the middle of the stage. (Seen from the side the whole counts: nothing is cut off.)
+  const front = new THREE.Vector3((bounds.min.x + bounds.max.x) / 2, (bounds.min.y + bounds.max.y) / 2, bounds.max.z).applyMatrix4(rotation);
+  center.x += (front.x - center.x) * 0.5 * Math.max(0, Math.cos(yaw)) ** 2;
   return { scale, center };
 }
 
@@ -559,6 +566,7 @@ export function createTryOnRenderer(
   let viewerPitch = 0;
   let viewerZoom = 1;
   let autoRotate = false;
+  let touched = false; // the visitor has turned the glasses or chosen a view
   let autoBase = 0;
   let autoT = 0;
   const current = { x: 0.5, y: 0.47, scale: 0.34, yaw: 0, pitch: 0, roll: 0, visible: 1, fit: 1 };
@@ -585,7 +593,7 @@ export function createTryOnRenderer(
     if (viewer) {
       if (autoRotate) {
         autoT += delta;
-        viewerYaw = autoBase + 0.55 * Math.sin(autoT * 0.55);
+        viewerYaw = autoBase + 0.35 * Math.sin(autoT * 0.55);
       }
       Object.assign(target, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: 1 });
     }
@@ -690,12 +698,14 @@ export function createTryOnRenderer(
       resume();
     },
     rotateViewer(dYaw, dPitch) {
+      touched = true;
       viewerYaw += dYaw;
       viewerPitch = clamp(viewerPitch + dPitch, -0.5, 0.5);
       autoBase = viewerYaw;
       autoT = 0;
     },
     setViewerAngle(yaw, pitch = 0) {
+      touched = true;
       // Take the short way round from wherever the frame has been spun to.
       viewerYaw = yaw + Math.round((viewerYaw - yaw) / TAU) * TAU;
       viewerPitch = clamp(pitch, -0.5, 0.5);
@@ -706,7 +716,7 @@ export function createTryOnRenderer(
       viewerZoom = clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
     },
     resetViewer() {
-      viewerYaw = Math.round(viewerYaw / TAU) * TAU;
+      viewerYaw = Math.round(viewerYaw / TAU) * TAU + (autoRotate ? THREE_QUARTER : 0);
       viewerPitch = 0;
       viewerZoom = 1;
       autoBase = viewerYaw;
@@ -714,6 +724,8 @@ export function createTryOnRenderer(
     },
     setAutoRotate(on) {
       if (on && !autoRotate) {
+        // it opens half turned to the side and swings gently around that view (with reduced motion it stands still, seen from the front)
+        if (!touched) viewerYaw = current.yaw = THREE_QUARTER;
         autoBase = viewerYaw;
         autoT = 0;
       }

@@ -51,16 +51,19 @@ export default function FrameFinder() {
                 {t('start')}
               </Button>
             </div>
-            <div className="relative hidden h-[360px] lg:block" aria-hidden>
-              <div className="absolute right-[34%] top-0 h-[310px] w-[60%] overflow-hidden rounded-[32px] bg-sand-2 shadow-[0_30px_60px_-40px_rgba(17,17,17,0.6)]">
-                <Img src="/images/lookbook/editorial.webp" eager alt="" className="h-full w-full object-cover" />
+            {/* two portraits, both faces whole: the second only touches the edge of the first */}
+            <div className="relative hidden h-[380px] lg:block" aria-hidden>
+              <div className="absolute right-[38%] top-0 h-[330px] w-[62%] overflow-hidden rounded-[24px] bg-sand-2">
+                <Img src="/images/lookbook/editorial.webp" eager alt="" className="h-full w-full object-cover object-[80%_30%]" />
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 whitespace-nowrap rounded-2xl bg-white px-3 py-2.5 shadow-float ring-1 ring-line xl:bottom-5 xl:left-5 xl:gap-3 xl:px-4 xl:py-3">
+                  <FrameGlyph shape="round" build="metal" className="h-5 w-11 shrink-0 text-ink xl:h-7 xl:w-[70px]" />
+                  <span className="text-[12px] font-semibold text-ink xl:text-[13px]">
+                    {l(FACES[0].label)} · {l(SHAPE_NAME.round)}
+                  </span>
+                </div>
               </div>
-              <div className="absolute bottom-0 right-0 h-[260px] w-[44%] overflow-hidden rounded-[28px] bg-sand-2 ring-[6px] ring-paper">
-                <Img src="/images/lookbook/sun-portrait.webp" eager alt="" className="h-full w-full object-cover" />
-              </div>
-              <div className="absolute bottom-10 left-0 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lg ring-1 ring-line backdrop-blur">
-                <FrameGlyph shape="round" build="metal" className="h-7 w-[70px] text-ink" />
-                <span className="text-[13px] font-semibold text-ink">{l(FACES[0].label)} · {l(SHAPE_NAME.round)}</span>
+              <div className="absolute bottom-0 right-0 h-[250px] w-[41%] overflow-hidden rounded-[24px] bg-sand-2 ring-[6px] ring-paper">
+                <Img src="/images/lookbook/sun-portrait.webp" eager alt="" className="h-full w-full object-cover object-[47%_30%]" />
               </div>
             </div>
           </div>
@@ -68,14 +71,14 @@ export default function FrameFinder() {
       </section>
 
       {/* Quiz */}
-      <section id="kuizi" className="scroll-mt-24 pb-20 pt-4 sm:pb-28 sm:pt-6">
+      <section id="kuizi" className="scroll-mt-24 pb-16 pt-4 sm:pb-20 sm:pt-6 lg:pb-24">
         <div className="container-x">
           <FrameQuiz />
         </div>
       </section>
 
       {/* Face-shape guide */}
-      <section className="border-y border-line bg-white/50 py-20 sm:py-28">
+      <section className="border-y border-line bg-sand py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -93,20 +96,24 @@ export default function FrameFinder() {
             {FACE_GUIDE.map((g, i) => {
               const face = FACES.find((f) => f.id === g.face)!;
               return (
-                <Reveal key={g.face} delay={i * 70} as="article" className="flex w-[72%] shrink-0 snap-start flex-col rounded-[26px] bg-paper p-5 ring-1 ring-line sm:w-auto sm:p-6">
-                  <FaceGlyph face={g.face} className="h-24 w-20 text-ink" />
-                  <h3 className="display mt-4 text-[24px] leading-tight text-ink">{l(face.label)}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{l(face.hint)}</p>
-                  <div className="mt-auto pt-5">
-                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('tryShapes')}</div>
-                    <ul className="mt-2.5 space-y-2">
-                      {g.shapes.map((s) => (
-                        <li key={s} className="flex items-center gap-3 text-[13.5px] font-semibold text-ink-soft">
-                          <FrameGlyph shape={s} build={s === 'aviator' || s === 'round' ? 'metal' : 'acetate'} className="h-5 w-12 shrink-0 text-ink" />
-                          {l(SHAPE_NAME[s])}
-                        </li>
-                      ))}
-                    </ul>
+                <Reveal key={g.face} delay={i * 30} as="article" className="flex w-[72%] shrink-0 snap-start flex-col rounded-[20px] bg-white p-3 pb-6 ring-1 ring-line sm:w-auto sm:rounded-[24px]">
+                  <span className="grid h-36 place-items-center rounded-2xl bg-sand">
+                    <FaceGlyph face={g.face} className="h-[104px] w-[87px] text-ink" />
+                  </span>
+                  <div className="flex flex-1 flex-col px-2.5">
+                    <h3 className="display mt-5 text-[22px] leading-tight text-ink">{l(face.label)}</h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted">{l(face.hint)}</p>
+                    <div className="mt-auto pt-5">
+                      <div className="meta">{t('tryShapes')}</div>
+                      <ul className="mt-2.5 space-y-2">
+                        {g.shapes.map((s) => (
+                          <li key={s} className="flex items-center gap-3 text-[13.5px] font-semibold text-ink-soft">
+                            <FrameGlyph shape={s} build={s === 'aviator' || s === 'round' ? 'metal' : 'acetate'} className="h-5 w-12 shrink-0 text-ink" />
+                            {l(SHAPE_NAME[s])}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </Reveal>
               );
@@ -116,7 +123,7 @@ export default function FrameFinder() {
       </section>
 
       {/* Frame size */}
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
           <Reveal>
             <SectionHeading eyebrow={t('sizeEyebrow')} title={t('sizeTitle')} subtitle={t('sizeText')} />
@@ -139,9 +146,9 @@ export default function FrameFinder() {
             </dl>
           </Reveal>
           <Reveal delay={120}>
-            <div className="rounded-[32px] bg-white p-6 ring-1 ring-line sm:p-10">
+            <div className="rounded-[24px] bg-white p-6 shadow-card ring-1 ring-line sm:rounded-[32px] sm:p-10">
               <SizeDiagram />
-              <p className="mt-6 rounded-2xl bg-paper px-4 py-3 text-center text-[13.5px] font-semibold text-ink-soft ring-1 ring-line">{t('sizeTotal')}</p>
+              <p className="mt-6 rounded-2xl bg-sand px-4 py-3 text-center text-[13.5px] font-semibold text-ink-soft">{t('sizeTotal')}</p>
               <div className="mt-6 flex flex-col items-center gap-3 text-center">
                 <p className="text-[14px] text-muted">{t('measureCta')}</p>
                 <Button variant="dark" onClick={() => openBooking('fitting')} icon={<CalendarCheck className="h-4 w-4" />}>
@@ -175,8 +182,8 @@ function SizeDiagram() {
       <path d="M160 50H200M160 44v12M200 44v12" stroke={oak} strokeWidth="1.4" />
       <text x="180" y="40" textAnchor="middle" fontSize="15" fontWeight="700" fill={oak}>18</text>
       {/* front */}
-      <path d="M40 66C40 60 44 58 50 58H150C156 58 160 61 160 66V104C160 116 152 122 140 122H62C50 122 40 116 40 104Z" fill="#eef4f0" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
-      <path d="M200 66C200 61 204 58 210 58H310C316 58 320 60 320 66V104C320 116 310 122 298 122H220C208 122 200 116 200 104Z" fill="#eef4f0" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M40 66C40 60 44 58 50 58H150C156 58 160 61 160 66V104C160 116 152 122 140 122H62C50 122 40 116 40 104Z" fill="#f2f2f2" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M200 66C200 61 204 58 210 58H310C316 58 320 60 320 66V104C320 116 310 122 298 122H220C208 122 200 116 200 104Z" fill="#f2f2f2" stroke={ink} strokeWidth="5" strokeLinejoin="round" />
       <path d="M160 72C170 64 190 64 200 72" stroke={ink} strokeWidth="4.5" strokeLinecap="round" fill="none" />
       <path d="M40 66L26 62M320 66L334 62" stroke={ink} strokeWidth="4.5" strokeLinecap="round" />
       <path d="M58 72C64 68 72 67 80 67" stroke="#fff" strokeWidth="3" strokeLinecap="round" />

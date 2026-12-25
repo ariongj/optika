@@ -47,26 +47,26 @@ export default function TryOn() {
         </div>
       </section>
 
-      <section className="sm:pb-6 lg:pb-28">
+      <section className="pb-20 sm:pb-24 lg:pb-20 xl:pb-24">
         <div className="container-x">
           <TryOnStudio />
         </div>
       </section>
 
       {/* How it works + honest note (desktop; phones get them as disclosure rows inside the studio) */}
-      <section className="hidden border-t border-line bg-white/50 py-28 lg:block">
+      <section className="hidden border-t border-line bg-sand/60 pb-24 pt-20 lg:block xl:pt-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('stepsEyebrow')} title={t('stepsTitle')} />
           </Reveal>
-          <ol className="mt-12 grid grid-cols-3 gap-6">
+          <ol className="mt-10 grid grid-cols-3 gap-4 xl:gap-6">
             {TRY_STEPS.map(({ icon: Icon, title, text }, i) => (
-              <Reveal key={title} as="li" delay={i * 90} className="relative rounded-[28px] bg-paper p-8 ring-1 ring-line">
+              <Reveal key={title} as="li" delay={i * 60} className="relative rounded-[24px] bg-white p-7 ring-1 ring-line xl:p-8">
                 <div className="flex items-center justify-between">
                   <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="display text-[44px] leading-none text-ink/20">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="display text-[40px] leading-none text-brand-600">{String(i + 1).padStart(2, '0')}</span>
                 </div>
                 <h3 className="mt-6 text-[19px] font-bold text-ink">{t(title)}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(text)}</p>
@@ -75,19 +75,19 @@ export default function TryOn() {
           </ol>
 
           {/* Honest note */}
-          <Reveal className="mt-8">
-            <div className="grid grid-cols-[1.4fr_1fr] items-center gap-16 rounded-[32px] bg-ink p-12 text-paper">
+          <Reveal className="mt-4 xl:mt-6">
+            <div className="grid grid-cols-[1.4fr_1fr] items-center gap-10 rounded-[32px] bg-ink p-9 text-paper xl:gap-16 xl:p-12">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">
+                <span className="inline-flex items-center gap-2 meta meta-dark rounded-full bg-white/10 px-3 py-1.5">
                   <Box className="h-3.5 w-3.5" /> {t('approx')}
                 </span>
-                <h2 className="display mt-5 text-[42px] leading-[1.06] text-white">
+                <h2 className="display mt-5 text-[34px] leading-[1.08] text-white xl:text-[40px]">
                   <Accent text={t('noteTitle')} accentClassName="text-brand-400!" />
                 </h2>
-                <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-paper/75">{t('noteText')}</p>
+                <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-paper/75">{t('noteText')}</p>
               </div>
               <div className="space-y-5">
-                <div className="flex gap-3 rounded-2xl bg-white/[0.06] p-5 text-[14px] leading-relaxed text-paper/80 ring-1 ring-white/10">
+                <div className="flex gap-3 rounded-[20px] bg-white/[0.06] p-5 text-[14px] leading-relaxed text-paper/80 ring-1 ring-white/10">
                   <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
                   <span>{t('notePrivacy')}</span>
                 </div>
