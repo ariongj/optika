@@ -111,6 +111,7 @@ export const TRY = defineDict({
     cartNote: 'U korpu ide okvir u izabranoj boji; dioptrijska sočiva birate na stranici proizvoda ili u optici.',
     viewCart: 'Pogledaj korpu',
     approx: 'Približan prikaz dimenzija',
+    simple: 'Pojednostavljen model, ne baš ovaj par',
 
     compareTitle: 'Poređenje',
     compareHint: 'Napravite još jednu fotografiju sa drugim okvirom ili bojom da ih uporedite.',
@@ -241,6 +242,7 @@ export const TRY = defineDict({
     cartNote: 'Në shportë shtohet korniza në ngjyrën e zgjedhur; lentet me recetë i zgjidhni te produkti ose në optikë.',
     viewCart: 'Shiko shportën',
     approx: 'Përafrim dimensional',
+    simple: 'Model i thjeshtuar, jo ky çift',
 
     compareTitle: 'Krahasimi',
     compareHint: 'Bëni edhe një foto me një kornizë ose ngjyrë tjetër për t’i krahasuar.',
@@ -371,6 +373,7 @@ export const TRY = defineDict({
     cartNote: 'The frame goes into your bag in the chosen colour; prescription lenses are chosen on the product page or in store.',
     viewCart: 'View bag',
     approx: 'Dimensional approximation',
+    simple: 'A simplified model, not this very pair',
 
     compareTitle: 'Compare',
     compareHint: 'Take another photo with a different frame or colour to compare.',

@@ -194,7 +194,7 @@ export function TryOnStudio() {
 
   const frame = useMemo(() => resolveTryOnFrame(product), [product]);
   const spec = useMemo<FrameModelSpec | null>(
-    () => (product && frame ? { shape: frame.shape, build: frame.build, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
+    () => (product && frame ? { shape: frame.shape, build: frame.build, rims: frame.rims, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
     [product, frame, activeColor?.id],
   );
   const options = useMemo(() => {
@@ -1479,6 +1479,8 @@ export function TryOnStudio() {
       <p className="px-2 text-center text-[12px] leading-snug text-muted">
         <LockKeyhole className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 text-brand-600" />
         {t('privacy')}
+        {/* on its own under the stage it would push the frames out of a phone's first screen */}
+        {!engineError && <span className="text-ink-soft"> {t('simple')}.</span>}
       </p>
 
       <div className="mt-4">
@@ -1596,6 +1598,7 @@ export function TryOnStudio() {
                 <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('measurements')}</span>
                 <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{t('approx')}</span>
               </div>
+              {!engineError && <p className="-mt-1.5 mb-3 text-right text-[12px] leading-snug text-muted">{t('simple')}</p>}
               <MeasureTiles dims={dims} />
             </div>
 
