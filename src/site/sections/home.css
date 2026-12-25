@@ -57,6 +57,10 @@
   }
 }
 
+/* (what is only hidden can still be scrolled: Tab to a link in it pushed the whole first screen up) */
+.hero-exit {
+  overflow: clip;
+}
 .hero-frame {
   display: none;
 }

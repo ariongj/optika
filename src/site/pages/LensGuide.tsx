@@ -129,7 +129,8 @@ const GuideSections = memo(function GuideSections({ lenses }: { lenses: Product[
                 }
               />
             </Reveal>
-            <div className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {/* (-mb-5 pb-5: as in LensSections) */}
+            <div className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 -mb-5 pb-5 sm:mx-0 sm:mb-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {advice.map((p, i) => (
                 <Reveal key={p.id} delay={i * 70} className="w-[78%] shrink-0 snap-start sm:w-auto">
                   <PostCard post={p} />
