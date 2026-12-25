@@ -2,7 +2,7 @@ import { BACKEND } from '@/lib/backend/api';
 import { useParams } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { ArrowRight, Banknote, CalendarCheck, Copy, CreditCard, FileText, FlaskConical, Home, Landmark, LayoutDashboard, Mail, PackageSearch, PhoneCall, ShieldCheck, ShieldPlus, Store, Truck } from 'lucide-react';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Accent, Badge, EmptyMark, Img } from '@/components/ui/misc';
 import { BrandPattern } from '@/components/brand/Logo';
@@ -271,7 +271,7 @@ function BankBox({ order }: { order: Order }) {
   const lang = useLang();
   const settings = useSettings();
   const copy = useCopy();
-  const rows: { label: string; value: string; copy?: boolean; strong?: boolean }[] = [
+  const rows: { label: string; value: string; shown?: ReactNode; copy?: boolean; strong?: boolean }[] = [
     { label: t('recipient'), value: settings.legalName },
     { label: t('bank'), value: settings.bankName },
     // until the real account is entered in the CMS, don't show the seed placeholder
@@ -280,7 +280,8 @@ function BankBox({ order }: { order: Order }) {
       : { label: t('account'), value: t('accountLater') },
     { label: t('amount'), value: money(order.total, lang), strong: true },
     { label: t('reference'), value: order.number, copy: true, strong: true },
-    { label: t('purpose'), value: t('purposeText', { n: order.number }) },
+    // the number stays in one piece, whatever the width
+    { label: t('purpose'), value: t('purposeText', { n: order.number }), shown: <>{t('purposeText', { n: '' })}<span className="whitespace-nowrap">{order.number}</span></> },
   ];
   return (
     <section className="relative overflow-hidden rounded-[24px] bg-ink p-6 text-paper sm:p-8">
@@ -298,7 +299,7 @@ function BankBox({ order }: { order: Order }) {
             <div key={r.label} className="flex items-center justify-between gap-3 bg-ink/80 px-4 py-3.5">
               <div className="min-w-0">
                 <dt className="meta meta-dark">{r.label}</dt>
-                <dd className={cn('mt-0.5 break-words text-[14.5px] tabular-nums', r.strong ? 'font-bold text-white' : 'font-medium text-paper/85')}>{r.value}</dd>
+                <dd className={cn('mt-0.5 break-words text-[14.5px] tabular-nums', r.strong ? 'font-bold text-white' : 'font-medium text-paper/85')}>{r.shown ?? r.value}</dd>
               </div>
               {r.copy && (
                 <button

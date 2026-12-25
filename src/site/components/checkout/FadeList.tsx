@@ -24,7 +24,7 @@ export function FadeList({ children, className }: { children: ReactNode; classNa
       <div ref={box} className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
         <div>{children}</div>
       </div>
-      <div aria-hidden className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white to-transparent transition-opacity duration-200', !more && 'opacity-0')} />
+      <div aria-hidden className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white from-50% to-transparent transition-opacity duration-200', !more && 'opacity-0')} />
     </div>
   );
 }
