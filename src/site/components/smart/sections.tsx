@@ -78,7 +78,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-white/70">{keepDash(l(p.short))}</p>
                     <div className="sg-mono mt-auto pt-5 text-[11px] text-[#d4af37]">{tc('priceOnRequest')}</div>
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-3 flex gap-2 max-[359px]:flex-col">
                       <button
                         type="button"
                         onClick={() => onAsk(p.id)}
@@ -90,7 +90,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
                         to={`/produkt/${p.slug}`}
                         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-[13px] font-semibold border border-white/30 text-white transition-colors hover:bg-white/10 xl:px-4"
                       >
-                        <span className="max-xl:sr-only">{t('view')}</span> <ArrowRight className="h-3.5 w-3.5" />
+                        <span className="min-[360px]:max-xl:sr-only">{t('view')}</span> <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -358,7 +358,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
               </div>
               <div className="flex flex-1 flex-col p-6 sm:p-8">
                 <Kicker n="08">{t('reqEyebrow')}</Kicker>
-                <Headline text={t('reqTitle')} className="mt-4 text-[32px] leading-[1.05] sm:text-[42px] lg:text-[36px] xl:text-[42px]" />
+                <Headline text={t('reqTitle')} className="mt-4 text-[clamp(25px,calc(10vw-7px),32px)] leading-[1.05] sm:text-[42px] lg:text-[36px] xl:text-[42px]" />
                 <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/70">{keepDash(t('reqText'))}</p>
                 <ul className="mt-6 space-y-2.5">
                   {[t('reqPoint1'), t('reqPoint2')].map((p) => (

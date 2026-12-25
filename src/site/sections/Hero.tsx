@@ -155,7 +155,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             {l(s.eyebrow) && (
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink/45 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-white backdrop-blur-md"
+                className="mb-5 max-sm:[@media(max-height:700px)]:mb-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink/45 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-white backdrop-blur-md"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
                 {l(s.eyebrow)}
@@ -163,19 +163,19 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
-              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
+              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[clamp(42px,13.2vw,46px)] max-sm:[@media(max-height:700px)]:text-[40px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
             >
               <Accent text={l(s.title)} accentClassName="text-brand-400!" />
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden sm:text-lg', s.center && 'mx-auto')}
+              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden max-sm:[@media(max-height:700px)]:mt-4 max-sm:[@media(max-height:700px)]:text-[16px] max-sm:[@media(max-height:700px)]:leading-normal sm:text-lg', s.center && 'mx-auto')}
             >
               {l(s.subtitle)}
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.42 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden', s.center && 'justify-center')}
+              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden max-sm:[@media(max-height:700px)]:mt-6', s.center && 'justify-center')}
             >
               {l(s.primary.label) && s.primary.href && (
                 <CtaLink to={s.primary.href} size="lg" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>

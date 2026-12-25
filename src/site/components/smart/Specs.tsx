@@ -9,7 +9,7 @@ import { Backdrop, CountUp, Headline, Kicker, glowMove, useInView } from './ui';
 /** Glass card with the pointer-follow glow. */
 function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div onPointerMove={glowMove} className={cn('sg-card overflow-hidden rounded-[20px] p-6 sm:rounded-[24px] sm:p-7', className)}>
+    <div onPointerMove={glowMove} className={cn('sg-card overflow-hidden rounded-[20px] p-6 max-[359px]:p-4 sm:rounded-[24px] sm:p-7', className)}>
       {children}
     </div>
   );
