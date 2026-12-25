@@ -151,11 +151,15 @@ export function TryOnStudio() {
   const setCartOpen = useUi((s) => s.setCartOpen);
   const all = useActiveProducts();
   const categories = useCategories();
-  // same order as the shop's default ("most popular"), so the studio opens on a frame people actually pick
-  const frames = useMemo(
-    () => all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured)),
-    [all],
-  );
+  // Saved frames first, in the order of the favourites page (it leads here with "try your saved frames on"). The list is read
+  // once: a heart pressed meanwhile must not move the frames about. Then the shop's default order ("most popular"), so the
+  // studio opens on a frame people actually pick.
+  const [mine] = useState(() => [...useUi.getState().wishlist].reverse());
+  const frames = useMemo(() => {
+    const order = all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured));
+    const saved = mine.map((id) => order.find((p) => p.id === id)).filter((p) => !!p);
+    return saved.length ? [...saved, ...order.filter((p) => !saved.includes(p))] : order;
+  }, [all, mine]);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // Phones / tablets: CPU tracking, lighter capture, 20 fps detection. Fixed for the life of the page.
   const [lite] = useState(isHandheld);
