@@ -108,7 +108,8 @@ function ShopView({ slug }: { slug?: string }) {
       ),
     [setParams],
   );
-  const setSale = (v: boolean) => patchParams({ akcija: v ? '1' : null });
+  // (chosen in the filter window it is one filter among others: Back closes the window and does not take the filter back)
+  const setSale = (v: boolean) => patchParams({ akcija: v ? '1' : null }, drawer);
   const setSort = (v: SortKey) => patchParams({ sort: sortToParam(v) }, true);
 
   // Keep the address in step with the filters, after a short pause: the price slider reports every step of a drag, and

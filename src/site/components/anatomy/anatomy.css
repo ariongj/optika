@@ -22,6 +22,7 @@
   height: calc(100vh - var(--head));
   height: calc(100svh - var(--head));
   overflow: hidden;
+  overflow: clip; /* (hidden can still be scrolled: Tab to a button in it pushed the whole picture up) */
   isolation: isolate;
   container: anat / size;
 }

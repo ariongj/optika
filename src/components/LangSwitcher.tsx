@@ -69,6 +69,7 @@ export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', c
               onClick={() => {
                 setLang(l.code);
                 setOpen(false);
+                button.current?.focus({ preventScroll: true }); // (the entry goes away, and the keyboard's place with it)
               }}
               className={cn('flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-sand/60', l.code === lang && 'bg-sand/60')}
             >

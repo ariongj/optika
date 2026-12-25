@@ -17,13 +17,20 @@ function useCloseLabel() {
 /** In the shop the Back button closes what lies over the page; the screens of the CMS keep their own ways. */
 const inShop = () => !document.documentElement.hasAttribute('data-admin');
 
+/** Open layers that hold the page still, and what the page had before the first of them */
+let locks = 0;
+let unlocked = '';
+
 export function useLockBody(open: boolean) {
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!locks++) {
+      unlocked = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    // (counted: two layers can close in any order, and at once when the visitor goes back)
     return () => {
-      document.body.style.overflow = prev;
+      if (!--locks) document.body.style.overflow = unlocked;
     };
   }, [open]);
 }
