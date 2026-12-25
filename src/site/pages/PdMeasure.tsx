@@ -91,7 +91,7 @@ export default function PdMeasure() {
                   <span>{t('notePrivacy')}</span>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <ButtonLink to="/rezervo" variant="light" size="lg" icon={<CalendarCheck className="h-4 w-4" />}>
+                  <ButtonLink to="/rezervo?sherbimi=sv-pershtatja" variant="light" size="lg" icon={<CalendarCheck className="h-4 w-4" />}>
                     {t('book')}
                   </ButtonLink>
                   <ButtonLink to="/faqe/receta-dhe-pd" variant="outlineLight" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>

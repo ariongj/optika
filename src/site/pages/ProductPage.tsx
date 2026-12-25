@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { EmptyState, Img } from '@/components/ui/misc';
 import { Modal } from '@/components/ui/Overlay';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
-import { MeasureForm } from '@/site/components/MeasureForm';
+import { MeasureForm, type MeasureDraft } from '@/site/components/MeasureForm';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { useDict, useL, useLang } from '@/i18n';
 import { useUi } from '@/store/ui';
@@ -91,7 +91,7 @@ function ProductView({ product }: { product: Product }) {
   const cfg = useConfigurator(product);
   const [quoteOpen, setQuoteOpen] = useState(false);
   // what was typed in the request window stays while this model's page is open (in memory only: personal data)
-  const draft = useRef(null);
+  const draft = useRef<MeasureDraft>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const sticky = useStickyVisibility(ctaRef);
 
@@ -188,11 +188,11 @@ function ProductView({ product }: { product: Product }) {
               defaultService={t('sg_service')}
               defaultMessage={quoteMessage}
               tags={['smart-glasses']}
-              {...{ draft }}
+              draft={draft}
               className="p-0! ring-0! sm:p-0!"
             />
           ) : (
-            <MeasureForm type="quote" productId={product.id} defaultMessage={quoteMessage} className="p-0! ring-0! sm:p-0!" />
+            <MeasureForm type="quote" productId={product.id} defaultMessage={quoteMessage} draft={draft} className="p-0! ring-0! sm:p-0!" />
           )}
         </div>
       </Modal>
