@@ -761,9 +761,9 @@ export function CtaSection({ data }: { data: DataOf<'cta'> }) {
         <div className="grid gap-2 rounded-[28px] bg-sand p-2 sm:gap-4 sm:rounded-[32px] sm:p-4 lg:grid-cols-[1fr_1.02fr]">
           <div className="depth relative min-h-[470px] overflow-hidden rounded-[20px] bg-ink">
             <MovingPicture src={data.image} alt="" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.96),rgb(17_17_17/.86)_60%,rgb(17_17_17/.35)_84%,transparent)] lg:bg-[linear-gradient(to_top,rgb(17_17_17/.96),rgb(17_17_17/.8)_44%,rgb(17_17_17/.14)_74%,transparent)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.96),rgb(17_17_17/.86)_64%,rgb(17_17_17/.5)_84%,transparent)] xl:bg-[linear-gradient(to_top,rgb(17_17_17/.96),rgb(17_17_17/.8)_44%,rgb(17_17_17/.14)_74%,transparent)]" />
             <div className="relative flex h-full flex-col justify-end p-5 sm:p-10">
-              <div className="eyebrow eyebrow-dark">{l(data.eyebrow)}</div>
+              <div className="eyebrow eyebrow-dark max-xl:text-white/90!">{l(data.eyebrow)}</div>
               <h2 className="display mt-2.5 text-[34px] leading-[1.02] text-white sm:text-5xl lg:text-[60px]">
                 <Lines text={l(data.title)} accentClassName="text-brand-400!" />
               </h2>
