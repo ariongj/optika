@@ -2,14 +2,14 @@ import { useRef, type ReactNode } from 'react';
 import { AudioLines, Camera, MonitorSmartphone, Sparkles, type LucideIcon } from 'lucide-react';
 import { Img } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
-import { cn } from '@/lib/utils';
+import { cn, keepDash } from '@/lib/utils';
 import { SG } from './dict';
 import { Backdrop, CountUp, Headline, Kicker, glowMove, useInView } from './ui';
 
 /** Glass card with the pointer-follow glow. */
 function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div onPointerMove={glowMove} className={cn('sg-card overflow-hidden rounded-[28px] p-6 sm:p-7', className)}>
+    <div onPointerMove={glowMove} className={cn('sg-card overflow-hidden rounded-[20px] p-6 sm:rounded-[24px] sm:p-7', className)}>
       {children}
     </div>
   );
@@ -18,7 +18,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
 function Big({ children, unit }: { children: ReactNode; unit?: string }) {
   return (
     <div className="flex items-baseline gap-2">
-      <span className="text-[58px] font-semibold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
+      <span className="text-[58px] font-bold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
       {unit && <span className="sg-mono text-[12px] text-[#d4af37]">{unit}</span>}
     </div>
   );
@@ -39,7 +39,7 @@ export function SmartSpecs() {
   ];
 
   return (
-    <section id="specs" className="relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-20 text-white sm:py-28">
+    <section id="specs" className="relative isolate scroll-mt-16 overflow-hidden bg-[#0d0d0d] py-16 text-white sm:py-22">
       <Backdrop glow="left" grid={false} />
       <div className="container-x relative">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -47,14 +47,15 @@ export function SmartSpecs() {
             <Kicker n="01">{t('specEyebrow')}</Kicker>
             <Headline text={t('specTitle')} className="mt-5 text-[36px] leading-[1.04] sm:text-[52px] lg:text-[58px]" />
           </div>
-          <p className="max-w-md text-[15.5px] leading-relaxed text-white/55 lg:col-span-5 lg:justify-self-end">{t('specText')}</p>
+          <p className="max-w-md text-[15.5px] leading-relaxed text-white/70 lg:col-span-5 lg:justify-self-end">{keepDash(t('specText'))}</p>
         </div>
 
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4">
           {/* camera — a viewfinder over a photo */}
-          <div onPointerMove={glowMove} className="sg-card group relative col-span-2 min-h-[340px] overflow-hidden rounded-[28px] lg:row-span-2 lg:min-h-[460px]">
-            <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55 saturate-[0.8] transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/35 to-[#0d0d0d]/50" />
+          <div onPointerMove={glowMove} className="sg-card group relative col-span-2 min-h-[400px] overflow-hidden rounded-[20px] sm:rounded-[24px] lg:row-span-2 lg:min-h-[460px]">
+            <Img src="/images/lookbook/riviera.webp" alt="" className="absolute inset-0 h-full w-full object-cover [transition-duration:.3s,1.6s,1.6s,.7s]! group-hover:scale-[1.04]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/[0.76] via-42% to-transparent to-76%" />
+            <div className="absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-[#0d0d0d]/45 to-transparent" />
             {/* viewfinder corners + crosshair */}
             <div aria-hidden className="absolute inset-5 sm:inset-7">
               {['left-0 top-0 border-l border-t', 'right-0 top-0 border-r border-t', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
@@ -63,36 +64,36 @@ export function SmartSpecs() {
               <span className="absolute left-1/2 top-[42%] h-6 w-px -translate-x-1/2 -translate-y-1/2 bg-white/50" />
               <span className="absolute left-1/2 top-[42%] h-px w-6 -translate-x-1/2 -translate-y-1/2 bg-white/50" />
             </div>
-            <div className="sg-mono absolute left-9 top-9 flex items-center gap-2 text-[11px] text-white/85 sm:left-11 sm:top-11">
+            <div className="sg-mono absolute left-9 top-9 flex items-center gap-2 rounded-md bg-[#0d0d0d]/65 px-2 py-1 text-[11px] text-white sm:left-11 sm:top-11">
               <span className="sg-led h-2 w-2 rounded-full bg-white" /> Rec
             </div>
-            <div className="sg-mono absolute right-9 top-9 text-[11px] text-white/85 sm:right-11 sm:top-11">3K</div>
-            <div className="absolute inset-x-0 bottom-0 p-7 sm:p-10">
-              <div className="sg-mono text-[11px] text-white/55">{t('s_cam_label')}</div>
+            <div className="sg-mono absolute right-9 top-9 rounded-md bg-[#0d0d0d]/65 px-2 py-1 text-[11px] text-white sm:right-11 sm:top-11">3K</div>
+            <div className="absolute inset-x-0 bottom-0 p-10 sm:p-14">
+              <div className="sg-mono text-[11px] text-white/85">{t('s_cam_label')}</div>
               <div className="mt-2 flex items-baseline gap-3">
-                <span className="text-[88px] font-semibold leading-[0.9] tracking-[-0.055em] sm:text-[120px]">
+                <span className="-ml-[0.05em] text-[88px] font-bold leading-[0.9] tracking-[-0.055em] sm:text-[120px]">
                   <CountUp to={12} />
                 </span>
                 <span className="sg-mono text-[14px] text-[#d4af37]">MP</span>
               </div>
-              <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-white/65">{t('s_cam_text')}</p>
+              <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-white/85">{keepDash(t('s_cam_text'))}</p>
             </div>
           </div>
 
           {/* 3K video */}
           <Card className="max-lg:order-1">
-            <div className="sg-mono text-[11px] text-white/50">{t('s_video_label')}</div>
+            <div className="sg-mono text-[11px] text-white/65">{t('s_video_label')}</div>
             <div className="mt-6">
               <Big unit="video">
                 <CountUp to={3} />K
               </Big>
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/55">{t('s_video_text')}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{keepDash(t('s_video_text'))}</p>
           </Card>
 
           {/* battery */}
           <Card className="col-span-2 max-lg:order-3 lg:col-span-1">
-            <div className="sg-mono text-[11px] text-white/50">{t('s_batt_label')}</div>
+            <div className="sg-mono text-[11px] text-white/65">{t('s_batt_label')}</div>
             <div className="mt-6">
               <Big unit={t('s_batt_unit')}>
                 ~<CountUp to={9} />
@@ -104,12 +105,12 @@ export function SmartSpecs() {
               </span>
               <span className="h-1.5 w-[3px] rounded-r-sm bg-white/30" />
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/55">{t('s_batt_text')}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{keepDash(t('s_batt_text'))}</p>
           </Card>
 
           {/* microphones — six level bars */}
           <Card className="col-span-2 max-lg:order-4 lg:col-span-1">
-            <div className="sg-mono text-[11px] text-white/50">{t('s_mic_label')}</div>
+            <div className="sg-mono text-[11px] text-white/65">{t('s_mic_label')}</div>
             <div className="mt-6 flex items-end justify-between gap-4">
               <Big unit={t('s_mic_unit')}>
                 <CountUp to={6} />
@@ -120,18 +121,18 @@ export function SmartSpecs() {
                 ))}
               </span>
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/55">{t('s_mic_text')}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{keepDash(t('s_mic_text'))}</p>
           </Card>
 
           {/* Audio: weight */}
           <Card className="max-lg:order-2">
-            <div className="sg-mono text-[11px] text-white/50">{t('s_g_label')}</div>
+            <div className="sg-mono text-[11px] text-white/65">{t('s_g_label')}</div>
             <div className="mt-6">
               <Big unit="g">
                 ~<CountUp to={43} />
               </Big>
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/55">{t('s_g_text')}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">{keepDash(t('s_g_text'))}</p>
           </Card>
 
           {/* what you can do */}
@@ -141,10 +142,10 @@ export function SmartSpecs() {
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37] ring-1 ring-inset ring-[#d4af37]/20">
                   <Icon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
-                {badge && <span className="sg-mono rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] text-white/70 ring-1 ring-inset ring-white/10">{badge}</span>}
+                {badge && <span className="sg-mono rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-white/75 ring-1 ring-inset ring-white/10">{badge}</span>}
               </div>
-              <h3 className="mt-6 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white">{title}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-white/55">{text}</p>
+              <h3 className="mt-6 text-[17px] font-bold leading-snug tracking-[-0.01em] text-white">{title}</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-white/70">{keepDash(text)}</p>
             </Card>
           ))}
         </div>
