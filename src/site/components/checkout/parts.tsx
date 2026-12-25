@@ -13,7 +13,7 @@ import { money, num, unitLabel } from '@/lib/format';
 import type { PricedLine, Totals } from '@/lib/pricing';
 import type { AppliedDiscount, Order } from '@/lib/types';
 import { discountState } from '@/lib/discounts';
-import { cn } from '@/lib/utils';
+import { cn, keepDash } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
 import { ensureCode, useCodeDiscounts } from '@/lib/backend/visitor';
 import { ProductName } from '@/site/components/ProductName';
@@ -542,7 +542,7 @@ export function CompactLine({ line }: { line: PricedLine }) {
           <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-ink">{money(line.lineTotal, lang)}</span>
         </div>
         {(line.optionsLabel || isPack) && (
-          <p className="mt-0.5 text-[13px] leading-snug text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : line.optionsLabel}</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : keepDash(line.optionsLabel)}</p>
         )}
         {line.installationTotal > 0 && (
           <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[13px] font-medium leading-tight text-ink-soft ring-1 ring-inset ring-line">

@@ -135,14 +135,17 @@ export const useUi = create<UiState>()(
           if (!line) return {};
           const newKey = cartKey(line.productId, line.options, on);
           const clash = s.cart.find((c) => c.key === newKey);
+          // the line that has just gone in stays that line in the open bag
+          const last = s.lastAdded?.key === key ? { lastAdded: { ...s.lastAdded, key: newKey } } : {};
           if (clash) {
             return {
+              ...last,
               cart: s.cart
                 .filter((c) => c.key !== key)
                 .map((c) => (c.key === newKey ? { ...c, qty: c.qty + line.qty } : c)),
             };
           }
-          return { cart: s.cart.map((c) => (c.key === key ? { ...c, installation: on, key: newKey } : c)) };
+          return { ...last, cart: s.cart.map((c) => (c.key === key ? { ...c, installation: on, key: newKey } : c)) };
         }),
       removeFromCart: (key) => set((s) => ({ cart: s.cart.filter((c) => c.key !== key) })),
       clearCart: () => set({ cart: [], ...withCodes([]) }),

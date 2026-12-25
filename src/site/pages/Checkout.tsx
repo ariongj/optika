@@ -651,7 +651,7 @@ export default function Checkout() {
                 <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
                   <ShoppingBag className="h-4 w-4 shrink-0 text-brand-600 max-[349px]:hidden" />
                   <span className="truncate">
-                    <span className="font-bold">{t('yourOrder')}</span> <span className="text-muted">· {items(totals.count)}</span>
+                    <span className="font-bold">{t('yourOrder')}</span> <span className="text-muted max-[349px]:hidden">· {items(totals.count)}</span>
                   </span>
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform duration-300', summaryOpen && 'rotate-180')} />
                 </span>

@@ -84,8 +84,8 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
         <div className="relative min-w-0 animate-fade-up [animation-delay:120ms]">
           <WidePhoto src={offer.image} alt={l(offer.name)} upright="aspect-[4/3] lg:aspect-square" />
           {value && (
-            <div className="absolute -right-2 -top-6 grid h-20 w-20 place-items-center rounded-full bg-brand-600 p-2 text-center text-on-brand sm:-right-5 sm:h-26 sm:w-26 max-xl:sm:-right-3">
-              <span className={cn('display leading-[0.95]', value.length > 5 ? 'text-[14px] sm:text-[18px]' : 'text-[25px] sm:text-[32px]')}>{value}</span>
+            <div className="absolute -right-2 -top-8 grid h-20 w-20 place-items-center rounded-full bg-brand-600 p-2 text-center text-on-brand sm:-right-5 sm:-top-9 sm:h-26 sm:w-26 max-xl:sm:-right-3 lg:max-xl:h-20 lg:max-xl:w-20">
+              <span className={cn('display leading-[0.95]', value.length > 5 ? 'text-[14px] sm:text-[18px] lg:max-xl:text-[14px]' : 'text-[25px] sm:text-[32px] lg:max-xl:text-[25px]')}>{value}</span>
             </div>
           )}
           <div className="mt-3 flex items-center gap-3.5 rounded-2xl bg-white p-4 pr-5 ring-1 ring-line sm:absolute sm:-bottom-11 sm:left-6 sm:mt-0 sm:max-w-[340px] sm:shadow-float">

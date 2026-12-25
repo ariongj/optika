@@ -13,7 +13,7 @@ import { useUi } from '@/store/ui';
 import { useCart, useSettings } from '@/store/hooks';
 import { money, num, unitLabel } from '@/lib/format';
 import type { PricedLine } from '@/lib/pricing';
-import { cn } from '@/lib/utils';
+import { cn, keepDash } from '@/lib/utils';
 import { LineDiscounts } from '@/site/components/checkout/parts';
 import { ProductName } from '@/site/components/ProductName';
 import { needsRx } from '@/site/components/product/optical';
@@ -98,33 +98,31 @@ export function CartLine({ line, inDrawer, added }: { line: PricedLine; inDrawer
         <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
       </Link>
       <div className="relative min-w-0">
-          <div>
-            {added && (
-              <p className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
-                <Tick /> {t('added')}
-              </p>
-            )}
-            <Link to={`/produkt/${p.slug}`} onClick={() => setCartOpen(false)} className="-my-0.5 mr-9 line-clamp-2 py-0.5 max-[349px]:line-clamp-3 text-[15px] font-semibold leading-snug text-ink hover:text-brand-700">
-              <ProductName name={l(p.name)} as="card" />
-            </Link>
-            {line.optionsLabel && <p className="mt-1 text-[13px] leading-snug text-muted">{line.optionsLabel}</p>}
-            {rx && (
-              <p className="mt-1 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-brand-700">
-                <FileText className="mt-[3px] h-3.5 w-3.5 shrink-0" /> {td('rxNote')}
-              </p>
-            )}
-          </div>
-          <button
-            data-remove-line
-            onClick={(e) => {
-              focusBeside(e.currentTarget);
-              remove(line.item.key);
-            }}
-            className="absolute -right-3 -top-3 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
-            aria-label={tc('remove')}
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+        {added && (
+          <p className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <Tick /> {t('added')}
+          </p>
+        )}
+        <Link to={`/produkt/${p.slug}`} onClick={() => setCartOpen(false)} className="-my-0.5 mr-9 line-clamp-2 py-0.5 max-[349px]:line-clamp-3 text-[15px] font-semibold leading-snug text-ink hover:text-brand-700">
+          <ProductName name={l(p.name)} as="card" />
+        </Link>
+        {line.optionsLabel && <p className="mt-1 text-[13px] leading-snug text-muted">{keepDash(line.optionsLabel)}</p>}
+        {rx && (
+          <p className="mt-1 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-brand-700">
+            <FileText className="mt-[3px] h-3.5 w-3.5 shrink-0" /> {td('rxNote')}
+          </p>
+        )}
+        <button
+          data-remove-line
+          onClick={(e) => {
+            focusBeside(e.currentTarget);
+            remove(line.item.key);
+          }}
+          className="absolute -right-3 -top-3 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
+          aria-label={tc('remove')}
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
       </div>
       <div className={cn('relative min-w-0', inDrawer ? 'col-span-2' : 'max-sm:col-span-2 sm:self-end')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -272,7 +270,7 @@ export function CartDrawer() {
           <FreeShippingBar slim remaining={totals.freeShippingRemaining} threshold={totals.freeShippingThreshold} reason={totals.freeShippingReason} />
           <div className="divide-y divide-line">
             {lines.map((line) => (
-              <CartLine key={line.item.key} line={line} inDrawer added={line === fresh} />
+              <CartLine key={line === fresh ? 'added' : line.item.key} line={line} inDrawer added={line === fresh} />
             ))}
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { toast } from 'sonner';
@@ -110,6 +110,13 @@ function pickRecommendations(products: Product[], inCart: Set<string>, cats: str
 /** The bar needs the summary's button to be on the page: it goes in with the lines. */
 function PayBar({ target, ...bar }: { target: RefObject<HTMLDivElement | null> } & Omit<Parameters<typeof CartBar>[0], 'visible'>) {
   const visible = useStickyVisibility(target);
+  // --under: the bar covers the foot of the window (see app.css); above lg it is not there
+  useEffect(() => {
+    if (!visible || window.matchMedia('(min-width: 1024px)').matches) return;
+    const root = document.documentElement.style;
+    root.setProperty('--under', '80px');
+    return () => void root.removeProperty('--under');
+  }, [visible]);
   return <CartBar visible={visible} {...bar} />;
 }
 
