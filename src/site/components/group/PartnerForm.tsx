@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Send, ShieldCheck } from 'lucide-react';
+import { Send, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/Field';
 import { Accent } from '@/components/ui/misc';
@@ -10,6 +10,7 @@ import { useSettings } from '@/store/hooks';
 import { allCities } from '@/lib/pricing';
 import type { Lang } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { useFormFocus } from '@/site/components/useFormFocus';
 import { notifyInquiry } from '@/lib/leads';
 import { BACKEND } from '@/lib/backend/api';
@@ -309,14 +310,12 @@ export function PartnerForm({
 
   if (sent) {
     return (
-      <div ref={focus.card} tabIndex={-1} className={cn('flex flex-col items-center justify-center rounded-[28px] bg-white p-8 text-center text-ink outline-none sm:p-12', className)} role="status">
-        <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h3 className="display mt-5 text-3xl">{ts('f_successTitle', { name: sent.name })}</h3>
+      <div ref={focus.card} tabIndex={-1} className={cn('flex flex-col items-center justify-center rounded-[20px] bg-white p-6 text-center text-ink outline-none sm:rounded-[24px] sm:p-12', className)} role="status">
+        <SuccessCheck size={56} />
+        <h3 className="display mt-6 text-3xl">{ts('f_successTitle', { name: sent.name })}</h3>
         <p className="mt-2 max-w-sm text-muted">{t('successText', { company: sent.company, email: sent.email, phone: sent.phone })}</p>
-        <div className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-sand/60 px-5 py-3 ring-1 ring-line">
-          <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('reference')}</span>
+        <div className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-paper px-5 py-3 ring-1 ring-line">
+          <span className="meta">{t('reference')}</span>
           <span className="display text-[22px] tracking-wide text-ink">#{sent.ref}</span>
         </div>
         <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-muted">{t('successNote')}</p>
@@ -336,19 +335,19 @@ export function PartnerForm({
   }
 
   return (
-    <div className={cn('rounded-[28px] bg-white text-ink', className)}>
-      <div className="px-6 pt-7 sm:px-8 sm:pt-8">
+    <div className={cn('rounded-[20px] bg-white text-ink sm:rounded-[24px]', className)}>
+      <div className="px-5 pt-6 sm:px-8 sm:pt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="display text-[28px] leading-tight sm:text-[32px]">
+          <h3 className="display text-[26px] leading-tight sm:text-[32px]">
             <Accent text={t('title')} />
           </h3>
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-[11.5px] font-bold text-brand-700">
+          <span className="rounded-full bg-sand px-3 py-1 text-[12px] font-semibold text-ink-soft">
             {t('marketLine')}: {marketLabel}
           </span>
         </div>
         <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{t('text')}</p>
       </div>
-      <form ref={focus.form} onSubmit={submit} noValidate className="p-6 sm:p-8">
+      <form ref={focus.form} onSubmit={submit} noValidate className="p-5 sm:p-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t('company')} required value={form.company} onChange={set('company')} error={errors.company} placeholder={t('companyPh')} autoComplete="organization" />
           <Input label={t('contact')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
