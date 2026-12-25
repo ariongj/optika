@@ -17,8 +17,10 @@ export function useHomeData<T extends HomeSectionType>(type: T): SectionData<T> 
   return useMemo(() => home.find((h) => h.type === type)?.data as SectionData<T> | undefined, [home, type]);
 }
 
-/** Smooth-scroll to an in-page anchor without touching the URL. */
-/** Smooth-scroll to a section; waits a few frames for one that is still being rendered (pages that stream in). */
+/** "PD-në" and "2–7 ditë" stay in one piece: no line ends after a hyphen or a dash inside a word (a word joiner, without width). */
+export const tight = (s: string) => s.replace(/([\p{L}\d][-–])(?=[\p{L}\d])/gu, '$1\u2060');
+
+/** Smooth-scroll to a section without touching the URL; waits a few frames for one that is still being rendered (pages that stream in). */
 export function scrollToId(id: string, tries = 30) {
   const el = document.getElementById(id);
   if (el) scrollToSection(el);

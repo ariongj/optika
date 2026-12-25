@@ -81,7 +81,7 @@ export function LabPartners() {
   };
 
   return (
-    <section id={PARTNER_ID} className="relative isolate scroll-mt-20 overflow-hidden bg-ink py-24 text-white sm:py-32">
+    <section id={PARTNER_ID} className="relative isolate scroll-mt-20 overflow-hidden bg-ink py-16 text-white sm:py-20 lg:py-24">
       <div className="bg-grain pointer-events-none absolute inset-0 -z-10" />
       <CoverGround className="-z-10" />
       <div className="container-x">
@@ -90,9 +90,9 @@ export function LabPartners() {
         </Reveal>
 
         {/* Market tabs */}
-        <Reveal delay={80}>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <span className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('market')}</span>
+        <Reveal delay={60}>
+          <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9">
+            <span className="meta meta-dark max-sm:w-full">{t('market')}</span>
             <div role="tablist" aria-label={t('market')} className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/12">
               {(Object.keys(MARKETS) as Market[]).map((k) => {
                 const on = market === k;
@@ -105,9 +105,9 @@ export function LabPartners() {
                     aria-selected={on}
                     aria-controls="treg-panel"
                     onClick={() => setMarket(k)}
-                    className={cn('inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-semibold transition-colors sm:px-5', on ? 'bg-white text-ink shadow-sm' : 'text-paper/75 hover:text-white')}
+                    className={cn('inline-flex h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-semibold transition-colors sm:px-5', on ? 'bg-white text-ink' : 'text-paper/80 hover:text-white')}
                   >
-                    <span className={cn('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wider', on ? 'bg-brand-600 text-on-brand' : 'bg-white/10 text-paper/80')}>{MARKETS[k].code}</span>
+                    <span className={cn('rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium', on ? 'bg-ink text-paper' : 'bg-white/10 text-paper/85')}>{MARKETS[k].code}</span>
                     {t(MARKETS[k].tab)}
                   </button>
                 );
@@ -116,7 +116,7 @@ export function LabPartners() {
           </div>
         </Reveal>
 
-        <div id="treg-panel" role="tabpanel" aria-labelledby={`treg-${market}`} className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
+        <div id="treg-panel" role="tabpanel" aria-labelledby={`treg-${market}`} className="mt-8 grid gap-8 sm:mt-10 sm:gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
           <div key={market} className="animate-fade-in">
             <div className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-brand-400">
               {market === 'xk' ? <MapPin className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />} {t(m.tab)}
@@ -124,9 +124,9 @@ export function LabPartners() {
             <h3 className="display mt-3 text-[32px] leading-[1.06] sm:text-[42px]">
               <Accent text={t(m.title)} accentClassName="text-brand-400!" />
             </h3>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-paper/70">{t(m.text)}</p>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-paper/75">{t(m.text)}</p>
 
-            <ul className="mt-8 grid gap-3">
+            <ul className="mt-6 grid gap-2.5 sm:mt-7 sm:gap-3">
               {m.caps.map((c, i) => {
                 const Icon = CAP_ICONS[market][i];
                 return (
@@ -136,20 +136,20 @@ export function LabPartners() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[15.5px] font-semibold text-white">{t(c.t)}</span>
-                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/65">{t(c.d)}</span>
+                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/70">{t(c.d)}</span>
                     </span>
                   </li>
                 );
               })}
             </ul>
 
-            <div className="mt-10 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('howItStarts')}</div>
+            <div className="meta meta-dark mt-8 sm:mt-9">{t('howItStarts')}</div>
             <ol className="mt-4 grid gap-4 sm:grid-cols-3">
               {m.steps.map((s, i) => (
-                <li key={s.t} className="border-t border-white/15 pt-4">
-                  <span className="display text-[30px] leading-none text-brand-400">{pad2(i + 1)}</span>
-                  <span className="mt-3 block text-[15px] font-semibold text-white">{t(s.t)}</span>
-                  <span className="mt-1 block text-[13.5px] leading-relaxed text-paper/60">{t(s.d)}</span>
+                <li key={s.t} className="border-t border-white/15 pt-4 max-sm:grid max-sm:grid-cols-[44px_1fr]">
+                  <span className="display text-[26px] leading-none text-brand-400 max-sm:row-span-2 sm:text-[30px]">{pad2(i + 1)}</span>
+                  <span className="block text-[15px] font-semibold text-white sm:mt-3">{t(s.t)}</span>
+                  <span className="mt-1 block text-[13.5px] leading-relaxed text-paper/70">{t(s.d)}</span>
                 </li>
               ))}
             </ol>
@@ -162,14 +162,14 @@ export function LabPartners() {
 
         {/* Documentation — honest about what is (not) published */}
         <Reveal>
-          <div className="mt-16 grid gap-8 rounded-[32px] p-6 ring-1 ring-white/12 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+          <div className="mt-10 grid gap-7 rounded-[24px] p-5 ring-1 ring-white/15 sm:mt-14 sm:gap-8 sm:rounded-[32px] sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
             <div>
               <div className="eyebrow eyebrow-dark">{t('docsEyebrow')}</div>
               <h3 className="display mt-3 text-[30px] leading-[1.06] sm:text-[38px]">
                 <Accent text={t('docsTitle')} accentClassName="text-brand-400!" />
               </h3>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-paper/70">{t('docsText')}</p>
-              <Button variant="light" className="mt-7" onClick={requestDocs} icon={<FileText className="h-4 w-4" />} iconRight={<ArrowRight className="h-4 w-4" />}>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-paper/75">{t('docsText')}</p>
+              <Button variant="light" className="mt-6" onClick={requestDocs} icon={<FileText className="h-4 w-4" />} iconRight={<ArrowRight className="h-4 w-4" />}>
                 {t('requestDocs')}
               </Button>
             </div>
@@ -180,7 +180,7 @@ export function LabPartners() {
                     <FileText className="mt-0.5 h-[18px] w-[18px] shrink-0 text-brand-400" />
                     <span className="min-w-0">
                       <span className="block text-[15px] font-semibold text-white">{t(d.t)}</span>
-                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/65">{t(d.d)}</span>
+                      <span className="mt-1 block text-[14px] leading-relaxed text-paper/70">{t(d.d)}</span>
                     </span>
                   </li>
                 ))}

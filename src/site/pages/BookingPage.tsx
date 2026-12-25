@@ -295,21 +295,22 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       {t(lost.why)}
     </p>
   );
-  const chip = 'inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line';
+  // (phones: without the pills all three facts take two short lines)
+  const chip = 'inline-flex items-center gap-2 text-[13px] font-semibold text-ink sm:rounded-full sm:bg-white sm:px-3.5 sm:py-2 sm:ring-1 sm:ring-line';
 
   return (
     <>
       {/* Hero */}
       <section className="border-b border-line bg-paper">
-        <div className="container-x grid items-center gap-10 pb-10 pt-8 sm:pb-14 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_460px]">
+        <div className="container-x grid items-center gap-10 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-12 xl:grid-cols-[minmax(0,1fr)_460px]">
           <div className="min-w-0">
             <Breadcrumbs items={[{ label: t('crumb') }]} />
-            <div className="eyebrow mb-3 mt-8">{t('eyebrow')}</div>
+            <div className="eyebrow mb-3 mt-5 sm:mt-6">{t('eyebrow')}</div>
             <h1 className="display max-w-3xl text-[40px] leading-[1.04] text-ink sm:text-[56px]">
               <Accent text={t('title')} />
             </h1>
             <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{t(auto ? 'leadAuto' : 'lead')}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5 sm:mt-7 sm:gap-2">
               <span className={chip}>
                 <Clock className="h-3.5 w-3.5 text-brand-600" />
                 {hours}
@@ -325,20 +326,20 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
             </div>
           </div>
           <div className="relative hidden lg:block">
-            <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-sand ring-1 ring-line">
+            <div className="aspect-[3/2] overflow-hidden rounded-[24px] bg-sand">
               <Img src="/images/s/pershtatja.webp" eager alt="" className="h-full w-full object-cover" />
             </div>
             {heroService && heroNext && (
-              <div className="absolute -bottom-6 -left-6 flex max-w-[300px] items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-[0_24px_50px_-28px_rgba(17,17,17,0.55)] ring-1 ring-line">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
-                  <CalendarClock className="h-5 w-5" />
+              <div className="absolute -bottom-5 -left-6 flex max-w-[320px] items-center gap-3.5 rounded-2xl bg-white p-3.5 pr-6 shadow-float ring-1 ring-line">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sand text-ink">
+                  <CalendarClock className="h-[22px] w-[22px]" strokeWidth={1.7} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('heroNext')}</span>
-                  <span className="block text-[14.5px] font-semibold text-ink">
+                  <span className="meta block">{t('heroNext')}</span>
+                  <span className="mt-0.5 block text-[16px] font-bold leading-snug text-ink">
                     {shortDay(heroNext.start, now, lang, t)} · {heroNext.label}
                   </span>
-                  <span className="block truncate text-[12px] text-muted">{l(heroService.name)}</span>
+                  <span className="block truncate text-[13px] text-muted">{l(heroService.name)}</span>
                 </span>
               </div>
             )}
@@ -347,8 +348,8 @@ function BookingFlow({ onDone }: { onDone: (d: { booking: Booking; service: Serv
       </section>
 
       {/* Flow */}
-      <div className="container-x grid grid-cols-1 items-start gap-5 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
-        <div className="min-w-0 space-y-4 sm:space-y-5">
+      <div className="container-x grid grid-cols-1 items-start gap-3 pt-6 sm:gap-5 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-8">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
           <StepCard n={1} title={t('s1')} hint={t('s1Hint')} done={!!service}>
             {/* (taken off by the shop while the visitor was here) */}
             {!service && words}

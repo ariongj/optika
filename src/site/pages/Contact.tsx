@@ -106,26 +106,26 @@ function ContactCard({ icon: Icon, label, hint, href, external, children }: { ic
   const inner = (
     <>
       <div className="flex flex-1 gap-4 sm:flex-col sm:gap-0">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-on-brand">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sand text-ink">
           <Icon className="h-5 w-5" />
         </span>
-        <div className={cn('flex min-w-0 flex-1 flex-col sm:mt-7 sm:pr-0', href && 'pr-6')}>
-          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
-          <div className="mt-1.5 break-words text-[17px] font-semibold leading-snug text-ink sm:mt-2 sm:text-[19px]">{children}</div>
-          {hint && <div className={cn('mt-auto pt-2.5 text-[13.5px] leading-snug text-muted sm:pt-4', href && 'transition-colors group-hover:text-ink')}>{hint}</div>}
+        <div className={cn('flex min-w-0 flex-1 flex-col sm:mt-5 sm:pr-0', href && 'pr-6')}>
+          <div className="meta">{label}</div>
+          <div className="mt-1 text-[17px] font-semibold leading-snug text-ink sm:mt-1.5 sm:text-[18px] xl:text-[19px]">{children}</div>
+          {hint && <div className={cn('mt-1.5 text-[13.5px] leading-snug text-muted sm:mt-2', href && 'transition-colors group-hover:text-ink')}>{hint}</div>}
         </div>
       </div>
-      {href && <ArrowUpRight className="absolute right-5 top-5 h-5 w-5 text-ink/25 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600 sm:right-7 sm:top-7" />}
+      {href && <ArrowUpRight className="absolute right-5 top-5 h-5 w-5 text-ink/40 transition-[translate,color] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600 sm:right-6 sm:top-6" />}
     </>
   );
-  const cls = 'group relative flex h-full flex-col rounded-3xl bg-white p-5 ring-1 ring-line sm:p-7';
+  const cls = 'group relative flex h-full flex-col rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-6';
   if (!href) return <div className={cls}>{inner}</div>;
   return (
     <a
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noreferrer' : undefined}
-      className={cn(cls, 'transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-32px_rgba(17,17,17,0.5)] hover:ring-ink/15')}
+      className={cn(cls, 'transition-shadow duration-200 hover:shadow-card hover:ring-ink/20')}
     >
       {inner}
     </a>
@@ -154,12 +154,9 @@ export default function Contact() {
   return (
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText', { address: settings.address })} crumbs={[{ label: t('title') }]}>
-        <div className="mt-8 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
+            <span aria-hidden className="h-2 w-2 rounded-full bg-emerald-600" />
             {t('replyBadge')}
           </span>
           <button
@@ -175,27 +172,32 @@ export default function Contact() {
       </PageHero>
 
       {/* Contact cards */}
-      <section className="pb-20 pt-12 sm:pb-24 sm:pt-16">
+      <section className="pb-16 pt-8 sm:pb-20 sm:pt-10 lg:pb-24">
         <div className="container-x">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4 xl:gap-5">
             <Reveal className="h-full">
               <ContactCard icon={Phone} label={t('phone')} hint={t('phoneHint')} href={telHref(settings.phone)}>
                 {settings.phone}
                 {settings.phone2 ? <span className="block text-[15px] font-medium text-muted">{settings.phone2}</span> : null}
               </ContactCard>
             </Reveal>
-            <Reveal delay={70} className="h-full">
+            <Reveal delay={40} className="h-full">
               <ContactCard icon={Mail} label={t('email')} hint={t('emailHint')} href={`mailto:${settings.email}`}>
-                {settings.email}
+                {/* (too long for a small card: it breaks before the @, not inside a word) */}
+                <span className="[overflow-wrap:anywhere]">
+                  {settings.email.split('@')[0]}
+                  <wbr />
+                  {settings.email.includes('@') && `@${settings.email.split('@').slice(1).join('@')}`}
+                </span>
               </ContactCard>
             </Reveal>
-            <Reveal delay={140} className="h-full">
+            <Reveal delay={80} className="h-full">
               <ContactCard icon={MapPin} label={t('address')} hint={t('addressHint')} href={settings.mapUrl} external>
                 {settings.address}
                 <span className="block text-[15px] font-medium text-muted">{settings.city}</span>
               </ContactCard>
             </Reveal>
-            <Reveal delay={210} className="h-full">
+            <Reveal delay={120} className="h-full">
               <ContactCard icon={Clock} label={t('hours')} hint={t('hoursHint')}>
                 {hours.map((h) => (
                   <span key={h} className="block">
@@ -208,39 +210,39 @@ export default function Contact() {
 
           {/* Social strip */}
           {(igHandle || waNumber) && (
-          <Reveal className="mt-5">
-            <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <Reveal className="mt-3 sm:mt-4 xl:mt-5">
+            <div className="relative flex flex-col gap-5 overflow-hidden rounded-[20px] bg-ink p-5 text-white sm:gap-6 sm:rounded-[24px] sm:p-7 lg:flex-row lg:items-center lg:justify-between">
               <div className="bg-grain pointer-events-none absolute inset-0" />
               <CoverGround />
-              <div className="relative flex items-center gap-5">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white shadow-lg">
-                  <InstagramIcon className="h-7 w-7" />
+              <div className="relative flex items-start gap-4 sm:items-center sm:gap-5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-white ring-1 ring-white/15 sm:h-14 sm:w-14">
+                  <InstagramIcon className="h-6 w-6 sm:h-7 sm:w-7" />
                 </span>
                 <div>
-                  <h2 className="display text-[26px] leading-tight sm:text-[30px]">
+                  <h2 className="display text-[24px] leading-tight lg:text-[26px] xl:text-[30px]">
                     <Accent text={t('socialTitle')} accentClassName="text-brand-400!" />
                   </h2>
-                  <p className="mt-1 text-[14.5px] text-paper/65">{t('socialText')}</p>
+                  <p className="mt-1 text-[14.5px] text-paper/75">{t('socialText')}</p>
                 </div>
               </div>
-              <div className="relative flex flex-wrap gap-2">
+              <div className="relative flex shrink-0 flex-wrap gap-2">
                 {igHandle && (
                   <a
                     href={instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-sand"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink transition hover:bg-sand xl:px-5"
                   >
                     <InstagramIcon className="h-4 w-4" />@{igHandle}
                   </a>
                 )}
                 {waNumber && (
                   <>
-                    <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
-                      <WhatsAppIcon className="h-4 w-4" />
+                    <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-sm font-semibold text-white transition hover:bg-white/10 xl:px-5">
+                      <WhatsAppIcon className="h-4 w-4 text-[#25d366]" />
                       {t('whatsapp')}
                     </a>
-                    <a href={`viber://chat?number=%2B${waNumber}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
+                    <a href={`viber://chat?number=%2B${waNumber}`} className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-sm font-semibold text-white transition hover:bg-white/10 xl:px-5">
                       <ViberIcon className="h-4 w-4" />
                       {t('viber')}
                     </a>
@@ -254,25 +256,25 @@ export default function Contact() {
       </section>
 
       {/* Form + map */}
-      <section className="bg-sand/60 py-20 sm:py-28">
-        <div className="container-x grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
-          <Reveal>
+      <section className="bg-sand py-16 sm:py-20 lg:py-24">
+        <div className="container-x grid gap-4 sm:gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+          <Reveal className="flex flex-col">
             <SectionHeading eyebrow={t('formEyebrow')} title={t('formTitle')} subtitle={t('formText')} />
-            <MeasureForm type="contact" className="mt-10 shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)] lg:p-9" />
+            <MeasureForm type="contact" className="mt-7 max-sm:rounded-[20px]! max-sm:p-5! sm:mt-9 lg:flex-1 lg:p-9!" />
           </Reveal>
-          <Reveal delay={120} className="h-full">
-            <MapCard className="h-full shadow-[0_30px_60px_-45px_rgba(17,17,17,0.45)]" />
+          <Reveal delay={60} className="h-full">
+            <MapCard className="h-full" />
           </Reveal>
         </div>
       </section>
 
       {/* FAQ */}
       {faq && faq.data.items.length > 0 && (
-        <section className="py-20 sm:py-28">
-          <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+        <section className="pt-16 sm:pt-20 lg:pt-24">
+          <div className="container-x grid gap-8 sm:gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
             <Reveal>
               <SectionHeading eyebrow={l(faq.data.eyebrow)} title={l(faq.data.title)} />
-              <div className="mt-10 rounded-3xl bg-white p-6 ring-1 ring-line sm:p-7">
+              <div className="mt-7 rounded-[20px] bg-white p-5 ring-1 ring-line sm:mt-9 sm:rounded-[24px] sm:p-7">
                 <h3 className="text-lg font-bold text-ink">{t('faqHelpTitle')}</h3>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t('faqHelpText')}</p>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -285,7 +287,7 @@ export default function Contact() {
                 </div>
               </div>
             </Reveal>
-            <Reveal delay={120}>
+            <Reveal delay={60}>
               <Accordion items={faq.data.items.map((it) => ({ title: l(it.q), content: <FaqAnswer text={l(it.a)} /> }))} />
             </Reveal>
           </div>

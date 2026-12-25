@@ -105,15 +105,15 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
         {askRx && (
           <fieldset className="min-w-0 sm:col-span-2">
             <legend className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('rx')}</legend>
-            <div className="inline-flex flex-wrap gap-1 rounded-full bg-paper p-1 ring-1 ring-line">
+            <div className="grid grid-cols-3 gap-1 rounded-[26px] bg-sand p-1 ring-1 ring-inset ring-line sm:inline-flex sm:max-w-full">
               {rxOptions.map((o) => {
                 const on = v.rx === o.id;
                 return (
                   <label
                     key={o.id}
                     className={cn(
-                      'cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25',
-                      on ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink',
+                      'inline-flex cursor-pointer items-center justify-center rounded-full px-2 py-1.5 text-center text-[13px] font-semibold leading-tight sm:px-4 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25 pointer-coarse:min-h-11',
+                      on ? 'bg-white text-ink ring-1 ring-line' : 'text-muted hover:text-ink',
                     )}
                   >
                     <input type="radio" name="bk-rx" value={o.id} checked={on} onChange={() => setV((x) => ({ ...x, rx: o.id }))} className="sr-only" />
@@ -126,7 +126,7 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
         )}
         <Textarea label={t('note')} rows={3} value={v.note} onChange={set('note')} placeholder={t('notePh')} wrapClassName="sm:col-span-2" maxLength={NOTE_MAX} hint={noteHint} />
         <div className="sm:col-span-2">
-          <div id="bk-f-consent" tabIndex={-1} className="rounded-2xl bg-paper/70 px-4 py-3.5 outline-none ring-1 ring-inset ring-line">
+          <div id="bk-f-consent" tabIndex={-1} className="rounded-2xl bg-paper px-4 py-3.5 outline-none ring-1 ring-inset ring-line">
             <Checkbox
               checked={consent}
               onChange={(c) => {
