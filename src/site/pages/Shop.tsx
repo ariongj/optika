@@ -21,6 +21,7 @@ import {
   filtersFromParams,
   filtersKey,
   filtersToParams,
+  mixCategories,
   passes,
   productColors,
   sortFromParam,
@@ -34,13 +35,12 @@ import { AllHeader, CategoryBanner, CategoryChips, shopHref } from '@/site/compo
 import { FilterPanel, useShapeLabel } from '@/site/components/shop/FilterPanel';
 import { DensityToggle, FilterButton, FilterPills, SortSelect, type Pill } from '@/site/components/shop/Toolbar';
 import { HelpBand } from '@/site/components/shop/HelpBand';
-import { useHistoryState } from '@/site/components/utility/useHistoryState';
+import { PAGE, ShowMore, useShowMore } from '@/site/components/shop/ShowMore';
 import { SALE_PATH } from '@/admin/components/menus/links';
 import { useOnSale } from '@/store/sale';
 import { Banners } from '@/site/sections/Banners';
 import { useSaleHref } from '@/admin/components/menus/useNav';
 
-const PAGE = 24;
 const DENSITY_KEY = 'optika-shop-cols';
 
 function readDensity(): 3 | 4 {
@@ -150,14 +150,16 @@ function ShopView({ slug }: { slug?: string }) {
   /* ---------------------------- Derived ----------------------------- */
   const scope = useMemo(() => (category ? products.filter((p) => p.categoryId === category.id) : products), [products, category]);
   const ctx: MatchCtx = useMemo(() => ({ sale, onSale, colors: new Map(scope.map((p) => [p.id, productColors(p)])) }), [scope, sale, onSale]);
-  const results = useMemo(() => sortProducts(scope.filter((p) => passes(p, filters, ctx)), sort, l, lang), [scope, filters, ctx, sort, l, lang]);
+  const results = useMemo(() => {
+    const list = sortProducts(scope.filter((p) => passes(p, filters, ctx)), sort, l, lang);
+    return !category && sort === 'popular' ? mixCategories(list, categories.map((c) => c.id)) : list;
+  }, [scope, filters, ctx, sort, l, lang, category, categories]);
   const facets = useMemo(() => computeFacets(scope, filters, ctx, categories), [scope, filters, ctx, categories]);
   const nActive = activeCount(filters, sale);
 
   // "Show more" pagination — resets whenever the result set changes; Back from a product returns to the same depth
   const sig = `${JSON.stringify(filters)}|${sale}|${sort}`;
-  const [paging, setPaging] = useHistoryState(`paging:${slug ?? ''}`, { sig, n: PAGE });
-  const limit = paging.sig === sig ? paging.n : PAGE;
+  const { limit, more } = useShowMore(`paging:${slug ?? ''}`, sig);
   const shown = results.slice(0, limit);
 
   // Close the drawer when the layout switches to desktop
@@ -253,7 +255,7 @@ function ShopView({ slug }: { slug?: string }) {
           <aside className="hidden lg:block" aria-label={t('filters')}>
             <div className="sticky top-[96px] -mr-4 [--stick:-76px] max-h-[calc(100vh-112px)] overflow-y-auto overscroll-contain pb-6 pr-4 [scrollbar-color:var(--color-sand-2)_transparent] [scrollbar-width:thin]">
               <div className="flex items-center justify-between border-b border-line pb-4">
-                <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('filters')}</h2>
+                <h2 className="meta">{t('filters')}</h2>
                 {nActive > 0 && (
                   <button type="button" onClick={clearAll} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft hover:text-brand-700">
                     <RotateCcw className="h-3.5 w-3.5" /> {t('clear')}
@@ -266,7 +268,7 @@ function ShopView({ slug }: { slug?: string }) {
 
           <div className="min-w-0">
             {/* Mobile: sticky filter + sort bar */}
-            <div className="sticky top-[76px] z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+            <div className="sticky top-[76px] z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
               <FilterButton count={nActive} onClick={() => setDrawer(true)} />
               <SortSelect value={sort} onChange={setSort} compact className="flex-1" />
             </div>
@@ -294,22 +296,12 @@ function ShopView({ slug }: { slug?: string }) {
                   className={cn('mt-6 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:mt-7 lg:gap-x-6 lg:gap-y-12', density === 4 && 'xl:grid-cols-4 xl:gap-x-5')}
                 >
                   {shown.map((p, i) => (
-                    <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i % PAGE, 11) * 45}ms` }}>
-                      <ProductCard product={p} priority={i < 8} inBag={sale ? onSale.get(p.id)?.cart : undefined} />
+                    <div key={p.id} className="flex animate-fade-up" style={{ animationDelay: `${Math.min(i % PAGE, 11) * 45}ms` }}>
+                      <ProductCard product={p} priority={i < 8} inBag={sale ? onSale.get(p.id)?.cart : undefined} className="w-full" />
                     </div>
                   ))}
                 </div>
-                {results.length > shown.length && (
-                  <div className="mt-14 flex flex-col items-center">
-                    <p className="text-[13px] font-medium text-muted">{t('shownOf', { a: shown.length, b: results.length })}</p>
-                    <div className="mt-3 h-[3px] w-52 overflow-hidden rounded-full bg-ink/10">
-                      <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(shown.length / results.length) * 100}%` }} />
-                    </div>
-                    <Button variant="outline" size="lg" className="mt-6" onClick={() => setPaging({ sig, n: limit + PAGE })}>
-                      {t('loadMore', { n: Math.min(PAGE, results.length - shown.length) })}
-                    </Button>
-                  </div>
-                )}
+                <ShowMore shown={shown.length} total={results.length} onMore={more} />
               </>
             ) : saleEmpty ? (
               <EmptyState

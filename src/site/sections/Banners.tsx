@@ -42,9 +42,11 @@ function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; cl
     <div data-placement={p.id} className={cn('group relative isolate flex flex-col justify-end overflow-hidden rounded-3xl bg-ink p-6 sm:p-8', !small && 'lg:p-12', center && 'items-center text-center', className)}>
       <div className="absolute inset-0 -z-10">
         <PlacementPhoto p={p} className="transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
-        <Shade overlay={p.overlay} center={center} />
+        <Shade overlay={p.overlay} center={center} on="banner" />
+        {/* phones: the words lie over the whole width of the photo */}
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(17_17_17/.6),rgb(17_17_17/.6)_80%,rgb(17_17_17/.35))] sm:hidden" style={{ opacity: Math.min(1, (p.overlay ?? 35) / 35) }} />
       </div>
-      {l(p.eyebrow) && <div className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand-400">{l(p.eyebrow)}</div>}
+      {l(p.eyebrow) && <div className="meta text-brand-400">{l(p.eyebrow)}</div>}
       <h2 className={cn('display text-shadow-soft mt-2 text-[28px] leading-[1.05] text-white sm:text-[34px]', small ? 'max-w-md' : 'max-w-2xl lg:text-[56px]')}>
         <Accent text={l(p.title)} accentClassName="text-brand-400!" />
       </h2>

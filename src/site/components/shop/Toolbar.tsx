@@ -72,7 +72,7 @@ export function FilterButton({ count, onClick, className }: { count: number; onC
     >
       <SlidersHorizontal className="h-4 w-4" />
       {t('filters')}
-      {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-paper">{count}</span>}
+      {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1.5 text-[11px] font-bold text-ink">{count}</span>}
     </button>
   );
 }
@@ -89,12 +89,12 @@ export function FilterPills({ pills, onClear, className }: { pills: Pill[]; onCl
           onClick={p.onRemove}
           title={t('removeFilter')}
           className={cn(
-            'group inline-flex h-8 animate-fade-in items-center gap-1.5 rounded-full pl-3 pr-2 text-[13px] font-semibold transition-colors',
-            p.tone === 'brand' ? 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100' : 'bg-white text-ink ring-1 ring-inset ring-line hover:ring-ink/30',
+            'group inline-flex h-8 animate-fade-in items-center gap-1.5 rounded-full bg-white pl-3 pr-2 text-[13px] font-semibold text-ink ring-1 ring-inset ring-line transition-colors hover:ring-ink/30 max-sm:h-9',
+            p.tone === 'brand' && '[&>svg]:text-brand-600',
           )}
         >
           {p.label}
-          <span className={cn('grid h-5 w-5 place-items-center rounded-full transition-colors', p.tone === 'brand' ? 'group-hover:bg-ink group-hover:text-white' : 'text-muted group-hover:bg-ink group-hover:text-paper')}>
+          <span className="grid h-5 w-5 place-items-center rounded-full text-muted transition-colors group-hover:bg-ink group-hover:text-paper">
             <X className="h-3 w-3" strokeWidth={2.6} />
           </span>
         </button>

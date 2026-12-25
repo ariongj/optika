@@ -129,10 +129,10 @@ export function FilterPanel({ filters, setFilters, sale, setSale, facets, catego
         </Section>
       )}
 
-      {(facets.priced || sale) && (
+      {(facets.anySale || sale) && (
         <Section title={t('offer')}>
           <div className="flex flex-col">
-            {(facets.anySale || sale) && <CheckRow checked={sale} onChange={setSale} label={t('onSale')} count={facets.sale} icon={<Percent className="h-3.5 w-3.5 text-brand-600" />} />}
+            <CheckRow checked={sale} onChange={setSale} label={t('onSale')} count={facets.sale} icon={<Percent className="h-3.5 w-3.5 text-brand-600" />} />
           </div>
         </Section>
       )}

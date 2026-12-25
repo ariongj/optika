@@ -46,7 +46,7 @@ export function HelpBand() {
           <div className="relative min-h-[280px] lg:min-h-full">
             <Img src="/images/s/kontrolli.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[35%_50%]" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent lg:bg-gradient-to-r lg:from-sand/30 lg:via-transparent" />
-            <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl backdrop-blur sm:bottom-7 sm:left-7">
+            <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white p-3 pr-5 shadow-float ring-1 ring-line sm:bottom-7 sm:left-7">
               <LogoMark className="h-11 w-11 shrink-0" />
               <span>
                 <span className="block text-[14px] font-bold text-ink">{t('helpCardTitle')}</span>

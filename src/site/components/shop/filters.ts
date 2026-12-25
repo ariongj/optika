@@ -2,7 +2,7 @@ import type { Badge, Category, L10n, Lang, Product } from '@/lib/types';
 import { basePrice, priceOnRequest } from '@/lib/pricing';
 import { isTracked, sellableStock } from '@/lib/inventory';
 import type { SaleMap } from '@/lib/onSale';
-import { rxReady } from '@/site/components/product/optical';
+import { FRAME_CATEGORIES, isFrame, rxReady } from '@/site/components/product/optical';
 
 /* ------------------------------------------------------------------ */
 /* Sorting (synced to ?sort=…)                                         */
@@ -40,6 +40,24 @@ export function sortProducts(list: Product[], sort: SortKey, name: (v: L10n) => 
       return out.sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured));
   }
 }
+
+/**
+ * The list of all products opens with one of every kind: the best sellers of each category in turn, in the order of the
+ * categories, until a category is used up. `list` comes sorted by sales and stays so within each category.
+ */
+export function mixCategories(list: Product[], order: string[]) {
+  const kinds = [...new Set([...order, ...list.map((p) => p.categoryId)])].map((id) => list.filter((p) => p.categoryId === id));
+  const out: Product[] = [];
+  for (let i = 0; out.length < list.length; i++) for (const k of kinds) if (k[i]) out.push(k[i]);
+  return out;
+}
+
+/** What to look at in an empty bag or an empty list of favourites: best sellers among the frames, optical and sun in turn. */
+export const framesFirst = (products: Product[], n = 4) =>
+  mixCategories(
+    products.filter((p) => isFrame(p) && !priceOnRequest(p) && !p.quoteOnly).sort((a, b) => b.sold - a.sold),
+    FRAME_CATEGORIES,
+  ).slice(0, n);
 
 /* ------------------------------------------------------------------ */
 /* Product facets                                                      */
