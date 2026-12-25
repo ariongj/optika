@@ -7,6 +7,7 @@ import { WhatsAppIcon } from '@/components/brand/Social';
 import { useDict, useL, useLang } from '@/i18n';
 import { useSettings } from '@/store/hooks';
 import { date, waDigits } from '@/lib/format';
+import { keepDash } from '@/lib/utils';
 import type { Booking, Service } from '@/lib/types';
 import { dayKey, hhmm, timeRange, toStoreWall } from '@/admin/components/appointments/dates';
 import { readRules } from '@/admin/components/appointments/rules';
@@ -66,7 +67,7 @@ export function Confirmation({ booking, service, onAnother }: { booking: Booking
           <h1 className="display mt-3 max-w-full animate-fade-up break-words text-[38px] leading-[1.03] text-ink [animation-delay:320ms] sm:text-[56px]">
             <Accent text={t('okTitle', { name })} />
           </h1>
-          <p className="mt-3 max-w-xl animate-fade-up text-balance text-[16px] leading-relaxed text-muted [animation-delay:400ms] sm:text-[17px]">{t(auto ? 'okTextAuto' : 'okText', { phone: booking.phone.replace(/ /g, ' ') })}</p>
+          <p className="mt-3 max-w-xl animate-fade-up text-balance text-[16px] leading-relaxed text-muted [animation-delay:400ms] sm:text-[17px]">{keepDash(t(auto ? 'okTextAuto' : 'okText', { phone: booking.phone.replace(/ /g, ' ') }))}</p>
           <Badge tone={auto ? 'green' : 'amber'} dot className="mt-5 animate-fade-up [animation-delay:480ms]">
             {t(auto ? 'okPendingAuto' : 'okPending')}
           </Badge>
