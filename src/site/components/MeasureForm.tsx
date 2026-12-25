@@ -398,7 +398,7 @@ export function MeasureForm({
   }
 
   return (
-    <form ref={focus.form} onSubmit={submit} noValidate className={cn('rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8', className)}>
+    <form ref={focus.form} onSubmit={submit} noValidate className={cn('flex flex-col rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8', className)}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label={t('f_name')} required value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <Input label={t('f_phone')} required type="tel" value={form.phone} onChange={set('phone')} error={errors.phone} placeholder="+383 4_ ___ ___" autoComplete="tel" />
@@ -441,14 +441,14 @@ export function MeasureForm({
             {exam && (
               <div className="sm:col-span-2">
                 <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{f('rx')}</span>
-                <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-sand p-1 ring-1 ring-inset ring-line">
+                <div className="grid grid-cols-2 gap-1 rounded-[26px] bg-sand p-1 ring-1 ring-inset ring-line sm:inline-flex sm:max-w-full">
                   {(['yes', 'no'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       aria-pressed={form.rx === v}
                       onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))}
-                      className={cn('min-h-11 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink ring-1 ring-line' : 'text-muted hover:text-ink')}
+                      className={cn('min-h-11 rounded-full px-2 py-1.5 text-[13px] leading-tight sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink ring-1 ring-line' : 'text-muted hover:text-ink')}
                     >
                       {f(v === 'yes' ? 'rx_yes' : 'rx_no')}
                     </button>
@@ -465,7 +465,8 @@ export function MeasureForm({
           {sendError}
         </p>
       )}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* (in a card that is taller than the form the button stands at the bottom) */}
+      <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted sm:max-w-[55%]">{t('f_privacy')}</p>
         <Button type="submit" size="lg" loading={busy} iconRight={<Send className="h-4 w-4" />}>
           {t('f_submit')}

@@ -154,10 +154,10 @@ export function BookingPanel({
       <div className="container-x">
         <Reveal>
           <div className="grid gap-2 rounded-[24px] bg-sand p-2 ring-1 ring-line sm:gap-3 sm:rounded-[32px] sm:p-3 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="relative isolate flex flex-col justify-end overflow-hidden rounded-[18px] bg-ink p-6 pt-[250px] sm:rounded-[22px] sm:p-10 sm:pt-[330px] lg:min-h-[440px] lg:pt-10">
-              <Img src={image} alt="" className={cn('absolute inset-x-0 top-0 -z-10 h-[310px] w-full object-cover sm:h-[430px] lg:h-full', imageClassName)} />
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(17_17_17/.05)_0,rgb(17_17_17/.12)_140px,#111_300px)] sm:bg-[linear-gradient(to_bottom,rgb(17_17_17/.05)_0,rgb(17_17_17/.12)_220px,#111_420px)] lg:bg-[linear-gradient(to_top,#111_0%,rgb(17_17_17/.88)_38%,rgb(17_17_17/.66)_58%,rgb(17_17_17/.12)_82%,rgb(17_17_17/.05)_100%)]" />
-              <div className="eyebrow eyebrow-dark">{eyebrow}</div>
+            <div className="relative isolate flex flex-col justify-end overflow-hidden rounded-[18px] bg-ink p-6 pt-[250px] sm:rounded-[22px] sm:p-10 sm:pt-[330px] lg:min-h-[440px] lg:pt-[205px]">
+              <Img src={image} alt="" className={cn('absolute inset-x-0 top-0 -z-10 h-[310px] w-full object-cover sm:h-[430px] lg:h-[340px]', imageClassName)} />
+              <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(17_17_17/.05)_0,rgb(17_17_17/.12)_140px,#111_300px)] sm:bg-[linear-gradient(to_bottom,rgb(17_17_17/.05)_0,rgb(17_17_17/.12)_220px,#111_420px)] lg:bg-[linear-gradient(to_bottom,rgb(17_17_17/.03)_0,rgb(17_17_17/.08)_110px,rgb(17_17_17/.62)_215px,#111_338px)]" />
+              <div className="eyebrow eyebrow-dark text-white/90!">{eyebrow}</div>
               <h2 className="display mt-3 text-[34px] leading-[1.04] text-white sm:text-[46px]">
                 <Accent text={title} accentClassName="text-brand-400!" />
               </h2>

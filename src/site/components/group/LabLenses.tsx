@@ -74,10 +74,9 @@ export function LabLenses() {
             <div className="min-w-0">
               <ul className="space-y-4">
                 {rows.map(({ p, days, r: [from, to] }) => (
-                  <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_4.5rem]">
-                    {/* (on a phone the name wraps: cut off, similar lenses look the same) truncate clips the site-wide wider hit area (::after), so the link gets it as padding instead;
-                        the negative margin keeps the row as it was and bg-origin-content keeps the underline on the text */}
-                    <Link to={`/produkt/${p.slug}`} className="link-u -my-1.5 bg-origin-content sm:truncate py-1.5 text-[14px] font-semibold text-ink sm:col-start-1">
+                  <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_4.5rem] xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_4.5rem]">
+                    {/* (the name wraps: cut off, similar lenses look the same) */}
+                    <Link to={`/produkt/${p.slug}`} className="link-u -my-1.5 bg-origin-content py-1.5 leading-snug text-[14px] font-semibold text-ink sm:col-start-1">
                       {l(p.name)}
                     </Link>
                     <span className="text-right text-[13px] font-semibold tabular-nums text-ink-soft sm:col-start-3">{t('days', { days })}</span>
@@ -90,7 +89,7 @@ export function LabLenses() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_4.5rem] sm:gap-x-4">
+              <div className="mt-4 grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_4.5rem] xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_4.5rem] sm:gap-x-4">
                 <div className="grid grid-cols-7 text-center text-[11px] font-semibold tabular-nums text-muted sm:col-start-2">
                   {Array.from({ length: SCALE }, (_, i) => (
                     <span key={i} className="border-l border-line first:border-l-0">

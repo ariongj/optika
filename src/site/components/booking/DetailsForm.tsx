@@ -105,14 +105,14 @@ export function DetailsForm({ askRx, auto, summary, error, onSubmit }: { askRx: 
         {askRx && (
           <fieldset className="min-w-0 sm:col-span-2">
             <legend className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('rx')}</legend>
-            <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-sand p-1 ring-1 ring-inset ring-line">
+            <div className="grid grid-cols-3 gap-1 rounded-[26px] bg-sand p-1 ring-1 ring-inset ring-line sm:inline-flex sm:max-w-full">
               {rxOptions.map((o) => {
                 const on = v.rx === o.id;
                 return (
                   <label
                     key={o.id}
                     className={cn(
-                      'inline-flex cursor-pointer items-center rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25 pointer-coarse:min-h-11',
+                      'inline-flex cursor-pointer items-center justify-center rounded-full px-2 py-1.5 text-center text-[13px] font-semibold leading-tight sm:px-4 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-600/25 pointer-coarse:min-h-11',
                       on ? 'bg-white text-ink ring-1 ring-line' : 'text-muted hover:text-ink',
                     )}
                   >

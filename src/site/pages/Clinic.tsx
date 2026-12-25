@@ -263,7 +263,7 @@ export default function Clinic() {
         contact={
           <>
             <div className="meta meta-dark">{t('preferPhone')}</div>
-            <ContactButtons tone="light" className="mt-3" />
+            <ContactButtons tone="light" className="mt-3 max-sm:*:w-full max-sm:*:justify-center" />
           </>
         }
       >

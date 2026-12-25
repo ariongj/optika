@@ -217,7 +217,8 @@ export default function Services() {
         image="/images/hero/exam.webp"
         crumbs={[{ label: ts('nav_services') }]}
         eyebrow={services ? l(services.eyebrow) : ts('nav_services')}
-        title={services ? l(services.title) : ts('nav_services')}
+        // (a word of one letter goes to the next line with its neighbour)
+        title={services ? l(services.title).replace(/(^|[\s*])(\p{L}) /gu, '$1$2\u00a0') : ts('nav_services')}
         subtitle={services ? l(services.subtitle) : undefined}
       >
         <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
@@ -439,7 +440,7 @@ export default function Services() {
         contact={
           <>
             <div className="meta meta-dark">{t('preferPhone')}</div>
-            <ContactButtons tone="light" className="mt-3" />
+            <ContactButtons tone="light" className="mt-3 max-sm:*:w-full max-sm:*:justify-center" />
           </>
         }
       >
