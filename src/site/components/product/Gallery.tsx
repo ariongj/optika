@@ -60,7 +60,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
   return (
     <div className={cn('flex flex-col gap-3 lg:flex-row-reverse lg:gap-4', className)}>
       <div className="group/gal relative min-w-0 flex-1">
-        <div ref={track} data-photo-main onScroll={onScroll} className="no-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-3xl bg-sand">
+        <div ref={track} data-photo-main onScroll={onScroll} className="no-scrollbar flex aspect-square snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-[20px] bg-sand sm:rounded-[24px]">
           {list.map((src, i) => (
             <button
               key={src + i}
@@ -85,14 +85,16 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
 
         {isRender(list[index]) && <RenderChip tone={/-dark\.webp$/.test(list[index] ?? '') ? 'dark' : 'light'} className="absolute left-4 top-4" />}
         {/* overlay controls */}
-        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1 text-[12px] font-semibold tabular-nums text-white backdrop-blur">
-          {index + 1} / {list.length}
-        </span>
+        {many && (
+          <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1 text-[12px] font-semibold tabular-nums text-white backdrop-blur">
+            {index + 1} / {list.length}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => setLightbox(true)}
           aria-label={t('zoom')}
-          className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur transition hover:scale-105 hover:bg-white"
+          className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-float ring-1 ring-line transition-colors hover:bg-white"
         >
           <Expand className="h-4 w-4" />
         </button>
@@ -102,7 +104,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
               type="button"
               onClick={() => go(index - 1)}
               aria-label={t('prev')}
-              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
+              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-float ring-1 ring-line transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -110,7 +112,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
               type="button"
               onClick={() => go(index + 1)}
               aria-label={t('next')}
-              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
+              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-float ring-1 ring-line transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -196,7 +198,7 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
     <Modal open={open} onClose={onClose} size="full" className="h-[92vh] bg-ink! sm:h-[90vh]" label={alt}>
       <div className="relative flex h-full flex-col">
         <div className="flex items-center justify-between px-5 py-4 text-white sm:px-6">
-          <span className="text-[13px] font-semibold tabular-nums text-white/70">
+          <span className={cn('text-[13px] font-semibold tabular-nums text-white/70', n < 2 && 'invisible')}>
             {index + 1} / {n}
           </span>
           <span className="mx-4 hidden min-w-0 truncate text-sm font-semibold sm:block">{alt}</span>

@@ -35,6 +35,23 @@ export function ProductRail({ eyebrow, title, products, action, className }: { e
     return () => ro.disconnect();
   }, [products.length]);
 
+  // the photos in sight are fetched while the row is still 600px away, so that it never comes in as grey tiles
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [products.length]);
+
   const by = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: scrollMotion() });
   if (!products.length) return null;
 
@@ -67,9 +84,9 @@ export function ProductRail({ eyebrow, title, products, action, className }: { e
           onScroll={update}
           className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 sm:-mx-6 sm:mt-10 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:gap-6 lg:px-0"
         >
-          {products.map((p) => (
-            <div key={p.id} className="w-[64%] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-[calc((100%-72px)/4)]">
-              <ProductCard product={p} />
+          {products.map((p, i) => (
+            <div key={p.id} className="flex w-[64%] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-[calc((100%-72px)/4)]">
+              <ProductCard product={p} priority={near && i < 4} className="w-full" />
             </div>
           ))}
         </div>

@@ -28,18 +28,18 @@ export function DetailTabs({ product, category }: { product: Product; category?:
   return (
     <section id="detalji" className="scroll-mt-28">
       <Tabs<Tab>
+        variant="segmented"
         value={tab}
         onChange={setTab}
-        className="gap-4 sm:gap-8"
         tabs={[
-          { id: 'desc', label: <span className="text-[15px] sm:text-base">{t('tab_desc')}</span> },
-          { id: 'specs', label: <span className="text-[15px] sm:text-base">{t('tab_specs')}</span> },
-          { id: 'shipping', label: <span className="text-[15px] sm:text-base">{onReq ? t('sg_tab') : t('tab_shipping')}</span> },
-          { id: 'care', label: <span className="text-[15px] sm:text-base">{t('tab_care')}</span> },
+          { id: 'desc', label: t('tab_desc') },
+          { id: 'specs', label: t('tab_specs') },
+          { id: 'shipping', label: onReq ? t('sg_tab') : t('tab_shipping') },
+          { id: 'care', label: t('tab_care') },
         ]}
       />
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="pt-8 sm:pt-10">
+        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="pt-7 sm:pt-9">
           {tab === 'desc' && <Description product={product} />}
           {tab === 'specs' && <Specs product={product} category={category} />}
           {tab === 'shipping' && (onReq ? <SmartOrderInfo /> : <Shipping />)}
@@ -108,7 +108,7 @@ function Description({ product: p }: { product: Product }) {
             </div>
           )}
           <div className="p-5 sm:p-6">
-            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('highlights')}</div>
+            <div className="meta">{t('highlights')}</div>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5">
               {facts.map((f, i) => {
                 const Icon = f.icon;
@@ -225,7 +225,7 @@ function SizeGuide({ size }: { size: { lens: number; bridge: number; temple: num
       <dl className="mt-5 grid grid-cols-3 gap-2">
         {items.map((it) => (
           <div key={it.k} className="flex flex-col-reverse justify-end rounded-2xl bg-white px-3 py-3 text-center ring-1 ring-line">
-            <dt className="mt-1 text-[11.5px] font-semibold leading-tight text-muted">
+            <dt className="mt-1 text-[12px] font-semibold leading-tight text-muted">
               <span className="font-bold text-brand-700">{it.k}</span> · {it.name}
             </dt>
             <dd className="font-mono text-[20px] font-medium tabular-nums text-ink">
@@ -274,11 +274,11 @@ function Shipping() {
           ))}
         </div>
         {freeFrom != null && (
-          <div className="mt-4 flex gap-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-600/15">
-            <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+          <div className="mt-4 flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+            <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
             <div>
-              <div className="text-[14px] font-bold text-emerald-900">{t('freeOver', { amount: money(freeFrom, lang, { decimals: false }) })}</div>
-              <p className="mt-0.5 text-[13px] leading-snug text-emerald-800/80">{t('freeOverText')}</p>
+              <div className="text-[14px] font-bold text-ink">{t('freeOver', { amount: money(freeFrom, lang, { decimals: false }) })}</div>
+              <p className="mt-0.5 text-[13px] leading-snug text-muted">{t('freeOverText')}</p>
             </div>
           </div>
         )}

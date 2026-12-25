@@ -35,10 +35,10 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
           animate={{ y: 0 }}
           exit={{ y: '110%' }}
           transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.45 }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-20px_40px_-24px_rgba(17,17,17,0.35)] backdrop-blur-xl"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]"
         >
           <div className="container-x flex h-[76px] items-center gap-3 sm:gap-4">
-            <div className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sand sm:block">
+            <div className="hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line sm:block">
               <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function StickyBar({ cfg, visible, onAdd, onQuote }: { cfg: Configurator;
               type="button"
               onClick={p.quoteOnly ? onQuote : onAdd}
               disabled={!p.quoteOnly && cfg.notSold}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition-[background,transform] enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-sand disabled:text-muted disabled:shadow-none sm:px-7"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-600 px-5 text-[14.5px] font-bold text-on-brand transition-[background,transform] enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-sand disabled:text-muted sm:px-7"
             >
               {onReq ? <Send className="h-[18px] w-[18px]" /> : p.quoteOnly ? <FileText className="h-[18px] w-[18px]" /> : !cfg.notSold && <ShoppingBag className="h-[18px] w-[18px]" />}
               {onReq ? (

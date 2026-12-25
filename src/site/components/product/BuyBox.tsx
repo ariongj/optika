@@ -9,6 +9,7 @@ import type { Category } from '@/lib/types';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { ProductBadges } from '@/site/components/ProductCard';
 import { Price } from '@/site/components/Price';
+import { ProductName } from '@/site/components/ProductName';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useUi } from '@/store/ui';
@@ -70,9 +71,11 @@ export function BuyBox({
           <Share2 className="h-3.5 w-3.5" /> {t('share')}
         </button>
       </div>
-      <h1 className="display mt-3 text-[34px] leading-[1.04] text-ink sm:text-[42px] xl:text-[46px]">{l(p.name)}</h1>
+      <h1 className="display mt-3 text-[34px] leading-[1.04] text-ink sm:text-[42px] xl:text-[46px]">
+        <ProductName name={l(p.name)} as="title" />
+      </h1>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <ProductBadges product={p} />
+        <ProductBadges product={p} className="[&>.text-ink]:ring-1 [&>.text-ink]:ring-line" />
         <span className="text-[12.5px] font-medium text-muted">
           {t('sku')}: <span className="font-semibold tabular-nums text-ink-soft">{p.sku}</span>
         </span>
@@ -117,7 +120,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
   if (priceOnRequest(p)) {
     return (
       <div className="mt-6">
-        <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('sg_eyebrow')}</div>
+        <div className="meta text-brand-700">{t('sg_eyebrow')}</div>
         <Price product={p} size="xl" className="mt-2" />
         <div className="mt-2 text-[12.5px] text-muted">{t('sg_priceNote')}</div>
       </div>
@@ -127,7 +130,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
   if (p.quoteOnly) {
     return (
       <div className="mt-6">
-        <div className="text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('quoteOnly')}</div>
+        <div className="meta text-brand-700">{t('quoteOnly')}</div>
         <Price product={p} size="xl" className="mt-2" />
         <div className="mt-2 text-[12.5px] text-muted">{t('vatIncl')}</div>
       </div>
@@ -141,7 +144,7 @@ function PriceBlock({ cfg }: { cfg: Configurator }) {
         {p.unit !== 'kom' && <span className="text-[14px] font-medium text-muted">{perUnit(p.unit, lang)}</span>}
         {sale && <span className="text-[15px] font-medium text-muted line-through tabular-nums">{money(cfg.regularUnitPrice, lang, { decimals: cfg.regularUnitPrice % 1 !== 0 })}</span>}
         {sale && (
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand-700">
+          <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-brand-700 ring-1 ring-line">
             {t('save', { amount: money(round2(cfg.regularUnitPrice - cfg.unitPrice), lang) })}
             {p.unit === 'm2' ? ` ${perUnit('m2', lang)}` : ''}
           </span>
@@ -268,7 +271,7 @@ function CareCard({ cfg }: { cfg: Configurator }) {
     <label
       className={cn(
         'relative flex cursor-pointer gap-3.5 rounded-2xl border p-4 transition-all duration-300 select-none sm:p-5',
-        on ? 'border-brand-600 bg-brand-50/70 shadow-[0_0_0_1px_var(--color-brand-600)]' : 'border-line bg-white hover:border-ink/25',
+        on ? 'border-brand-600 bg-white ring-1 ring-brand-600' : 'border-line bg-white hover:border-ink/25',
       )}
     >
       <input type="checkbox" className="peer sr-only" checked={on} onChange={(e) => cfg.setInstallation(e.target.checked)} />
@@ -293,7 +296,7 @@ function CareCard({ cfg }: { cfg: Configurator }) {
         </span>
         <span className="mt-1 block text-[13px] leading-snug text-muted">{t('careLong')}</span>
         <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1 text-[12px] font-semibold text-ink-soft">
             <Wrench className="h-3.5 w-3.5" /> {t('careNote')}
           </span>
           <AnimatePresence>
@@ -329,10 +332,10 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
   };
 
   return (
-    <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
+    <div className="rounded-3xl bg-ink p-5 text-paper sm:p-6">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/55">{t('total')}</div>
+          <div className="meta meta-dark">{t('total')}</div>
           <div className="mt-1.5 text-[13px] leading-snug text-paper/70">
             <div className="tabular-nums">{qtyText}</div>
             <AnimatePresence initial={false}>
@@ -351,7 +354,7 @@ function Summary({ cfg, onAdd, ctaRef }: { cfg: Configurator; onAdd: () => void;
           type="button"
           onClick={add}
           disabled={cfg.notSold}
-          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-white/15 disabled:text-paper/70 min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
+          className="relative inline-flex h-14 flex-1 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-brand-600 px-3 text-[14px] font-bold text-on-brand transition-[background,transform] duration-200 enabled:hover:bg-brand-500 enabled:active:scale-[0.98] disabled:bg-white/15 disabled:text-paper/70 min-[360px]:gap-2.5 min-[360px]:px-6 min-[360px]:text-[15.5px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {justAdded ? (
@@ -399,7 +402,7 @@ export function WishButton({ productId, tone = 'dark', className }: { productId:
       className={cn(
         'grid h-14 w-14 shrink-0 place-items-center rounded-full transition-all duration-200 active:scale-95',
         tone === 'dark' ? 'bg-white/10 text-white hover:bg-white/20' : 'border border-line bg-white text-ink hover:border-ink/30',
-        wish && (tone === 'dark' ? 'bg-white text-brand-700 hover:bg-white' : 'border-brand-200 bg-brand-50 text-brand-700'),
+        wish && (tone === 'dark' ? 'bg-white text-brand-700 hover:bg-white' : 'text-brand-700'),
         className,
       )}
     >
@@ -420,8 +423,8 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
   return (
     <div className="space-y-6">
       <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} />
-      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
-        <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}</div>
+      <div className="rounded-3xl bg-ink p-5 text-paper sm:p-6">
+        <div className="meta text-brand-400">{t('quoteFrom', { price: money(basePrice(p), lang, { decimals: false }) })}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('quoteLead')}</p>
         <ol className="mt-5 space-y-3">
           {steps.map((s, i) => (
@@ -435,7 +438,7 @@ function QuotePanel({ cfg, onQuote, ctaRef }: { cfg: Configurator; onQuote: () =
           <button
             type="button"
             onClick={onQuote}
-            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 text-[15.5px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
+            className="inline-flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand-600 px-6 text-[15.5px] font-bold text-on-brand transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98]"
           >
             <FileText className="h-5 w-5" /> {t('quoteTitle')}
           </button>
@@ -458,8 +461,8 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
   return (
     <div className="space-y-6">
       <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} onRequest />
-      <div className="rounded-3xl bg-ink p-5 text-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.55)] sm:p-6">
-        <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{t('sg_eyebrow')}</div>
+      <div className="rounded-3xl bg-ink p-5 text-paper sm:p-6">
+        <div className="meta text-brand-400">{t('sg_eyebrow')}</div>
         <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('sg_lead')}</p>
         <ol className="mt-5 space-y-3">
           {steps.map((s, i) => (
@@ -473,7 +476,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
           <button
             type="button"
             onClick={onRequest}
-            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-[14px] font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
+            className="inline-flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 px-4 text-[14px] font-bold text-on-brand transition-[background,transform] duration-200 hover:bg-brand-500 active:scale-[0.98] sm:gap-2.5 sm:px-6 sm:text-[15.5px]"
           >
             {/* the narrowest phones get the short wording, so the label is never cut */}
             <Send className="hidden h-5 w-5 shrink-0 min-[380px]:block" /> <span className="truncate min-[350px]:hidden">{t('sg_requestShort')}</span>
@@ -536,17 +539,17 @@ function HelpLine() {
   const settings = useSettings();
   const wa = waDigits(settings.whatsapp);
   return (
-    <div className="mt-5 flex items-center justify-between gap-3 px-1">
+    <div className="mt-5 flex items-center justify-between gap-3">
       <span className="min-w-0 text-[13px] leading-snug">
         <span className="block font-bold text-ink">{t('help')}</span>
         <span className="block text-muted">{t('helpText')}</span>
       </span>
       <span className="flex shrink-0 items-center gap-2 text-[13px]">
-        <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-semibold text-ink transition-colors hover:border-ink/30">
+        <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-semibold max-sm:h-11 text-ink transition-colors hover:border-ink/30">
           <Phone className="h-3.5 w-3.5" /> {settings.phone}
         </a>
         {wa && (
-          <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full bg-[#25d366] text-white transition-transform hover:scale-105">
+          <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-[#25d366] transition-colors hover:border-ink/30 max-sm:h-11 max-sm:w-11">
             <WhatsAppIcon className="h-[18px] w-[18px]" />
           </a>
         )}

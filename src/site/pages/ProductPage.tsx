@@ -58,7 +58,7 @@ function NotFoundProduct() {
       <div className="mx-auto max-w-xl rounded-[32px] bg-white ring-1 ring-line">
         <EmptyState
           icon={<PackageSearch className="h-6 w-6" />}
-          title={<span className="display text-[30px] font-normal">{t('notFoundTitle')}</span>}
+          title={<span className="display text-[30px]">{t('notFoundTitle')}</span>}
           text={t('notFoundText')}
           action={
             <div className="flex flex-wrap justify-center gap-2">
@@ -144,12 +144,12 @@ function ProductView({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className="container-x mt-20 sm:mt-28">
+      <div className="container-x mt-16 sm:mt-20">
         <DetailTabs product={product} category={category} />
       </div>
 
       <ProductRail
-        className="mt-24 sm:mt-32"
+        className="mt-16 sm:mt-20 lg:mt-24"
         eyebrow={t('relatedEyebrow')}
         title={t('relatedTitle')}
         products={related}
@@ -161,7 +161,7 @@ function ProductView({ product }: { product: Product }) {
           )
         }
       />
-      <ProductRail className="mt-20 sm:mt-28" eyebrow={t('recentEyebrow')} title={t('recentTitle')} products={recent} />
+      <ProductRail className="mt-16 sm:mt-20 lg:mt-24" eyebrow={t('recentEyebrow')} title={t('recentTitle')} products={recent} />
 
       <StickyBar cfg={cfg} visible={sticky} onAdd={add} onQuote={() => setQuoteOpen(true)} />
 
@@ -173,8 +173,8 @@ function ProductView({ product }: { product: Product }) {
         size="lg"
       >
         <div className="p-4 sm:p-6">
-          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-sand/60 p-3">
-            <Img src={product.images[0]} small alt="" className="h-14 w-14 rounded-xl object-cover" />
+          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-sand/60 p-3 ring-1 ring-inset ring-line">
+            <Img src={product.images[0]} small alt="" className="h-14 w-14 rounded-xl bg-sand object-cover ring-1 ring-line" />
             <div className="min-w-0">
               <div className="truncate text-[14px] font-semibold text-ink">{l(product.name)}</div>
               <div className="truncate text-[12.5px] text-muted">{opts || `${t('sku')}: ${product.sku}`}</div>

@@ -82,7 +82,7 @@ export function OptionPicker({
                         <span className="absolute inset-0 rounded-full shadow-[inset_0_-6px_12px_rgba(0,0,0,0.12),inset_0_2px_4px_rgba(255,255,255,0.25)]" />
                         <Check className={cn('relative h-4 w-4 transition-all duration-200', on ? 'scale-100 opacity-100' : 'scale-50 opacity-0', light ? 'text-ink' : 'text-white')} strokeWidth={3} />
                       </button>
-                      {vd && <span className="text-[10.5px] font-semibold tabular-nums text-muted">{vd}</span>}
+                      {vd && <span className="text-[11.5px] font-semibold tabular-nums text-muted">{vd}</span>}
                     </div>
                   );
                 })}
@@ -103,7 +103,7 @@ export function OptionPicker({
                       aria-pressed={on}
                       className={cn(
                         'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[13.5px] font-semibold transition-all duration-200',
-                        on ? 'border-ink bg-ink text-paper shadow-[0_8px_18px_-10px_rgba(17,17,17,0.7)]' : 'border-line bg-white text-ink-soft hover:border-ink/35 hover:text-ink',
+                        on ? 'border-ink bg-ink text-paper' : 'border-line bg-white text-ink-soft hover:border-ink/35 hover:text-ink',
                         no && 'line-through opacity-50',
                       )}
                     >
@@ -146,7 +146,7 @@ function LensCards({ option, value, onChange, onRequest, gone, off }: { option: 
               onClick={() => onChange(v.id)}
               className={cn(
                 'group relative flex items-center gap-3.5 rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 sm:px-4',
-                on ? 'border-ink bg-white shadow-[0_0_0_1px_var(--color-ink),0_14px_30px_-20px_rgba(17,17,17,0.55)]' : 'border-line bg-white/70 hover:border-ink/30 hover:bg-white',
+                on ? 'border-ink bg-white ring-1 ring-ink' : 'border-line bg-white hover:border-ink/30 hover:bg-white',
                 no && 'opacity-60',
               )}
             >
@@ -165,7 +165,7 @@ function LensCards({ option, value, onChange, onRequest, gone, off }: { option: 
               <span
                 aria-hidden
                 className={cn(
-                  'absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-paper shadow transition-all duration-200',
+                  'absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-paper transition-all duration-200',
                   on ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
                 )}
               >
