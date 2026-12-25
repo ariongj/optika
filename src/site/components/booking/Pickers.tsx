@@ -9,6 +9,7 @@ import type { Lang, Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { addDays, dayKey, fromMin, sameClock, startOfDay, wallDate } from '@/admin/components/appointments/dates';
 import type { DaySlot } from '@/admin/components/appointments/rules';
+import { tight } from '@/site/components/company/data';
 import { telHref } from '@/site/components/content/posts';
 import { SERVICE_IMAGE, WINDOW, firstFree, isFree, locationOf, type Ctx, type DayInfo } from './availability';
 import { bk } from './dict';
@@ -80,7 +81,7 @@ export function ServicePicker({ services, value, onChange, ctx, keys }: { servic
               </span>
               <span className="self-center pr-8 text-[15.5px] font-semibold leading-snug text-ink sm:self-start">{l(s.name)}</span>
               <span className="col-span-2 mt-3 flex min-w-0 flex-col sm:col-span-1 sm:col-start-2 sm:mt-1">
-                {s.description && <span className="text-[13px] leading-snug text-muted">{l(s.description)}</span>}
+                {s.description && <span className="text-[13px] leading-snug text-muted">{tight(l(s.description))}</span>}
                 <span className="mt-auto pt-2.5 text-[13px] font-semibold text-ink-soft">{/* (a line breaks between the facts, never inside one) */}
                   {[t('min', { n: s.durationMin }), price(s), loc?.name].filter(Boolean).map((x) => String(x).replace(/ /g, '\u00a0')).join('\u00a0· ')}
                 </span>

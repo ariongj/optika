@@ -7,7 +7,7 @@ import { Breadcrumbs, SectionHeading } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CtaBand, ProcessSteps, StatsBand } from '@/site/components/company/Blocks';
-import { pad2, telHref, useHomeData } from '@/site/components/company/data';
+import { pad2, telHref, useHomeData, tight } from '@/site/components/company/data';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useSettings } from '@/store/hooks';
@@ -256,7 +256,7 @@ export default function About() {
       <section className="py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
-            <SectionHeading eyebrow={t('groupEyebrow')} title={t('groupTitle')} subtitle={t('groupText')} />
+            <SectionHeading eyebrow={t('groupEyebrow')} title={t('groupTitle')} subtitle={tight(t('groupText'))} />
           </Reveal>
           <div className="mt-8 grid gap-4 sm:mt-12 md:grid-cols-3 lg:gap-6">
             {group.map((g, i) => {
