@@ -1,13 +1,15 @@
 // Saved demo data of earlier versions, step by step up to the present one. A step runs once, on data older than itself, so
 // whatever the shop has written itself stays: texts change only where they still read as delivered (15–17 → 18), and a
 // new section that the shop then removes does not come back (→ 19). Version 20 was the redesign of 23 and 24 December 2026,
-// taken back: only its first photo of the home page is undone (→ 21).
-import { buildPlacements } from '@/data/cms';
+// taken back: only its first photo of the home page is undone (→ 21). What was untrue goes: the price of Kujdes+, a sample
+// training told to visitors as a real one, two covers with a price number on the lens (→ 22).
+import { buildCollections, buildPlacements } from '@/data/cms';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { DEFAULT_BRAND } from '@/lib/color';
 import { defaultLocation } from '@/lib/locations';
 import type { Discount, HomeSection, L10n, Offer, Placement, Product, Service, Settings } from '@/lib/types';
 import type { StoreTheme } from '@/admin/components/store/theme';
+import type { BookingRules } from '@/admin/components/appointments/rules';
 import type { DbStore } from './db';
 
 type Pairs = [old: string, now: string][];
@@ -43,9 +45,18 @@ const SERVICES: Pairs = [
   ['dhe rregullimi i bishtave. Falas.', 'dhe rregullimi i bishtave. Rregullimet janë falas 30 ditë pas dorëzimit, me Kujdes+ gjatë gjithë vitit.'],
   ['and temple adjustment. Free.', 'and temple adjustment. Adjustments are free for 30 days after collection, all year with Care+.'],
 ];
+/** Kujdes+ costs what the bag charges: by the price of the frame, not by its kind. */
+const CARE: Pairs = [
+  ['Košta 25 € za dioptrijske naočare i 19 € za naočare za sunce, a dodajete', 'Košta 15 € za okvire ispod 100 € i 25 € za okvire od 100 €, a dodajete'],
+  ['Kushton 25 € për syze optike dhe 19 € për syze dielli dhe e shtoni', 'Kushton 15 € për korniza nën 100 € dhe 25 € për korniza nga 100 €, dhe e shtoni'],
+  ['It costs €25 for optical frames and €19 for sunglasses, and you add', 'It costs €15 for frames under €100 and €25 for frames from €100, and you add'],
+  ['- **25 €** za dioptrijske naočare\\n- **19 €** za naočare za sunce', '- **15 €** za okvire ispod 100 €\\n- **25 €** za okvire od 100 €'],
+  ['- **25 €** për syze optike\\n- **19 €** për syze dielli', '- **15 €** për korniza nën 100 €\\n- **25 €** për korniza nga 100 €'],
+  ['- **€25** for optical frames\\n- **€19** for sunglasses', '- **€15** for frames under €100\\n- **€25** for frames from €100'],
+];
 /** The day each page's text was last changed: before, a page claimed the day the visitor first came. */
 const PAGE_DAY: Record<string, string> = {
-  'pg-dostava': '2026-12-22', 'pg-uslovi': '2026-12-22', 'pg-reklamacije': '2026-10-09', 'pg-kujdes': '2026-10-09', 'pg-receta': '2026-11-12', 'pg-privatnost': '2026-11-12',
+  'pg-dostava': '2026-12-22', 'pg-uslovi': '2026-12-22', 'pg-reklamacije': '2026-10-09', 'pg-receta': '2026-11-12', 'pg-privatnost': '2026-11-12',
 };
 const OFFER_PLACES: Record<string, [string, Offer['placements']]> = {
   'of-dielli': ['banner,announcement,home-block', ['banner', 'announcement']],
@@ -176,10 +187,37 @@ function from20(old: DbStore): DbStore {
   };
 }
 
+/** The covers of two collections as they were delivered, photos of the product with a number written on the lens. */
+const NUMBERED: Record<string, RegExp> = {
+  'col-ekran': /(^|\/)images\/p\/guess-gu50332-o218-1\.webp$/,
+  'col-bestseleri': /(^|\/)images\/p\/guess-gu50192-o215-1\.webp$/,
+};
+
+/** Data up to version 21: the price of Kujdes+ in the questions and on its page, the sample training, the two covers. */
+function from21(old: DbStore): DbStore {
+  const covers = buildCollections(new Date());
+  const faq = <T extends HomeSection[] | null | undefined>(list: T): T => list?.map((s) => (isOf('faq')(s) ? retext(s, CARE) : s)) as T;
+  // (stored only since the shop saved its rules, and then with the sample of that day)
+  const settings: Settings & { booking?: Partial<BookingRules> } = old.settings;
+  const { booking } = settings;
+  return {
+    ...old,
+    settings: booking?.exceptions ? ({ ...settings, booking: { ...booking, exceptions: booking.exceptions.filter((e) => e.id !== 'ex-trajnim') } } as Settings) : settings,
+    home: faq(old.home),
+    homeDraft: faq(old.homeDraft) ?? null,
+    pages: old.pages?.map((p) => {
+      const next = p.id === 'pg-kujdes' ? retext(p, CARE) : p;
+      return same(next, p) ? p : { ...next, updatedAt: '2026-12-24T10:00:00.000Z' };
+    }),
+    collections: old.collections?.map((c) => (NUMBERED[c.id]?.test(c.image ?? '') ? { ...c, image: covers.find((x) => x.id === c.id)?.image ?? c.image } : c)),
+  };
+}
+
 export function upgradeDb(old: DbStore, from = old.version ?? 15): DbStore {
   let db = old;
   if (from < 18) db = to18(db);
   if (from < 19) db = to19(db);
   if (from === 20) db = from20(db);
+  if (from < 22) db = from21(db);
   return { ...db, version: DB_VERSION };
 }

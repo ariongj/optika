@@ -46,8 +46,8 @@ export function cleanStart(now = new Date()): ShopImport {
     homeDraft: null,
     homeHistory: [],
     // the booking rules are saved with the shop (opening hours, public holidays, notice), so the server can hold
-    // requests to them; the demo's sample "staff training" day is not a real closure
-    settings: { ...s.settings, demoBanner: false, booking: { ...rules, exceptions: rules.exceptions.filter((e) => e.id !== 'ex-trajnim') } } as Db['settings'],
+    // requests to them
+    settings: { ...s.settings, demoBanner: false, booking: rules } as Db['settings'],
     // counters start from nothing: no invented sales, code uses or campaign figures
     products: s.products.map((p) => ({ ...p, sold: 0 })),
     // the sample sales, codes and campaigns come along switched off: a real shop must not give 20% away because the demo

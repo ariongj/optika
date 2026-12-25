@@ -470,9 +470,9 @@ export function buildHome(now = new Date()): HomeSection[] {
           {
             q: T('Šta je Nega+?', 'Çfarë është Kujdes+?', 'What is Care+?'),
             a: T(
-              'Nega+ je opciona zaštita okvira: 12 meseci pokrića za slučajni lom i besplatna podešavanja — šrafovi, jastučići za nos, drške. Košta 25 € za dioptrijske naočare i 19 € za naočare za sunce, a dodajete je direktno u korpi.',
-              'Kujdes+ është mbrojtje opsionale për kornizën: 12 muaj mbulim nga thyerja aksidentale dhe rregullime falas — vida, jastëkë të hundës, bishta. Kushton 25 € për syze optike dhe 19 € për syze dielli dhe e shtoni direkt në shportë.',
-              'Care+ is optional cover for your frame: 12 months of accidental breakage cover plus free adjustments — screws, nose pads, temples. It costs €25 for optical frames and €19 for sunglasses, and you add it right in the cart.',
+              'Nega+ je opciona zaštita okvira: 12 meseci pokrića za slučajni lom i besplatna podešavanja — šrafovi, jastučići za nos, drške. Košta 15 € za okvire ispod 100 € i 25 € za okvire od 100 €, a dodajete je direktno u korpi.',
+              'Kujdes+ është mbrojtje opsionale për kornizën: 12 muaj mbulim nga thyerja aksidentale dhe rregullime falas — vida, jastëkë të hundës, bishta. Kushton 15 € për korniza nën 100 € dhe 25 € për korniza nga 100 €, dhe e shtoni direkt në shportë.',
+              'Care+ is optional cover for your frame: 12 months of accidental breakage cover plus free adjustments — screws, nose pads, temples. It costs €15 for frames under €100 and €25 for frames from €100, and you add it right in the cart.',
             ),
           },
           {
@@ -852,8 +852,8 @@ Prescription lenses are made to order in our lab to your prescription and measur
 - **Ponovna montaža sočiva** u novi okvir, ako sočiva nisu oštećena
 
 ## Cena
-- **25 €** za dioptrijske naočare
-- **19 €** za naočare za sunce
+- **15 €** za okvire ispod 100 €
+- **25 €** za okvire od 100 €
 
 Nega+ važi za jedan okvir i počinje od dana preuzimanja.
 
@@ -874,8 +874,8 @@ Donesite naočare u optiku zajedno sa brojem narudžbe. Većinu podešavanja rad
 - **Rimontim i lenteve** në kornizën e re, nëse lentet nuk janë dëmtuar
 
 ## Çmimi
-- **25 €** për syze optike
-- **19 €** për syze dielli
+- **15 €** për korniza nën 100 €
+- **25 €** për korniza nga 100 €
 
 Kujdes+ vlen për një kornizë dhe fillon nga dita e dorëzimit.
 
@@ -896,8 +896,8 @@ Sillni syzet në optikë bashkë me numrin e porosisë. Shumicën e rregullimeve
 - **Refitting your lenses** into the new frame, as long as they aren’t damaged
 
 ## Price
-- **€25** for optical frames
-- **€19** for sunglasses
+- **€15** for frames under €100
+- **€25** for frames from €100
 
 Care+ covers one frame and starts on the day you collect it.
 
@@ -912,7 +912,7 @@ Bring your glasses to the store with your order number. Most adjustments are don
       ),
       published: true,
       showInFooter: true,
-      updatedAt: '2026-10-09T10:00:00.000Z',
+      updatedAt: '2026-12-24T10:00:00.000Z',
     },
     {
       id: 'pg-receta',

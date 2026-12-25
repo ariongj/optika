@@ -522,7 +522,8 @@ function mv_route_booking(): never
         $booking = ['id' => mv_uid('bk')] + $booking + [
             'status' => $auto ? 'confirmed' : 'pending', 'inquiryId' => $inq['id'], 'location' => $loc,
         ];
-        $note = mv_str($bk['note'] ?? '', 600);
+        // (600 letters of the visitor, with "booked online" and the answer about the prescription before them)
+        $note = mv_str($bk['note'] ?? '', 800);
         if ($note !== '') $booking['note'] = $note;
         $addr = mv_str($bk['address'] ?? '', 200);
         if ($addr !== '') $booking['address'] = $addr;

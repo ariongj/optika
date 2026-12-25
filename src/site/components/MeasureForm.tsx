@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { CalendarClock, CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Field';
@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { dayKey, longDate, timeRange } from '@/admin/components/appointments/dates';
 import { EMAIL_RE } from '@/lib/format';
 import { useFormFocus } from '@/site/components/useFormFocus';
-import { readRules, webSlot } from '@/admin/components/appointments/rules';
+import { readRules, webSlot, windowFor } from '@/admin/components/appointments/rules';
 import { BACKEND } from '@/lib/backend/api';
 import { loadPublic } from '@/lib/backend/data';
 import { formErrorKey, isSlotRefusal, sendBooking, sendInquiry, visitorErrors } from '@/lib/backend/visitor';
@@ -30,6 +30,10 @@ const F = defineDict({
     sv_clinic: 'Konsultacija u Klinici Miftari',
     sv_other: 'Drugo',
     datePast: 'Izaberite dan od danas pa nadalje',
+    dayClosed: 'Optika ne radi ovog dana.',
+    dayFull: 'Za ovaj dan više nema slobodnih termina.',
+    dayOther: 'Izaberite drugi dan ili nam pošaljite zahtev — pozvaćemo vas.',
+    noSlot: 'Za dan koji ste izabrali nismo rezervisali termin — dogovorićemo ga zajedno telefonom.',
     rx: 'Imate li recept?',
     rx_yes: 'Imam recept',
     rx_no: 'Još nemam recept',
@@ -40,7 +44,7 @@ const F = defineDict({
     ph_contact: 'Npr. pitanje o okviru, porudžbini ili radnom vremenu',
     ph_quote: 'Npr. 20 pari progresivnih sočiva 1.6 sa antirefleksom, isporuka u Prištinu',
     ph_quoteProduct: 'Upišite dioptriju (SPH / CYL / AX) ili nam recept donesite u optiku',
-    successExam: 'Zahtev je primljen. Javićemo vam se na {phone} da potvrdimo termin pregleda.',
+    successExam: 'Zahtev je primljen. Javićemo vam se na {phone} da potvrdimo termin.',
   },
   sq: {
     slot: 'Termin i përkohshëm: {when}',
@@ -52,6 +56,10 @@ const F = defineDict({
     sv_clinic: 'Konsultë në Klinikën Miftari',
     sv_other: 'Tjetër',
     datePast: 'Zgjidhni një ditë nga sot e tutje',
+    dayClosed: 'Optika nuk punon këtë ditë.',
+    dayFull: 'Për këtë ditë nuk ka më orare të lira.',
+    dayOther: 'Zgjidhni një ditë tjetër ose na e dërgoni kërkesën — ju telefonojmë.',
+    noSlot: 'Për ditën që zgjodhët nuk kemi rezervuar orar — do ta caktojmë bashkë me telefon.',
     rx: 'Keni recetë?',
     rx_yes: 'Kam recetë',
     rx_no: 'Nuk kam ende recetë',
@@ -62,7 +70,7 @@ const F = defineDict({
     ph_contact: 'P.sh. pyetje për një kornizë, porosinë ose orarin',
     ph_quote: 'P.sh. 20 palë lente progresive 1.6 me antirefleks, dërgesë në Prishtinë',
     ph_quoteProduct: 'Shkruani dioptrinë (SPH / CYL / AX) ose sillni recetën në optikë',
-    successExam: 'Kërkesa u pranua. Do t’ju telefonojmë në {phone} për ta konfirmuar terminin e kontrollit.',
+    successExam: 'Kërkesa u pranua. Do t’ju telefonojmë në {phone} për ta konfirmuar terminin.',
   },
   en: {
     slot: 'Provisional slot: {when}',
@@ -74,6 +82,10 @@ const F = defineDict({
     sv_clinic: 'Klinika Miftari consultation',
     sv_other: 'Other',
     datePast: 'Choose a day from today on',
+    dayClosed: 'The store is closed on this day.',
+    dayFull: 'There are no free times left on this day.',
+    dayOther: 'Choose another day or send us the request anyway — we’ll call you.',
+    noSlot: 'We haven’t reserved a time on the day you chose — we’ll arrange it with you by phone.',
     rx: 'Do you have a prescription?',
     rx_yes: 'I have a prescription',
     rx_no: 'I don’t have one yet',
@@ -84,7 +96,7 @@ const F = defineDict({
     ph_contact: 'E.g. a question about a frame, your order or opening hours',
     ph_quote: 'E.g. 20 pairs of 1.6 progressive lenses with anti-reflective coating, delivered to Prishtina',
     ph_quoteProduct: 'Enter your prescription (SPH / CYL / AX) or bring it to the store',
-    successExam: 'Request received. We’ll call you on {phone} to confirm your exam time.',
+    successExam: 'Request received. We’ll call you on {phone} to confirm your appointment.',
   },
 });
 
@@ -108,6 +120,21 @@ function pickService(services: Service[], key: ServiceKey | ''): Service | undef
   return specific ?? services.find((s) => s.id === 'sv-kontrolli') ?? byName(SERVICE_MATCH.exam) ?? services[0];
 }
 
+/** What a visitor has typed and not sent yet, kept by the page while the window with the form is closed (see `draft`). */
+export interface MeasureDraft {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  company: string;
+  /** Chosen in the form; '' when it is still the one the form was opened with */
+  service: string;
+  rx: '' | 'yes' | 'no';
+  date: string;
+  /** The visitor's own words; '' when it is still the suggested message */
+  message: string;
+}
+
 /**
  * Lead form: eye-exam booking (`measurement`), contact message (`contact`) and price / B2B lens requests
  * (`quote`). Submissions land in the CMS inbox instantly; a booking with a preferred day also reserves a
@@ -121,6 +148,7 @@ export function MeasureForm({
   b2b = false,
   tags,
   className,
+  draft,
   onService,
   onDone,
 }: {
@@ -135,6 +163,9 @@ export function MeasureForm({
   /** Inbox tags for the CMS (e.g. ["smart-glasses"]) */
   tags?: string[];
   className?: string;
+  /** For a form in a window: `useRef<MeasureDraft>(null)` of the page or component that stays while the window closes. The
+   *  form starts from it, writes back what is typed and empties it once the request is sent. In memory only: personal data. */
+  draft?: RefObject<MeasureDraft | null>;
   /** The visitor chose another service ('' = none) */
   onService?: (service: string) => void;
   onDone?: () => void;
@@ -144,12 +175,17 @@ export function MeasureForm({
   const settings = useSettings();
   const addInquiry = useDb((s) => s.addInquiry);
   const lang = useLang();
-  const blank = { name: '', phone: '', email: '', city: '', company: '', service: defaultService ?? '', rx: '' as '' | 'yes' | 'no', date: '', message: defaultMessage ?? '' };
-  const [form, setForm] = useState(blank);
+  const blank: MeasureDraft = { name: '', phone: '', email: '', city: '', company: '', service: defaultService ?? '', rx: '', date: '', message: defaultMessage ?? '' };
+  const [form, setForm] = useState(() => {
+    const kept = draft?.current;
+    // the button that opened the form decides the service; the one chosen earlier counts when it names none
+    return kept ? { ...kept, service: defaultService || kept.service, message: kept.message || blank.message } : blank;
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sent, setSent] = useState<{ name: string; phone: string; slot?: { start: string; durationMin: number } } | null>(null);
+  const [tries, setTries] = useState(0);
+  const [sent, setSent] = useState<{ name: string; phone: string; day?: string; slot?: { start: string; durationMin: number } } | null>(null);
   const [busy, setBusy] = useState(false);
-  const focus = useFormFocus(errors, sent);
+  const focus = useFormFocus(tries, sent);
   const suggested = defaultMessage ?? '';
   const [seen, setSeen] = useState({ text: suggested, lang });
   if (seen.text !== suggested) {
@@ -159,10 +195,16 @@ export function MeasureForm({
     if (again) setSent(null);
     if (again || !form.message.trim() || form.message === seen.text) setForm({ ...form, message: suggested });
   }
+  useEffect(() => {
+    if (draft && !sent) draft.current = { ...form, service: form.service === (defaultService ?? '') ? '' : form.service, message: form.message === suggested ? '' : form.message };
+  }, [draft, form, sent, defaultService, suggested]);
   // server-backed build: why the request could not be sent (shown above the button until the next attempt)
   const tv = useDict(visitorErrors);
   const [sendError, setSendError] = useState('');
-  const set = (k: 'name' | 'phone' | 'email' | 'city' | 'company' | 'date' | 'message') => (e: { target: { value: string } }) => setForm((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: 'name' | 'phone' | 'email' | 'city' | 'company' | 'date' | 'message') => (e: { target: { value: string } }) => {
+    setForm((x) => ({ ...x, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: '' }));
+  };
   // today on the shop's calendar (toISOString is UTC: before 01:00 it still said yesterday)
   const today = dayKey(Date.now());
   const exam = type === 'measurement';
@@ -171,6 +213,17 @@ export function MeasureForm({
     setForm((x) => ({ ...x, service }));
     onService?.(service);
   };
+  // A day without a free time is said as soon as it is chosen: the request can still go in, but nothing is reserved for it.
+  const services = useDb((s) => s.services);
+  const bookings = useDb((s) => s.bookings);
+  const staff = useDb((s) => s.staff);
+  const dayWord = useMemo(() => {
+    const service = exam && form.date >= today ? pickService(services, isServiceKey(form.service) ? form.service : '') : undefined;
+    if (!service) return '';
+    const rules = readRules(settings);
+    if (webSlot(form.date, service, { bookings, services, staff, rules })) return '';
+    return windowFor(rules, form.date).open ? 'dayFull' : 'dayClosed';
+  }, [exam, form.date, form.service, today, services, bookings, staff, settings]);
   const placeholder = exam ? t('f_messagePh') : type === 'contact' ? f('ph_contact') : b2b || !productId ? f('ph_quote') : f('ph_quoteProduct');
   const cities = allCities(settings);
 
@@ -229,6 +282,7 @@ export function MeasureForm({
     if (exam && form.date && form.date < dayKey(Date.now())) err.date = f('datePast');
     if (type === 'contact' && !form.message.trim()) err.message = t('f_required');
     setErrors(err);
+    setTries((n) => n + 1);
     if (Object.keys(err).length) return;
     setBusy(true);
     // the demo imitates the wait for a server; the server-backed build has a real one
@@ -268,7 +322,8 @@ export function MeasureForm({
             await sendInquiry(request);
           }
         } else await sendInquiry(request);
-        setSent({ name: form.name.trim().split(' ')[0], phone: form.phone.trim(), slot: booked });
+        if (draft) draft.current = null;
+        setSent({ name: form.name.trim().split(' ')[0], phone: form.phone.trim(), day: request.preferredDate, slot: booked });
         onDone?.();
       } catch (e1) {
         const key = formErrorKey(e1);
@@ -276,6 +331,7 @@ export function MeasureForm({
         else if (key === 'sv_phone') setErrors({ phone: t('f_invalidPhone') });
         else if (key === 'sv_email') setErrors({ email: t('f_invalidEmail') });
         else setSendError(tv(key));
+        setTries((n) => n + 1);
       } finally {
         setBusy(false);
       }
@@ -286,7 +342,8 @@ export function MeasureForm({
     const product = productId ? useDb.getState().products.find((x) => x.id === productId) : undefined;
     notifyInquiry(inq, { booking: slot, product: product ? lt(product.name, 'sq') : undefined }); // e-mail to the shop
     setBusy(false);
-    setSent({ name: form.name.trim().split(' ')[0], phone: form.phone.trim(), slot });
+    if (draft) draft.current = null;
+    setSent({ name: form.name.trim().split(' ')[0], phone: form.phone.trim(), day: request.preferredDate, slot });
     onDone?.();
   };
 
@@ -301,6 +358,12 @@ export function MeasureForm({
         </span>
         <h3 className="display mt-5 text-3xl">{t('f_successTitle', { name: sent.name })}</h3>
         <p className="mt-2 max-w-sm text-muted">{exam ? f('successExam', { phone: sent.phone }) : t('f_successText', { phone: sent.phone })}</p>
+        {exam && sent.day && !sent.slot && (
+          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left text-sm text-ink ring-1 ring-line">
+            <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+            {f('noSlot')}
+          </div>
+        )}
         {sent.slot && (
           <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left ring-1 ring-line">
             <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
@@ -316,6 +379,7 @@ export function MeasureForm({
           onClick={() => {
             setSent(null);
             setForm({ ...blank, message: '' });
+            onService?.(blank.service);
           }}
         >
           {t('f_newRequest')}
@@ -344,7 +408,7 @@ export function MeasureForm({
               <option value={f('otherCity')}>{f('otherCity')}</option>
             </Select>
             {exam ? (
-              <Input label={t('f_date')} type="date" min={today} value={form.date} onChange={set('date')} error={errors.date} />
+              <Input label={t('f_date')} type="date" min={today} value={form.date} onChange={set('date')} error={errors.date} hint={dayWord && <span role="status">{`${f(dayWord)} ${f('dayOther')}`}</span>} />
             ) : (
               <Input label={t('f_email')} type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" wrapClassName={b2b ? 'sm:col-span-2' : undefined} />
             )}
