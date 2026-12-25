@@ -174,7 +174,7 @@ export function Switch({ checked, onChange, label, name, size = 'md', disabled }
   disabled?: boolean;
 }) {
   return (
-    <label className={cn('inline-flex min-h-6 cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
+    <label className={cn('inline-flex min-h-6 shop:max-sm:min-h-11 cursor-pointer items-center gap-2.5 select-none', disabled && 'cursor-not-allowed opacity-60')}>
       <button
         type="button"
         role="switch"

@@ -187,7 +187,7 @@ export function Drawer({
                 <div id={titleId} className="min-w-0 text-lg font-semibold">
                   {title}
                 </div>
-                <button onClick={onClose} className="-mr-2 grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5" aria-label={closeLabel}>
+                <button onClick={onClose} className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-ink/5 shop:max-sm:h-11 shop:max-sm:w-11" aria-label={closeLabel}>
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -263,7 +263,7 @@ export function Modal({
                   )}
                   {description && <p className="mt-1 text-sm text-muted">{description}</p>}
                 </div>
-                <button onClick={onClose} className="-mr-2 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-ink/5" aria-label={closeLabel}>
+                <button onClick={onClose} className="-mr-2 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-ink/5 shop:max-sm:-mt-2 shop:max-sm:h-11 shop:max-sm:w-11" aria-label={closeLabel}>
                   <X className="h-5 w-5" />
                 </button>
               </div>

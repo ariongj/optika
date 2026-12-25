@@ -169,19 +169,21 @@ const underHeader = () => 84 + Math.round(Math.min(36, Math.max(0, 36 - window.s
 /**
  * Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
  * Shop: bottom right, and at the top, under the header, on phones and tablets, where the buy bar and the buttons of a form
- * are at the foot, and while the bag is open, whose buttons are at the bottom right.
+ * are at the foot, in the checkout, whose sum and button are at the right, and while the bag is open, whose buttons are at the
+ * bottom right. In the shop only the sign of a message is coloured (app.css), in the CMS the whole message.
  */
-function Messages({ admin }: { admin: boolean }) {
+function Messages({ admin, checkout }: { admin: boolean; checkout: boolean }) {
   const bagOpen = useUi((s) => s.cartOpen);
   const small = useSyncExternalStore(onSmall, () => window.matchMedia(SMALL).matches);
   const under = useSyncExternalStore(onScroll, underHeader);
-  const top = bagOpen ? 84 : under;
+  // (16px under the header in the checkout on a computer, where nothing else marks the message off)
+  const top = bagOpen ? 84 : checkout && !small ? under + 8 : under;
   return (
     <Toaster
-      position={admin || bagOpen || small ? 'top-center' : 'bottom-right'}
-      offset={admin ? { top: 10 } : small ? { top } : undefined}
+      position={admin || bagOpen || small || checkout ? 'top-center' : 'bottom-right'}
+      offset={admin ? { top: 10 } : small || checkout ? { top } : undefined}
       mobileOffset={{ top: admin ? 72 : top }}
-      richColors
+      richColors={admin}
       closeButton
       toastOptions={{ className: 'font-sans' }}
     />
@@ -219,7 +221,7 @@ function Root() {
       <Suspense fallback={<Loader />}>
         <Outlet />
       </Suspense>
-      <Messages admin={admin} />
+      <Messages admin={admin} checkout={/^\/pagesa\/?$/.test(pathname)} />
     </>
   );
 }
