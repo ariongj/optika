@@ -208,8 +208,12 @@ export function PartnerForm({
   // server-backed build: why the application could not be sent (shown above the button until the next attempt)
   const tv = useDict(visitorErrors);
   const [sendError, setSendError] = useState('');
-  const focus = useFormFocus(errors, sent);
-  const set = (k: 'company' | 'name' | 'phone' | 'email' | 'cityXk' | 'cityEu' | 'country' | 'message') => (e: { target: { value: string } }) => setForm((x) => ({ ...x, [k]: e.target.value }));
+  const [tries, setTries] = useState(0);
+  const focus = useFormFocus(tries, sent);
+  const set = (k: 'company' | 'name' | 'phone' | 'email' | 'cityXk' | 'cityEu' | 'country' | 'message') => (e: { target: { value: string } }) => {
+    setForm((x) => ({ ...x, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: '' }));
+  };
   const cities = allCities(settings);
 
   const countries = useMemo(
@@ -234,6 +238,7 @@ export function PartnerForm({
     if (market === 'eu' && !form.country) err.country = ts('f_required');
     if (!form.consent) err.consent = t('consentErr');
     setErrors(err);
+    setTries((n) => n + 1);
     if (Object.keys(err).length) return;
     setBusy(true);
     // the demo imitates the wait for a server; the server-backed build has a real one
@@ -279,6 +284,7 @@ export function PartnerForm({
         else if (key === 'sv_phone') setErrors({ phone: ts('f_invalidPhone') });
         else if (key === 'sv_email') setErrors({ email: t('invalidEmail') });
         else setSendError(tv(key));
+        setTries((n) => n + 1);
       } finally {
         setBusy(false);
       }
@@ -394,7 +400,14 @@ export function PartnerForm({
           </div>
           <Textarea label={ts('f_message')} rows={3} value={form.message} onChange={set('message')} placeholder={t('messagePh')} wrapClassName="sm:col-span-2" />
           <div className="outline-none sm:col-span-2" tabIndex={-1} data-invalid={errors.consent ? '' : undefined}>
-            <Checkbox checked={form.consent} onChange={(v) => setForm((x) => ({ ...x, consent: v }))} label={t('consent')} />
+            <Checkbox
+              checked={form.consent}
+              onChange={(v) => {
+                setForm((x) => ({ ...x, consent: v }));
+                if (v) setErrors((x) => ({ ...x, consent: '' }));
+              }}
+              label={t('consent')}
+            />
             {errors.consent && <p className="mt-1.5 pl-8 text-xs font-medium text-red-600">{errors.consent}</p>}
           </div>
         </div>

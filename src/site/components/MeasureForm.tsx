@@ -379,6 +379,7 @@ export function MeasureForm({
           onClick={() => {
             setSent(null);
             setForm({ ...blank, message: '' });
+            onService?.(blank.service);
           }}
         >
           {t('f_newRequest')}
