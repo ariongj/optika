@@ -18,8 +18,9 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { Accent, Badge, Img, type BadgeTone } from '@/components/ui/misc';
+import { Accent, Badge, EmptyMark, Img, type BadgeTone } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
+import { BrandPattern } from '@/components/brand/Logo';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
@@ -51,16 +52,19 @@ export function TrackEmpty() {
   const t = useDict(tr);
   const items = [t('e1'), t('e2'), t('e3')];
   return (
-    <div className="flex h-full flex-col justify-center rounded-3xl bg-white p-7 ring-1 ring-line sm:p-10">
-      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sand text-ink-soft">
-        <PackageCheck className="h-7 w-7" strokeWidth={1.6} />
-      </span>
-      <h2 className="display mt-6 text-[30px] leading-tight text-ink sm:text-[36px]">{t('emptyTitle')}</h2>
+    <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-[20px] bg-white p-6 pb-[88px] ring-1 ring-line sm:rounded-[24px] sm:p-9 sm:pb-[104px]">
+      <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px] opacity-70" />
+      <EmptyMark>
+        <PackageCheck />
+      </EmptyMark>
+      <h2 className="display mt-5 text-[26px] leading-tight text-ink sm:text-[32px]">{t('emptyTitle')}</h2>
       <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">{t('emptyText')}</p>
-      <ol className="mt-7 space-y-3">
+      <ol className="mt-6 grid gap-3 border-t border-line pt-6 sm:grid-cols-3 sm:gap-5">
         {items.map((x, i) => (
-          <li key={x} className="flex items-center gap-3 text-[14.5px] font-medium text-ink-soft">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper text-[13px] font-bold text-ink ring-1 ring-inset ring-line">{i + 1}</span>
+          <li key={x} className="relative flex items-center gap-3 text-[14.5px] font-medium leading-snug text-ink-soft sm:flex-col sm:items-start">
+            {/* from one number to the next */}
+            {i < items.length - 1 && <span aria-hidden className="absolute -right-3 left-[44px] top-4 hidden h-px bg-line sm:block" />}
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white font-mono text-[12px] font-medium text-ink ring-1 ring-inset ring-line">{i + 1}</span>
             {x}
           </li>
         ))}
@@ -83,11 +87,9 @@ export const TrackError = forwardRef<HTMLHeadingElement, { kind: TrackErrorKind;
   const title = kind === 'notFound' ? t('nfTitle') : kind === 'mismatch' ? t('mmTitle') : kind === 'noMatch' ? t('nmTitle') : t('failTitle');
   const text = kind === 'notFound' ? t('nfText') : kind === 'mismatch' ? t('mmText') : kind === 'noMatch' ? t('nmText') : t(kind === 'rate' ? 'failRate' : 'failNetwork');
   return (
-    <div role="alert" className="rounded-3xl bg-white p-7 ring-1 ring-line sm:p-10">
-      <span className={cn('grid h-14 w-14 place-items-center rounded-2xl', nf ? 'bg-sand text-ink-soft' : 'bg-amber-50 text-amber-700')}>
-        {nf ? <PackageSearch className="h-7 w-7" strokeWidth={1.6} /> : <AlertCircle className="h-7 w-7" strokeWidth={1.6} />}
-      </span>
-      <h2 ref={ref} tabIndex={-1} className="display mt-6 text-[30px] leading-tight text-ink outline-none sm:text-[34px]">
+    <div role="alert" className="flex h-full scroll-mt-[92px] flex-col justify-center rounded-[20px] bg-white p-6 ring-1 ring-line sm:rounded-[24px] sm:p-9">
+      <EmptyMark>{nf ? <PackageSearch /> : <AlertCircle />}</EmptyMark>
+      <h2 ref={ref} tabIndex={-1} className="display mt-5 text-[26px] leading-tight text-ink outline-none sm:text-[32px]">
         {title}
       </h2>
       <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-muted">{text}</p>
@@ -135,11 +137,11 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
   return (
     <div className="space-y-5">
       {/* Header + progress */}
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-8">
+      <section className="scroll-mt-[92px] rounded-[24px] bg-white p-5 ring-1 ring-line sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="eyebrow">{t('orderNo', { n: order.number })}</div>
-            <h2 ref={ref} tabIndex={-1} className="display mt-1.5 text-[32px] leading-[1.05] text-ink outline-none sm:text-[40px]">
+            <h2 ref={ref} tabIndex={-1} className="display mt-2 text-[30px] leading-[1.05] text-ink outline-none sm:text-[38px]">
               {status}
             </h2>
             <p className="mt-2 text-[13px] text-muted">
@@ -149,7 +151,7 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
           <button
             type="button"
             onClick={() => onCopy(order.number)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-sand px-4 text-[13px] font-semibold text-ink-soft transition-colors hover:bg-ink hover:text-paper"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink/30 max-sm:h-11"
           >
             <Copy className="h-3.5 w-3.5" /> {t('copy')}
           </button>
@@ -168,7 +170,7 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
               <FlaskConical className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-white/65">{t('labTitle')}</div>
+              <div className="meta meta-dark">{t('labTitle')}</div>
               {eta.date.getTime() >= startToday() ? (
                 <>
                   <p className="mt-0.5 text-[16px] font-semibold">{t('labEta', { date: midDay(eta.date, lang) })}</p>
@@ -183,7 +185,7 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
       </section>
 
       {/* Payment · fulfilment · method · tracking */}
-      <section className="grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:grid-cols-2">
+      <section className="grid gap-px overflow-hidden rounded-[24px] bg-line ring-1 ring-line sm:grid-cols-2">
         <Fact icon={CreditCard} label={t('payment')}>
           <span className="block">{tc(`pay_${order.payment.method}`)}</span>
           <Badge tone={PAY_TONE[paymentOf(order)]} dot className="mt-2">
@@ -216,14 +218,14 @@ export const TrackResult = forwardRef<HTMLHeadingElement, { order: Order; bookin
       </section>
 
       {/* Lines */}
-      <section className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
-        <h3 className="border-b border-line px-5 py-4 text-[15px] font-bold text-ink sm:px-6">{t('items')}</h3>
+      <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-line">
+        <h3 className="border-b border-line px-5 py-4 text-[18px] font-bold text-ink sm:px-6">{t('items')}</h3>
         <ul className="divide-y divide-line px-5 sm:px-6">
           {order.items.map((it, i) => (
             <Line key={i} it={it} products={products} />
           ))}
         </ul>
-        <div className="border-t border-line bg-paper/60 px-5 py-4 sm:px-6">
+        <div className="border-t border-line px-5 py-5 sm:px-6">
           <TotalsRows v={view} />
         </div>
       </section>
@@ -274,7 +276,7 @@ function fulfilmentKey(o: Order) {
 function Fact({ icon: Icon, label, children }: { icon: ComponentType<{ className?: string }>; label: string; children: ReactNode }) {
   return (
     <div className="bg-white p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+      <div className="meta flex items-center gap-2">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>
@@ -320,7 +322,7 @@ function Progress({ order, lab, t }: { order: Order; lab: boolean; t: TT }) {
               className={cn(
                 'relative z-[1] grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold',
                 s.state === 'done' && 'bg-ink text-paper',
-                s.state === 'current' && 'bg-white text-brand-700 ring-2 ring-brand-600 shadow-[0_0_0_5px_var(--color-brand-100)]',
+                s.state === 'current' && 'bg-white text-brand-700 ring-2 ring-brand-600',
                 s.state === 'todo' && 'bg-paper text-muted ring-1 ring-inset ring-line',
                 s.state === 'cancelled' && 'bg-red-600 text-white',
               )}
@@ -329,9 +331,9 @@ function Progress({ order, lab, t }: { order: Order; lab: boolean; t: TT }) {
             </span>
             <span className="min-w-0 pt-1 md:pt-0">
               <span className={cn('block text-[14px] font-semibold leading-snug', s.state === 'todo' ? 'text-muted' : s.state === 'cancelled' ? 'text-red-700' : 'text-ink')}>{s.label}</span>
-              {s.at && s.state !== 'todo' && <span className="mt-0.5 block text-[12px] text-muted">{date(s.at, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
+              {s.at && s.state !== 'todo' && <span className="mt-0.5 block text-[13px] text-muted">{date(s.at, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
               {s.state === 'current' && (
-                <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">
+                <span className="meta mt-1 inline-flex items-center gap-1.5 text-brand-700">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-60" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-600" />
@@ -352,10 +354,10 @@ function Line({ it, products }: { it: Order['items'][number]; products: Product[
   const lang = useLang();
   const p = products.find((x) => x.id === it.productId);
   const href = p && p.status !== 'archived' ? `/produkt/${p.slug}` : undefined;
-  const name = <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{it.name}</span>;
+  const name = <span className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{it.name}</span>;
   return (
     <li className="flex gap-3.5 py-4">
-      <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">{it.image && <Img src={it.image} small alt="" className="h-full w-full object-cover" />}</div>
+      <div className="h-[72px] w-24 shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">{it.image && <Img src={it.image} small alt="" className="h-full w-full object-cover" />}</div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           {href ? (
@@ -367,13 +369,13 @@ function Line({ it, products }: { it: Order['items'][number]; products: Product[
           )}
           <span className="shrink-0 text-[14px] font-semibold tabular-nums text-ink">{money(it.lineTotal, lang)}</span>
         </div>
-        <p className="mt-0.5 text-[12.5px] text-muted">
+        <p className="mt-0.5 text-[13px] leading-snug text-muted">
           {t('qty', { n: it.qty, unit: unitLabel(it.unit, lang) })}
           {it.options && <span className="block">{it.options}</span>}
         </p>
         {it.installation && (
-          <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-brand-700">
-            <ShieldPlus className="h-3 w-3" />
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[13px] font-medium leading-tight text-ink-soft ring-1 ring-inset ring-line">
+            <ShieldPlus className="h-3.5 w-3.5 text-brand-600" />
             {t('care')}
           </p>
         )}
@@ -389,7 +391,7 @@ function Appointments({ bookings }: { bookings: Booking[] }) {
   const services = useDb((s) => s.services);
   if (!bookings.length) return null;
   return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-6">
+    <section className="rounded-[24px] bg-white p-5 ring-1 ring-line sm:p-6">
       <h3 className="display text-[24px] leading-tight text-ink">
         <Accent text={t('apptTitle')} />
       </h3>
@@ -425,22 +427,22 @@ function Help({ order }: { order: Order }) {
   const wa = waDigits(settings.whatsapp);
   const pickupReady = order.status === 'installation';
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-paper sm:p-8">
+    <section className="relative overflow-hidden rounded-[24px] bg-ink p-6 text-paper sm:p-8">
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative">
         <h3 className="display text-[26px] leading-tight text-white sm:text-[30px]">
           <Accent text={t('helpTitle')} accentClassName="text-brand-400!" />
         </h3>
-        <p className="mt-1.5 text-[14px] text-paper/65">{t('helpText', { n: order.number })}</p>
+        <p className="mt-1.5 text-[14px] text-paper/75">{t('helpText', { n: order.number })}</p>
         <div className="mt-5 flex flex-wrap gap-2.5">
           {wa && (
             <a
               href={`https://wa.me/${wa}?text=${encodeURIComponent(t('waMsg', { n: order.number }))}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#111111] transition hover:brightness-95"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
             >
-              <WhatsAppIcon className="h-[18px] w-[18px]" /> {t('whatsapp')}
+              <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> {t('whatsapp')}
             </a>
           )}
           <a href={telHref(settings.phone)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-ink transition hover:bg-sand">

@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { Link } from '@/lib/router-links';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, Banknote, CalendarCheck, ChevronDown, CreditCard, FileText, Info, Landmark, Lock, ShieldCheck, ShoppingBag, Sparkles, Store, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, CalendarCheck, Check, ChevronDown, CreditCard, FileText, Info, Landmark, Lock, ShieldCheck, ShoppingBag, Sparkles, Store, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, RadioCard, Select, Switch, Textarea } from '@/components/ui/Field';
 import { Accent } from '@/components/ui/misc';
@@ -22,6 +22,7 @@ import type { Customer, DeliveryMethod, Lang, PaymentMethod } from '@/lib/types'
 import { cn, scrollMotion } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CheckoutSteps, CompactLine, CouponBox, OrderNotice, TotalsRows, TrustNotes, useItemsLabel, useTotalsView } from '@/site/components/checkout/parts';
+import { FadeList } from '@/site/components/checkout/FadeList';
 import { PaymentSim } from '@/site/components/checkout/PaymentSim';
 import { RX_CHOICES, ck, rxNoteLine, type RxChoice } from '@/site/components/checkout/dict';
 import { cartNeedsRx } from '@/site/components/product/optical';
@@ -284,18 +285,19 @@ function saveDraft(d: Draft | null) {
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
-function Section({ n, title, desc, action, children }: { n: number; title: string; desc?: string; action?: ReactNode; children: ReactNode }) {
+/** `done`: the part is filled in, or the visitor has chosen in it — a check takes the place of its number. */
+function Section({ n, done, title, desc, action, children }: { n: number; done?: boolean; title: string; desc?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-7">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="flex items-start gap-3.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[13px] font-bold text-paper">{n}</span>
+    <section className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:flex-nowrap">
+        <div className="flex min-w-0 items-start gap-3.5 sm:flex-1">
+          <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full font-mono text-[12px] font-medium transition-colors duration-200', done ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-inset ring-line')}>{done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : n}</span>
           <div className="min-w-0 pt-0.5">
             <h2 className="text-[18px] font-bold leading-tight text-ink">{title}</h2>
-            {desc && <p className="mt-1 text-[13.5px] leading-snug text-muted">{desc}</p>}
+            {desc && <p className="mt-1 text-[13px] leading-snug text-muted">{desc}</p>}
           </div>
         </div>
-        {action}
+        {action && <div className="shrink-0 max-sm:pl-[46px]">{action}</div>}
       </div>
       {children}
     </section>
@@ -370,6 +372,8 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'processing' | 'approved'>('idle');
   const [summaryOpen, setSummaryOpen] = useState(false);
+  // the parts with a choice made beforehand count as done only when the visitor has pressed something in them
+  const [chosen, setChosen] = useState<{ rx?: boolean; delivery?: boolean; payment?: boolean }>({});
   const placed = useRef(false);
   const timers = useRef<number[]>([]);
   // server-backed build: an order request is on its way (a second press must not send another), and why the last one was not taken
@@ -616,37 +620,39 @@ export default function Checkout() {
   return (
     <div className="pb-4">
       {/* Checkout bar */}
-      <div className="border-b border-line bg-white/55">
+      <div className="border-b border-line bg-white">
         <div className="container-x flex h-[60px] items-center justify-between gap-4">
-          <Link to="/shporta" className="tap group hidden items-center gap-2 text-[13.5px] font-semibold text-ink-soft hover:text-ink md:inline-flex">
+          <Link to="/shporta" className="tap group hidden items-center gap-2 text-[13px] font-semibold text-ink-soft hover:text-ink md:inline-flex">
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
             {t('backToCart')}
           </Link>
           <CheckoutSteps current={step} className="mx-auto md:mx-0" />
-          <span className="hidden items-center gap-1.5 text-[13px] font-semibold text-emerald-700 md:inline-flex">
+          <span className="hidden items-center gap-1.5 text-[13px] font-semibold text-ink-soft md:inline-flex">
             <Lock className="h-3.5 w-3.5" />
             {t('secure')}
           </span>
         </div>
       </div>
 
-      <div className="container-x pt-8 sm:pt-12">
+      <div className="container-x pt-7 sm:pt-9">
         <div className="max-w-2xl">
-          <h1 className="display text-[38px] leading-[1.04] text-ink sm:text-[52px]">
+          <h1 className="display text-[36px] leading-[1.04] text-ink sm:text-[52px]">
             <Accent text={t('title')} />
           </h1>
-          <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{t('subtitle')}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">{t('subtitle')}</p>
         </div>
 
         {/* Mobile summary toggle */}
         <div className="mt-6 overflow-hidden rounded-2xl bg-white ring-1 ring-line lg:hidden">
-          <button type="button" onClick={() => setSummaryOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left" aria-expanded={summaryOpen}>
-            <span className="flex min-w-0 items-center gap-2.5 text-[13.5px] font-semibold text-ink">
-              <ShoppingBag className="h-4 w-4 shrink-0 text-brand-600" />
-              <span className="truncate">{summaryOpen ? t('hideSummary') : t('showSummary')}</span>
+          <button type="button" onClick={() => setSummaryOpen((o) => !o)} className="flex h-[52px] w-full items-center justify-between gap-2.5 px-4 text-left" aria-expanded={summaryOpen} aria-label={`${summaryOpen ? t('hideSummary') : t('showSummary')}: ${t('yourOrder')} · ${items(totals.count)}, ${money(totals.total, lang)}`}>
+            <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
+              <ShoppingBag className="h-4 w-4 shrink-0 text-brand-600 max-[349px]:hidden" />
+              <span className="truncate">
+                <span className="font-bold">{t('yourOrder')}</span> <span className="text-muted">· {items(totals.count)}</span>
+              </span>
               <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform duration-300', summaryOpen && 'rotate-180')} />
             </span>
-            <span className="shrink-0 text-[15px] font-bold tabular-nums text-ink">{money(totals.total, lang)}</span>
+            <span className="shrink-0 text-[16px] font-bold tabular-nums text-ink">{money(totals.total, lang)}</span>
           </button>
           <AnimatePresence initial={false}>
             {summaryOpen && (
@@ -660,18 +666,19 @@ export default function Checkout() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 items-start gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
+        <div className="mt-5 grid grid-cols-1 items-start gap-8 sm:mt-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
           <form id="checkout-form" noValidate onSubmit={onSubmit} className="min-w-0">
             <fieldset disabled={busy} className="space-y-5">
               {/* 1 — Contact & address */}
               <Section
                 n={1}
+                done={contactDone}
                 title={t('s1')}
                 desc={t('s1d')}
                 action={
                   // demo stores only (the same CMS switch as the "demo shop" badge)
                   settings.demoBanner ? (
-                    <button type="button" onClick={fillDemo} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/20 px-3 py-1.5 text-[12px] font-semibold text-muted transition-colors hover:border-ink/40 hover:text-ink">
+                    <button type="button" onClick={fillDemo} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/20 px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:border-ink/40 hover:text-ink">
                       <Sparkles className="h-3.5 w-3.5" />
                       {t('demoFill')}
                     </button>
@@ -760,7 +767,7 @@ export default function Checkout() {
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <div className="text-[14px] font-semibold text-ink">{t('asCompany')}</div>
-                      <div className="text-[12.5px] text-muted">{t('asCompanyHint')}</div>
+                      <div className="text-[13px] leading-snug text-muted">{t('asCompanyHint')}</div>
                     </div>
                     {co.companyField !== 'required' && <Switch name={t('asCompany')} checked={form.isCompany} onChange={(v) => setForm((f) => ({ ...f, isCompany: v }))} />}
                   </div>
@@ -793,13 +800,16 @@ export default function Checkout() {
 
               {/* 2 — Prescription (only when a line needs one) */}
               {needsRx && (
-                <Section n={n.rx} title={tk('rx_title')} desc={tk('rx_desc')}>
+                <Section n={n.rx} done={chosen.rx} title={tk('rx_title')} desc={tk('rx_desc')}>
                   <div className="grid gap-3" role="radiogroup" aria-label={tk('rx_title')}>
                     {RX_CHOICES.map((c) => (
                       <RadioCard
                         key={c}
                         checked={rx === c}
-                        onSelect={() => setRx(c)}
+                        onSelect={() => {
+                          setRx(c);
+                          setChosen((s) => ({ ...s, rx: true }));
+                        }}
                         icon={c === 'exam' ? <CalendarCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
                         title={tk(`rx_${c}`)}
                         description={tk(`rx_${c}Desc`)}
@@ -818,7 +828,7 @@ export default function Checkout() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <p className="mt-4 flex items-start gap-2 text-[12.5px] leading-snug text-muted">
+                  <p className="mt-4 flex items-start gap-2 text-[13px] leading-snug text-muted">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>
                       {tk('rx_pd')}{' '}
@@ -832,11 +842,14 @@ export default function Checkout() {
               )}
 
               {/* Delivery */}
-              <Section n={n.delivery} title={t('s2')} desc={t('s2d')}>
+              <Section n={n.delivery} done={chosen.delivery} title={t('s2')} desc={t('s2d')}>
                 <div className="grid gap-3">
                   <RadioCard
                     checked={delivery === 'delivery'}
-                    onSelect={() => setDelivery('delivery')}
+                    onSelect={() => {
+                      setDelivery('delivery');
+                      setChosen((s) => ({ ...s, delivery: true }));
+                    }}
                     icon={<Truck className="h-5 w-5" />}
                     title={tc('delivery_delivery')}
                     description={homeDesc}
@@ -849,6 +862,7 @@ export default function Checkout() {
                       onSelect={() => {
                         setDelivery('pickup');
                         setPickupChoice(x.id);
+                        setChosen((s) => ({ ...s, delivery: true }));
                       }}
                       icon={<Store className="h-5 w-5" />}
                       title={tc('delivery_pickup')}
@@ -871,18 +885,21 @@ export default function Checkout() {
               </Section>
 
               {/* Payment */}
-              <Section n={n.payment} title={t('s3')} desc={t('s3d')}>
+              <Section n={n.payment} done={chosen.payment} title={t('s3')} desc={t('s3d')}>
                 <div className="grid gap-3">
                   {methods.map((m) => {
                     const Icon = payIcon[m];
-                    return <RadioCard key={m} checked={payment === m} onSelect={() => setPayment(m)} icon={<Icon className="h-5 w-5" />} title={tc(`pay_${m}`)} description={payDesc[m]} />;
+                    return <RadioCard key={m} checked={payment === m} onSelect={() => {
+                      setPayment(m);
+                      setChosen((s) => ({ ...s, payment: true }));
+                    }} icon={<Icon className="h-5 w-5" />} title={tc(`pay_${m}`)} description={payDesc[m]} />;
                   })}
                 </div>
                 <AnimatePresence initial={false}>
                   {payment === 'card' && (
                     <motion.div {...reveal} className="overflow-hidden">
                       <div className="mt-3 flex gap-3.5 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-line sm:p-5">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-emerald-600 ring-1 ring-line">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-ink ring-1 ring-line">
                           <ShieldCheck className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
@@ -890,7 +907,7 @@ export default function Checkout() {
                           <p className="mt-1 text-[13px] leading-relaxed text-muted">{t('cardPanelText', { company: settings.companyName })}</p>
                           <div className="mt-3 flex flex-wrap items-center gap-3">
                             <CardBrands />
-                            <span className="inline-flex items-center gap-1 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+                            <span className="meta inline-flex items-center gap-1">
                               <Lock className="h-3 w-3" /> 3-D Secure
                             </span>
                           </div>
@@ -902,7 +919,7 @@ export default function Checkout() {
               </Section>
 
               {/* Confirm */}
-              <section className="rounded-3xl bg-white p-5 ring-1 ring-line sm:p-7">
+              <section className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
                 <div className="lg:hidden">
                   <TotalsRows v={view} big />
                   <div className="my-5 h-px bg-line" />
@@ -941,29 +958,33 @@ export default function Checkout() {
                 <Button type="submit" size="lg" className="mt-5 w-full" loading={busy} iconRight={busy ? undefined : <ArrowRight className="h-4 w-4" />}>
                   {submitLabel}
                 </Button>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[13px] leading-snug text-muted">
                   <Lock className="h-3.5 w-3.5 shrink-0" />
                   {t('afterNote')}
                 </p>
+                {settings.demoBanner && !BACKEND && <p className="mt-1.5 text-center text-[13px] leading-snug text-muted">{site[lang].demoBanner}</p>}
               </section>
             </fieldset>
           </form>
 
           {/* Sticky summary (desktop) */}
-          <aside className="hidden lg:sticky lg:top-[100px] lg:block">
-            <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
-              <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
-                <h2 className="text-[15px] font-bold text-ink">
-                  {t('yourOrder')} <span className="font-medium text-muted">· {items(totals.count)}</span>
+          <aside className="hidden lg:sticky lg:top-[92px] lg:block">
+            {/* never higher than the window: only the products scroll, total and button stay in sight */}
+            <div className="no-scrollbar flex max-h-[calc(100dvh-108px)] flex-col overflow-y-auto rounded-[24px] bg-white ring-1 ring-line">
+              <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-6 py-4">
+                <h2 className="text-[18px] font-bold leading-tight text-ink">
+                  {t('yourOrder')} <span className="text-[15px] font-medium text-muted">· {items(totals.count)}</span>
                 </h2>
                 <Link to="/shporta" className="text-[13px] font-semibold text-brand-700 hover:underline">
                   {t('edit')}
                 </Link>
               </div>
-              <div className="no-scrollbar max-h-[264px] overflow-y-auto px-6">{summaryLines}</div>
-              <div className="border-t border-line bg-paper/60 px-6 py-5">
+              <FadeList className="min-h-[96px] flex-1">
+                <div className="px-6">{summaryLines}</div>
+              </FadeList>
+              <div className="shrink-0 border-t border-line px-6 py-5 [@media(max-height:760px)]:py-4">
                 <CouponBox totals={totals} collapsible />
-                <div className="my-5 h-px bg-line" />
+                <div className="my-4 h-px bg-line" />
                 <TotalsRows v={view} big />
                 {refusal && <OrderNotice text={refusal.text} review={refusal.review} className="mt-5" />}
                 <Button type="submit" form="checkout-form" size="lg" className="mt-5 w-full" loading={busy} iconRight={busy ? undefined : <ArrowRight className="h-4 w-4" />}>

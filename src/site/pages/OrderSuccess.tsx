@@ -4,7 +4,8 @@ import { Link } from '@/lib/router-links';
 import { ArrowRight, Banknote, CalendarCheck, Copy, CreditCard, FileText, FlaskConical, Home, Landmark, LayoutDashboard, Mail, PackageSearch, PhoneCall, ShieldCheck, ShieldPlus, Store, Truck } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Accent, Badge, Img } from '@/components/ui/misc';
+import { Accent, Badge, EmptyMark, Img } from '@/components/ui/misc';
+import { BrandPattern } from '@/components/brand/Logo';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { defineDict, useDict, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
@@ -17,7 +18,7 @@ import type { Order, OrderLine } from '@/lib/types';
 import { cn, isFilled } from '@/lib/utils';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CheckoutSteps, TotalsRows, useCopy, useOrderTotals, useItemsLabel } from '@/site/components/checkout/parts';
-import { Confetti, SuccessCheck } from '@/site/components/checkout/Celebrate';
+import { SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { ck, noteWithoutRx, rxChoiceFromNote, type RxChoice } from '@/site/components/checkout/dict';
 import { openBooking } from '@/site/components/utility/Booking';
 
@@ -223,11 +224,11 @@ function NotFoundState() {
   usePageTitle(t('nfTitle'));
   return (
     <div className="container-x py-16 sm:py-24">
-      <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl bg-white px-6 py-16 text-center ring-1 ring-line">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-sand text-ink-soft">
-          <PackageSearch className="h-7 w-7" strokeWidth={1.6} />
-        </span>
-        <h1 className="display mt-6 text-[34px] leading-tight text-ink sm:text-[42px]">{t('nfTitle')}</h1>
+      <div className="mx-auto flex max-w-xl flex-col items-center rounded-[24px] bg-white px-6 py-14 text-center ring-1 ring-line">
+        <EmptyMark>
+          <PackageSearch />
+        </EmptyMark>
+        <h1 className="display mt-5 text-[30px] leading-tight text-ink sm:text-[42px]">{t('nfTitle')}</h1>
         <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{t('nfText')}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink to="/" icon={<Home className="h-4 w-4" />}>
@@ -246,13 +247,16 @@ function Step({ icon: Icon, title, when, text, first, last }: { icon: ComponentT
   return (
     <li className={cn('relative flex gap-4', !last && 'pb-7')}>
       {!last && <span aria-hidden className="absolute bottom-0 left-5 top-11 w-px bg-line" />}
-      <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', first ? 'bg-ink text-paper shadow-[0_8px_20px_-10px_rgb(17 17 17/0.6)]' : 'bg-sand text-ink-soft')}>
+      <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', first ? 'bg-ink text-paper' : 'bg-sand text-ink-soft')}>
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <div className="min-w-0 pt-1">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h3 className="text-[15.5px] font-semibold text-ink">{title}</h3>
-          <Badge tone={first ? 'brand' : 'sand'}>{when}</Badge>
+        <div className="flex flex-col items-start gap-x-2.5 gap-y-1.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+          <span className="meta inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 ring-1 ring-inset ring-line">
+            {first && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-600" />}
+            {when}
+          </span>
         </div>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{text}</p>
       </div>
@@ -278,28 +282,28 @@ function BankBox({ order }: { order: Order }) {
     { label: t('purpose'), value: t('purposeText', { n: order.number }) },
   ];
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-paper sm:p-8">
+    <section className="relative overflow-hidden rounded-[24px] bg-ink p-6 text-paper sm:p-8">
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
       <div className="relative">
         <div className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-brand-400">
             <Landmark className="h-5 w-5" />
           </span>
-          <h2 className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-white">{t('bankTitle')}</h2>
+          <h2 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[24px]">{t('bankTitle')}</h2>
         </div>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-paper/65">{t('bankText')}</p>
+        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-paper/75">{t('bankText')}</p>
         <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2">
           {rows.map((r) => (
             <div key={r.label} className="flex items-center justify-between gap-3 bg-ink/80 px-4 py-3.5">
               <div className="min-w-0">
-                <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-paper/50">{r.label}</dt>
+                <dt className="meta meta-dark">{r.label}</dt>
                 <dd className={cn('mt-0.5 break-words text-[14.5px] tabular-nums', r.strong ? 'font-bold text-white' : 'font-medium text-paper/85')}>{r.value}</dd>
               </div>
               {r.copy && (
                 <button
                   type="button"
                   onClick={() => copy(r.value)}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-paper/80 transition-colors hover:bg-white/20 hover:text-white"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 sm:h-9 sm:w-9 text-paper/80 transition-colors hover:bg-white/20 hover:text-white"
                   aria-label={`${tk('copy')}: ${r.label}`}
                   title={tk('copy')}
                 >
@@ -322,13 +326,13 @@ function RxBox({ order, choice }: { order: Order; choice: RxChoice }) {
   const wa = waDigits(settings.whatsapp);
   const msg = t('rxMsg', { n: order.number });
   return (
-    <section className="rounded-3xl bg-sand/70 p-6 ring-1 ring-inset ring-line sm:p-8">
+    <section className="rounded-[24px] bg-sand/70 p-6 ring-1 ring-inset ring-line sm:p-8">
       <div className="flex items-start gap-3.5">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand-600 ring-1 ring-line">
           <FileText className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <h2 className="display text-[26px] leading-tight text-ink">{t('rxTitle')}</h2>
+          <h2 className="display text-[24px] leading-tight text-ink sm:text-[26px]">{t('rxTitle')}</h2>
           <p className="mt-1 text-[14px] text-ink-soft">
             <span className="text-muted">{t('rxChoice')}</span> <span className="font-semibold text-ink">{tk(`rx_${choice}`)}</span>
           </p>
@@ -342,14 +346,14 @@ function RxBox({ order, choice }: { order: Order; choice: RxChoice }) {
               href={`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[14px] font-semibold text-[#111111] transition-transform hover:scale-[1.02]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14px] font-semibold text-paper transition-colors hover:bg-ink-soft max-sm:w-full max-sm:justify-center"
             >
-              <WhatsAppIcon className="h-[18px] w-[18px]" /> {t('rxWhatsapp')}
+              <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> {t('rxWhatsapp')}
             </a>
           )}
           <a
             href={`mailto:${settings.email}?subject=${encodeURIComponent(msg)}`}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:border-ink/30"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-[14px] font-semibold text-ink transition-colors hover:border-ink/30 max-sm:w-full max-sm:justify-center"
           >
             <Mail className="h-4 w-4" /> {t('rxEmail')}
           </a>
@@ -415,12 +419,12 @@ function Success({ order }: { order: Order }) {
     <div className="pb-4">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-white/80 to-paper">
-        <Confetti />
-        <div className="container-x relative flex flex-col items-center pb-14 pt-8 text-center sm:pb-16 sm:pt-10">
-          <CheckoutSteps current={4} className="mb-10 sm:mb-12" />
-          <SuccessCheck />
-          <div className="eyebrow mt-7 animate-fade-up [animation-delay:250ms]">{t('eyebrow')}</div>
-          <h1 className="display mt-3 animate-fade-up text-[42px] leading-[1.02] text-ink [animation-delay:320ms] sm:text-[64px]">
+        <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px] opacity-70" />
+        <div className="container-x relative flex flex-col items-center pb-[82px] pt-7 text-center sm:pb-[92px] sm:pt-9">
+          <CheckoutSteps current={4} className="mb-9 sm:mb-10" />
+          <SuccessCheck size={80} />
+          <div className="meta mt-6 animate-fade-up [animation-delay:250ms]">{t('eyebrow')}</div>
+          <h1 className="display mt-3 animate-fade-up text-[40px] leading-[1.02] text-ink [animation-delay:320ms] sm:text-[60px]">
             <Accent text={t('thanks', { name })} />
           </h1>
           <p className="mt-4 max-w-xl animate-fade-up text-[16px] leading-relaxed text-muted [animation-delay:400ms] sm:text-[17px]">
@@ -428,28 +432,30 @@ function Success({ order }: { order: Order }) {
               .split('{email}')
               .flatMap((part, i) => (i === 0 ? [part] : [<strong key={i} className="font-semibold text-ink">{c.email}</strong>, part]))}
           </p>
-          <div className="mt-7 inline-flex animate-fade-up items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-[0_10px_30px_-18px_rgba(17,17,17,0.45)] ring-1 ring-line [animation-delay:480ms]">
-            <span className="text-[13px] text-muted">{t('orderNo')}</span>
-            <span className="text-[17px] font-bold tracking-wide text-ink">{order.number}</span>
-            <button type="button" onClick={() => copy(order.number)} className="grid h-9 w-9 place-items-center rounded-full bg-sand text-ink-soft transition-colors hover:bg-ink hover:text-paper" aria-label={tk('copy')} title={tk('copy')}>
+          <div className="mt-6 inline-flex animate-fade-up items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 ring-1 ring-line [animation-delay:480ms]">
+            <span className="flex items-baseline gap-x-3 text-left max-[379px]:flex-col">
+              <span className="text-[13px] text-muted">{t('orderNo')}</span>
+              <span className="whitespace-nowrap font-mono text-[17px] font-medium tracking-[0.02em] text-ink">{order.number}</span>
+            </span>
+            <button type="button" onClick={() => copy(order.number)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand text-ink-soft transition-colors sm:h-9 sm:w-9 hover:bg-ink hover:text-paper" aria-label={tk('copy')} title={tk('copy')}>
               <Copy className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-3 animate-fade-up text-[12.5px] text-muted [animation-delay:520ms]">{t('placedAt', { date: dateTime(order.createdAt, lang) })}</p>
+          <p className="mt-3 animate-fade-up text-[13px] text-muted [animation-delay:520ms]">{t('placedAt', { date: dateTime(order.createdAt, lang) })}</p>
         </div>
       </section>
 
-      <div className="container-x grid grid-cols-1 items-start gap-8 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12 xl:gap-16">
+      <div className="container-x grid grid-cols-1 items-start gap-8 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12 xl:gap-16">
         <div className="min-w-0 space-y-6">
           {rx && <RxBox order={order} choice={rx} />}
           {order.payment.method === 'bank' && <BankBox order={order} />}
 
           {/* What happens next */}
-          <section className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
-            <h2 className="display text-[30px] leading-tight text-ink">
+          <section className="rounded-[24px] bg-white p-5 ring-1 ring-line sm:p-8">
+            <h2 className="display text-[26px] leading-tight text-ink">
               <Accent text={t('nextTitle')} />
             </h2>
-            <ol className="mt-7">
+            <ol className="mt-6">
               {steps.map((s, i) => (
                 <Step key={i} {...s} first={i === 0} last={i === steps.length - 1} />
               ))}
@@ -457,17 +463,17 @@ function Success({ order }: { order: Order }) {
           </section>
 
           {/* Delivery · payment · contact */}
-          <section className="grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:grid-cols-3">
+          <section className="grid gap-px overflow-hidden rounded-[24px] bg-line ring-1 ring-line sm:grid-cols-3">
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+              <div className="meta flex items-center gap-2">
                 {pickup ? <Store className="h-3.5 w-3.5" /> : <Truck className="h-3.5 w-3.5" />}
                 {t('deliveryTo')}
               </div>
               <p className="mt-2 text-[14px] font-semibold text-ink">{tc(`delivery_${order.delivery.method}`)}</p>
-              <p className="mt-1 text-[13.5px] leading-snug text-muted">{pickup ? pickupPlace(order, settings) : fullAddress}</p>
+              <p className="mt-1 text-[13px] leading-snug text-muted">{pickup ? pickupPlace(order, settings) : fullAddress}</p>
             </div>
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+              <div className="meta flex items-center gap-2">
                 <PayIcon className="h-3.5 w-3.5" />
                 {t('payment')}
               </div>
@@ -477,14 +483,14 @@ function Success({ order }: { order: Order }) {
               </Badge>
             </div>
             <div className="bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+              <div className="meta flex items-center gap-2">
                 <PhoneCall className="h-3.5 w-3.5" />
                 {t('contact')}
               </div>
               <p className="mt-2 text-[14px] font-semibold text-ink">
                 {c.firstName} {c.lastName}
               </p>
-              <p className="mt-1 break-words text-[13.5px] leading-snug text-muted">
+              <p className="mt-1 break-words text-[13px] leading-snug text-muted">
                 {c.phone}
                 <br />
                 {c.email}
@@ -497,7 +503,7 @@ function Success({ order }: { order: Order }) {
                 )}
               </p>
               {ownNote && (
-                <p className="mt-2 whitespace-pre-line text-[12.5px] leading-snug text-muted">
+                <p className="mt-2 whitespace-pre-line text-[13px] leading-snug text-muted">
                   <span className="font-semibold text-ink-soft">{t('note')}:</span> {ownNote}
                 </p>
               )}
@@ -505,20 +511,20 @@ function Success({ order }: { order: Order }) {
           </section>
 
           {payNote && (
-            <p className={cn('flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[13.5px] leading-snug ring-1 ring-inset', order.payment.method === 'card' ? 'bg-emerald-50 text-emerald-800 ring-emerald-600/15' : 'bg-white text-ink-soft ring-line')}>
-              {order.payment.method === 'card' ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" /> : <Banknote className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />}
+            <p className="flex items-start gap-2.5 rounded-2xl bg-white px-4 py-3.5 text-[13px] leading-snug text-ink-soft ring-1 ring-inset ring-line">
+              {order.payment.method === 'card' ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" /> : <Banknote className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />}
               {payNote}
             </p>
           )}
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <ButtonLink to="/produktet" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
+          <div className="flex flex-wrap gap-2.5 pt-1 *:max-sm:w-full">
+            <ButtonLink to="/produktet" iconRight={<ArrowRight className="h-4 w-4" />}>
               {t('continue')}
             </ButtonLink>
-            <ButtonLink to={`/gjurmo-porosine?nr=${encodeURIComponent(order.number)}`} size="lg" variant="outline" icon={<PackageSearch className="h-4 w-4" />}>
+            <ButtonLink to={`/gjurmo-porosine?nr=${encodeURIComponent(order.number)}`} variant="outline" icon={<PackageSearch className="h-4 w-4" />}>
               {t('track')}
             </ButtonLink>
-            <ButtonLink to="/" size="lg" variant="outline" icon={<Home className="h-4 w-4" />}>
+            <ButtonLink to="/" variant="outline" icon={<Home className="h-4 w-4" />}>
               {t('home')}
             </ButtonLink>
             {/* the fastest way to reach the shop about this order, with its number filled in */}
@@ -527,9 +533,9 @@ function Success({ order }: { order: Order }) {
                 href={`https://wa.me/${waDigits(settings.whatsapp)}?text=${encodeURIComponent(t('waOrderMsg', { n: order.number }))}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-13 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#111111] transition hover:brightness-95"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-ink/30"
               >
-                <WhatsAppIcon className="h-4 w-4" /> {t('waOrder')}
+                <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> {t('waOrder')}
               </a>
             )}
           </div>
@@ -537,15 +543,15 @@ function Success({ order }: { order: Order }) {
           {/* the demo's pointer to the CMS: a real shop does not send its customers there */}
           {!BACKEND && <Link
             to={`/admin/narudzbe/${order.id}`}
-            className="group flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-ink/20 px-4 py-3.5 text-[13px] text-muted transition-colors hover:border-ink/40 hover:bg-white/60"
+            className="group grid grid-cols-[32px_minmax(0,1fr)] items-center gap-x-3 gap-y-1 rounded-2xl border border-dashed border-ink/20 px-4 py-3.5 text-[13px] text-muted transition-colors hover:border-ink/40 hover:bg-white/60 sm:grid-cols-[32px_minmax(0,1fr)_auto]"
           >
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-paper">
               <LayoutDashboard className="h-4 w-4" />
             </span>
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0">
               <span className="font-semibold text-ink-soft">{t('demo')}</span> {t('demoText')}
             </span>
-            <span className="inline-flex items-center gap-1 font-semibold text-ink group-hover:text-brand-700">
+            <span className="inline-flex items-center gap-1 font-semibold text-ink group-hover:text-brand-700 max-sm:col-start-2">
               {t('demoLink')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>
           </Link>}
@@ -553,34 +559,34 @@ function Success({ order }: { order: Order }) {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-[100px]">
-          <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
-            <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
-              <h2 className="text-[15px] font-bold text-ink">
-                {t('summary')} <span className="font-medium text-muted">· {items(count)}</span>
+          <div className="overflow-hidden rounded-[24px] bg-white ring-1 ring-line">
+            <div className="flex items-center justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-4 max-sm:flex-col max-sm:items-start sm:px-6">
+              <h2 className="text-[18px] font-bold leading-tight text-ink">
+                {t('summary')} <span className="text-[15px] font-medium text-muted">· {items(count)}</span>
               </h2>
-              <span className="text-[13px] font-semibold text-muted">{order.number}</span>
+              <span className="whitespace-nowrap font-mono text-[13px] font-medium text-muted">{order.number}</span>
             </div>
-            <ul className="divide-y divide-line px-6">
+            <ul className="divide-y divide-line px-5 sm:px-6">
               {order.items.map((it, i) => {
                 const u = units(it);
                 const care = it.installation ? Math.round(it.installationPrice * u * 100) / 100 : 0;
                 return (
                   <li key={i} className="flex gap-3.5 py-4">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
+                    <div className="h-[54px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
                       {it.image && <Img src={it.image} small alt="" className="h-full w-full object-cover" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-ink">{it.name}</p>
-                        <span className="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{money(it.lineTotal, lang)}</span>
+                        <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{it.name}</p>
+                        <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-ink">{money(it.lineTotal, lang)}</span>
                       </div>
-                      <p className="mt-0.5 text-[12px] text-muted">
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted">
                         {it.unit === 'm2' && it.packSize ? tk('packsArea', { packs: it.qty, area: num(u, lang), unit: unitLabel('m2', lang) }) : `${it.qty} ${unitLabel(it.unit, lang)}`}
                         {it.options && <span className="block">{it.options}</span>}
                       </p>
                       {care > 0 && (
-                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-brand-700">
-                          <ShieldPlus className="h-3 w-3" />
+                        <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[13px] font-medium leading-tight text-ink-soft ring-1 ring-inset ring-line">
+                          <ShieldPlus className="h-3.5 w-3.5 text-brand-600" />
                           {tk('plusInstallation', { amount: money(care, lang) })}
                         </p>
                       )}
@@ -589,7 +595,7 @@ function Success({ order }: { order: Order }) {
                 );
               })}
             </ul>
-            <div className="border-t border-line bg-paper/60 px-6 py-5">
+            <div className="border-t border-line px-5 py-5 sm:px-6">
               <TotalsRows
                 big
                 v={view}

@@ -15,7 +15,7 @@ import { lookupOrder, upcomingFor } from '@/site/components/booking/tracking';
 import { tr } from '@/site/components/booking/trackDict';
 import { TrackEmpty, TrackError, TrackResult } from '@/site/components/booking/TrackResult';
 import { useNow } from '@/site/components/booking/parts';
-import { scrollMotion } from '@/lib/utils';
+import { cn, scrollMotion } from '@/lib/utils';
 import { waDigits } from '@/lib/format';
 import type { Booking, Order } from '@/lib/types';
 import { BACKEND } from '@/lib/backend/api';
@@ -155,11 +155,11 @@ export default function OrderTracking() {
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('title')} subtitle={t('lead')} crumbs={[{ label: t('crumb') }]} />
 
-      <section className="container-x grid grid-cols-1 items-start gap-6 py-10 sm:py-14 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[400px_minmax(0,1fr)]">
-        <form onSubmit={submit} noValidate aria-busy={checking} className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8 lg:sticky lg:top-[100px]">
-          <h2 className="display text-[28px] leading-tight text-ink">{t('formTitle')}</h2>
+      <section className={cn('container-x grid grid-cols-1 gap-5 pt-8 sm:pt-10 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[400px_minmax(0,1fr)]', order || checking ? 'items-start' : 'lg:items-stretch')}>
+        <form onSubmit={submit} noValidate aria-busy={checking} className={cn('rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7', (order || checking) && 'lg:sticky lg:top-[100px]')}>
+          <h2 className="display text-[24px] leading-tight text-ink">{t('formTitle')}</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{t('formText')}</p>
-          <div className="mt-6 space-y-4">
+          <div className="mt-5 space-y-4">
             <Input
               ref={numberInput}
               label={t('number')}
@@ -195,22 +195,22 @@ export default function OrderTracking() {
               maxLength={160}
             />
           </div>
-          <Button type="submit" size="lg" loading={checking} icon={<Search className="h-4 w-4" />} className="mt-6 w-full">
+          <Button type="submit" size="lg" loading={checking} icon={<Search className="h-4 w-4" />} className="mt-5 w-full">
             {checking ? t('checking') : t('submit')}
           </Button>
-          <p className="mt-4 flex items-start gap-2 text-[12.5px] leading-snug text-muted">
+          <p className="mt-3.5 flex items-start gap-2 text-[13px] leading-snug text-muted">
             <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-brand-600" />
             {t('privacy')}
           </p>
-          <div className="mt-6 border-t border-line pt-5">
-            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('help')}</div>
+          <div className="mt-5 border-t border-line pt-4">
+            <div className="meta">{t('help')}</div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={telHref(settings.phone)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-ink transition hover:border-ink/30">
+              <a href={telHref(settings.phone)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] max-sm:h-11 font-semibold text-ink transition hover:border-ink/30">
                 <Phone className="h-4 w-4" /> {settings.phone}
               </a>
               {wa && (
-                <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[13.5px] font-semibold text-[#111111] transition hover:brightness-95">
-                  <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] font-semibold text-ink transition hover:border-ink/30 max-sm:h-11">
+                  <WhatsAppIcon className="h-4 w-4 text-[#25d366]" /> WhatsApp
                 </a>
               )}
             </div>
@@ -238,7 +238,7 @@ export default function OrderTracking() {
 function ResultSkeleton() {
   return (
     <div className="space-y-5" aria-hidden>
-      <div className="rounded-3xl bg-white p-6 ring-1 ring-line sm:p-8">
+      <div className="rounded-[24px] bg-white p-6 ring-1 ring-line sm:p-8">
         <div className="skeleton h-3 w-32 rounded-full" />
         <div className="skeleton mt-4 h-9 w-2/3 rounded-xl" />
         <div className="skeleton mt-6 h-14 w-full rounded-2xl" />
@@ -248,7 +248,7 @@ function ResultSkeleton() {
           ))}
         </div>
       </div>
-      <div className="skeleton h-40 rounded-3xl" />
+      <div className="skeleton h-40 rounded-[24px]" />
     </div>
   );
 }
