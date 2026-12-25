@@ -152,7 +152,7 @@ const pathOf = (to: string) => to.split(/[?#]/)[0];
 const TRYON = '/provo-virtualisht';
 const isTryOn = (n: Pick<NavItem, 'to' | 'external'>) => !n.external && pathOf(n.to) === TRYON;
 
-/** Smart glasses landing page — a top-level item of its own with a dark, glowing "new" capsule. */
+/** Smart glasses landing page — a top-level item of its own, a dark capsule with a gold dot and "new". */
 const SMART = '/syze-inteligjente';
 const isSmart = (n: Pick<NavItem, 'to' | 'external' | 'children'>) => !n.external && !n.children.length && pathOf(n.to) === SMART;
 
@@ -162,15 +162,18 @@ const isEntityTile = (n: NavItem) => isTile(n) && !n.tile;
 /** Short label for the smart-glasses capsule where the header is tight (lg–xl). */
 const SMART_SHORT: L10n = { me: 'Smart', sq: 'Smart', en: 'Smart' };
 
-/** Gold dot of the smart-glasses capsule. */
-function GoldDot() {
-  return (
-    <span aria-hidden className="relative flex h-2 w-2 shrink-0">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af37] opacity-60 [animation-duration:2.4s]" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_8px_2px_rgb(212_175_55/0.7)]" />
-    </span>
-  );
-}
+/** Gold dot of the smart-glasses capsule: it holds still. */
+const GoldDot = () => <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4af37]" />;
+
+/** Where the glasses are in the pictures of the low, wide menu tiles (another picture chosen in the CMS stays centred). */
+const FOCUS: Record<string, string> = {
+  '/images/cat/optike.webp': '50% 30%',
+  '/images/cat/dielli.webp': '50% 29%',
+  '/images/misc/sun-collection.webp': '50% 17%',
+  '/images/misc/promo.webp': '62% 50%',
+};
+const PROMO = '/images/misc/promo.webp';
+const focusOf = (image: string | undefined) => (image && FOCUS[image] ? { objectPosition: FOCUS[image] } : undefined);
 
 /** Highlight a dropdown parent while the shopper is inside its section. */
 function inSection(n: NavItem, pathname: string) {
@@ -237,8 +240,9 @@ function AnnouncementBar() {
   const textCls = 'block h-9 max-w-full truncate font-medium leading-9';
   return (
     <div className="relative z-50 bg-ink text-paper">
-      <div className="container-x flex h-9 items-center justify-between gap-4 text-[12.5px]">
-        <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="tap hidden items-center gap-1.5 text-paper/75 hover:text-white md:flex">
+      {/* from 768px the message stands in the middle of the page, whatever is left and right of it */}
+      <div className="container-x flex h-9 items-center justify-between gap-4 text-[12.5px] md:grid md:grid-cols-[1fr_minmax(0,56%)_1fr]">
+        <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="tap hidden items-center gap-1.5 justify-self-start whitespace-nowrap text-paper/75 hover:text-white md:flex">
           <Phone className="h-3.5 w-3.5" /> {settings.phone}
         </a>
         <div
@@ -246,7 +250,7 @@ function AnnouncementBar() {
           onPointerLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)}
           onBlur={() => setHeld(false)}
-          className="relative h-full flex-1 overflow-hidden text-center md:max-w-[60%]"
+          className="relative h-full flex-1 overflow-hidden text-center"
         >
           <AnimatePresence mode="wait">
             <motion.p
@@ -277,8 +281,8 @@ function AnnouncementBar() {
             </motion.p>
           </AnimatePresence>
         </div>
-        <div className="hidden md:block">
-          <LangSwitcher tone="light" compact />
+        <div className="hidden justify-self-end md:block">
+          <LangSwitcher tone="light" compact edge />
         </div>
       </div>
     </div>
@@ -316,15 +320,15 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
       transition={{ duration: 0.22 }}
       className={cn(
         'absolute inset-x-0 top-full border-t',
-        dark ? 'border-white/10 bg-[#111111] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper shadow-[0_30px_60px_-30px_rgba(17,17,17,0.35)]',
+        dark ? 'border-white/10 bg-[#111111] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper shadow-card',
       )}
     >
       <div className="container-x grid grid-cols-12 gap-8 py-8">
         {photos ? (
           <div className={cn('grid grid-cols-6 gap-3', promo ? 'col-span-9' : 'col-span-12')}>
             {tiles.map((c, i) => (
-              <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group relative h-[132px] overflow-hidden rounded-2xl bg-ink xl:h-[144px]', SPAN[spans[i]])}>
-                <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
+              <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group relative h-[132px] overflow-hidden rounded-[20px] bg-ink xl:h-[144px]', SPAN[spans[i]])}>
+                <Img src={c.image} small alt="" style={focusOf(c.image)} className="absolute inset-0 h-full w-full object-cover group-hover:scale-[1.04]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/5" />
                 <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
                   <ArrowUpRight className="h-4 w-4" />
@@ -337,37 +341,25 @@ function MegaMenu({ item, onClose, dark }: { item: NavItem; onClose: () => void;
             ))}
           </div>
         ) : (
-          <div className={cn('grid gap-3', promo ? 'col-span-9 grid-cols-3' : 'col-span-12 grid-cols-4')}>
+          // links without a picture (Services): one row, a column for each, at most five
+          <div className={cn('grid gap-6', promo ? 'col-span-9' : 'col-span-12')} style={{ gridTemplateColumns: `repeat(${Math.min(tiles.length, promo ? 3 : 5)}, minmax(0, 1fr))` }}>
             {tiles.map((c) => (
-              <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group flex items-center gap-4 rounded-2xl p-2.5 transition-colors', dark ? 'hover:bg-white/[0.05]' : 'hover:bg-white')}>
-                <div className={cn('h-20 w-20 shrink-0 overflow-hidden rounded-xl', dark ? 'bg-white/[0.05]' : 'bg-sand')}>
-                  {c.image ? (
-                    <Img src={c.image} small alt={c.label} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                  ) : (
-                    <span
-                      className={cn(
-                        'grid h-full w-full place-items-center transition-colors',
-                        dark ? 'bg-white/[0.04] text-[#d4af37] group-hover:bg-white/[0.08]' : 'bg-brand-50 text-brand-700 group-hover:bg-brand-100',
-                      )}
-                    >
-                      {c.icon ? <c.icon className="h-7 w-7" strokeWidth={1.5} /> : <ArrowUpRight className="h-5 w-5" />}
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className={cn('font-semibold', dark ? 'text-white' : 'text-ink')}>{c.label}</div>
-                  {c.sub && <div className={cn('mt-0.5 line-clamp-2 text-[13px] leading-snug', dark ? 'text-white/55' : 'text-muted')}>{c.sub}</div>}
-                </div>
+              <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group -m-3 block rounded-[20px] p-3 transition-colors', dark ? 'hover:bg-white/[0.05]' : 'hover:bg-white')}>
+                <span className={cn('grid h-14 w-14 place-items-center overflow-hidden rounded-2xl', dark ? 'bg-white/[0.07] text-[#d4af37]' : 'bg-sand text-ink')}>
+                  {c.image ? <Img src={c.image} small alt="" className="h-full w-full object-cover" /> : c.icon ? <c.icon className="h-6 w-6" strokeWidth={1.6} /> : <ArrowUpRight className="h-5 w-5" />}
+                </span>
+                <span className={cn('mt-4 block font-semibold leading-snug', dark ? 'text-white' : 'text-ink')}>{c.label}</span>
+                {c.sub && <span className={cn('mt-1 line-clamp-2 text-[13px] leading-snug', dark ? 'text-white/60' : 'text-muted')}>{c.sub}</span>}
               </NavTarget>
             ))}
           </div>
         )}
         {promo && (
-          <NavTarget item={promo} onClick={onClose} className="group relative col-span-3 overflow-hidden rounded-2xl bg-ink">
-            <Img src={promo.image ?? '/images/misc/promo.webp'} small alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-105" />
+          <NavTarget item={promo} onClick={onClose} className="group relative col-span-3 overflow-hidden rounded-[20px] bg-ink">
+            <Img src={promo.image ?? PROMO} small alt="" style={focusOf(promo.image ?? PROMO)} className="absolute inset-0 h-full w-full object-cover group-hover:scale-[1.04]" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
             <div className="relative flex h-full min-h-[180px] flex-col justify-end p-5 text-white">
-              <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-400">{promo.label}</span>
+              <span className="meta text-white/85">{promo.label}</span>
               {figure && <span className="mt-1 font-display text-2xl font-bold leading-tight">{figure}</span>}
               <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                 {t('seeAll')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -425,7 +417,7 @@ function MoreMenu({ items, onClose, dark }: { items: NavItem[]; onClose: () => v
       transition={{ duration: 0.18 }}
       className={cn(
         'absolute right-0 top-[calc(100%+14px)] max-h-[calc(100svh-150px)] w-[270px] overflow-y-auto rounded-2xl border p-2',
-        dark ? 'border-white/10 bg-[#111111] text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper text-ink shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)]',
+        dark ? 'border-white/10 bg-[#111111] text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]' : 'border-line bg-paper text-ink shadow-card',
       )}
     >
       {items.map((n) => (
@@ -525,25 +517,24 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
   const onDark = dark || !solid;
   const tone = onDark ? 'light' : 'dark';
 
-  const linkCls = (active: boolean) =>
+  /** The page one is on has a gold line under its words, or the menu that is open; it takes no room. (One size at all widths: larger
+      words on wide screens would push the last link into "More".) */
+  const linkCls = (active: boolean, open = false) =>
     cn(
-      'relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-semibold transition-colors 2xl:px-2 2xl:text-[13.5px]',
+      "after:absolute after:inset-x-1.5 after:bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:transition-[scale] after:duration-200 after:content-['']",
+      onDark ? 'after:bg-brand-400' : 'after:bg-brand-600',
+      (mega ? open : active) ? 'after:scale-x-100' : 'after:scale-x-0',
+      'relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-semibold transition-colors',
       onDark ? (active ? 'text-white' : 'text-white/80 hover:text-white') : active ? 'text-ink' : 'text-ink-soft hover:text-ink',
     );
 
-  /** Try-on link gets a face-scan icon and a soft "new" dot. */
+  /** Try-on link gets a face-scan icon. */
   const tryOnIcon = <ScanFace className={cn('h-4 w-4 shrink-0', onDark ? 'text-brand-400' : 'text-brand-700')} />;
-  const tryOnDot = (
-    <span aria-hidden className="absolute right-0.5 top-1 flex h-2 w-2">
-      <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 [animation-duration:2.4s]', onDark ? 'bg-brand-200' : 'bg-brand-400')} />
-      <span className={cn('relative inline-flex h-2 w-2 rounded-full', onDark ? 'bg-brand-200' : 'bg-brand-500')} />
-    </span>
-  );
 
-  /** Smart glasses: their own dark capsule with a gold dot and a small "new" badge on its corner. */
+  /** Smart glasses: their own dark capsule with a gold dot, and "new" behind the words where there is room. */
   const smartCls = (active: boolean) =>
     cn(
-      'group relative mx-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13px] font-semibold text-white transition-[background,box-shadow] duration-300 2xl:text-[13.5px]',
+      'group relative mx-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-3.5 text-[13px] font-semibold text-white transition-[background,box-shadow] duration-300',
       onDark
         ? 'bg-white/[0.07] ring-1 ring-inset ring-white/15 hover:bg-white/[0.12]'
         : 'bg-[#0d0d0d] hover:bg-[#2b2b2b]',
@@ -561,6 +552,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
       <GoldDot />
       <span className="xl:hidden">{l(SMART_SHORT)}</span>
       <span className="hidden xl:inline">{n.label}</span>
+      <span className="hidden font-mono text-[10px] font-medium uppercase leading-none tracking-[0.08em] text-[#d4af37] min-[1360px]:inline">{tc('badge_new')}</span>
     </>
   );
   const moreBody = (
@@ -579,7 +571,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
         ref={head}
         className={cn(
           'sticky top-0 z-40 transition-[background,box-shadow,border-color] duration-300',
-          !solid ? 'border-b border-transparent bg-transparent' : dark ? 'border-b border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl' : 'border-b border-line/80 bg-paper/95 backdrop-blur-xl',
+          !solid ? 'border-b border-transparent bg-transparent' : dark ? 'border-b border-white/10 bg-[#0d0d0d]/90 backdrop-blur-xl' : 'border-b border-line bg-paper',
           transparentTop && '-mb-[77px]',
         )}
         onMouseLeave={() => setMega(null)}
@@ -604,7 +596,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
                   type="button"
                   onPointerEnter={point(n.id)}
                   onClick={press(n.id)}
-                  className={linkCls(inSection(n, location.pathname) || mega === n.id)}
+                  className={linkCls(inSection(n, location.pathname) || mega === n.id, mega === n.id)}
                   aria-expanded={mega === n.id}
                 >
                   {n.label}
@@ -620,19 +612,17 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
               ) : isSmart(n) ? (
                 <NavLink key={n.id} to={n.to} onPointerEnter={point(null)} className={({ isActive }) => smartCls(isActive)}>
                   {smartBody(n)}
-                  <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-[#d4af37] px-1.5 py-[3px] text-[8.5px] font-mono font-medium uppercase leading-none tracking-[0.08em] text-[#111111]">{tc('badge_new')}</span>
                 </NavLink>
               ) : (
                 <NavLink key={n.id} to={n.to} onPointerEnter={point(null)} className={({ isActive }) => linkCls(isActive)}>
                   {isTryOn(n) && tryOnIcon}
                   {n.label}
-                  {isTryOn(n) && tryOnDot}
                 </NavLink>
               );
             })}
             {rest.length > 0 && (
               <div className="relative">
-                <button type="button" onPointerEnter={point(MORE)} onClick={press(MORE)} aria-expanded={moreOpen} className={linkCls(moreOpen || rest.some((n) => inSection(n, location.pathname)))}>
+                <button type="button" onPointerEnter={point(MORE)} onClick={press(MORE)} aria-expanded={moreOpen} className={linkCls(moreOpen || rest.some((n) => inSection(n, location.pathname)), moreOpen)}>
                   {moreBody}
                 </button>
                 <AnimatePresence>{moreOpen && <MoreMenu items={rest} dark={dark} onClose={() => setMega(null)} />}</AnimatePresence>
@@ -719,11 +709,11 @@ function MobileMenu({ open, onClose, nav, fallback, wishCount }: { open: boolean
     <Drawer open={open} onClose={onClose} side="left" title={<SiteLogo className="h-8" />} width="max-w-[380px]">
       <div className="px-5 py-5">
         {smart && (
-          <NavTarget item={smart} onClick={onClose} className="group relative mb-6 flex min-h-[104px] items-center gap-4 overflow-hidden rounded-2xl bg-[#0d0d0d] p-4 pr-3 text-white ring-1 ring-inset ring-white/[0.06]">
+          <NavTarget item={smart} onClick={onClose} className="group relative mb-6 flex min-h-[104px] items-center gap-4 overflow-hidden rounded-[20px] bg-[#0d0d0d] p-4 pr-3 text-white ring-1 ring-inset ring-white/[0.06]">
             {smart.image && <Img src={smart.image} small alt="" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover opacity-80 [mask-image:linear-gradient(to_right,transparent,#000_45%)]" />}
             <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 90% at 0% 100%, rgb(255 255 255 / 0.1), transparent 70%)' }} />
             <span className="relative min-w-0 flex-1">
-              <span className="inline-flex items-center gap-2 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-[#d4af37]">
+              <span className="meta inline-flex items-center gap-2 text-[#d4af37]">
                 <GoldDot /> {tc('badge_new')}
               </span>
               <span className="mt-1.5 block text-[19px] font-semibold leading-tight tracking-[-0.02em]">{smart.label}</span>
@@ -736,13 +726,13 @@ function MobileMenu({ open, onClose, nav, fallback, wishCount }: { open: boolean
         )}
         {tiles.length > 0 && (
           <>
-            <div className="mb-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('categories')}</div>
+            <div className="meta mb-2.5">{t('categories')}</div>
             <div className="grid grid-cols-2 gap-2">
               {tiles.map((c, i) => (
-                <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group relative h-24 overflow-hidden rounded-xl bg-ink', tiles.length % 2 === 1 && i === 0 && 'col-span-2')}>
-                  <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover opacity-75" />
+                <NavTarget key={c.id} item={c} onClick={onClose} className={cn('group relative h-24 overflow-hidden rounded-[20px] bg-ink', tiles.length % 2 === 1 && i === 0 && 'col-span-2')}>
+                  <Img src={c.image} small alt="" style={focusOf(c.image)} className="absolute inset-0 h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
-                  <span className="absolute bottom-2 left-3 right-3 truncate text-sm font-semibold text-white">{c.label}</span>
+                  <span className="absolute bottom-2.5 left-3.5 right-3 truncate text-sm font-semibold text-white">{c.label}</span>
                 </NavTarget>
               ))}
             </div>
@@ -772,7 +762,7 @@ function MobileMenu({ open, onClose, nav, fallback, wishCount }: { open: boolean
                 <NavLink to={n.to} onClick={onClose} className={({ isActive }) => cn(rowCls, 'flex items-center gap-2.5', isActive ? 'text-brand-700' : 'text-ink')}>
                   <ScanFace className="h-[18px] w-[18px] text-brand-600" />
                   {n.label}
-                  <span className="ml-auto rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700 ring-1 ring-brand-100">{tc('badge_new')}</span>
+                  <span className="meta ml-auto rounded-full bg-white px-2.5 py-1 text-ink ring-1 ring-line">{tc('badge_new')}</span>
                 </NavLink>
               ) : (
                 <NavLink to={n.to} end onClick={onClose} className={({ isActive }) => cn(rowCls, isActive ? 'text-brand-700' : 'text-ink')}>

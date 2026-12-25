@@ -5,7 +5,8 @@ import { useUi } from '@/store/ui';
 import { useDb } from '@/store/db';
 import { cn } from '@/lib/utils';
 
-export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', compact }: { scope?: Scope; tone?: 'dark' | 'light'; align?: 'left' | 'right'; compact?: boolean }) {
+/** `edge`: for a thin line, lower, and its arrow stands on the right edge of the row instead of the button's own padding. */
+export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', compact, edge }: { scope?: Scope; tone?: 'dark' | 'light'; align?: 'left' | 'right'; compact?: boolean; edge?: boolean }) {
   const lang = useUi((s) => (scope === 'admin' ? s.adminLang : s.lang));
   const setLang = useUi((s) => (scope === 'admin' ? s.setAdminLang : s.setLang));
   const enabled = useDb((s) => s.settings.languages);
@@ -43,7 +44,8 @@ export function LangSwitcher({ scope = 'site', tone = 'dark', align = 'right', c
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold tracking-wide transition-colors',
+          'inline-flex items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold tracking-wide transition-colors',
+          edge ? '-mr-2.5 h-7' : 'h-9',
           tone === 'light' ? 'text-white/90 hover:bg-white/10' : 'text-ink hover:bg-ink/[0.06]',
         )}
         aria-haspopup="listbox"
