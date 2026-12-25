@@ -213,12 +213,12 @@ export function Coatings({ lenses }: { lenses: Product[] }) {
                 </div>
               )}
               {post ? (
-                <Link to={post} className="group mt-4 inline-flex h-5 items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+                <Link to={post} className="group mt-3 inline-flex h-7 items-center gap-1.5 text-[13.5px] font-semibold text-ink">
                   <span className="link-u">{t('readMore')}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               ) : (
-                <span aria-hidden className="mt-4 hidden h-5 sm:block" />
+                <span aria-hidden className="mt-3 hidden h-7 sm:block" />
               )}
             </div>
           </Reveal>
