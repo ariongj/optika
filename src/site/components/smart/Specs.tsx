@@ -18,7 +18,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
 function Big({ children, unit }: { children: ReactNode; unit?: string }) {
   return (
     <div className="flex items-baseline gap-2">
-      <span className="text-[58px] font-bold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
+      <span className="text-[clamp(44px,calc(20vw-20px),58px)] font-bold leading-none tracking-[-0.05em] text-white sm:text-[68px]">{children}</span>
       {unit && <span className="sg-mono text-[12px] text-[#d4af37]">{unit}</span>}
     </div>
   );
