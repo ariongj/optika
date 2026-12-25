@@ -6,7 +6,7 @@ import type { Product } from '@/lib/types';
 import { useDict, useL } from '@/i18n';
 import { cn, keepDash } from '@/lib/utils';
 import { SG, type SGKey } from './dict';
-import { KINDS, POSTER, POSTER_M, kindOf, type Kind } from './data';
+import { KINDS, kindOf, type Kind } from './data';
 import { Stage } from './Stage';
 import { KindSwitch, kindLabels } from './Hero';
 import { Backdrop, Headline, Kicker } from './ui';
@@ -89,9 +89,6 @@ export function SmartCompare({ products }: { products: Product[] }) {
           <div className="sg-card relative flex flex-col overflow-hidden rounded-[20px] sm:rounded-[24px] lg:col-span-5">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 66% 46% at 50% 34%, #343434, #1f1f1f 45%, transparent 78%)' }} />
             <Stage
-              poster={POSTER}
-              posterMobile={POSTER_M}
-              posterClassName="object-right"
               variant={kind}
               showDisplayHud={kind === 'display'}
               autoRotate

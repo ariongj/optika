@@ -26,6 +26,10 @@ const SPECS = {
   'smart/oakley-hstn-dark': { ...TALL, variant: 'sport', colorway: 'black', led: 1 },
   'smart/rb-audio-dark': { ...TALL, variant: 'audio', colorway: 'tortoise' },
   'smart/rb-display-dark': { ...TALL, variant: 'display', colorway: 'black', hud: 1, led: 1 },
+  // the glasses alone, cut out: the still of the live stages (Stage.tsx), in the pose the live glasses start from
+  'smart/stage-camera': { background: 'transparent', cut: 1200, width: 1600, height: 1000, variant: 'camera', colorway: 'black', yaw: -0.5, pitch: 0.1 },
+  'smart/stage-audio': { background: 'transparent', cut: 1200, width: 1600, height: 1000, variant: 'audio', colorway: 'black', yaw: -0.5, pitch: 0.1 },
+  'smart/stage-display': { background: 'transparent', cut: 1200, width: 1600, height: 1000, variant: 'display', colorway: 'black', yaw: -0.5, pitch: 0.1, hud: 1 },
   'cat/smart': { ...TALL, width: 1024, height: 1280, variant: 'display', colorway: 'black', hud: 1, led: 1, framing: { ...TALL.framing, offsetY: 0.2 }, tuning: { ...TALL.tuning, glowAmount: 0.95, glowY: 0.72 } },
 };
 
@@ -54,21 +58,36 @@ try {
         const img = new Image();
         img.src = renderStill({ background: 'dark', ...spec, width: spec.width * 2, height: spec.height * 2 });
         await img.decode();
+        // what the picture shows: all of it, or (cut) the glasses alone
+        let from = [0, 0, img.width, img.height];
+        if (spec.cut) {
+          const c = document.createElement('canvas');
+          c.width = img.width;
+          c.height = img.height;
+          const g = c.getContext('2d');
+          g.drawImage(img, 0, 0);
+          const a = g.getImageData(0, 0, c.width, c.height).data;
+          let [x0, y0, x1, y1] = [c.width, c.height, 0, 0];
+          for (let y = 0; y < c.height; y++)
+            for (let x = 0; x < c.width; x++)
+              if (a[(y * c.width + x) * 4 + 3] > 20) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+          from = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+        }
         const at = (w, q) => {
           const c = document.createElement('canvas');
           c.width = w;
-          c.height = Math.round((w * spec.height) / spec.width);
+          c.height = Math.round((w * from[3]) / from[2]);
           const g = c.getContext('2d');
           g.imageSmoothingQuality = 'high';
-          g.drawImage(img, 0, 0, c.width, c.height);
+          g.drawImage(img, ...from, 0, 0, c.width, c.height);
           return c.toDataURL('image/webp', q).split(',')[1];
         };
-        return [at(spec.width, 0.88), at(640, 0.86)];
+        return spec.cut ? [at(spec.cut, 0.88)] : [at(spec.width, 0.88), at(640, 0.86)];
       },
       { base, spec },
     );
     fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
-    ['', '-sm'].forEach((end, i) => {
+    ['', '-sm'].slice(0, files.length).forEach((end, i) => {
       const bytes = Buffer.from(files[i], 'base64');
       fs.writeFileSync(path.join(out, `${name}${end}.webp`), bytes);
       console.log(`${name}${end}.webp`.padEnd(32), `${(bytes.length / 1024).toFixed(1)} KB`);

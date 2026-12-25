@@ -13,7 +13,7 @@ import { useSettings } from '@/store/hooks';
 import { cn, keepDash } from '@/lib/utils';
 import { RenderChip } from './render';
 import { SG } from './dict';
-import { BOOK_SMART, POSTER_M, kindOf } from './data';
+import { BOOK_SMART, PICTURE, kindOf } from './data';
 import { kindLabels } from './Hero';
 import { Backdrop, Headline, Kicker, LiveDot, glowMove } from './ui';
 
@@ -319,7 +319,7 @@ export function RequestSection({ products, pick, onPick }: { products: Product[]
   const product = products.find((p) => p.id === pick);
   const message = useMemo(() => (product ? t('reqMsgModel', { name: l(product.name) }) : t('reqMsgAny')), [product, t, l]);
   const wa = settings.whatsapp ? waHref(settings.whatsapp) : '';
-  const picture = product ? darkImage(product) : POSTER_M;
+  const picture = product ? darkImage(product) : PICTURE;
   const chip = (on: boolean) =>
     cn(
       'inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200',

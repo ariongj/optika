@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { lazyRetry } from '@/site/pages/lazy';
 import { cn } from '@/lib/utils';
 import type { SmartGlasses3DProps } from './three/SmartGlasses3D';
-import { canWebGL, lightMode } from './data';
+import { canWebGL, lightMode, posterOf } from './data';
 import { useInView } from './ui';
 
 /** three.js stays out of the page chunk: the model loads on demand (and is prefetched once the page is idle). */
@@ -15,11 +15,6 @@ export const preload3D = async () => {
 };
 
 interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 'background'> {
-  /** Desktop poster (and phone poster below 1024 px) — shown until WebGL draws, or instead of it. */
-  poster: string;
-  posterMobile?: string;
-  /** object-position etc. for the poster */
-  posterClassName?: string;
   className?: string;
   /** The canvas only exists while the stage is within this margin of the viewport (one WebGL context per region). */
   margin?: string;
@@ -29,10 +24,10 @@ interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 
 
 /**
  * The real-time 3D smart glasses. The canvas is mounted only near the viewport; the model fades and scales in once
- * its first frame is drawn — no still image first. The poster (a static render) is only a fallback: shown without
- * WebGL, on Save-Data/2G, or if the model hasn't drawn after a few seconds (then it crossfades to the live model).
+ * its first frame is drawn — no still image first. The poster (the same glasses, rendered beforehand, at the same place
+ * and size) is only a fallback: shown without WebGL, on Save-Data/2G, or if the model hasn't drawn after a few seconds.
  */
-export function Stage({ poster, posterMobile, posterClassName, className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
+export function Stage({ className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: false, margin, threshold: 0 });
   const [enabled] = useState(comes);
@@ -59,26 +54,16 @@ export function Stage({ poster, posterMobile, posterClassName, className, margin
     readyRef.current?.();
   }, []);
 
-  const posterEl = (
-    <picture>
-      {posterMobile && <source media="(max-width: 1023px)" srcSet={posterMobile} />}
-      <img
-        src={poster}
-        alt=""
-        draggable={false}
-        decoding="async"
-        className={cn(
-          // the render has its own backdrop: feather its edges into the page
-          'pointer-events-none absolute inset-0 h-full w-full animate-fade-in object-cover select-none [mask-image:radial-gradient(ellipse_70%_65%_at_50%_50%,#000_45%,transparent_100%)]',
-          posterClassName,
-        )}
-      />
-    </picture>
-  );
+  // the poster's box is the one the live glasses fill (stage.ts, DEFAULT_FRAMING)
+  const { fill = 0.74, fillHeight = 0.66, offsetX = 0, offsetY = 0 } = props.framing ?? {};
+  const at = (x: number) => `${Math.round(x * 1000) / 10}%`;
+  const box = { width: at(fill), height: at(fillHeight), left: at(0.5 + offsetX - fill / 2), top: at(0.5 - offsetY - fillHeight / 2) };
 
   return (
     <div ref={ref} className={cn('relative', className)}>
-      {showPoster && posterEl}
+      {showPoster && (
+        <img src={posterOf(props.variant ?? 'camera')} alt="" draggable={false} decoding="async" style={box} className="pointer-events-none absolute animate-fade-in object-contain select-none" />
+      )}
       {live && (
         <Suspense fallback={null}>
           <SmartGlasses3D

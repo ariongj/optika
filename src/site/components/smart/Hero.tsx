@@ -5,7 +5,7 @@ import { useDict } from '@/i18n';
 import { cn, keepDash } from '@/lib/utils';
 import { scrollToId } from '@/site/components/company/data';
 import { SG, type SGT } from './dict';
-import { BOOK_SMART, KINDS, PHONE_FRAMING, POSTER, POSTER_M, type Kind } from './data';
+import { BOOK_SMART, KINDS, PHONE_FRAMING, type Kind } from './data';
 import { Stage, preload3D } from './Stage';
 import { Hud, type Callout, type HudHandle, type PartPoints } from './Hud';
 import { Backdrop, LiveDot, useMedia } from './ui';
@@ -125,9 +125,6 @@ export function SmartHero({ onReady }: { onReady?: () => void } = {}) {
           {/* the lit ground behind the glasses: their black stands out from it */}
           <div aria-hidden className="sg-ground pointer-events-none absolute inset-x-0 -inset-y-[12%] -z-10 lg:inset-y-0" />
           <Stage
-            poster={POSTER}
-            posterMobile={POSTER_M}
-            posterClassName="object-[84%_50%] max-lg:object-center"
             variant={kind}
             showDisplayHud={kind === 'display'}
             autoRotate

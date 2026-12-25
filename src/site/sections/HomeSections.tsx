@@ -538,7 +538,7 @@ export function ServicesSection({ data }: { data: DataOf<'services'> }) {
                 <Link to={serviceHref(i)} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className="group flex w-full items-start gap-6 border-b border-line py-[22px] text-left">
                   <span className={cn('mt-2.5 w-8 font-mono text-[13px] tabular-nums transition-colors', active === i ? 'text-brand-700' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1">
-                    <span className={cn('display block text-[36px] leading-[1.1] transition-colors duration-300', active === i ? 'text-ink' : 'text-ink/80')}>{l(it.title)}</span>
+                    <span className={cn('display block text-[25px] leading-[1.15] xl:text-[36px] xl:leading-[1.1] transition-colors duration-300', active === i ? 'text-ink' : 'text-ink/80')}>{l(it.title)}</span>
                     {active === i && <span className="mt-2 block max-w-[46ch] text-[15px] leading-relaxed text-muted">{keepDash(l(it.text))}</span>}
                   </span>
                   <ArrowUpRight className={cn('mt-2 h-7 w-7 transition-[color,rotate] duration-300', active === i ? 'rotate-45 text-brand-700' : 'text-ink/45')} />

@@ -4,7 +4,7 @@ import { useDict } from '@/i18n';
 import { keepDash } from '@/lib/utils';
 import type { SmartPart, SmartVariant } from './three/SmartGlasses3D';
 import { SG, type SGKey } from './dict';
-import { POSTER, POSTER_M, STORY_PARTS } from './data';
+import { STORY_PARTS } from './data';
 import { Stage } from './Stage';
 import { Hud, type Corner, type HudHandle, type PartPoints } from './Hud';
 import { Headline, Kicker, useMedia } from './ui';
@@ -293,9 +293,6 @@ export function SmartStory() {
             }}
           >
             <Stage
-              poster={POSTER}
-              posterMobile={POSTER_M}
-              posterClassName="object-[70%_42%] max-lg:object-[50%_30%]"
               variant={part === 'display' && !inIntro ? 'display' : 'camera'}
               showDisplayHud={part === 'display' && !inIntro}
               prepare={PREPARE}

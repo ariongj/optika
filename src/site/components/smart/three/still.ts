@@ -9,7 +9,7 @@ export interface StillSpec {
   variant: SmartVariant;
   colorway: SmartColorway;
   shape?: SmartShape;
-  background: 'light' | 'dark';
+  background: 'light' | 'dark' | 'transparent';
   yaw: number;
   pitch: number;
   exploded?: number;
