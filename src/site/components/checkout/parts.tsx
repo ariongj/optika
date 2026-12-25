@@ -16,6 +16,7 @@ import { discountState } from '@/lib/discounts';
 import { cn } from '@/lib/utils';
 import { BACKEND } from '@/lib/backend/api';
 import { ensureCode, useCodeDiscounts } from '@/lib/backend/visitor';
+import { ProductName } from '@/site/components/ProductName';
 import { ck, pluralKey } from './dict';
 import { CARD_PAYMENTS } from '@/lib/launch';
 
@@ -535,7 +536,9 @@ export function CompactLine({ line }: { line: PricedLine }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{name}</p>
+          <p className="line-clamp-3 text-[14.5px] font-semibold leading-snug text-ink">
+            <ProductName name={name} as="card" />
+          </p>
           <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-ink">{money(line.lineTotal, lang)}</span>
         </div>
         {(line.optionsLabel || isPack) && (

@@ -289,15 +289,15 @@ function saveDraft(d: Draft | null) {
 function Section({ n, done, title, desc, action, children }: { n: number; done?: boolean; title: string; desc?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:flex-nowrap">
-        <div className="flex min-w-0 items-start gap-3.5 sm:flex-1">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:flex-nowrap lg:max-xl:flex-wrap">
+        <div className="flex min-w-0 items-start gap-3.5 sm:flex-1 lg:max-xl:w-full lg:max-xl:flex-none">
           <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full font-mono text-[12px] font-medium transition-colors duration-200', done ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-inset ring-line')}>{done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : n}</span>
           <div className="min-w-0 pt-0.5">
             <h2 className="text-[18px] font-bold leading-tight text-ink">{title}</h2>
             {desc && <p className="mt-1 text-[13px] leading-snug text-muted">{desc}</p>}
           </div>
         </div>
-        {action && <div className="shrink-0 max-sm:pl-[46px]">{action}</div>}
+        {action && <div className="shrink-0 max-sm:pl-[46px] lg:max-xl:pl-[46px]">{action}</div>}
       </div>
       {children}
     </section>
@@ -635,342 +635,345 @@ export default function Checkout() {
       </div>
 
       <div className="container-x pt-7 sm:pt-9">
-        <div className="max-w-2xl">
-          <h1 className="display text-[36px] leading-[1.04] text-ink sm:text-[52px]">
-            <Accent text={t('title')} />
-          </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">{t('subtitle')}</p>
-        </div>
+        {/* from lg the order stands beside the headline, so that its total and button are on the first screen */}
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
+          <div className="min-w-0">
+            <div className="max-w-2xl">
+              <h1 className="display text-[36px] leading-[1.04] text-ink sm:text-[52px]">
+                <Accent text={t('title')} />
+              </h1>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">{t('subtitle')}</p>
+            </div>
 
-        {/* Mobile summary toggle */}
-        <div className="mt-6 overflow-hidden rounded-2xl bg-white ring-1 ring-line lg:hidden">
-          <button type="button" onClick={() => setSummaryOpen((o) => !o)} className="flex h-[52px] w-full items-center justify-between gap-2.5 px-4 text-left" aria-expanded={summaryOpen} aria-label={`${summaryOpen ? t('hideSummary') : t('showSummary')}: ${t('yourOrder')} · ${items(totals.count)}, ${money(totals.total, lang)}`}>
-            <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
-              <ShoppingBag className="h-4 w-4 shrink-0 text-brand-600 max-[349px]:hidden" />
-              <span className="truncate">
-                <span className="font-bold">{t('yourOrder')}</span> <span className="text-muted">· {items(totals.count)}</span>
-              </span>
-              <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform duration-300', summaryOpen && 'rotate-180')} />
-            </span>
-            <span className="shrink-0 text-[16px] font-bold tabular-nums text-ink">{money(totals.total, lang)}</span>
-          </button>
-          <AnimatePresence initial={false}>
-            {summaryOpen && (
-              <motion.div {...reveal} className="overflow-hidden">
-                <div className="border-t border-line px-4">{summaryLines}</div>
-                <div className="border-t border-line bg-paper/60 px-4 py-4">
-                  <CouponBox totals={totals} collapsible />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 items-start gap-8 sm:mt-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-14">
-          <form id="checkout-form" noValidate onSubmit={onSubmit} className="min-w-0">
-            <fieldset disabled={busy} className="space-y-5">
-              {/* 1 — Contact & address */}
-              <Section
-                n={1}
-                done={contactDone}
-                title={t('s1')}
-                desc={t('s1d')}
-                action={
-                  // demo stores only (the same CMS switch as the "demo shop" badge)
-                  settings.demoBanner ? (
-                    <button type="button" onClick={fillDemo} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/20 px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:border-ink/40 hover:text-ink">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      {t('demoFill')}
-                    </button>
-                  ) : undefined
-                }
-              >
-                <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-                  <Input id="f-firstName" label={t('firstName')} required autoComplete="given-name" value={form.firstName} onChange={set('firstName')} onBlur={touch('firstName')} error={err('firstName')} />
-                  <Input id="f-lastName" label={t('lastName')} required autoComplete="family-name" value={form.lastName} onChange={set('lastName')} onBlur={touch('lastName')} error={err('lastName')} />
-                  <Input
-                    id="f-phone"
-                    type="tel"
-                    inputMode="tel"
-                    label={
-                      <>
-                        {t('phone')}
-                        {!co.phoneRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
-                      </>
-                    }
-                    required={co.phoneRequired}
-                    autoComplete="tel"
-                    placeholder="+383 4_ ___ ___"
-                    hint={t('phoneHint')}
-                    value={form.phone}
-                    onChange={set('phone')}
-                    onBlur={touch('phone')}
-                    error={err('phone')}
-                  />
-                  <Input
-                    id="f-email"
-                    type="email"
-                    inputMode="email"
-                    label={t('email')}
-                    required
-                    autoComplete="email"
-                    placeholder={t('emailPh')}
-                    hint={t('emailHint')}
-                    value={form.email}
-                    onChange={set('email')}
-                    onBlur={touch('email')}
-                    error={err('email')}
-                  />
-                  <Select
-                    id="f-city"
-                    label={
-                      <>
-                        {t('city')}
-                        {!addressRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
-                      </>
-                    }
-                    required={addressRequired}
-                    autoComplete="address-level2"
-                    value={form.city}
-                    onChange={set('city')}
-                    onBlur={touch('city')}
-                    error={err('city')}
-                  >
-                    <option value="">{t('chooseCity')}</option>
-                    {cities.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                  <Input
-                    id="f-address"
-                    label={
-                      <>
-                        {t('address')}
-                        {!addressRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
-                      </>
-                    }
-                    required={addressRequired}
-                    autoComplete="street-address"
-                    placeholder={t('addressPh')}
-                    hint={!addressRequired ? t('addressOptional') : undefined}
-                    value={form.address}
-                    onChange={set('address')}
-                    onBlur={touch('address')}
-                    error={err('address')}
-                  />
-                </div>
-
-                {co.companyField !== 'hidden' && (
-                <div className={cn('mt-6 rounded-2xl p-4 transition-colors', companyOn ? 'bg-sand/60' : 'bg-paper')}>
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="text-[14px] font-semibold text-ink">{t('asCompany')}</div>
-                      <div className="text-[13px] leading-snug text-muted">{t('asCompanyHint')}</div>
+            {/* Mobile summary toggle */}
+            <div className="mt-6 overflow-hidden rounded-2xl bg-white ring-1 ring-line lg:hidden">
+              <button type="button" onClick={() => setSummaryOpen((o) => !o)} className="flex h-[52px] w-full items-center justify-between gap-2.5 px-4 text-left" aria-expanded={summaryOpen} aria-label={`${summaryOpen ? t('hideSummary') : t('showSummary')}: ${t('yourOrder')} · ${items(totals.count)}, ${money(totals.total, lang)}`}>
+                <span className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
+                  <ShoppingBag className="h-4 w-4 shrink-0 text-brand-600 max-[349px]:hidden" />
+                  <span className="truncate">
+                    <span className="font-bold">{t('yourOrder')}</span> <span className="text-muted">· {items(totals.count)}</span>
+                  </span>
+                  <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform duration-300', summaryOpen && 'rotate-180')} />
+                </span>
+                <span className="shrink-0 text-[16px] font-bold tabular-nums text-ink">{money(totals.total, lang)}</span>
+              </button>
+              <AnimatePresence initial={false}>
+                {summaryOpen && (
+                  <motion.div {...reveal} className="overflow-hidden">
+                    <div className="border-t border-line px-4">{summaryLines}</div>
+                    <div className="border-t border-line bg-paper/60 px-4 py-4">
+                      <CouponBox totals={totals} collapsible />
                     </div>
-                    {co.companyField !== 'required' && <Switch name={t('asCompany')} checked={form.isCompany} onChange={(v) => setForm((f) => ({ ...f, isCompany: v }))} />}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <form id="checkout-form" noValidate onSubmit={onSubmit} className="mt-5 min-w-0 sm:mt-7">
+              <fieldset disabled={busy} className="space-y-5">
+                {/* 1 — Contact & address */}
+                <Section
+                  n={1}
+                  done={contactDone}
+                  title={t('s1')}
+                  desc={t('s1d')}
+                  action={
+                    // demo stores only (the same CMS switch as the "demo shop" badge)
+                    settings.demoBanner ? (
+                      <button type="button" onClick={fillDemo} className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/20 px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:border-ink/40 hover:text-ink">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {t('demoFill')}
+                      </button>
+                    ) : undefined
+                  }
+                >
+                  <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                    <Input id="f-firstName" label={t('firstName')} required autoComplete="given-name" value={form.firstName} onChange={set('firstName')} onBlur={touch('firstName')} error={err('firstName')} />
+                    <Input id="f-lastName" label={t('lastName')} required autoComplete="family-name" value={form.lastName} onChange={set('lastName')} onBlur={touch('lastName')} error={err('lastName')} />
+                    <Input
+                      id="f-phone"
+                      type="tel"
+                      inputMode="tel"
+                      label={
+                        <>
+                          {t('phone')}
+                          {!co.phoneRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
+                        </>
+                      }
+                      required={co.phoneRequired}
+                      autoComplete="tel"
+                      placeholder="+383 4_ ___ ___"
+                      hint={t('phoneHint')}
+                      value={form.phone}
+                      onChange={set('phone')}
+                      onBlur={touch('phone')}
+                      error={err('phone')}
+                    />
+                    <Input
+                      id="f-email"
+                      type="email"
+                      inputMode="email"
+                      label={t('email')}
+                      required
+                      autoComplete="email"
+                      placeholder={t('emailPh')}
+                      hint={t('emailHint')}
+                      value={form.email}
+                      onChange={set('email')}
+                      onBlur={touch('email')}
+                      error={err('email')}
+                    />
+                    <Select
+                      id="f-city"
+                      label={
+                        <>
+                          {t('city')}
+                          {!addressRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
+                        </>
+                      }
+                      required={addressRequired}
+                      autoComplete="address-level2"
+                      value={form.city}
+                      onChange={set('city')}
+                      onBlur={touch('city')}
+                      error={err('city')}
+                    >
+                      <option value="">{t('chooseCity')}</option>
+                      {cities.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </Select>
+                    <Input
+                      id="f-address"
+                      label={
+                        <>
+                          {t('address')}
+                          {!addressRequired && <span className="ml-1 font-medium text-muted">({t('optional')})</span>}
+                        </>
+                      }
+                      required={addressRequired}
+                      autoComplete="street-address"
+                      placeholder={t('addressPh')}
+                      hint={!addressRequired ? t('addressOptional') : undefined}
+                      value={form.address}
+                      onChange={set('address')}
+                      onBlur={touch('address')}
+                      error={err('address')}
+                    />
                   </div>
-                  <AnimatePresence initial={false}>
-                    {companyOn && (
-                      <motion.div {...reveal} className="overflow-hidden">
-                        <div className="grid gap-x-4 gap-y-5 pt-4 sm:grid-cols-[minmax(0,1fr)_200px]">
-                          <Input id="f-company" label={t('company')} required autoComplete="organization" value={form.company} onChange={set('company')} onBlur={touch('company')} error={err('company')} />
-                          <Input id="f-pib" label={t('pib')} required inputMode="numeric" maxLength={11} placeholder={t('pibPh')} value={form.pib} onChange={set('pib')} onBlur={touch('pib')} error={err('pib')} />
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+
+                  {co.companyField !== 'hidden' && (
+                  <div className={cn('mt-6 rounded-2xl p-4 transition-colors', companyOn ? 'bg-sand/60' : 'bg-paper')}>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold text-ink">{t('asCompany')}</div>
+                        <div className="text-[13px] leading-snug text-muted">{t('asCompanyHint')}</div>
+                      </div>
+                      {co.companyField !== 'required' && <Switch name={t('asCompany')} checked={form.isCompany} onChange={(v) => setForm((f) => ({ ...f, isCompany: v }))} />}
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {companyOn && (
+                        <motion.div {...reveal} className="overflow-hidden">
+                          <div className="grid gap-x-4 gap-y-5 pt-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+                            <Input id="f-company" label={t('company')} required autoComplete="organization" value={form.company} onChange={set('company')} onBlur={touch('company')} error={err('company')} />
+                            <Input id="f-pib" label={t('pib')} required inputMode="numeric" maxLength={11} placeholder={t('pibPh')} value={form.pib} onChange={set('pib')} onBlur={touch('pib')} error={err('pib')} />
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  )}
+
+                  <Textarea
+                    wrapClassName="mt-5"
+                    rows={3}
+                    label={
+                      <>
+                        {t('note')} <span className="font-medium text-muted">({t('optional')})</span>
+                      </>
+                    }
+                    placeholder={t('notePh')}
+                    value={form.note}
+                    onChange={set('note')}
+                  />
+                </Section>
+
+                {/* 2 — Prescription (only when a line needs one) */}
+                {needsRx && (
+                  <Section n={n.rx} done={chosen.rx} title={tk('rx_title')} desc={tk('rx_desc')}>
+                    <div className="grid gap-3" role="radiogroup" aria-label={tk('rx_title')}>
+                      {RX_CHOICES.map((c) => (
+                        <RadioCard
+                          key={c}
+                          checked={rx === c}
+                          onSelect={() => {
+                            setRx(c);
+                            setChosen((s) => ({ ...s, rx: true }));
+                          }}
+                          icon={c === 'exam' ? <CalendarCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
+                          title={tk(`rx_${c}`)}
+                          description={tk(`rx_${c}Desc`)}
+                        />
+                      ))}
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {rx === 'exam' && (
+                        <motion.div {...reveal} className="overflow-hidden">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sand/60 px-4 py-3 ring-1 ring-inset ring-line">
+                            <span className="text-[13px] leading-snug text-ink-soft">{l(settings.hours)}</span>
+                            <Button size="sm" variant="dark" icon={<CalendarCheck className="h-4 w-4" />} onClick={() => openBooking('exam')}>
+                              {tk('rx_examNow')}
+                            </Button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    <p className="mt-4 flex items-start gap-2 text-[13px] leading-snug text-muted">
+                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {tk('rx_pd')}{' '}
+                        {/* a new tab: the checkout form keeps what has been typed */}
+                        <Link to="/matja-pd" target="_blank" rel="noopener" className="font-semibold text-ink-soft underline decoration-ink/25 underline-offset-2 hover:text-ink">
+                          {site[lang].nav_pd}
+                        </Link>
+                      </span>
+                    </p>
+                  </Section>
                 )}
 
-                <Textarea
-                  wrapClassName="mt-5"
-                  rows={3}
-                  label={
-                    <>
-                      {t('note')} <span className="font-medium text-muted">({t('optional')})</span>
-                    </>
-                  }
-                  placeholder={t('notePh')}
-                  value={form.note}
-                  onChange={set('note')}
-                />
-              </Section>
-
-              {/* 2 — Prescription (only when a line needs one) */}
-              {needsRx && (
-                <Section n={n.rx} done={chosen.rx} title={tk('rx_title')} desc={tk('rx_desc')}>
-                  <div className="grid gap-3" role="radiogroup" aria-label={tk('rx_title')}>
-                    {RX_CHOICES.map((c) => (
+                {/* Delivery */}
+                <Section n={n.delivery} done={chosen.delivery} title={t('s2')} desc={t('s2d')}>
+                  <div className="grid gap-3">
+                    <RadioCard
+                      checked={delivery === 'delivery'}
+                      onSelect={() => {
+                        setDelivery('delivery');
+                        setChosen((s) => ({ ...s, delivery: true }));
+                      }}
+                      icon={<Truck className="h-5 w-5" />}
+                      title={tc('delivery_delivery')}
+                      description={homeDesc}
+                      aside={homeAside}
+                    />
+                    {pickups.map((x) => (
                       <RadioCard
-                        key={c}
-                        checked={rx === c}
+                        key={x.id}
+                        checked={delivery === 'pickup' && pickupId === x.id}
                         onSelect={() => {
-                          setRx(c);
-                          setChosen((s) => ({ ...s, rx: true }));
+                          setDelivery('pickup');
+                          setPickupChoice(x.id);
+                          setChosen((s) => ({ ...s, delivery: true }));
                         }}
-                        icon={c === 'exam' ? <CalendarCheck className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
-                        title={tk(`rx_${c}`)}
-                        description={tk(`rx_${c}Desc`)}
+                        icon={<Store className="h-5 w-5" />}
+                        title={tc('delivery_pickup')}
+                        // the opening hours in the settings are the store's own (the default location)
+                        description={[addressLine(x), pickups.length > 1 ? x.name : '', x.isDefault ? l(settings.hours) : ''].filter(Boolean).join(' · ')}
+                        aside={<span className="text-emerald-700">{tk('free')}</span>}
                       />
                     ))}
                   </div>
                   <AnimatePresence initial={false}>
-                    {rx === 'exam' && (
+                    {(delivery === 'pickup' || needsRx) && (
                       <motion.div {...reveal} className="overflow-hidden">
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sand/60 px-4 py-3 ring-1 ring-inset ring-line">
-                          <span className="text-[13px] leading-snug text-ink-soft">{l(settings.hours)}</span>
-                          <Button size="sm" variant="dark" icon={<CalendarCheck className="h-4 w-4" />} onClick={() => openBooking('exam')}>
-                            {tk('rx_examNow')}
-                          </Button>
+                        <p className="mt-3 flex items-start gap-2 rounded-xl bg-paper px-3.5 py-3 text-[13px] leading-snug text-ink-soft ring-1 ring-inset ring-line">
+                          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                          {[needsRx ? t('labNote') : '', delivery === 'pickup' ? t('pickupNote') : ''].filter(Boolean).join(' ')}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Section>
+
+                {/* Payment */}
+                <Section n={n.payment} done={chosen.payment} title={t('s3')} desc={t('s3d')}>
+                  <div className="grid gap-3">
+                    {methods.map((m) => {
+                      const Icon = payIcon[m];
+                      return <RadioCard key={m} checked={payment === m} onSelect={() => {
+                        setPayment(m);
+                        setChosen((s) => ({ ...s, payment: true }));
+                      }} icon={<Icon className="h-5 w-5" />} title={tc(`pay_${m}`)} description={payDesc[m]} />;
+                    })}
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {payment === 'card' && (
+                      <motion.div {...reveal} className="overflow-hidden">
+                        <div className="mt-3 flex gap-3.5 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-line sm:p-5">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-ink ring-1 ring-line">
+                            <ShieldCheck className="h-5 w-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-semibold text-ink">{t('cardPanelTitle')}</p>
+                            <p className="mt-1 text-[13px] leading-relaxed text-muted">{t('cardPanelText', { company: settings.companyName })}</p>
+                            <div className="mt-3 flex flex-wrap items-center gap-3">
+                              <CardBrands />
+                              <span className="meta inline-flex items-center gap-1">
+                                <Lock className="h-3 w-3" /> 3-D Secure
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <p className="mt-4 flex items-start gap-2 text-[13px] leading-snug text-muted">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {tk('rx_pd')}{' '}
-                      {/* a new tab: the checkout form keeps what has been typed */}
-                      <Link to="/matja-pd" target="_blank" rel="noopener" className="font-semibold text-ink-soft underline decoration-ink/25 underline-offset-2 hover:text-ink">
-                        {site[lang].nav_pd}
-                      </Link>
-                    </span>
-                  </p>
                 </Section>
-              )}
 
-              {/* Delivery */}
-              <Section n={n.delivery} done={chosen.delivery} title={t('s2')} desc={t('s2d')}>
-                <div className="grid gap-3">
-                  <RadioCard
-                    checked={delivery === 'delivery'}
-                    onSelect={() => {
-                      setDelivery('delivery');
-                      setChosen((s) => ({ ...s, delivery: true }));
-                    }}
-                    icon={<Truck className="h-5 w-5" />}
-                    title={tc('delivery_delivery')}
-                    description={homeDesc}
-                    aside={homeAside}
-                  />
-                  {pickups.map((x) => (
-                    <RadioCard
-                      key={x.id}
-                      checked={delivery === 'pickup' && pickupId === x.id}
-                      onSelect={() => {
-                        setDelivery('pickup');
-                        setPickupChoice(x.id);
-                        setChosen((s) => ({ ...s, delivery: true }));
-                      }}
-                      icon={<Store className="h-5 w-5" />}
-                      title={tc('delivery_pickup')}
-                      // the opening hours in the settings are the store's own (the default location)
-                      description={[addressLine(x), pickups.length > 1 ? x.name : '', x.isDefault ? l(settings.hours) : ''].filter(Boolean).join(' · ')}
-                      aside={<span className="text-emerald-700">{tk('free')}</span>}
-                    />
-                  ))}
-                </div>
-                <AnimatePresence initial={false}>
-                  {(delivery === 'pickup' || needsRx) && (
-                    <motion.div {...reveal} className="overflow-hidden">
-                      <p className="mt-3 flex items-start gap-2 rounded-xl bg-paper px-3.5 py-3 text-[13px] leading-snug text-ink-soft ring-1 ring-inset ring-line">
-                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                        {[needsRx ? t('labNote') : '', delivery === 'pickup' ? t('pickupNote') : ''].filter(Boolean).join(' ')}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Section>
-
-              {/* Payment */}
-              <Section n={n.payment} done={chosen.payment} title={t('s3')} desc={t('s3d')}>
-                <div className="grid gap-3">
-                  {methods.map((m) => {
-                    const Icon = payIcon[m];
-                    return <RadioCard key={m} checked={payment === m} onSelect={() => {
-                      setPayment(m);
-                      setChosen((s) => ({ ...s, payment: true }));
-                    }} icon={<Icon className="h-5 w-5" />} title={tc(`pay_${m}`)} description={payDesc[m]} />;
-                  })}
-                </div>
-                <AnimatePresence initial={false}>
-                  {payment === 'card' && (
-                    <motion.div {...reveal} className="overflow-hidden">
-                      <div className="mt-3 flex gap-3.5 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-line sm:p-5">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-ink ring-1 ring-line">
-                          <ShieldCheck className="h-5 w-5" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[14px] font-semibold text-ink">{t('cardPanelTitle')}</p>
-                          <p className="mt-1 text-[13px] leading-relaxed text-muted">{t('cardPanelText', { company: settings.companyName })}</p>
-                          <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <CardBrands />
-                            <span className="meta inline-flex items-center gap-1">
-                              <Lock className="h-3 w-3" /> 3-D Secure
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Section>
-
-              {/* Confirm */}
-              <section className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
-                <div className="lg:hidden">
-                  <TotalsRows v={view} big />
-                  <div className="my-5 h-px bg-line" />
-                </div>
-                <div
-                  className={cn('rounded-2xl p-4 ring-1 ring-inset transition-colors', err('terms') ? 'bg-red-50/70 ring-red-300' : 'bg-paper ring-line')}
-                >
-                  <Checkbox
-                    id="f-terms"
-                    required
-                    errorId={err('terms') && 'f-terms-error'}
-                    checked={terms}
-                    onChange={(v) => {
-                      setTerms(v);
-                      setTouched((s) => ({ ...s, terms: true }));
-                    }}
-                    label={
-                      <>
-                        {t('termsPre')}
-                        <Link to="/faqe/kushtet-e-perdorimit" target="_blank" className="text-brand-700 underline decoration-brand-700/30 underline-offset-[3px] hover:decoration-brand-700">
-                          {t('termsLink')}
-                        </Link>
-                      </>
-                    }
-                    description={t('termsDesc')}
-                  />
-                  {err('terms') && <p id="f-terms-error" className="mt-2 pl-8 text-xs font-medium text-red-600">{err('terms')}</p>}
-                </div>
-                {/* Settings → Checkout → marketing opt-in: unticked by default, never required */}
-                {co.marketingOptIn && (
-                  <div className="mt-3 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-line">
-                    <Checkbox checked={news} onChange={setNews} label={t('newsOptIn')} description={t('newsOptInDesc')} />
+                {/* Confirm */}
+                <section className="rounded-[20px] bg-white p-5 ring-1 ring-line sm:rounded-[24px] sm:p-7">
+                  <div className="lg:hidden">
+                    <TotalsRows v={view} big />
+                    <div className="my-5 h-px bg-line" />
                   </div>
-                )}
-                {refusal && <OrderNotice live text={refusal.text} review={refusal.review} className="mt-5" />}
-                <Button type="submit" size="lg" className="mt-5 w-full" loading={busy} iconRight={busy ? undefined : <ArrowRight className="h-4 w-4" />}>
-                  {submitLabel}
-                </Button>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[13px] leading-snug text-muted">
-                  <Lock className="h-3.5 w-3.5 shrink-0" />
-                  {t('afterNote')}
-                </p>
-                {settings.demoBanner && !BACKEND && <p className="mt-1.5 text-center text-[13px] leading-snug text-muted">{site[lang].demoBanner}</p>}
-              </section>
-            </fieldset>
-          </form>
+                  <div
+                    className={cn('rounded-2xl p-4 ring-1 ring-inset transition-colors', err('terms') ? 'bg-red-50/70 ring-red-300' : 'bg-paper ring-line')}
+                  >
+                    <Checkbox
+                      id="f-terms"
+                      required
+                      errorId={err('terms') && 'f-terms-error'}
+                      checked={terms}
+                      onChange={(v) => {
+                        setTerms(v);
+                        setTouched((s) => ({ ...s, terms: true }));
+                      }}
+                      label={
+                        <>
+                          {t('termsPre')}
+                          <Link to="/faqe/kushtet-e-perdorimit" target="_blank" className="text-brand-700 underline decoration-brand-700/30 underline-offset-[3px] hover:decoration-brand-700">
+                            {t('termsLink')}
+                          </Link>
+                        </>
+                      }
+                      description={t('termsDesc')}
+                    />
+                    {err('terms') && <p id="f-terms-error" className="mt-2 pl-8 text-xs font-medium text-red-600">{err('terms')}</p>}
+                  </div>
+                  {/* Settings → Checkout → marketing opt-in: unticked by default, never required */}
+                  {co.marketingOptIn && (
+                    <div className="mt-3 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-line">
+                      <Checkbox checked={news} onChange={setNews} label={t('newsOptIn')} description={t('newsOptInDesc')} />
+                    </div>
+                  )}
+                  {refusal && <OrderNotice live text={refusal.text} review={refusal.review} className="mt-5" />}
+                  <Button type="submit" size="lg" className="mt-5 w-full" loading={busy} iconRight={busy ? undefined : <ArrowRight className="h-4 w-4" />}>
+                    {submitLabel}
+                  </Button>
+                  <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[13px] leading-snug text-muted">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    {t('afterNote')}
+                  </p>
+                  {settings.demoBanner && !BACKEND && <p className="mt-1.5 text-center text-[13px] leading-snug text-muted">{site[lang].demoBanner}</p>}
+                </section>
+              </fieldset>
+            </form>
+          </div>
 
           {/* Sticky summary (desktop) */}
           <aside className="hidden lg:sticky lg:top-[92px] lg:block">
             {/* never higher than the window: only the products scroll, total and button stay in sight */}
-            <div className="no-scrollbar flex max-h-[calc(100dvh-108px)] flex-col overflow-y-auto rounded-[24px] bg-white ring-1 ring-line">
+            <div className="no-scrollbar flex max-h-[max(min(520px,100dvh-108px),100dvh-216px)] flex-col overflow-y-auto rounded-[24px] bg-white ring-1 ring-line">
               <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-6 py-4">
                 <h2 className="text-[18px] font-bold leading-tight text-ink">
                   {t('yourOrder')} <span className="text-[15px] font-medium text-muted">· {items(totals.count)}</span>

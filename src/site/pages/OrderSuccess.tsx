@@ -20,6 +20,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CheckoutSteps, TotalsRows, useCopy, useOrderTotals, useItemsLabel } from '@/site/components/checkout/parts';
 import { SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { ck, noteWithoutRx, rxChoiceFromNote, type RxChoice } from '@/site/components/checkout/dict';
+import { ProductName } from '@/site/components/ProductName';
 import { openBooking } from '@/site/components/utility/Booking';
 
 const T = defineDict({
@@ -419,7 +420,7 @@ function Success({ order }: { order: Order }) {
     <div className="pb-4">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-white/80 to-paper">
-        <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px] opacity-70" />
+        <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px]! opacity-70" />
         <div className="container-x relative flex flex-col items-center pb-[82px] pt-7 text-center sm:pb-[92px] sm:pt-9">
           <CheckoutSteps current={4} className="mb-9 sm:mb-10" />
           <SuccessCheck size={80} />
@@ -560,11 +561,11 @@ function Success({ order }: { order: Order }) {
         {/* Summary */}
         <aside className="lg:sticky lg:top-[100px]">
           <div className="overflow-hidden rounded-[24px] bg-white ring-1 ring-line">
-            <div className="flex items-center justify-between gap-x-4 gap-y-1 border-b border-line px-5 py-4 max-sm:flex-col max-sm:items-start sm:px-6">
+            <div className="border-b border-line px-5 py-4 sm:px-6">
               <h2 className="text-[18px] font-bold leading-tight text-ink">
                 {t('summary')} <span className="text-[15px] font-medium text-muted">· {items(count)}</span>
               </h2>
-              <span className="whitespace-nowrap font-mono text-[13px] font-medium text-muted">{order.number}</span>
+              <span className="mt-1 block whitespace-nowrap font-mono text-[13px] font-medium text-muted">{order.number}</span>
             </div>
             <ul className="divide-y divide-line px-5 sm:px-6">
               {order.items.map((it, i) => {
@@ -577,7 +578,9 @@ function Success({ order }: { order: Order }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{it.name}</p>
+                        <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">
+                          <ProductName name={it.name} as="card" />
+                        </p>
                         <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-ink">{money(it.lineTotal, lang)}</span>
                       </div>
                       <p className="mt-0.5 text-[13px] leading-snug text-muted">

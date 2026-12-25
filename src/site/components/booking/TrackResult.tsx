@@ -31,6 +31,7 @@ import { fulfillmentOf, parcelsOf, paymentOf } from '@/lib/orders';
 import type { Booking, Order, PaymentState, Product } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { pickupPlace } from '@/lib/locations';
+import { ProductName } from '@/site/components/ProductName';
 import { TotalsRows, useOrderTotals } from '@/site/components/checkout/parts';
 import { timeRange } from '@/admin/components/appointments/dates';
 import { telHref } from '@/site/components/content/posts';
@@ -53,7 +54,7 @@ export function TrackEmpty() {
   const items = [t('e1'), t('e2'), t('e3')];
   return (
     <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-[20px] bg-white p-6 pb-[88px] ring-1 ring-line sm:rounded-[24px] sm:p-9 sm:pb-[104px]">
-      <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px] opacity-70" />
+      <BrandPattern className="absolute inset-x-0 bottom-0 h-[47px]! opacity-70" />
       <EmptyMark>
         <PackageCheck />
       </EmptyMark>
@@ -354,7 +355,7 @@ function Line({ it, products }: { it: Order['items'][number]; products: Product[
   const lang = useLang();
   const p = products.find((x) => x.id === it.productId);
   const href = p && p.status !== 'archived' ? `/produkt/${p.slug}` : undefined;
-  const name = <span className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{it.name}</span>;
+  const name = <span className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink"><ProductName name={it.name} as="card" /></span>;
   return (
     <li className="flex gap-3.5 py-4">
       <div className="h-[72px] w-24 shrink-0 overflow-hidden rounded-xl bg-sand ring-1 ring-line">{it.image && <Img src={it.image} small alt="" className="h-full w-full object-cover" />}</div>

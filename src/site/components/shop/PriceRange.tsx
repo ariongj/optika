@@ -151,7 +151,7 @@ function PriceBox({ label, value, onCommit }: { label: string; value: number; on
   };
   return (
     <label className="min-w-0 flex-1 cursor-text rounded-xl border border-line bg-white px-3 py-1.5 transition-colors focus-within:border-ink/40 focus-within:ring-4 focus-within:ring-ink/5 hover:border-ink/25">
-      <span className="block text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
+      <span className="meta block">{label}</span>
       <span className="flex items-baseline gap-1">
         <input
           inputMode="numeric"

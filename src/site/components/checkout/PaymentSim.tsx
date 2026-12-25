@@ -46,7 +46,7 @@ export function PaymentSim({ phase, amount, merchant }: { phase: 'idle' | 'proce
       <div className="px-6 pb-8 pt-8 text-center sm:px-8">
         {phase === 'approved' ? (
           <motion.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-            <span className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-emerald-600 text-white shadow-[0_12px_30px_-12px_rgb(5_150_105/0.8)]">
+            <span className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-ink text-white">
               <Check className="h-8 w-8" strokeWidth={3} />
             </span>
             <h3 className="mt-5 text-xl font-bold text-ink">{t('approved')}</h3>
@@ -70,16 +70,16 @@ export function PaymentSim({ phase, amount, merchant }: { phase: 'idle' | 'proce
         )}
         <dl className="mx-auto mt-7 grid max-w-xs grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line text-left ring-1 ring-line">
           <div className="bg-paper px-4 py-3">
-            <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('merchant')}</dt>
+            <dt className="meta">{t('merchant')}</dt>
             <dd className="mt-0.5 truncate text-[13.5px] font-semibold text-ink">{merchant}</dd>
           </div>
           <div className="bg-paper px-4 py-3">
-            <dt className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('amount')}</dt>
+            <dt className="meta">{t('amount')}</dt>
             <dd className="mt-0.5 text-[13.5px] font-bold tabular-nums text-ink">{money(amount, lang)}</dd>
           </div>
         </dl>
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-muted">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> 3-D Secure · SSL
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-[13px] font-medium text-muted">
+          <ShieldCheck className="h-3.5 w-3.5 text-brand-600" /> 3-D Secure · SSL
         </p>
       </div>
     </Modal>
