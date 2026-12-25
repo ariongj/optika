@@ -50,7 +50,7 @@ function BannerCard({ p, small, className }: { p: PlacementX; small: boolean; cl
       <h2 className={cn('display text-shadow-soft mt-2 text-[28px] leading-[1.05] text-white sm:text-[34px]', small ? 'max-w-md' : 'max-w-2xl lg:text-[56px]')}>
         <Accent text={l(p.title)} accentClassName="text-brand-400!" />
       </h2>
-      {l(p.subtitle) && <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-white/85 sm:text-[15.5px]">{l(p.subtitle)}</p>}
+      {l(p.subtitle) && <p className={cn('mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-white/85 sm:text-[15.5px]', small && !center && 'xl:max-w-[340px]')}>{l(p.subtitle)}</p>}
       {l(p.cta.label) && p.cta.href && (
         <CtaLink to={p.cta.href} variant="light" size="md" iconRight={<ArrowRight className="h-4 w-4" />} className={cn('mt-5', center ? 'self-center' : 'self-start')}>
           {l(p.cta.label)}
