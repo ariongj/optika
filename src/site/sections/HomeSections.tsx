@@ -215,7 +215,8 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
                   <MovingPicture src={c.image} alt={l(c.name)} className={cn('[transition-duration:.3s,1.2s,1.2s,.7s]! ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]', render ? 'object-[50%_27%] max-lg:animate-none!' : 'object-[50%_35%]')} />
                   <div
                     className={cn(
-                      'absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.92),rgb(17_17_17/.62)_42%,transparent_80%)]',
+                      'absolute inset-0',
+                      low ? 'bg-[linear-gradient(to_top,rgb(17_17_17/.92),rgb(17_17_17/.76)_62%,rgb(17_17_17/.1))]' : 'bg-[linear-gradient(to_top,rgb(17_17_17/.92),rgb(17_17_17/.62)_42%,transparent_80%)]',
                       low ? 'lg:bg-[linear-gradient(to_top,rgb(17_17_17/.9),rgb(17_17_17/.55)_45%,transparent_80%)]' : 'lg:bg-[linear-gradient(to_top,rgb(17_17_17/.9),rgb(17_17_17/.5)_26%,transparent_58%)]',
                     )}
                   />

@@ -155,7 +155,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             {l(s.eyebrow) && (
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
+                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink/45 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-white backdrop-blur-md"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
                 {l(s.eyebrow)}
