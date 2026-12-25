@@ -38,9 +38,15 @@ export interface FrameDims {
   templeLength: number;
 }
 
+/** Where the front has a rim: brow = a thick bar above, a thin wire below · bar = the same without the wire · two = a flat rim above,
+ *  a thin wire of the second colour below · half = above only · none = rimless. All around when left out. For the drawing alone;
+ *  the finder goes by shape and build. */
+export type FrameRims = 'brow' | 'bar' | 'two' | 'half' | 'none';
+
 export interface TryOnFrame extends FrameDims {
   shape: FrameShape;
   build: FrameBuild;
+  rims?: FrameRims;
   kind: 'optical' | 'sun';
   /** keyed by the swatch value id of the product's `color` option */
   colors: Record<string, FrameLook>;
@@ -219,6 +225,15 @@ const SHAPE_WORDS: [RegExp, FrameShape][] = [
   [/square|katror|kvadrat/i, 'square'],
 ];
 
+// The catalogue says "browline" for the one kind; that a frame has no lower rim, or none at all, it does not say. Read off the
+// photos of the shop. By id: the shop can change a pair's web address, its id stays.
+const HALF = /-(?:o053|o063|o162|o164|o184)$/;
+const TWO = /-(?:o061|o155|o182)$/;
+const NONE = /-(?:o051|o065)$/;
+const BAR = /-o033$/;
+const rimsOf = (p: Product, shapeText: string): FrameRims | undefined =>
+  /brow[- ]?line/i.test(shapeText) ? (BAR.test(p.id) ? 'bar' : 'brow') : NONE.test(p.id) ? 'none' : HALF.test(p.id) ? 'half' : TWO.test(p.id) ? 'two' : undefined;
+
 function specText(p: Product, re: RegExp) {
   const s = p.specs.find((x) => re.test(x.label.en) || re.test(x.label.sq));
   return s ? `${s.value.en} ${s.value.sq}` : '';
@@ -243,6 +258,7 @@ export function resolveTryOnFrame(p: Product | undefined): TryOnFrame | null {
   return {
     shape,
     build: metal ? (/acetat/i.test(material) ? 'mixed' : 'metal') : 'acetate',
+    rims: rimsOf(p, shapeText),
     kind,
     frameWidth: width >= 110 && width <= 170 ? width : lensWidth * 2 + bridgeWidth + 16,
     lensWidth,
@@ -262,10 +278,13 @@ export function colorOption(p: Product | undefined) {
 export function lookFor(p: Product, frame: TryOnFrame, colorId: string | undefined): FrameLook {
   if (colorId && frame.colors[colorId]) return frame.colors[colorId];
   const first = Object.values(frame.colors)[0];
-  const swatch = colorOption(p)?.values.find((v) => v.id === colorId)?.swatch;
+  const colour = colorOption(p)?.values.find((v) => v.id === colorId);
+  const swatch = colour?.swatch;
   if (!swatch && first) return first;
   const lens = frame.kind === 'sun' ? sunLens(p) : LENS.clear;
-  return look(swatch || '#2a2725', frame.build === 'metal' ? 'metal' : 'gloss', lens);
+  // ("black / gold": the bar is black, the wire and the bridge are gold)
+  const wire = frame.rims === 'brow' || frame.rims === 'bar' || frame.rims === 'two' ? (/gold/i.test(colour?.label.en ?? '') ? '#c6a35e' : '#c9ccd0') : undefined;
+  return look(swatch || '#2a2725', frame.build === 'metal' ? 'metal' : 'gloss', lens, wire);
 }
 
 /** Sun lens tint from the product's "Lenses" spec ("Brown gradient", "Blue mirror", "Green G-15" …); smoke otherwise. */

@@ -4,13 +4,14 @@
 // smoothing, orthographic stage camera, viewer fitting, context-loss handling and full disposal.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { FrameBuild, FrameDims, FrameLook, FrameShape, LensTint } from './frames';
+import type { FrameBuild, FrameDims, FrameLook, FrameRims, FrameShape, LensTint } from './frames';
 import { outlinePoints } from './outline';
 import { clamp, NOMINAL_WIDTH, safeDims, type FacePose } from './pose';
 
 export interface FrameModelSpec {
   shape: FrameShape;
   build: FrameBuild;
+  rims?: FrameRims;
   dims: FrameDims;
   look: FrameLook;
 }
@@ -155,7 +156,16 @@ function gradientAlpha(from: number, to: number) {
 /* Geometry                                                            */
 /* ------------------------------------------------------------------ */
 /** Lens outline (superellipse family) for a frame shape; `side` −1 = wearer's right lens (viewer's left). */
-function outline(shape: FrameShape, side: number) {
+function outline(shape: FrameShape | 'brow', side: number) {
+  if (shape === 'brow') {
+    // (nearly square above, where the bar lies; round below)
+    return Array.from({ length: 96 }, (_, i) => {
+      const a = Math.PI / 2 + (i / 96) * TAU;
+      const [cos, sin] = [Math.cos(a), Math.sin(a)];
+      const power = 2 / (sin > 0 ? 4.2 : 2.5);
+      return new THREE.Vector2(0.48 * Math.sign(cos) * Math.abs(cos) ** power, 0.34 * Math.sign(sin) * Math.abs(sin) ** power);
+    });
+  }
   return outlinePoints(shape, side).map((p) => new THREE.Vector2(p.x, p.y));
 }
 
@@ -167,6 +177,31 @@ function ringGeometry(points: THREE.Vector2[], halfW: number, halfH: number, rim
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, steps: 1, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 });
   geometry.translate(0, 0, -depth / 2);
   return { geometry, outer };
+}
+
+/** The part of a rim above a line: as thick as `rim` in the middle, thinner towards both ends. `from` … `to` count along the
+ *  outline from the middle of the brow (negative: clockwise). */
+function browGeometry(points: THREE.Vector2[], from: number, to: number, halfW: number, halfH: number, rim: number, depth: number, thin: number) {
+  const at = (i: number) => points[(i + points.length) % points.length];
+  const outer: THREE.Vector2[] = [];
+  const inner: THREE.Vector2[] = [];
+  for (let i = from; i <= to; i += 1) {
+    const end = Math.min((i - from) / -from, (to - i) / to); // 0 at the ends, 1 in the middle
+    const r = rim * (thin + (1 - thin) * Math.sqrt(Math.min(1, end * 1.6)));
+    outer.push(new THREE.Vector2(at(i).x * (1 + r / halfW), at(i).y * (1 + r / halfH)));
+    inner.push(at(i).clone().multiplyScalar(0.985));
+  }
+  const bevel = Math.min(0.009, rim * thin * 0.22);
+  const geometry = new THREE.ExtrudeGeometry(new THREE.Shape([...outer, ...inner.reverse()]), { depth, steps: 1, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 });
+  geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
+/** The outline as a wire, all around or only a part of it. */
+function wire(points: THREE.Vector2[], radius: number, material: THREE.Material, from = 0, to = points.length) {
+  const path: THREE.Vector3[] = [];
+  for (let i = from; i <= to; i += 2) path.push(new THREE.Vector3(points[i % points.length].x, points[i % points.length].y, 0));
+  return tube(path, radius, material, 90);
 }
 
 function lensGeometry(points: THREE.Vector2[]) {
@@ -286,9 +321,12 @@ function faceOccluder() {
 export function createGlassesModel(spec: FrameModelSpec) {
   const root = new THREE.Group();
   root.rotation.order = 'YXZ';
-  const { shape, build, look } = spec;
+  const { build, look, rims } = spec;
+  // (a bar above holds lenses that are flat above and round below)
+  const brow = rims === 'brow' || rims === 'bar';
+  const shape = brow ? 'brow' : spec.shape;
   const d = safeDims(spec.dims);
-  const metal = build === 'metal';
+  const metal = build === 'metal' || rims === 'none' || rims === 'half';
   const unit = NOMINAL_WIDTH / d.frameWidth;
   const halfW = (d.lensWidth * unit) / 2;
   const halfH = (d.lensHeight * unit) / 2;
@@ -298,11 +336,14 @@ export function createGlassesModel(spec: FrameModelSpec) {
   const rim = (metal ? 1.15 : build === 'mixed' ? 2.6 : shape === 'wrap' ? 3.0 : 3.9) * unit;
   const depth = metal ? 0.05 : 0.085;
   const wrapYaw = shape === 'wrap' ? 0.22 : 0.04;
-  const hingeY = halfH * (shape === 'aviator' ? 0.62 : shape === 'cat-eye' ? 0.55 : 0.42);
+  const hingeY = halfH * (brow ? 0.6 : shape === 'aviator' ? 0.62 : shape === 'cat-eye' ? 0.55 : 0.42);
   const hingeZ = shape === 'wrap' ? -0.13 : -0.025;
 
   const mats = frameMaterials(look);
   const lens = lensMaterials(look.lens);
+  // a thin wire holds the lens from below; without one its ground edge shows: faint, or it would look like a wire on the dark stage
+  const wired = rims === 'brow' || rims === 'two';
+  const edge = rims && !wired ? new THREE.MeshStandardMaterial({ color: '#8b959b', transparent: true, opacity: 0.42, metalness: 0, roughness: 0.5 }) : null;
 
   let rightOuter: THREE.Vector2[] = [];
   for (const side of [-1, 1]) {
@@ -314,9 +355,25 @@ export function createGlassesModel(spec: FrameModelSpec) {
     const lensRoot = new THREE.Group();
     lensRoot.position.x = side * lensCenter;
     lensRoot.rotation.y = side * -wrapYaw;
-    const { geometry, outer } = ringGeometry(points, halfW, halfH, rim, depth);
+    const { geometry, outer } = ringGeometry(points, halfW, halfH, rims ? 1.15 * unit : rim, depth);
     if (side > 0) rightOuter = outer;
-    const ring = new THREE.Mesh(geometry, mats.front);
+    const ring = new THREE.Group();
+    if (!rims) ring.add(new THREE.Mesh(geometry, mats.front));
+    else {
+      geometry.dispose();
+      const n = points.length;
+      // how far the rim comes down: a quarter of the way round is the side of the lens (outlines begin above, towards x < 0)
+      const [nose, ear] = brow ? [18, 25] : [27, 27];
+      const [to, from] = side > 0 ? [nose, -ear] : [ear, -nose];
+      if (rims === 'none') ring.add(wire(points, 0.007, edge!));
+      else {
+        const above = brow
+          ? browGeometry(points, from, to, halfW, halfH, 4.6 * unit, 0.085, 0.3)
+          : browGeometry(points, from, to, halfW, halfH, (build === 'metal' ? 1.5 : 2.2) * unit, 0.05, 0.5);
+        ring.add(new THREE.Mesh(above, mats.front));
+        ring.add(wire(points, wired ? 0.012 : 0.006, wired ? mats.hardware : edge!, to - 1, n + from + 1));
+      }
+    }
     const lensGeo = lensGeometry(points);
     const tint = new THREE.Mesh(lensGeo, lens.tint);
     tint.position.z = 0.004;
@@ -332,7 +389,7 @@ export function createGlassesModel(spec: FrameModelSpec) {
     const atHinge = outer.filter((p) => side * p.x > 0).reduce((best, p) => (Math.abs(p.y - hingeY) < Math.abs(best.y - hingeY) ? p : best), outer[0]);
     const rimEdge = lensCenter + Math.abs(atHinge.x) * Math.cos(wrapYaw) - 0.03;
     const endW = Math.max(0.05, frameHalf - rimEdge);
-    const endpiece = new THREE.Mesh(new THREE.BoxGeometry(endW, metal ? 0.05 : Math.max(0.07, halfH * 0.42), metal ? 0.045 : depth * 0.9), metal ? mats.hardware : mats.front);
+    const endpiece = new THREE.Mesh(new THREE.BoxGeometry(endW, metal ? 0.05 : Math.max(0.07, halfH * 0.42), metal ? 0.045 : depth * 0.9), metal && !rims ? mats.hardware : mats.front);
     endpiece.position.set(side * (rimEdge + endW / 2), hingeY, hingeZ);
     root.add(endpiece);
     const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.05, metal ? 0.04 : 0.055, 0.07), mats.hardware);
@@ -363,12 +420,12 @@ export function createGlassesModel(spec: FrameModelSpec) {
     }
   }
 
-  if (metal) {
-    // Thin wire bridge.
-    const bridgeEnd = lensCenter - halfW - rim * 0.4;
-    const bridgeY = halfH * (shape === 'aviator' ? 0.3 : 0.24);
+  if (metal || brow) {
+    // Thin wire bridge (rimless: its feet lie on the lenses).
+    const bridgeEnd = lensCenter - halfW - rim * 0.4 + (rims === 'none' ? halfW * 0.16 : 0);
+    const bridgeY = halfH * (brow ? 0.5 : shape === 'aviator' ? 0.3 : 0.24);
     root.add(
-      tube([new THREE.Vector3(-bridgeEnd, bridgeY, 0), new THREE.Vector3(0, bridgeY + halfH * 0.16, 0.018), new THREE.Vector3(bridgeEnd, bridgeY, 0)], 0.017, mats.hardware, 22),
+      tube([new THREE.Vector3(-bridgeEnd, bridgeY, 0), new THREE.Vector3(0, bridgeY + halfH * 0.16, 0.018), new THREE.Vector3(bridgeEnd, bridgeY, 0)], brow ? 0.024 : 0.017, rims && !brow ? mats.front : mats.hardware, 22),
     );
   } else {
     // Solid keyhole bridge that merges into both rims (acetate fronts).

@@ -87,10 +87,10 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.mat
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const stripAccent = (s: string) => s.replace(/\*/g, '');
 
-function supportDetail(support: CameraSupport) {
-  if (support === 'insecure') return `window.isSecureContext = false (${window.location.protocol}//${window.location.host})`;
-  if (support === 'unsupported') return 'navigator.mediaDevices.getUserMedia is not available';
-  return null;
+/** Why there is no camera, for the shop's helper: the visitor reads it in his own words on the card. */
+function logSupport(support: CameraSupport) {
+  if (support === 'insecure') console.warn(`[try-on] no camera: window.isSecureContext = false (${window.location.protocol}//${window.location.host})`);
+  if (support === 'unsupported') console.warn('[try-on] no camera: navigator.mediaDevices.getUserMedia is not available');
 }
 
 /** Media query as state (desktop two-column layout vs. the compact phone/tablet dock). */
@@ -151,11 +151,15 @@ export function TryOnStudio() {
   const setCartOpen = useUi((s) => s.setCartOpen);
   const all = useActiveProducts();
   const categories = useCategories();
-  // same order as the shop's default ("most popular"), so the studio opens on a frame people actually pick
-  const frames = useMemo(
-    () => all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured)),
-    [all],
-  );
+  // Saved frames first, in the order of the favourites page (it leads here with "try your saved frames on"). The list is read
+  // once: a heart pressed meanwhile must not move the frames about. Then the shop's default order ("most popular"), so the
+  // studio opens on a frame people actually pick.
+  const [mine] = useState(() => [...useUi.getState().wishlist].reverse());
+  const frames = useMemo(() => {
+    const order = all.filter((p) => resolveTryOnFrame(p)).sort((a, b) => b.sold - a.sold || Number(b.featured) - Number(a.featured));
+    const saved = mine.map((id) => order.find((p) => p.id === id)).filter((p) => !!p);
+    return saved.length ? [...saved, ...order.filter((p) => !saved.includes(p))] : order;
+  }, [all, mine]);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // Phones / tablets: CPU tracking, lighter capture, 20 fps detection. Fixed for the life of the page.
   const [lite] = useState(isHandheld);
@@ -194,7 +198,7 @@ export function TryOnStudio() {
 
   const frame = useMemo(() => resolveTryOnFrame(product), [product]);
   const spec = useMemo<FrameModelSpec | null>(
-    () => (product && frame ? { shape: frame.shape, build: frame.build, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
+    () => (product && frame ? { shape: frame.shape, build: frame.build, rims: frame.rims, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
     [product, frame, activeColor?.id],
   );
   const options = useMemo(() => {
@@ -284,7 +288,7 @@ export function TryOnStudio() {
       engine = createTryOnRenderer(host, initial, {
         onContextLost: () => {
           if (!mounted.current) return;
-          setErrorDetail('WebGL: context lost');
+          console.warn('[try-on] WebGL: context lost');
           setEngineError(true);
           stopCamera();
         },
@@ -292,7 +296,6 @@ export function TryOnStudio() {
       });
     } catch (error) {
       console.error('[try-on] the 3D renderer could not start', error);
-      setErrorDetail(describeError(error, 'WebGL'));
       setEngineError(true);
       return;
     }
@@ -604,7 +607,7 @@ export function TryOnStudio() {
   const startCamera = async (wantFacing: 'user' | 'environment' = facingRef.current) => {
     const support = cameraSupport();
     if (support !== 'ok') {
-      setErrorDetail(supportDetail(support));
+      logSupport(support);
       setStatus(support);
       return;
     }
@@ -836,7 +839,7 @@ export function TryOnStudio() {
     if (next === 'viewer') setStatus('viewer');
     if (next === 'live') {
       const support = cameraSupport();
-      setErrorDetail(supportDetail(support));
+      logSupport(support);
       setStatus(support === 'ok' ? 'idle' : support);
     }
     if (next === 'photo') setStatus(photoUrlRef.current ? 'analyzing' : 'photoEmpty');
@@ -886,13 +889,16 @@ export function TryOnStudio() {
     if (pointers.current.size < 2) pinch.current = null;
   };
 
-  // Wheel zoom (non-passive so it can stop the page from scrolling — but only while there is zoom left).
+  // Wheel zoom (non-passive so it can stop the page from scrolling). The page comes first: a plain wheel makes the glasses
+  // smaller only as far as their normal size, and never stops a page that is on its way. Two fingers (ctrlKey) zoom freely.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const onWheel = (e: WheelEvent) => {
       if (modeRef.current !== 'viewer') return;
-      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), VIEWER_ZOOM.min, VIEWER_ZOOM.max);
+      if (!e.cancelable || (!e.ctrlKey && e.deltaY < 0 && window.scrollY > 60)) return;
+      const least = e.ctrlKey ? VIEWER_ZOOM.min : Math.min(1, zoomRef.current);
+      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), least, VIEWER_ZOOM.max);
       if (Math.abs(next - zoomRef.current) < 0.001) return;
       e.preventDefault();
       stopAuto();
@@ -1137,7 +1143,7 @@ export function TryOnStudio() {
   const overlay = (() => {
     if (engineError)
       return (
-        <StageCard icon={<CircleAlert className="h-6 w-6" />} tone="alert" title={t('webglTitle')} text={t('webglText')} detail={errorDetail}>
+        <StageCard icon={<CircleAlert className="h-6 w-6" />} tone="alert" title={t('webglTitle')} text={t('webglText')}>
           <ButtonLink to={`/produkt/${product.slug}`} variant="light" size="lg" className="w-full" iconRight={<ArrowUpRight className="h-4 w-4" />}>
             {t('viewProduct')}
           </ButtonLink>
@@ -1161,7 +1167,6 @@ export function TryOnStudio() {
             icon={<LockKeyhole className="h-6 w-6" />}
             title={status === 'insecure' ? t('insecureTitle') : t('unsupportedTitle')}
             text={status === 'insecure' ? t('insecureText') : t('unsupportedText')}
-            detail={errorDetail}
             note={inAppNote}
           >
             {fallbackActions}
@@ -1177,7 +1182,8 @@ export function TryOnStudio() {
             tone="alert"
             title={status === 'denied' ? t('deniedTitle') : status === 'trackerError' ? trackerTitle : t('cameraErrorTitle')}
             text={text}
-            detail={errorDetail}
+            // (the other cards say what is wrong themselves)
+            detail={status === 'camError' || status === 'trackerError' ? errorDetail : null}
             note={inAppNote}
           >
             <button type="button" className={stageBtn(true)} onClick={() => startCamera()}>
@@ -1479,6 +1485,8 @@ export function TryOnStudio() {
       <p className="px-2 text-center text-[12px] leading-snug text-muted">
         <LockKeyhole className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 text-brand-600" />
         {t('privacy')}
+        {/* on its own under the stage it would push the frames out of a phone's first screen */}
+        {!engineError && <span className="text-ink-soft"> {t('simple')}.</span>}
       </p>
 
       <div className="mt-4">
@@ -1596,6 +1604,7 @@ export function TryOnStudio() {
                 <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('measurements')}</span>
                 <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{t('approx')}</span>
               </div>
+              {!engineError && <p className="-mt-1.5 mb-3 text-right text-[12px] leading-snug text-muted">{t('simple')}</p>}
               <MeasureTiles dims={dims} />
             </div>
 
