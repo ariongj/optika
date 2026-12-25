@@ -80,7 +80,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
           {label}
         </Label>
       )}
-      <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} {...spoken(fid, { error, hint, required })} className={cn(control, 'resize-y py-3 leading-relaxed', className)} {...rest} />
+      <textarea
+        ref={ref}
+        id={fid}
+        rows={rows}
+        aria-invalid={!!error || undefined}
+        {...spoken(fid, { error, hint, required })}
+        // (Tab brings only the line of the cursor into view: the rest of the field follows)
+        onKeyUp={(e) => e.key === 'Tab' && e.currentTarget.scrollIntoView({ block: 'nearest' })}
+        className={cn(control, 'resize-y py-3 leading-relaxed', className)}
+        {...rest}
+      />
       {error ? <FieldError id={`${fid}-error`}>{error}</FieldError> : hint ? <Hint id={`${fid}-hint`}>{hint}</Hint> : null}
     </div>
   );
