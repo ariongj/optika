@@ -19,6 +19,12 @@ export function scrollToSection(el: Element) {
   el.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
 }
 
+/**
+ * No line of a headline begins with a dash or a dot: the space in front of " — " and " · " does not break, so the sign
+ * stays at the end of the line before (also where an *accent* starts with it).
+ */
+export const keepDash = (s: string) => s.replace(/ (\*?)([—·]) /g, '\u00a0$1$2 ');
+
 export function uid(prefix = 'id') {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-4)}`;
 }

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode, type ImgHTMLAttributes } from 'react';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { Minus, Plus, ChevronDown } from 'lucide-react';
-import { cn, thumb } from '@/lib/utils';
+import { cn, keepDash, scrollMotion, thumb } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
 /* Badge                                                               */
@@ -51,7 +51,7 @@ export function Img({ src, alt = '', className, small, eager, ...rest }: ImgHTML
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       onLoad={() => setLoaded(true)}
-      className={cn('transition-[opacity,transform,filter] duration-700 ease-out', loaded ? 'opacity-100' : 'opacity-0', className)}
+      className={cn('img-in', loaded ? 'opacity-100' : 'opacity-0', className)}
       {...rest}
     />
   );
@@ -60,6 +60,10 @@ export function Img({ src, alt = '', className, small, eager, ...rest }: ImgHTML
 /* ------------------------------------------------------------------ */
 /* Reveal on scroll                                                    */
 /* ------------------------------------------------------------------ */
+/**
+ * Comes in just before it is on screen, once and quickly; whatever lies above the window is there already (after the End key,
+ * a jump or "back"). With reduced motion nothing is ever hidden. `delay`: ms, for cards in a row; at most 120.
+ */
 export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'section' | 'li' | 'article' }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -77,7 +81,7 @@ export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { ch
           io.disconnect();
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '100000px 0px 10% 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -86,8 +90,8 @@ export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { ch
   return (
     <Comp
       ref={ref}
-      className={cn('transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]', shown ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0', className)}
-      style={{ transitionDelay: `${delay}ms` }}
+      className={cn('transition-[opacity,translate] duration-500 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0', className)}
+      style={{ transitionDelay: `${Math.min(delay, 120)}ms` }}
     >
       {children}
     </Comp>
@@ -99,8 +103,9 @@ export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { ch
 /* ------------------------------------------------------------------ */
 /** `label` names the field for screen readers (e.g. the visible "Quantity" heading next to it). */
 export function QtyStepper({ value, onChange, min = 1, max = 999, size = 'md', className, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; size?: 'sm' | 'md'; className?: string; label?: string }) {
-  const h = size === 'sm' ? 'h-9' : 'h-11';
-  const w = size === 'sm' ? 'w-8' : 'w-10';
+  // (on phones the shop's buttons are finger-sized, 44 × 44 px)
+  const h = size === 'sm' ? 'h-9 shop:max-sm:h-11' : 'h-11';
+  const w = size === 'sm' ? 'w-8 shop:max-sm:w-11' : 'w-10 shop:max-sm:w-11';
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   // the text while someone types: the field may be empty for a moment, so "1" can be replaced with "2"
   const [typed, setTyped] = useState<string | null>(null);
@@ -161,21 +166,59 @@ export function Accordion({ items, className, defaultOpen = 0 }: { items: { titl
 }
 
 /* ------------------------------------------------------------------ */
-/* Tabs (underline style)                                              */
+/* Tabs: a line under the active one, or `segmented` (guide p.14): a    */
+/* white pill in a grey track                                          */
 /* ------------------------------------------------------------------ */
-export function Tabs<T extends string>({ tabs, value, onChange, className }: { tabs: { id: T; label: ReactNode; badge?: ReactNode }[]; value: T; onChange: (v: T) => void; className?: string }) {
-  return (
-    <div className={cn('no-scrollbar flex gap-1 overflow-x-auto border-b border-line', className)} role="tablist">
+export function Tabs<T extends string>({ tabs, value, onChange, className, variant = 'line' }: { tabs: { id: T; label: ReactNode; badge?: ReactNode }[]; value: T; onChange: (v: T) => void; className?: string; variant?: 'line' | 'segmented' }) {
+  const segmented = variant === 'segmented';
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  // on a phone the row is swiped: a fade at its end while there is more, and the active tab is brought into it
+  const look = () => row.current && setMore(row.current.scrollLeft + row.current.clientWidth < row.current.scrollWidth - 2);
+  useEffect(() => {
+    const el = row.current;
+    if (!segmented || !el) return;
+    look();
+    const ro = new ResizeObserver(look);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [segmented, tabs.length]);
+  const first = useRef(true);
+  useEffect(() => {
+    const wasFirst = first.current;
+    first.current = false;
+    const el = row.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!segmented || !el || !tab || el.scrollWidth <= el.clientWidth) return;
+    // (the row only: scrollIntoView would move the page as well)
+    el.scrollTo({ left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2, behavior: wasFirst ? 'auto' : scrollMotion() });
+  }, [segmented, value]);
+  const list = (
+    <div
+      ref={row}
+      onScroll={segmented ? look : undefined}
+      className={segmented ? 'no-scrollbar relative inline-flex max-w-full overflow-x-auto rounded-full bg-sand p-1 ring-1 ring-inset ring-line' : cn('no-scrollbar flex gap-1 overflow-x-auto border-b border-line', className)}
+      style={segmented && more ? { maskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)' } : undefined}
+      role="tablist"
+    >
       {tabs.map((t) => (
         <button
           key={t.id}
+          type={segmented ? 'button' : undefined}
           role="tab"
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
-          className={cn(
-            '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors',
-            value === t.id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink',
-          )}
+          className={
+            segmented
+              ? cn(
+                  'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14.5px] transition-colors max-sm:h-11',
+                  value === t.id ? 'bg-white font-semibold text-ink ring-1 ring-line' : 'font-medium text-muted hover:text-ink',
+                )
+              : cn(
+                  '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors',
+                  value === t.id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink',
+                )
+          }
         >
           {t.label}
           {t.badge}
@@ -183,15 +226,31 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: { t
       ))}
     </div>
   );
+  return segmented ? <div className={cn('flex min-w-0', className)}>{list}</div> : list;
 }
 
 /* ------------------------------------------------------------------ */
 /* Empty state                                                         */
 /* ------------------------------------------------------------------ */
+/** The sign of an empty state in the shop: a white disc with a hairline and one icon, `<EmptyMark><Heart /></EmptyMark>`. */
+export function EmptyMark({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span aria-hidden className={cn('grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-line [&_svg]:h-7 [&_svg]:w-7 [&_svg]:[stroke-width:1.6]', className)}>
+      {children}
+    </span>
+  );
+}
+
+/** (The CMS keeps its own square sign.) */
 export function EmptyState({ icon, title, text, action, className }: { icon?: ReactNode; title: ReactNode; text?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-16 text-center', className)}>
-      {icon && <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-sand text-ink-soft">{icon}</div>}
+      {icon &&
+        (document.documentElement.hasAttribute('data-admin') ? (
+          <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-sand text-ink-soft">{icon}</div>
+        ) : (
+          <EmptyMark className="mb-5">{icon}</EmptyMark>
+        ))}
       <h3 className="text-lg font-bold text-ink">{title}</h3>
       {text && <p className="mt-1.5 max-w-sm text-sm text-muted">{text}</p>}
       {action && <div className="mt-6">{action}</div>}
@@ -200,16 +259,17 @@ export function EmptyState({ icon, title, text, action, className }: { icon?: Re
 }
 
 /* ------------------------------------------------------------------ */
-/* Accent title: words in *asterisks* drop to the medium weight; on dark */
-/* grounds they also take the gold (Brand Guidelines p.16–17)            */
+/* Accent title: words in *asterisks* take the gold on dark grounds. The */
+/* weight is the headline's own, 700 (Brand Guidelines p.16): never two   */
+/* weights in one headline                                              */
 /* ------------------------------------------------------------------ */
 export function Accent({ text, className, accentClassName }: { text: string; className?: string; accentClassName?: string }) {
-  const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
+  const parts = keepDash(text).split(/(\*[^*]+\*)/g).filter(Boolean);
   return (
     <span className={className}>
       {parts.map((p, i) =>
         p.startsWith('*') && p.endsWith('*') ? (
-          <em key={i} className={cn('font-medium not-italic', accentClassName)}>
+          <em key={i} className={cn('not-italic', accentClassName)}>
             {p.slice(1, -1)}
           </em>
         ) : (

@@ -12,8 +12,9 @@
   --font-display: "Montserrat Display", "Montserrat Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-brand-50: #f7f6f2;
-  --color-brand-100: #efece3;
+  /* the two lightest are plain greys: tints of the gold were the only beige on the site */
+  --color-brand-50: #f2f2f2;
+  --color-brand-100: #e9e9e9;
   --color-brand-200: #e0d9c4;
   --color-brand-300: #d9c27a;
   --color-brand-400: #d4af37;
@@ -37,6 +38,11 @@
   --color-obsidian: #0d0d0d;
   --color-slate-1: #1a1a1a;
   --color-slate-2: #2b2b2b;
+
+  /* the two shadows of the shop. card: a white card, tile or picture on a light ground, together with ring-1 ring-line;
+     float: a small card or button that lies on a photo. Nothing dark throws a shadow. */
+  --shadow-card: 0 18px 40px -32px rgb(17 17 17 / 0.28);
+  --shadow-float: 0 8px 24px -16px rgb(17 17 17 / 0.3);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -69,6 +75,9 @@
   }
 }
 
+/* For parts the shop shares with the CMS: `shop:h-11` counts in the shop only. */
+@custom-variant shop (html:not([data-admin]) &);
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -86,6 +95,17 @@
   h1, h2, h3, h4 {
     text-wrap: balance;
   }
+  /* no single word on the last line (the -style half only: the shorthand would undo a nowrap set on the parent) */
+  html:not([data-admin]) p {
+    text-wrap-style: pretty;
+  }
+  /* the opening of the lens guide, around the simulator, stays as it was in every line */
+  #simulatori p {
+    text-wrap-style: auto;
+  }
+  #simulatori h1 em {
+    font-weight: 500;
+  }
   button, [role="button"] {
     cursor: pointer;
   }
@@ -100,7 +120,7 @@
     outline-offset: 2px;
   }
   /* Tab brings a control clear of what stands fast over the page: the header (76px), a sticky bar under it (--stick) and the
-     buy bar at the foot (--under), both set by the pages that have one; without a buy bar the demo badge stands there (56px). */
+     buy bar at the foot (--under), both set by the pages that have one; without a buy bar the demo icon stands there on wide screens (56px). */
   :is(main, footer) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
     scroll-margin-block: calc(76px + var(--stick, 0px) + 12px) calc(var(--under, 56px) + 12px);
   }
@@ -233,9 +253,15 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
       contain-intrinsic-size: auto 650px;
     }
   }
+  /* Small labels (p.15-16: metadata in JetBrains Mono): dates, sizes, counts, steps, categories. One size everywhere.
+     `meta-dark` / `eyebrow-dark` on a dark ground; .eyebrow is the same label with the gold rule, over a headline. */
+  .meta,
   .eyebrow {
-    @apply font-mono text-[0.69rem] font-medium uppercase tracking-[0.14em] text-muted;
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted lg:text-[12px];
     font-feature-settings: "liga" 0, "calt" 0;
+  }
+  .meta-dark {
+    color: rgb(255 255 255 / 0.7);
   }
   /* the short gold rule in front of a label (section covers, p.2) */
   .eyebrow::before {
@@ -262,6 +288,14 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
   }
   .card {
     @apply rounded-2xl border border-line bg-white;
+  }
+  /* a photo coming in (misc.tsx, Img): the fade is short, a zoom under the mouse keeps its own time */
+  .img-in {
+    transition:
+      opacity 0.3s ease-out,
+      transform 0.7s ease-out,
+      scale 0.7s ease-out,
+      filter 0.7s ease-out;
   }
   .link-u {
     background-image: linear-gradient(currentColor, currentColor);
@@ -304,6 +338,59 @@ html:not([data-admin]) :is(.bg-ink, .bg-obsidian, .on-dark) :is(.bg-white, .bg-p
   }
   .bg-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  }
+}
+
+/* Messages in the shop (App.tsx, Messages): a white card with a hairline, only the sign in colour, and a cross for a finger at
+   the right. The CMS keeps the look of the library. */
+html:not([data-admin]) [data-sonner-toast][data-styled='true'] {
+  min-height: 52px;
+  padding: 12px 52px 12px 16px;
+  gap: 10px;
+  border-color: var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  font-size: 14px;
+  [data-title] {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  [data-description] {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+  &[data-type='success'] [data-icon] {
+    color: var(--color-brand-600);
+  }
+  &[data-type='error'] [data-icon] {
+    color: #dc2626;
+  }
+  &[data-type='warning'] [data-icon] {
+    color: #b45309;
+  }
+  [data-button] {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  [data-close-button] {
+    inset: 50% 4px auto auto;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    &:hover {
+      background: none;
+      color: var(--color-ink);
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 

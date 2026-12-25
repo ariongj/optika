@@ -40,10 +40,10 @@ export function isHex(v: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 }
 
-/** The guideline gold (p.13): #A67C00 on light grounds, #D4AF37 (400) on dark ones; 700 is the same hue, dark enough for small text. */
+/** The guideline gold (p.13): #A67C00 on light grounds, #D4AF37 (400) on dark ones; 700 is the same hue, dark enough for small text. 50 and 100 are neutral greys (no beige), as in app.css. */
 const GOLD_SCALE: Record<string, string> = {
-  50: '#f7f6f2',
-  100: '#efece3',
+  50: '#f2f2f2',
+  100: '#e9e9e9',
   200: '#e0d9c4',
   300: '#d9c27a',
   400: '#d4af37',

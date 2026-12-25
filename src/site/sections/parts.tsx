@@ -6,7 +6,7 @@ import { Link } from '@/lib/router-links';
 import { Img } from '@/components/ui/misc';
 import { useDict } from '@/i18n';
 import { common } from '@/i18n/common';
-import { cn, scrollMotion } from '@/lib/utils';
+import { cn, keepDash, scrollMotion } from '@/lib/utils';
 
 /** Room above and below a section on the page's own ground (two neighbours add up), and of one with a ground of its own. */
 export const SEC = 'py-8 lg:py-14';
@@ -60,7 +60,7 @@ type Bit = { text: string; accent: boolean };
 /** The words of a title ("Gjeni palën *tuaj*."), each with its accented and plain parts. */
 function wordsOf(text: string): Bit[][] {
   const words: Bit[][] = [[]];
-  for (const part of text.split(/(\*[^*]+\*)/g).filter(Boolean)) {
+  for (const part of keepDash(text).split(/(\*[^*]+\*)/g).filter(Boolean)) {
     const accent = part.length > 2 && part.startsWith('*') && part.endsWith('*');
     (accent ? part.slice(1, -1) : part).split(/[ \t\r\n]+/).forEach((w, i) => {
       if (i) words.push([]);
@@ -101,7 +101,7 @@ export function Lines({ text, accentClassName }: { text: string; accentClassName
         <WordAndSpace key={i} last={i === words.length - 1}>
           {bits.map((b, k) =>
             b.accent ? (
-              <em key={k} className={cn('font-medium not-italic', accentClassName)}>
+              <em key={k} className={cn('not-italic', accentClassName)}>
                 {b.text}
               </em>
             ) : (
