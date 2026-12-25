@@ -183,23 +183,23 @@ export default function About() {
     <>
       {/* Split hero */}
       <section className="overflow-hidden border-b border-line bg-paper">
-        <div className="container-x grid items-center gap-14 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-24">
+        <div className="container-x grid items-center gap-8 pb-10 pt-8 sm:gap-12 sm:pb-16 sm:pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-[72px]">
           <div className="animate-fade-up">
             <Breadcrumbs items={[{ label: ts('nav_about') }]} />
-            <div className="eyebrow mb-4 mt-10">{t('eyebrow')}</div>
-            <h1 className="display max-w-xl text-[44px] leading-[1.02] text-ink sm:text-[64px]">
+            <div className="eyebrow mb-3 mt-6 sm:mb-4 sm:mt-8">{t('eyebrow')}</div>
+            <h1 className="display max-w-xl text-[42px] leading-[1.02] text-ink sm:text-[60px] xl:text-[64px]">
               <Accent text={t('title')} />
             </h1>
-            <p className="mt-7 max-w-xl text-[17.5px] leading-[1.7] text-ink-soft">{l(settings.about)}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink to="/lookbook" variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
+            <p className="mt-5 max-w-xl text-[17px] leading-[1.65] text-ink-soft sm:mt-6">{l(settings.about)}</p>
+            <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+              <ButtonLink to="/lookbook" variant="dark" size="lg" iconRight={<ArrowRight className="h-4 w-4" />} className="max-sm:w-full">
                 {t('ourWork')}
               </ButtonLink>
-              <ButtonLink to="/kontakt" variant="outline" size="lg">
+              <ButtonLink to="/kontakt" variant="outline" size="lg" className="max-sm:w-full">
                 {ts('nav_contact')}
               </ButtonLink>
             </div>
-            <div className="mt-10 flex items-center gap-3 border-t border-line pt-6 text-[13px] text-muted">
+            <div className="mt-7 flex items-center gap-3 border-t border-line pt-5 text-[13.5px] text-muted sm:mt-9">
               <MapPin className="h-4 w-4 text-brand-600" />
               <span>
                 <span className="font-semibold text-ink">{settings.legalName}</span> · {settings.city}, {t('country')}
@@ -207,16 +207,17 @@ export default function About() {
             </div>
           </div>
           <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand sm:aspect-[5/4] lg:aspect-[4/5]">
-              <Img src="/images/misc/about.webp" eager alt={settings.companyName} className="h-full w-full object-cover object-[50%_35%]" />
+            {/* (as high as the first screen allows: photo, card and words are seen whole) */}
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-sand sm:aspect-[5/4] sm:rounded-[24px] lg:aspect-auto lg:h-[clamp(460px,calc(100svh-260px),640px)]">
+              <Img src="/images/misc/about.webp" eager alt={settings.companyName} className="h-full w-full object-cover object-[50%_60%] sm:object-[50%_45%]" />
             </div>
-            <div className="absolute -bottom-8 left-4 right-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.45)] ring-1 ring-line sm:left-auto sm:right-8 sm:w-[340px] lg:-left-10 lg:right-auto">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-paper ring-1 ring-line">
-                <LogoMark className="h-9" />
+            <div className="flex items-center gap-4 rounded-[20px] bg-white p-4 ring-1 ring-line max-sm:mt-3 sm:absolute sm:-bottom-7 sm:right-8 sm:max-w-[330px] sm:pr-7 sm:shadow-float lg:-left-8 lg:right-auto">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sand">
+                <LogoMark className="h-8" />
               </span>
               <div className="min-w-0">
-                <div className="display text-[22px] leading-tight text-ink">{l(settings.tagline)}</div>
-                <div className="mt-0.5 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{t('floatSub')}</div>
+                <div className="display text-balance text-[20px] leading-tight text-ink">{l(settings.tagline)}</div>
+                <div className="meta mt-1">{t('floatSub')}</div>
               </div>
             </div>
           </div>
@@ -224,59 +225,60 @@ export default function About() {
       </section>
 
       {/* Story */}
-      <section className="pt-28 sm:pt-32">
-        <div className="container-x grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+      <section className="pt-16 sm:pt-20 lg:pt-24">
+        <div className="container-x grid items-center gap-8 sm:gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <Reveal className="relative order-2 lg:order-1">
             <div className="grid grid-cols-[1.35fr_1fr] gap-3 sm:gap-4">
-              <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-sand">
-                <Img src="/images/lookbook/generations.webp" alt="" className="h-full w-full object-cover" />
+              <div className="overflow-hidden rounded-[20px] bg-sand sm:rounded-[24px]">
+                <Img src="/images/lookbook/generations.webp" alt="" className="h-full w-full object-cover object-[30%_50%]" />
               </div>
-              <div className="flex flex-col gap-3 pt-10 sm:gap-4 sm:pt-16">
-                <div className="aspect-[4/5] overflow-hidden rounded-[24px] bg-sand">
+              {/* the right column sets the height; both columns end on one line */}
+              <div className="flex flex-col gap-3 sm:gap-4">
+                <div className="aspect-[4/5] overflow-hidden rounded-[20px] bg-sand sm:rounded-[24px]">
                   <Img src="/images/lookbook/craft.webp" small alt="" className="h-full w-full object-cover" />
                 </div>
-                <div className="rounded-[24px] bg-ink p-5 text-white">
-                  <div className="display text-[44px] leading-none">30</div>
-                  <div className="mt-2 text-[12px] font-mono font-medium uppercase leading-snug tracking-[0.08em] text-paper/65">{t('yearsLabel')}</div>
+                <div className="rounded-[20px] bg-ink p-4 text-white sm:rounded-[24px] sm:p-6">
+                  <div className="display text-[44px] leading-none sm:text-[56px]">30</div>
+                  <div className="meta meta-dark mt-2 leading-snug">{t('yearsLabel')}</div>
                 </div>
               </div>
             </div>
           </Reveal>
-          <Reveal delay={120} className="order-1 lg:order-2">
+          <Reveal delay={60} className="order-1 lg:order-2">
             <SectionHeading eyebrow={t('storyEyebrow')} title={t('storyTitle')} />
-            <p className="mt-6 text-[17px] leading-[1.75] text-ink-soft">{t('story1')}</p>
-            <p className="mt-4 text-[17px] leading-[1.75] text-ink-soft">{t('story2')}</p>
+            <p className="mt-5 text-[16.5px] leading-[1.7] text-ink-soft sm:mt-6 sm:text-[17px]">{t('story1')}</p>
+            <p className="mt-4 text-[16.5px] leading-[1.7] text-ink-soft sm:text-[17px]">{t('story2')}</p>
           </Reveal>
         </div>
       </section>
 
       {/* The group */}
-      <section className="py-24 sm:py-32">
+      <section className="py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading eyebrow={t('groupEyebrow')} title={t('groupTitle')} subtitle={t('groupText')} />
           </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
+          <div className="mt-8 grid gap-4 sm:mt-12 md:grid-cols-3 lg:gap-6">
             {group.map((g, i) => {
               const inner = (
                 <>
                   <div className="relative aspect-[4/3] overflow-hidden bg-sand">
-                    <Img src={g.image} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink backdrop-blur-md">{g.type}</span>
+                    <Img src={g.image} small alt="" className="h-full w-full object-cover group-hover:scale-[1.03]" />
+                    <span className="meta absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-ink! ring-1 ring-line">{g.type}</span>
                   </div>
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
-                    <h3 className="display text-[28px] leading-tight text-ink">{g.name}</h3>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{g.text}</p>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-ink">
+                  <div className="flex flex-1 flex-col p-5 sm:p-7">
+                    <h3 className="display text-[26px] leading-tight text-ink sm:text-[28px]">{g.name}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-muted">{g.text}</p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[15px] font-semibold text-ink">
                       <span className="link-u">{g.cta}</span>
                       <ArrowUpRight className="h-4 w-4 text-brand-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </>
               );
-              const cls = 'group flex h-full flex-col overflow-hidden rounded-3xl bg-white text-left ring-1 ring-line transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)]';
+              const cls = 'group flex h-full flex-col overflow-hidden rounded-[20px] bg-white text-left ring-1 ring-line transition-shadow duration-200 hover:shadow-card hover:ring-ink/20 sm:rounded-[24px]';
               return (
-                <Reveal key={g.name} delay={i * 100} className="h-full">
+                <Reveal key={g.name} delay={i * 40} className="h-full">
                   {g.to ? (
                     <Link to={g.to} className={cls}>
                       {inner}
@@ -294,29 +296,25 @@ export default function About() {
       </section>
 
       {/* Values, opened by the brand pattern */}
-      <BrandPattern className="mb-24 sm:mb-32" />
-      <section className="pb-24 sm:pb-32">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-          <Reveal className="lg:sticky lg:top-32 lg:self-start">
+      <BrandPattern className="mb-16 sm:mb-20 lg:mb-24" />
+      <section className="pb-16 sm:pb-20 lg:pb-24">
+        <div className="container-x grid gap-8 sm:gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+          <Reveal className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading eyebrow={t('valuesEyebrow')} title={t('valuesTitle')} subtitle={t('valuesText')} />
           </Reveal>
-          <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-5">
             {VALUES.map((v, i) => {
               const Icon = v.icon;
-              const tone = i === 1 || i === 2;
               return (
-                <Reveal key={v.title} delay={(i % 2) * 110} className="h-full">
-                  <div className={cn('h-full', i % 2 === 1 && 'sm:translate-y-12')}>
-                    <div className={cn('group flex h-full flex-col rounded-3xl p-7 ring-1 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)] sm:p-8', tone ? 'bg-sand/70 ring-sand-2' : 'bg-white ring-line')}>
-                      <div className="flex items-center justify-between">
-                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-paper transition-transform duration-500 group-hover:-rotate-6">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="display text-[15px] text-muted">{pad2(i + 1)}</span>
-                      </div>
-                      <h3 className="display mt-10 text-[30px] leading-tight text-ink">{t(v.title)}</h3>
-                      <p className="mt-3 text-[15px] leading-relaxed text-muted">{t(v.text)}</p>
-                    </div>
+                <Reveal key={v.title} delay={(i % 2) * 40} className="h-full">
+                  {/* phones: sign and title on one line, or four such cards are three screens long */}
+                  <div className="grid h-full grid-cols-[auto_1fr_auto] content-start items-center gap-x-4 rounded-[20px] bg-white p-5 ring-1 ring-line sm:items-start sm:rounded-[24px] sm:p-7 lg:p-8">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand text-ink">
+                      <Icon className="h-[22px] w-[22px]" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="display text-[24px] leading-tight text-ink sm:col-span-3 sm:row-start-2 sm:mt-7 sm:text-[28px]">{t(v.title)}</h3>
+                    <span className="meta sm:col-start-3">{pad2(i + 1)}</span>
+                    <p className="col-span-3 mt-3 text-[15px] leading-relaxed text-muted">{t(v.text)}</p>
                   </div>
                 </Reveal>
               );
@@ -339,23 +337,23 @@ export default function About() {
       )}
 
       {/* The store */}
-      <section className="pt-24 sm:pt-28">
+      <section className="pt-16 sm:pt-20 lg:pt-24">
         <div className="container-x">
           <Reveal>
-            <div className="grid overflow-hidden rounded-[36px] bg-white ring-1 ring-line lg:grid-cols-[1.05fr_1fr]">
-              <div className="relative min-h-[300px] bg-sand sm:min-h-[380px] lg:min-h-[600px]">
+            <div className="grid overflow-hidden rounded-[24px] bg-white ring-1 ring-line sm:rounded-[32px] lg:grid-cols-[1.05fr_1fr]">
+              <div className="relative min-h-[280px] bg-sand sm:min-h-[380px] lg:min-h-[600px]">
                 <Img src="/images/s/pershtatja.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-[12px] font-bold text-ink shadow-sm backdrop-blur-md">
+                <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-line sm:left-5 sm:top-5">
                   <MapPin className="h-3.5 w-3.5 text-brand-600" /> {settings.city}
                 </div>
               </div>
-              <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+              <div className="flex flex-col justify-center px-5 py-7 sm:p-10 lg:p-14">
                 <div className="eyebrow">{t('showEyebrow')}</div>
                 <h2 className="display mt-3 text-[36px] leading-[1.05] text-ink sm:text-[48px]">
                   <Accent text={t('showTitle')} />
                 </h2>
                 <p className="mt-4 max-w-md text-[16px] leading-relaxed text-muted">{t('showText')}</p>
-                <ul className="mt-8 divide-y divide-line border-y border-line">
+                <ul className="mt-6 divide-y divide-line border-y border-line sm:mt-7">
                   {contactRows.map((r) => {
                     const Icon = r.icon;
                     const body = Array.isArray(r.value) ? (
@@ -365,11 +363,11 @@ export default function About() {
                     );
                     return (
                       <li key={r.label} className="flex items-start gap-4 py-4">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-                          <Icon className="h-[18px] w-[18px]" />
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sand text-ink">
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
                         </span>
                         <div className="min-w-0">
-                          <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{r.label}</div>
+                          <div className="meta">{r.label}</div>
                           {r.href ? (
                             <a
                               href={r.href}
@@ -386,11 +384,11 @@ export default function About() {
                     );
                   })}
                 </ul>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a href={settings.mapUrl} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'dark', size: 'lg' })}>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a href={settings.mapUrl} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'dark', size: 'lg', className: 'max-sm:w-full' })}>
                     {t('openMap')} <ArrowUpRight className="h-4 w-4" />
                   </a>
-                  <a href={telHref(settings.phone)} className={buttonClass({ variant: 'outline', size: 'lg' })}>
+                  <a href={telHref(settings.phone)} className={buttonClass({ variant: 'outline', size: 'lg', className: 'max-sm:w-full' })}>
                     <Phone className="h-4 w-4" /> {ts('callUs')}
                   </a>
                 </div>
