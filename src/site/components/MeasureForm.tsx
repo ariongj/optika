@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type RefObject } from 'react';
-import { CalendarClock, CheckCircle2, Send } from 'lucide-react';
+import { CalendarClock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { defineDict, lt, useDict, useLang } from '@/i18n';
@@ -12,6 +12,7 @@ import type { InquiryType, Service } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { dayKey, longDate, timeRange } from '@/admin/components/appointments/dates';
 import { EMAIL_RE } from '@/lib/format';
+import { SuccessCheck } from '@/site/components/checkout/Celebrate';
 import { useFormFocus } from '@/site/components/useFormFocus';
 import { readRules, webSlot, windowFor } from '@/admin/components/appointments/rules';
 import { BACKEND } from '@/lib/backend/api';
@@ -144,9 +145,12 @@ export function MeasureForm({
   type = 'measurement',
   productId,
   defaultService,
+  fallbackService,
   defaultMessage,
   b2b = false,
   tags,
+  hideService,
+  compact,
   className,
   draft,
   onService,
@@ -156,12 +160,18 @@ export function MeasureForm({
   productId?: string;
   /** A service key ("exam", "clinic"…) or free text */
   defaultService?: string;
+  /** Marked when nobody has named a service: neither the button that opened the form nor the visitor earlier (`draft`) */
+  fallbackService?: string;
   /** Suggested message; when it changes (another topic, another model) it replaces the old one, never the visitor's own words */
   defaultMessage?: string;
   /** Optical Lab partner request: shows the company field and a lab-order placeholder */
   b2b?: boolean;
   /** Inbox tags for the CMS (e.g. ["smart-glasses"]) */
   tags?: string[];
+  /** A page about one service: no choice of another one, `defaultService` goes with the request all the same */
+  hideService?: boolean;
+  /** For a window: the message field is one line lower */
+  compact?: boolean;
   className?: string;
   /** For a form in a window: `useRef<MeasureDraft>(null)` of the page or component that stays while the window closes. The
    *  form starts from it, writes back what is typed and empties it once the request is sent. In memory only: personal data. */
@@ -175,11 +185,12 @@ export function MeasureForm({
   const settings = useSettings();
   const addInquiry = useDb((s) => s.addInquiry);
   const lang = useLang();
-  const blank: MeasureDraft = { name: '', phone: '', email: '', city: '', company: '', service: defaultService ?? '', rx: '', date: '', message: defaultMessage ?? '' };
+  const ownService = defaultService ?? fallbackService ?? '';
+  const blank: MeasureDraft = { name: '', phone: '', email: '', city: '', company: '', service: ownService, rx: '', date: '', message: defaultMessage ?? '' };
   const [form, setForm] = useState(() => {
     const kept = draft?.current;
     // the button that opened the form decides the service; the one chosen earlier counts when it names none
-    return kept ? { ...kept, service: defaultService || kept.service, message: kept.message || blank.message } : blank;
+    return kept ? { ...kept, service: defaultService || kept.service || ownService, message: kept.message || blank.message } : blank;
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tries, setTries] = useState(0);
@@ -196,8 +207,8 @@ export function MeasureForm({
     if (again || !form.message.trim() || form.message === seen.text) setForm({ ...form, message: suggested });
   }
   useEffect(() => {
-    if (draft && !sent) draft.current = { ...form, service: form.service === (defaultService ?? '') ? '' : form.service, message: form.message === suggested ? '' : form.message };
-  }, [draft, form, sent, defaultService, suggested]);
+    if (draft && !sent) draft.current = { ...form, service: form.service === ownService ? '' : form.service, message: form.message === suggested ? '' : form.message };
+  }, [draft, form, sent, ownService, suggested]);
   // server-backed build: why the request could not be sent (shown above the button until the next attempt)
   const tv = useDict(visitorErrors);
   const [sendError, setSendError] = useState('');
@@ -353,19 +364,17 @@ export function MeasureForm({
   if (sent) {
     return (
       <div ref={focus.card} tabIndex={-1} role="status" className={cn('flex flex-col items-center justify-center rounded-3xl bg-white p-8 text-center outline-none ring-1 ring-line sm:p-10', className)}>
-        <span className="grid h-14 w-14 animate-pop place-items-center rounded-full bg-emerald-50 text-emerald-600">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h3 className="display mt-5 text-3xl">{t('f_successTitle', { name: sent.name })}</h3>
+        <SuccessCheck size={56} />
+        <h3 className="display mt-6 text-3xl">{t('f_successTitle', { name: sent.name })}</h3>
         <p className="mt-2 max-w-sm text-muted">{exam ? f('successExam', { phone: sent.phone }) : t('f_successText', { phone: sent.phone })}</p>
         {exam && sent.day && !sent.slot && (
-          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left text-sm text-ink ring-1 ring-line">
+          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-paper px-4 py-3 text-left text-sm text-ink ring-1 ring-line">
             <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
             {f('noSlot')}
           </div>
         )}
         {sent.slot && (
-          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-sand/60 px-4 py-3 text-left ring-1 ring-line">
+          <div className="mt-5 flex max-w-sm items-start gap-3 rounded-2xl bg-paper px-4 py-3 text-left ring-1 ring-line">
             <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
             <span className="text-sm">
               <span className="block font-semibold text-ink">{f('slot', { when: `${longDate(sent.slot.start, lang)}, ${timeRange(sent.slot.start, sent.slot.durationMin)}` })}</span>
@@ -412,7 +421,7 @@ export function MeasureForm({
             ) : (
               <Input label={t('f_email')} type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" wrapClassName={b2b ? 'sm:col-span-2' : undefined} />
             )}
-            {exam && (
+            {exam && !hideService && (
               <div className="sm:col-span-2">
                 <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t('f_service')}</span>
                 <div className="flex flex-wrap gap-2">
@@ -432,14 +441,14 @@ export function MeasureForm({
             {exam && (
               <div className="sm:col-span-2">
                 <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{f('rx')}</span>
-                <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-paper p-1 ring-1 ring-line">
+                <div className="inline-flex max-w-full flex-wrap gap-1 rounded-[22px] bg-sand p-1 ring-1 ring-inset ring-line">
                   {(['yes', 'no'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
                       aria-pressed={form.rx === v}
                       onClick={() => setForm((x) => ({ ...x, rx: x.rx === v ? '' : v }))}
-                      className={cn('min-h-11 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink')}
+                      className={cn('min-h-11 rounded-full px-3 py-1.5 text-[13px] sm:px-4 sm:text-[13.5px] font-semibold transition-colors pointer-fine:min-h-0', form.rx === v ? 'bg-white text-ink ring-1 ring-line' : 'text-muted hover:text-ink')}
                     >
                       {f(v === 'yes' ? 'rx_yes' : 'rx_no')}
                     </button>
@@ -449,7 +458,7 @@ export function MeasureForm({
             )}
           </>
         )}
-        <Textarea label={t('f_message')} required={type === 'contact'} rows={3} value={form.message} onChange={set('message')} placeholder={placeholder} error={errors.message} wrapClassName="sm:col-span-2" />
+        <Textarea label={t('f_message')} required={type === 'contact'} rows={compact ? 2 : 3} value={form.message} onChange={set('message')} placeholder={placeholder} error={errors.message} wrapClassName="sm:col-span-2" />
       </div>
       {sendError && (
         <p role="alert" className="mt-5 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] font-medium leading-snug text-red-700 ring-1 ring-inset ring-red-600/15">

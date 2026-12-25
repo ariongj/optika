@@ -99,10 +99,10 @@ export function ContactButtons({ tone = 'dark', className }: { tone?: 'dark' | '
           rel="noreferrer"
           className={cn(
             'inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition',
-            light ? 'border-white/30 text-white hover:bg-white/10' : 'border-ink/15 bg-white/50 text-ink hover:border-ink/35 hover:bg-white',
+            light ? 'border-white/30 text-white hover:bg-white/10' : 'border-line bg-white text-ink hover:border-ink/30',
           )}
         >
-          <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+          <WhatsAppIcon className="h-4 w-4 text-[#25d366]" /> WhatsApp
         </a>
       )}
     </div>
@@ -113,14 +113,14 @@ export function ContactButtons({ tone = 'dark', className }: { tone?: 'dark' | '
 export function FaqSection({ title, items, eyebrow, className }: { title: string; items: { q: string; a: ReactNode }[]; eyebrow?: string; className?: string }) {
   const t = useDict(G);
   return (
-    <section className={cn('py-24 sm:py-28', className)}>
-      <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+    <section className={cn('py-16 sm:py-20 lg:py-24', className)}>
+      <div className="container-x grid gap-8 sm:gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <Reveal>
           <SectionHeading eyebrow={eyebrow ?? t('faqEyebrow')} title={title} />
-          <p className="mt-5 max-w-sm text-[15.5px] leading-relaxed text-muted">{t('faqHelp')}</p>
-          <ContactButtons className="mt-6" />
+          <p className="mt-4 max-w-sm text-[15.5px] leading-relaxed text-muted">{t('faqHelp')}</p>
+          <ContactButtons className="mt-5" />
         </Reveal>
-        <Reveal delay={120}>
+        <Reveal delay={60}>
           <Accordion items={items.map((it) => ({ title: it.q, content: it.a }))} />
         </Reveal>
       </div>
@@ -147,25 +147,29 @@ export function GroupFamily({ current }: { current: Division }) {
     { to: '/kontakt', label: ts('nav_contact') },
   ];
   return (
-    <section className="pb-4 pt-4 sm:pt-8">
+    <section>
       <div className="container-x">
-        <div className="rounded-[36px] bg-sand/70 p-4 py-8 ring-1 ring-sand-2 sm:p-10 lg:p-14">
+        <div className="rounded-[24px] bg-sand p-3 pt-7 ring-1 ring-line sm:rounded-[32px] sm:p-10 lg:p-12">
           <Reveal>
             <SectionHeading className="px-2 sm:px-0" eyebrow={t('familyEyebrow')} title={t('familyTitle')} subtitle={t('familyText')} />
           </Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5">
+          <div className="mt-7 grid gap-2.5 sm:mt-10 sm:gap-4 md:grid-cols-3 lg:gap-5">
             {DIVISIONS.map((d, i) => {
               const here = d.id === current;
               const body = (
                 <>
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-sand-2 sm:h-28 sm:w-28">
-                    <Img src={d.image} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]" />
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand-2 md:max-xl:h-auto md:max-xl:w-full md:max-xl:aspect-[16/10] xl:h-28 xl:w-28 xl:rounded-2xl">
+                    <Img src={d.image} small alt="" className="h-full w-full object-cover group-hover:scale-[1.04]" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <div className={cn('font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]', here ? 'text-brand-400' : 'text-muted')}>{here ? `${t(d.type)} · ${t('here')}` : t(d.type)}</div>
-                    <h3 className={cn('display mt-1.5 text-[24px] leading-tight', here ? 'text-white' : 'text-ink')}>{d.name}</h3>
-                    <p className={cn('mt-1.5 text-[14px] leading-relaxed', here ? 'text-paper/70' : 'text-muted')}>{t(d.id)}</p>
-                    {!here && (
+                    <div className="meta">{t(d.type)}</div>
+                    <h3 className="display mt-1 text-[22px] leading-tight text-ink sm:text-[24px]">{d.name}</h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{t(d.id)}</p>
+                    {here ? (
+                      <span className="mt-auto inline-flex items-center gap-2 self-start pt-4 text-[13.5px] font-semibold text-muted">
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-600" /> {t('here')}
+                      </span>
+                    ) : (
                       <span className="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-[13.5px] font-semibold text-ink">
                         <span className="link-u">{t(d.cta)}</span>
                         <ArrowUpRight className="h-4 w-4 text-brand-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -174,15 +178,15 @@ export function GroupFamily({ current }: { current: Division }) {
                   </div>
                 </>
               );
-              const cls = 'group flex h-full gap-4 rounded-3xl p-4 sm:gap-5 transition-[box-shadow,transform] duration-500 sm:p-5';
+              const cls = 'group flex h-full gap-4 rounded-[18px] p-4 ring-1 sm:rounded-[22px] sm:p-5 md:max-xl:flex-col xl:gap-5';
               return (
-                <Reveal key={d.id} delay={i * 100} className="h-full">
+                <Reveal key={d.id} delay={i * 40} className="h-full">
                   {here ? (
-                    <div className={cn(cls, 'bg-ink')} aria-current="page">
+                    <div className={cn(cls, 'ring-line')} aria-current="page">
                       {body}
                     </div>
                   ) : (
-                    <Link to={d.to} className={cn(cls, 'bg-white ring-1 ring-line hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(17,17,17,0.4)]')}>
+                    <Link to={d.to} className={cn(cls, 'bg-white ring-line transition-shadow duration-200 hover:shadow-card hover:ring-ink/20')}>
                       {body}
                     </Link>
                   )}
@@ -190,14 +194,14 @@ export function GroupFamily({ current }: { current: Division }) {
               );
             })}
           </div>
-          <Reveal delay={200}>
-            <div className="mt-10 flex flex-wrap items-center gap-2.5 px-2 sm:px-0">
-              <span className="mr-1 text-[12px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('more')}</span>
+          <Reveal delay={60}>
+            <div className="mt-6 flex flex-wrap items-center gap-2 px-2 max-sm:pb-3 sm:mt-8 sm:gap-2.5 sm:px-0">
+              <span className="meta mr-1 max-sm:mb-1 max-sm:w-full">{t('more')}</span>
               {links.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className="group inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-ink transition hover:border-ink/30"
+                  className="group inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13.5px] font-semibold text-ink transition hover:border-ink/30 sm:h-10"
                 >
                   {l.label}
                   <ArrowRight className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
