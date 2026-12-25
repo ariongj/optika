@@ -145,8 +145,8 @@ pages.get('klinika').jsonld = { '@context': 'https://schema.org', ...clinic };
 pages.get('optical-lab').jsonld = { '@context': 'https://schema.org', ...lab };
 
 // Every page is a lazy chunk. Preload it from the HTML so the download starts while the main bundle is still arriving:
-// main.tsx waits for it, so the first thing React draws is the whole page. Smart glasses also has its live 3D model
-// preloaded, because the glasses have no still image to show first.
+// main.tsx waits for it, so the first thing React draws is the whole page. The live 3D model of the smart glasses is not
+// named here: the HTML cannot know who saves data (they get a still), so the page asks for it itself (smart/Stage.tsx).
 const manifestPath = path.join(DIST, '.vite', 'manifest.json');
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 const shellSource = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -176,8 +176,7 @@ const PAGE_SOURCE = {
 function pageChunkLinks(route) {
   const [first, second] = route.split('/');
   const name = first === 'keshilla' ? (second ? 'PostPage' : 'Blog') : PAGE_SOURCE[first];
-  const extra = first === 'syze-inteligjente' ? ['src/site/components/smart/three/SmartGlasses3D.tsx', 'src/site/components/smart/three/engine.ts'] : [];
-  return name ? chunkLinks([`src/site/pages/${name}.tsx`, ...extra]) : [];
+  return name ? chunkLinks([`src/site/pages/${name}.tsx`]) : [];
 }
 /** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
 const openingImage = (src) => {

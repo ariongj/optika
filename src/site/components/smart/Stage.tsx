@@ -7,8 +7,12 @@ import { useInView } from './ui';
 
 /** three.js stays out of the page chunk: the model loads on demand (and is prefetched once the page is idle). */
 const SmartGlasses3D = lazyRetry(() => import('./three/SmartGlasses3D'));
+/** Whether the live glasses can and should come at all (a visitor who saves data keeps the picture). */
+const comes = () => typeof window !== 'undefined' && canWebGL() && !lightMode();
 /** Fetch the 3D component and its engine (three.js) together, before the stage mounts. */
-export const preload3D = () => Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+export const preload3D = async () => {
+  if (comes()) await Promise.all([import('./three/SmartGlasses3D'), import('./three/engine')]).catch(() => undefined);
+};
 
 interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 'background'> {
   /** Desktop poster (and phone poster below 1024 px) — shown until WebGL draws, or instead of it. */
@@ -31,7 +35,7 @@ interface StageProps extends Omit<SmartGlasses3DProps, 'poster' | 'className' | 
 export function Stage({ poster, posterMobile, posterClassName, className, margin = '40% 0px', children, onReady, ...props }: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: false, margin, threshold: 0 });
-  const [enabled] = useState(() => typeof window !== 'undefined' && canWebGL() && !lightMode());
+  const [enabled] = useState(comes);
   const [ready, setReady] = useState(false);
   /** the model hasn't drawn in time (slow phone, slow network): show the still meanwhile */
   const [late, setLate] = useState(false);
