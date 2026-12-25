@@ -18,7 +18,7 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { date } from '@/lib/format';
-import { cn, scrollMotion } from '@/lib/utils';
+import { cn, keepDash, scrollMotion } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -68,7 +68,8 @@ const ARTICLE = cn(
   '[&_p]:leading-[1.8] [&_li]:leading-[1.7] [&_ul]:space-y-2 [&_li::marker]:text-brand-700',
   '[&_h2]:mt-12 [&_h2]:scroll-mt-28 [&_h2]:text-[28px] [&_h2]:leading-tight sm:[&_h2]:text-[32px]',
   '[&>p:first-child]:mt-0 [&>p:first-child]:text-[19px] [&>p:first-child]:text-ink sm:[&>p:first-child]:text-[21px] [&>p:first-child]:leading-[1.7]',
-  '[&>p:first-child::first-letter]:float-left [&>p:first-child::first-letter]:mr-3 [&>p:first-child::first-letter]:mt-[6px] [&>p:first-child::first-letter]:font-display [&>p:first-child::first-letter]:text-[74px] [&>p:first-child::first-letter]:leading-[0.8] [&>p:first-child::first-letter]:text-brand-700',
+  // (the first letter over two lines, from 640 px; on a phone the lead begins like any other text)
+  'sm:[&>p:first-child::first-letter]:float-left sm:[&>p:first-child::first-letter]:mr-2 sm:[&>p:first-child::first-letter]:mt-[7px] sm:[&>p:first-child::first-letter]:font-display sm:[&>p:first-child::first-letter]:text-[72px] sm:[&>p:first-child::first-letter]:font-bold sm:[&>p:first-child::first-letter]:leading-[0.76] sm:[&>p:first-child::first-letter]:text-ink',
   '[&_blockquote]:my-10 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-[3px] [&_blockquote]:bg-sand/70 [&_blockquote]:py-6 [&_blockquote]:pl-6 [&_blockquote]:pr-6 [&_blockquote]:text-[21px] [&_blockquote]:leading-snug sm:[&_blockquote]:pl-8 sm:[&_blockquote]:text-[23px]',
 );
 
@@ -126,7 +127,7 @@ function Toc({ items, bodyRef, label }: { items: string[]; bodyRef: RefObject<HT
   const go = (i: number) => bodyRef.current?.querySelectorAll('h2')[i]?.scrollIntoView({ behavior: scrollMotion(), block: 'start' });
   return (
     <nav aria-label={label}>
-      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{label}</div>
+      <div className="meta">{label}</div>
       <ol className="mt-4 border-l border-line">
         {items.map((h, i) => (
           <li key={i}>
@@ -195,7 +196,7 @@ export default function PostPage() {
       >
         {posts.length > 0 && (
           <>
-            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('nf_suggest')}</div>
+            <div className="meta">{t('nf_suggest')}</div>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               {posts.slice(0, 3).map((p) => (
                 <Link key={p.id} to={postHref(p)} className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-sand/60 sm:flex-col sm:items-start">
@@ -203,7 +204,7 @@ export default function PostPage() {
                     <PostCover post={p} small className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="min-w-0 sm:px-1 sm:pb-1">
-                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{l(p.tag)}</div>
+                    <div className="meta">{l(p.tag)}</div>
                     <div className="mt-1 line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink group-hover:text-brand-700">{plain(l(p.title))}</div>
                   </div>
                 </Link>
@@ -221,50 +222,55 @@ export default function PostPage() {
       {preview && <PreviewBar editTo={`/admin/savjeti/${post.id}`} />}
       <article ref={articleRef}>
         {/* Cover hero */}
-        <header className="pt-10 sm:pt-14">
+        <header className="pt-8 sm:pt-12">
           <div className="container-x">
             <div className="mx-auto max-w-[880px] text-center">
               <div className="flex justify-center">
                 <Breadcrumbs items={[{ label: t('blog'), to: '/keshilla' }, { label: l(post.tag) }]} />
               </div>
-              <h1 className="display mt-8 animate-fade-up text-[38px] leading-[1.05] text-ink sm:text-[56px] lg:text-[64px]">{title}</h1>
+              <h1 className="display mt-6 animate-fade-up text-[36px] leading-[1.06] text-ink sm:mt-8 sm:text-[54px] lg:text-[60px]">{keepDash(title)}</h1>
               <p className="mx-auto mt-5 max-w-2xl animate-fade-up text-[17px] leading-relaxed text-muted [animation-delay:80ms] sm:text-[19px]">{l(post.excerpt)}</p>
-              <div className="mt-8 flex animate-fade-up flex-wrap items-center justify-center gap-x-4 gap-y-3 text-[13.5px] font-semibold text-muted [animation-delay:160ms]">
-                <Link to={`/keshilla?tag=${tagKey(post)}`} className="rounded-full bg-brand-50 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700 transition-colors hover:bg-brand-100">
-                  {l(post.tag)}
-                </Link>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4" />
-                  <time dateTime={post.publishedAt}>{date(post.publishedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
-                </span>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4" />
-                  {c('minRead', { n: post.readMinutes })}
-                </span>
-                <span className="h-1 w-1 rounded-full bg-muted/40" />
-                <span className="inline-flex items-center gap-2 text-ink">
-                  <AuthorAvatar name={post.author} className="h-8 w-8" />
-                  {post.author}
-                </span>
-                <ShareButtons title={title} variant="pill" className="lg:hidden" />
+              {/* in whole groups, so that no line begins or ends with a dot */}
+              <div className="mt-7 flex animate-fade-up flex-col items-center gap-3.5 text-[13.5px] font-semibold text-muted [animation-delay:160ms] lg:flex-row lg:justify-center">
+                <div className="flex flex-col items-center gap-3.5 sm:flex-row">
+                  <Link to={`/keshilla?tag=${tagKey(post)}`} className="meta whitespace-nowrap rounded-full bg-sand px-3 py-1.5 text-ink transition-colors hover:bg-sand-2">
+                    {l(post.tag)}
+                  </Link>
+                  <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays className="h-4 w-4" />
+                      <time dateTime={post.publishedAt}>{date(post.publishedAt, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+                    </span>
+                    <span className="h-1 w-1 rounded-full bg-muted/50" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-4 w-4" />
+                      {c('minRead', { n: post.readMinutes })}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-3.5 whitespace-nowrap">
+                  <span className="hidden h-1 w-1 rounded-full bg-muted/50 lg:block" />
+                  <span className="inline-flex items-center gap-2 text-ink">
+                    <AuthorAvatar name={post.author} className="h-8 w-8" />
+                    {post.author}
+                  </span>
+                  <ShareButtons title={title} variant="pill" className="lg:hidden" />
+                </div>
               </div>
             </div>
             {post.cover && (
-              <div className="relative mt-10 aspect-[4/3] animate-fade-in overflow-hidden rounded-[28px] bg-sand sm:mt-12 sm:aspect-[2/1] sm:rounded-[36px] lg:aspect-[21/9]">
+              <div className="relative mt-10 aspect-[4/3] animate-fade-in overflow-hidden rounded-[20px] bg-sand sm:mt-12 sm:aspect-[2/1] sm:rounded-[24px] lg:aspect-[21/9]">
                 <PostCover post={post} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/20 via-transparent to-transparent" />
               </div>
             )}
           </div>
         </header>
 
         {/* Body */}
-        <div className="container-x pb-20 pt-12 sm:pb-24 sm:pt-16">
+        <div className="container-x pb-16 pt-10 sm:pb-20 sm:pt-14">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] lg:gap-12">
             <aside className="hidden lg:block">
-              <div className="sticky top-28 flex justify-end pr-4">
+              <div className="sticky top-28 flex justify-start">
                 <ShareButtons title={title} variant="rail" />
               </div>
             </aside>
@@ -278,13 +284,13 @@ export default function PostPage() {
                 <div className="flex items-center gap-4">
                   <AuthorAvatar name={post.author} className="h-14 w-14" />
                   <div>
-                    <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('by')}</div>
+                    <div className="meta">{t('by')}</div>
                     <div className="mt-0.5 text-[16px] font-bold text-ink">{post.author}</div>
                     <div className="mt-0.5 max-w-[34ch] text-[13px] leading-snug text-muted">{t('authorNote')}</div>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2.5 sm:items-end">
-                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{c('shareArticle')}</span>
+                  <span className="meta">{c('shareArticle')}</span>
                   <ShareButtons title={title} variant="row" />
                 </div>
               </div>
@@ -295,7 +301,7 @@ export default function PostPage() {
                 <div className="sticky top-28 pl-4">
                   <Toc items={toc} bodyRef={bodyRef} label={t('toc')} />
                   <div className="mt-8 rounded-2xl bg-white p-4 ring-1 ring-line">
-                    <PostMeta post={post} />
+                    <PostMeta post={post} className="flex-col items-start! gap-y-2 [&>span>span]:hidden" />
                   </div>
                 </div>
               )}
@@ -304,7 +310,7 @@ export default function PostPage() {
         </div>
       </article>
 
-      <section className="pb-20 sm:pb-24">
+      <section className="pb-16 sm:pb-20 lg:pb-24">
         <div className="container-x">
           <Reveal>
             <MeasureCta image={ctaImage || post.cover} />
@@ -313,7 +319,7 @@ export default function PostPage() {
       </section>
 
       {related.length > 0 && (
-        <section className="bg-sand/60 py-20 sm:py-24">
+        <section className="border-t border-line bg-sand/60 pb-24 pt-16 sm:pt-20 lg:pt-24">
           <div className="container-x">
             <Reveal>
               <SectionHeading
@@ -326,9 +332,9 @@ export default function PostPage() {
                 }
               />
             </Reveal>
-            <div className={cn('mt-12 grid gap-x-8 gap-y-12', related.length >= 3 ? 'md:grid-cols-3' : 'lg:grid-cols-2')}>
+            <div className={cn('mt-10 grid gap-x-6 gap-y-12 sm:mt-12', related.length >= 3 ? 'md:grid-cols-3' : 'lg:grid-cols-2')}>
               {related.map((p, i) => (
-                <Reveal key={p.id} delay={i * 90} className="h-full">
+                <Reveal key={p.id} delay={i * 60} className="h-full">
                   <PostCard post={p} layout={related.length >= 3 ? 'vertical' : 'horizontal'} />
                 </Reveal>
               ))}

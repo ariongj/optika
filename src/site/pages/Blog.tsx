@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, MessageCircle, Phone, Sparkles } fr
 import type { Post } from '@/lib/types';
 import { CoverGround } from '@/components/brand/Logo';
 import { Accent, EmptyState, Reveal, plain } from '@/components/ui/misc';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink, buttonClass } from '@/components/ui/Button';
 import { PageHero } from '@/site/components/SectionHeading';
 import { AuthorAvatar, PostCard, PostCover, PostMeta } from '@/site/components/content/PostCard';
 import { C } from '@/site/components/content/dict';
@@ -13,7 +13,7 @@ import { postHref, tagKey, telHref, usePublishedPosts } from '@/site/components/
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { defineDict, useDict, useL } from '@/i18n';
 import { useSettings } from '@/store/hooks';
-import { cn } from '@/lib/utils';
+import { cn, keepDash } from '@/lib/utils';
 
 const T = defineDict({
   me: {
@@ -82,22 +82,21 @@ function FeaturedPost({ post }: { post: Post }) {
   return (
     <Link
       to={postHref(post)}
-      className="group grid overflow-hidden rounded-[32px] bg-white ring-1 ring-line transition-shadow duration-500 hover:shadow-[0_40px_80px_-50px_rgba(17,17,17,0.55)] lg:grid-cols-[1.22fr_1fr]"
+      className="group grid overflow-hidden rounded-[24px] bg-white shadow-card ring-1 ring-line sm:rounded-[32px] lg:grid-cols-[1.22fr_1fr]"
     >
-      <div className="relative aspect-[16/11] overflow-hidden bg-sand lg:aspect-auto lg:min-h-[500px]">
-        <PostCover post={post} eager alt={title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
-        <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-on-brand shadow-lg sm:left-6 sm:top-6">
-          <Sparkles className="h-3.5 w-3.5" />
+      <div className="relative aspect-[16/11] overflow-hidden bg-sand lg:aspect-auto lg:min-h-[480px]">
+        <PostCover post={post} eager alt={title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
+        <span className="meta absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3 py-1.5 text-ink sm:left-6 sm:top-6">
+          <Sparkles className="h-3.5 w-3.5 text-brand-600" />
           {c('latest')}
         </span>
       </div>
       <div className="flex flex-col p-7 sm:p-10 lg:p-12">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-brand-50 px-3 py-1.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-brand-700">{l(post.tag)}</span>
+          <span className="meta rounded-full bg-sand px-3 py-1.5 text-ink">{l(post.tag)}</span>
           <PostMeta post={post} long />
         </div>
-        <h2 className="display mt-6 text-[32px] leading-[1.06] text-ink transition-colors group-hover:text-brand-700 sm:text-[44px]">{title}</h2>
+        <h2 className="display mt-6 text-[30px] leading-[1.08] text-ink sm:text-[42px]">{keepDash(title)}</h2>
         <p className="mt-5 text-[16.5px] leading-relaxed text-muted">{l(post.excerpt)}</p>
         <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-6 max-lg:mt-8">
           <span className="flex items-center gap-3 text-[14px] font-semibold text-ink">
@@ -106,7 +105,7 @@ function FeaturedPost({ post }: { post: Post }) {
           </span>
           <span className="inline-flex items-center gap-3 text-sm font-semibold text-ink">
             <span className="hidden sm:inline">{c('readArticle')}</span>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper transition-all duration-500 group-hover:-rotate-45 group-hover:bg-brand-600 group-hover:text-on-brand">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-paper transition-transform duration-300 group-hover:translate-x-1">
               <ArrowRight className="h-5 w-5" />
             </span>
           </span>
@@ -116,31 +115,39 @@ function FeaturedPost({ post }: { post: Post }) {
   );
 }
 
-function AskTile() {
+/** `wide`: from which width the card is broader than an article, to close the last row; there its words stand at the left and
+ *  the two buttons at the right, on the last line. */
+function AskTile({ wide }: { wide: 'sm' | 'lg' | 'both' | false }) {
   const t = useDict(T);
   const settings = useSettings();
+  const side = wide === 'both' ? 'sm:flex-row sm:items-end sm:gap-10' : wide === 'lg' ? 'lg:flex-row lg:items-end lg:gap-10' : wide === 'sm' ? 'sm:flex-row sm:items-end sm:gap-10 lg:flex-col lg:items-stretch lg:gap-0' : '';
+  const foot = wide === 'both' ? 'sm:shrink-0 sm:pt-0' : wide === 'lg' ? 'lg:shrink-0 lg:pt-0' : wide === 'sm' ? 'sm:shrink-0 sm:pt-0 lg:pt-8' : '';
   return (
-    <div className="relative flex h-full min-h-[380px] flex-col overflow-hidden rounded-3xl bg-ink p-7 text-white sm:p-8">
+    <div className="relative flex h-full overflow-hidden rounded-[20px] bg-ink p-6 text-white sm:rounded-[24px] sm:p-8">
       <div className="bg-grain pointer-events-none absolute inset-0" />
       <CoverGround />
-      <div className="relative">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-brand-400 ring-1 ring-white/15">
-          <MessageCircle className="h-5 w-5" />
-        </span>
-        <div className="eyebrow mt-7 eyebrow-dark">{t('ask_eyebrow')}</div>
-        <h3 className="display mt-3 text-[30px] leading-[1.08]">
-          <Accent text={t('ask_title')} accentClassName="text-brand-400!" />
-        </h3>
-        <p className="mt-3 text-[15px] leading-relaxed text-paper/65">{t('ask_text')}</p>
-      </div>
-      <div className="relative mt-auto flex flex-col gap-2 pt-8">
-        <ButtonLink to="/kontakt" variant="light" iconRight={<ArrowUpRight className="h-4 w-4" />}>
-          {t('ask_button')}
-        </ButtonLink>
-        <a href={telHref(settings.phone)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10">
-          <Phone className="h-4 w-4" />
-          {settings.phone}
-        </a>
+      <div className={cn('relative flex min-w-0 flex-1 flex-col', side)}>
+        <div className="flex min-w-0 flex-1 flex-col self-stretch">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-brand-400 ring-1 ring-white/15">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <div className={cn('flex flex-1 flex-col pt-7', wide && 'justify-end')}>
+            <div className="eyebrow eyebrow-dark">{t('ask_eyebrow')}</div>
+            <h3 className={cn('display mt-3 leading-[1.08]', wide === 'lg' ? 'text-[30px] lg:text-[38px]' : wide ? 'text-[30px] sm:text-[38px]' : 'text-[30px]')}>
+              <Accent text={t('ask_title')} accentClassName="text-brand-400!" />
+            </h3>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-paper/70">{t('ask_text')}</p>
+          </div>
+        </div>
+        <div className={cn('flex flex-col gap-2.5 pt-8', foot)}>
+          <ButtonLink to="/kontakt" variant="light" iconRight={<ArrowUpRight className="h-4 w-4" />}>
+            {t('ask_button')}
+          </ButtonLink>
+          <a href={telHref(settings.phone)} className={buttonClass({ variant: 'outlineLight' })}>
+            <Phone className="h-4 w-4" />
+            {settings.phone}
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -167,6 +174,9 @@ export default function Blog() {
   const active = tags.some((x) => x.key === params.get('tag')) ? (params.get('tag') as string) : '';
   const list = useMemo(() => (active ? posts.filter((p) => tagKey(p) === active) : posts), [posts, active]);
   const [featured, ...rest] = list;
+  // the question card closes the last row: beside one article it takes the two free places (rows of three from 1024 px, of two below)
+  const alone = { sm: rest.length % 2 === 0, lg: rest.length % 3 === 1, full: rest.length % 3 === 0 };
+  const askWide = alone.sm ? (alone.lg || alone.full ? 'both' : 'sm') : alone.lg || alone.full ? 'lg' : false;
 
   const select = (key: string) => setParams(key ? { tag: key } : {}, { replace: true, preventScrollReset: true });
 
@@ -174,8 +184,8 @@ export default function Blog() {
     <>
       <PageHero eyebrow={t('eyebrow')} title={t('heroTitle')} subtitle={t('heroText')} crumbs={[{ label: t('title') }]}>
         {tags.length > 1 && (
-          <div className="mt-9 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
-            <span className="mr-2 hidden text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:inline">{t('topics')}</span>
+          <div className="mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('topics')}>
+            <span className="meta mr-2 hidden sm:inline">{t('topics')}</span>
             {[{ key: '', label: t('all'), n: posts.length }, ...tags.map((x) => ({ key: x.key, label: l(x.post.tag), n: x.n }))].map((chip) => (
               <button
                 key={chip.key || 'all'}
@@ -196,10 +206,10 @@ export default function Blog() {
         )}
       </PageHero>
 
-      <section className="py-14 sm:py-20">
+      <section className="pt-6 sm:pt-10">
         <div className="container-x">
           {!posts.length ? (
-            <div className="rounded-[32px] bg-white ring-1 ring-line">
+            <div className="rounded-[24px] bg-white ring-1 ring-line sm:rounded-[32px]">
               <EmptyState
                 icon={<BookOpen className="h-6 w-6" />}
                 title={t('emptyTitle')}
@@ -212,7 +222,7 @@ export default function Blog() {
               />
             </div>
           ) : !featured ? (
-            <div className="rounded-[32px] bg-white ring-1 ring-line">
+            <div className="rounded-[24px] bg-white ring-1 ring-line sm:rounded-[32px]">
               <EmptyState
                 icon={<BookOpen className="h-6 w-6" />}
                 title={t('emptyTagTitle')}
@@ -230,18 +240,18 @@ export default function Blog() {
 
               {rest.length > 0 && (
                 <>
-                  <div className="mt-16 flex items-center gap-5 sm:mt-20">
+                  <div className="mt-14 flex items-center gap-5 sm:mt-16">
                     <h2 className="display shrink-0 text-[28px] leading-none text-ink sm:text-[34px]">{t('more')}</h2>
                     <span className="h-px flex-1 bg-line" />
                   </div>
                   <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                     {rest.map((p, i) => (
-                      <Reveal key={p.id} delay={(i % 3) * 90} className="h-full">
+                      <Reveal key={p.id} delay={(i % 3) * 60} className="h-full">
                         <PostCard post={p} />
                       </Reveal>
                     ))}
-                    <Reveal delay={(rest.length % 3) * 90} className="h-full">
-                      <AskTile />
+                    <Reveal delay={(rest.length % 3) * 60} className={cn('h-full', alone.sm && 'sm:col-span-2', alone.full ? 'lg:col-span-3' : alone.lg ? 'lg:col-span-2' : alone.sm && 'lg:col-span-1')}>
+                      <AskTile wide={askWide} />
                     </Reveal>
                   </div>
                 </>
