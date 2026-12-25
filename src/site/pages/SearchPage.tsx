@@ -4,7 +4,7 @@ import { Link } from '@/lib/router-links';
 import { useHistoryState } from '@/site/components/utility/useHistoryState';
 import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronDown, Phone, Search, SearchX, Sparkles, X } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import { Accent, Img } from '@/components/ui/misc';
+import { Accent, EmptyMark, Img } from '@/components/ui/misc';
 import { Button } from '@/components/ui/Button';
 import { openBooking } from '@/site/components/utility/Booking';
 import { EYEWEAR_SEARCHES } from '@/site/components/shop/searches';
@@ -240,10 +240,10 @@ export default function SearchPage() {
     <>
       {/* ---------------------------------------------------------------- Search header */}
       <section className="border-b border-line bg-paper">
-        <div className="container-x pb-8 pt-8 sm:pb-10 sm:pt-12">
+        <div className="container-x pb-7 pt-7 sm:pb-8 sm:pt-9">
           <Breadcrumbs items={[{ label: t('title') }]} />
           <h1 className="sr-only">{urlQ ? `${t('title')}: ${urlQ}` : t('title')}</h1>
-          <div className="eyebrow mb-4 mt-8 sm:mt-10">{t('eyebrow')}</div>
+          <div className="eyebrow mb-3 mt-5 sm:mt-6">{t('eyebrow')}</div>
 
           <form
             role="search"
@@ -321,8 +321,8 @@ export default function SearchPage() {
 
           {/* Matching categories */}
           {groups.length > 0 && (
-            <div className="no-scrollbar -mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              <span className="mr-1 hidden shrink-0 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:inline">{t('inCategories')}</span>
+            <div className="no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <span className="mr-1 hidden shrink-0 meta sm:inline">{t('inCategories')}</span>
               <Chip active={!activeCat} onClick={() => setCatFilter(null)}>
                 {t('all')} <span className="tabular-nums opacity-60">{results.length}</span>
               </Chip>
@@ -340,12 +340,12 @@ export default function SearchPage() {
           )}
 
           {/* Pages and advice articles that match too */}
-          {hasQuery && <SiteHits hits={siteHits} className="mt-8" />}
+          {hasQuery && <SiteHits hits={siteHits} className="mt-5" />}
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- Body */}
-      <div className="container-x pt-12 sm:pt-16">
+      <div className={cn('container-x', hasQuery ? 'pt-8 sm:pt-10' : 'pt-10 sm:pt-14')}>
         {hasQuery && !noResults && (
           <>
             {/* outline: page h1 → this h2 → the product-card h3s */}
@@ -366,16 +366,16 @@ export default function SearchPage() {
         {noResults && (
           <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="animate-fade-up lg:col-span-5">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-                <SearchX className="h-6 w-6" />
-              </span>
-              <h2 className="display mt-6 text-[38px] leading-[1.04] text-ink sm:text-[48px]">
+              <EmptyMark>
+                <SearchX />
+              </EmptyMark>
+              <h2 className="display mt-5 text-[38px] leading-[1.04] text-ink sm:text-[48px]">
                 <Accent text={t('noTitle')} />
               </h2>
               <p className="mt-4 max-w-md text-[16px] leading-relaxed text-muted">{t('noText', { q })}</p>
             </div>
             <div className="animate-fade-up rounded-3xl border border-line bg-white p-5 [animation-delay:80ms] sm:p-8 lg:col-span-7">
-              <div className="flex items-center gap-2 text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">
+              <div className="meta flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-brand-600" /> {t('tryPopular')}
               </div>
               <Suggestions items={popular} onPick={pickSuggestion} className="mt-5" />
@@ -392,7 +392,7 @@ export default function SearchPage() {
               <p className="mt-3 max-w-md text-[16px] leading-relaxed text-muted">{t('startText')}</p>
             </div>
             <div className="lg:col-span-7">
-              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{t('popular')}</div>
+              <div className="meta">{t('popular')}</div>
               <Suggestions items={popular} onPick={pickSuggestion} className="mt-4" />
             </div>
           </div>
@@ -479,7 +479,7 @@ function Suggestions({ items, onPick, className }: { items: { term: string; n: n
           key={term}
           type="button"
           onClick={() => onPick(term)}
-          className="group inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper/60 pl-3.5 pr-1.5 text-[13.5px] font-semibold sm:h-11 sm:gap-2.5 sm:pl-4 sm:pr-2 sm:text-[14px] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+          className="group inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white pl-3.5 pr-1.5 text-[13.5px] font-semibold sm:h-11 sm:gap-2.5 sm:pl-4 sm:pr-2 sm:text-[14px] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
         >
           <Search className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-paper/70" />
           {term}

@@ -3,7 +3,7 @@ import * as motion from 'motion/react-client';
 import { AnimatePresence } from '@/lib/motion';
 import { toast } from 'sonner';
 import { ArrowRight, CalendarCheck, Heart, Phone, ScanFace, Trash2 } from 'lucide-react';
-import { Accent } from '@/components/ui/misc';
+import { Accent, EmptyMark } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { openBooking } from '@/site/components/utility/Booking';
@@ -11,8 +11,10 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ProductCard } from '@/site/components/ProductCard';
 import { ProductGrid } from '@/site/components/utility/ProductGrid';
 import { CtaBand } from '@/site/components/utility/CtaBand';
-import { diverseBestsellers, pluralOne } from '@/site/components/utility/shared';
+import { framesFirst } from '@/site/components/shop/filters';
+import { pluralOne } from '@/site/components/utility/shared';
 import { defineDict, useDict, useLang } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useSettings } from '@/store/hooks';
 import type { Product } from '@/lib/types';
@@ -120,7 +122,7 @@ export default function Wishlist() {
     [wishlist, products],
   );
   const suggestions = useMemo(
-    () => diverseBestsellers(products.filter((p) => !wishlist.includes(p.id)), 4),
+    () => framesFirst(products.filter((p) => !wishlist.includes(p.id))),
     [products, wishlist],
   );
 
@@ -136,9 +138,9 @@ export default function Wishlist() {
   return (
     <>
       <section className="border-b border-line bg-paper">
-        <div className="container-x pb-10 pt-8 sm:pb-14 sm:pt-12">
+        <div className="container-x pb-8 pt-7 sm:pb-10 sm:pt-9">
           <Breadcrumbs items={[{ label: t('pageTitle') }]} />
-          <div className="mt-8 flex flex-col gap-6 sm:mt-10 md:flex-row md:items-end md:justify-between">
+          <div className="mt-5 flex flex-col gap-6 sm:mt-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <div className="eyebrow mb-3">{t('eyebrow')}</div>
               <h1 className="display flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[40px] leading-[1.04] text-ink sm:text-[56px]">
@@ -165,19 +167,17 @@ export default function Wishlist() {
         </div>
       </section>
 
-      <div className="container-x pt-12 sm:pt-16">
+      <div className={cn('container-x', empty ? 'pt-6 sm:pt-8' : 'pt-10 sm:pt-12')}>
         {empty ? (
-          <div className="mx-auto flex max-w-xl animate-fade-up flex-col items-center py-6 text-center sm:py-10">
-            <span className="relative grid h-24 w-24 place-items-center">
-              <span className="absolute inset-0 rounded-full bg-brand-100/70" />
-              <span className="absolute inset-3 rounded-full bg-brand-50 ring-1 ring-brand-200/70" />
-              <Heart className="relative h-9 w-9 text-brand-600" strokeWidth={1.6} />
-            </span>
-            <h2 className="display mt-7 text-[34px] leading-[1.06] text-ink sm:text-[44px]">
+          <div className="mx-auto flex max-w-xl animate-fade-up flex-col items-center py-4 text-center sm:py-6">
+            <EmptyMark>
+              <Heart />
+            </EmptyMark>
+            <h2 className="display mt-5 text-[28px] leading-[1.06] text-ink sm:text-[34px]">
               <Accent text={t('emptyTitle')} />
             </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-muted">{t('emptyText')}</p>
-            <ButtonLink to="/produktet" size="lg" className="mt-8" iconRight={<ArrowRight className="h-4 w-4" />}>
+            <p className="mt-3 text-[16px] leading-relaxed text-muted">{t('emptyText')}</p>
+            <ButtonLink to="/produktet" size="lg" className="mt-6" iconRight={<ArrowRight className="h-4 w-4" />}>
               {t('emptyCta')}
             </ButtonLink>
           </div>
@@ -186,7 +186,7 @@ export default function Wishlist() {
         )}
 
         {empty && suggestions.length > 0 && (
-          <section className="mt-16 border-t border-line pt-14 sm:mt-20 sm:pt-16">
+          <section className="mt-8 border-t border-line pt-10 sm:mt-12 sm:pt-12">
             <h2 className="display mb-8 text-[30px] leading-[1.05] text-ink sm:text-[40px]">
               <Accent text={t('inspiration')} />
             </h2>
@@ -195,7 +195,7 @@ export default function Wishlist() {
         )}
 
         <CtaBand
-          className="mt-16 sm:mt-24"
+          className="mt-16 sm:mt-20 lg:mt-24"
           image="/images/lookbook/editorial.webp"
           eyebrow={t('helpEyebrow')}
           title={t('helpTitle')}

@@ -96,19 +96,21 @@ const D = defineDict({
 export function SiteHits({ hits, onPick, className, cols = 3 }: { hits: SiteHit[]; onPick?: () => void; className?: string; cols?: 2 | 3 }) {
   const t = useDict(D);
   if (!hits.length) return null;
+  // one or two of them on the search page: the label stands beside them instead of taking a line of its own
+  const beside = cols === 3 && !onPick && hits.length < 3;
   return (
-    <div className={className}>
-      <div className="eyebrow mb-3 text-muted">{t('pagesAndAdvice')}</div>
-      <div className={cn('grid gap-2', cols === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2')}>
+    <div className={cn(beside && 'lg:flex lg:items-center lg:gap-6', className)}>
+      <div className={cn('eyebrow mb-3 text-muted', beside && 'lg:mb-0 lg:shrink-0')}>{t('pagesAndAdvice')}</div>
+      <div className={cn('grid gap-2', beside && 'lg:flex-1', cols === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2')}>
         {hits.map((h) => (
           <Link key={h.key} to={h.to} onClick={onPick} className="group flex items-center gap-3.5 rounded-2xl border border-line bg-white p-3 transition-colors hover:border-ink/25">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sand text-ink">
               <h.icon className="h-5 w-5" strokeWidth={1.75} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
                 <span className="line-clamp-1 text-sm font-semibold text-ink">{h.title}</span>
-                <span className="shrink-0 rounded-full bg-sand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">{t(h.kind)}</span>
+                <span className="shrink-0 meta rounded-full bg-sand px-2 py-0.5 text-[10px] lg:text-[10px]">{t(h.kind)}</span>
               </span>
               {h.sub && <span className="mt-0.5 line-clamp-1 block text-[12.5px] text-muted">{h.sub}</span>}
             </span>
