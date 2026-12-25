@@ -78,7 +78,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-white/70">{keepDash(l(p.short))}</p>
                     <div className="sg-mono mt-auto pt-5 text-[11px] text-[#d4af37]">{tc('priceOnRequest')}</div>
-                    <div className="mt-3 flex gap-2 max-[359px]:flex-col">
+                    <div className="mt-3 flex gap-2 max-[374px]:flex-col">
                       <button
                         type="button"
                         onClick={() => onAsk(p.id)}
@@ -90,7 +90,7 @@ export function SmartModels({ products, categorySlug, onAsk }: { products: Produ
                         to={`/produkt/${p.slug}`}
                         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-[13px] font-semibold border border-white/30 text-white transition-colors hover:bg-white/10 xl:px-4"
                       >
-                        <span className="min-[360px]:max-xl:sr-only">{t('view')}</span> <ArrowRight className="h-3.5 w-3.5" />
+                        <span className="min-[375px]:max-xl:sr-only">{t('view')}</span> <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
                   </div>

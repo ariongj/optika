@@ -142,12 +142,12 @@ export function SmartCompare({ products }: { products: Product[] }) {
                         onClick={() => setKind(k)}
                         aria-pressed={k === kind}
                         className={cn(
-                          'relative flex min-h-[72px] w-full flex-col justify-end gap-1 border-t-2 px-2 pb-4 pt-5 text-left transition-colors sm:px-4',
+                          'relative flex min-h-[72px] w-full flex-col justify-end gap-1 border-t-2 px-2 pb-4 pt-5 text-left transition-colors max-[359px]:px-1.5 sm:px-4',
                           k === kind ? 'border-[#d4af37] bg-white/[0.05]' : 'border-transparent hover:bg-white/[0.03]',
                         )}
                       >
                         <span className={cn('sg-mono text-[11px]', k === kind ? 'text-[#d4af37]' : 'text-white/60')}>0{KINDS.indexOf(k) + 1}</span>
-                        <span className={cn('text-[13px] font-semibold leading-tight sm:text-[15px]', k === kind ? 'text-white' : 'text-white/70')}>{t(NAME[k])}</span>
+                        <span className={cn('text-[13px] font-semibold leading-tight max-[359px]:text-[12px] sm:text-[15px]', k === kind ? 'text-white' : 'text-white/70')}>{t(NAME[k])}</span>
                       </button>
                     </th>
                   ))}
