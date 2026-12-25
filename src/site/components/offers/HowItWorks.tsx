@@ -70,7 +70,7 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
   terms.push({ icon: Eye, text: t('t_measure') });
 
   return (
-    <section className="bg-sand/60 py-20 sm:py-24">
+    <section className="bg-sand/60 py-16 sm:py-20 lg:py-24">
       <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-14">
         <div className="min-w-0">
           <Reveal>
@@ -80,10 +80,10 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
             {steps.map((s, i) => (
               <Reveal key={i} as="li" delay={i * 90} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:flex-col sm:gap-0 sm:p-6">
                 <div className="shrink-0">
-                  <span className="hidden text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted sm:block">
+                  <span className="meta hidden sm:block">
                     {t('step')} {i + 1}
                   </span>
-                  <span className="display block text-[40px] leading-none text-brand-700 sm:mt-2 sm:text-[46px]" aria-hidden>
+                  <span className="display block text-[40px] leading-none text-ink sm:mt-2 sm:text-[46px]" aria-hidden>
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -113,7 +113,7 @@ export function HowItWorks({ offer, discount, value, wholeRange }: { offer: Offe
             <ul className="mt-5 space-y-3.5">
               {terms.map(({ icon: I, text }, i) => (
                 <li key={i} className="flex items-start gap-3 text-[14.5px] leading-snug text-ink-soft">
-                  <span className="mt-px grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                  <span className="mt-px grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sand text-brand-700">
                     <I className="h-3.5 w-3.5" />
                   </span>
                   <span className="pt-1">{text}</span>

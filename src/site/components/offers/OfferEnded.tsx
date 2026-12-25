@@ -2,7 +2,7 @@
 // (PDF p.28 "Ofertë e skaduar hiqet nga vendet aktive"; p.50 "landing page joaktive trajtohen").
 import { ArrowRight, Hourglass, Percent } from 'lucide-react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
-import { Accent, Reveal } from '@/components/ui/misc';
+import { Accent, EmptyMark, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { SectionHeading } from '@/site/components/SectionHeading';
 import { CategoryTiles } from '@/site/components/utility/CategoryTiles';
@@ -30,15 +30,10 @@ export function OfferEnded({ slug, offer, state, others }: { slug?: string; offe
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_50%_0%,var(--color-sand)_0%,transparent_75%)]" />
         <div className="container-x flex flex-col items-center pb-16 pt-12 text-center sm:pb-20 sm:pt-16">
           <div className="eyebrow animate-fade-up">{t('ended_eyebrow')}</div>
-          <div className="relative mt-7 animate-fade-up [animation-delay:60ms]" aria-hidden>
-            <span className="grid h-24 w-24 place-items-center rounded-full bg-white text-ink shadow-[0_24px_50px_-30px_rgba(17,17,17,0.55)] ring-1 ring-line sm:h-28 sm:w-28">
-              <Hourglass className="h-10 w-10 sm:h-12 sm:w-12" strokeWidth={1.4} />
-            </span>
-            <span className="absolute -right-2 -top-1 grid h-10 w-10 rotate-[-12deg] place-items-center rounded-full bg-ink text-paper shadow-lg ring-4 ring-paper">
-              <Percent className="h-4 w-4" strokeWidth={2.6} />
-            </span>
-          </div>
-          <h1 className="display mt-8 max-w-2xl animate-fade-up text-[38px] leading-[1.04] text-ink [animation-delay:120ms] sm:text-[56px]">
+          <EmptyMark className="mt-6 animate-fade-up [animation-delay:60ms]">
+            <Hourglass />
+          </EmptyMark>
+          <h1 className="display mt-6 max-w-2xl animate-fade-up text-[38px] leading-[1.04] text-ink [animation-delay:120ms] sm:text-[56px]">
             <Accent text={title} />
           </h1>
           <p className="mt-4 max-w-xl animate-fade-up text-[16.5px] leading-relaxed text-muted [animation-delay:160ms]">{text}</p>

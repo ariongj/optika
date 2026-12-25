@@ -2,9 +2,10 @@
 // offer value disc and a note on how the discount is applied.
 import { ArrowDown, CalendarCheck, CalendarDays, Eye, Percent, Sparkles, Ticket } from 'lucide-react';
 import { useSaleHref } from '@/admin/components/menus/useNav';
-import { Accent, Badge, Img } from '@/components/ui/misc';
+import { Accent } from '@/components/ui/misc';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { openBooking } from '@/site/components/utility/Booking';
+import { WidePhoto } from '@/site/components/shop/WidePhoto';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { useL, useLang } from '@/i18n';
 import { cn, scrollMotion } from '@/lib/utils';
@@ -36,17 +37,17 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
     <section className="relative isolate overflow-hidden border-b border-line">
       <div aria-hidden className="bg-grain absolute inset-0 -z-10" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_12%_0%,var(--color-sand)_0%,transparent_72%)]" />
-      <div className="container-x grid items-center gap-10 pb-14 pt-8 sm:pt-10 lg:grid-cols-[1fr_1.02fr] lg:gap-16 lg:pb-20 lg:pt-12">
+      <div className="container-x grid items-center gap-12 pb-14 pt-7 sm:pt-9 lg:grid-cols-[1fr_1.02fr] lg:gap-16 lg:pb-20">
         <div className="min-w-0 animate-fade-up">
           <Breadcrumbs items={[{ label: t('crumb'), to: saleTo && saleTo !== `/oferta/${offer.slug}` ? saleTo : '/produktet' }, { label: l(offer.name) }]} />
-          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 sm:gap-x-3">
             {badge && (
-              <Badge tone="brand" className="text-[12px]">
-                {discount ? <Percent className="h-3 w-3" strokeWidth={3} /> : <Sparkles className="h-3 w-3" strokeWidth={2.6} />}
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink ring-1 ring-inset ring-line max-sm:gap-1.5 max-sm:px-3 max-sm:text-[12px]">
+                {discount ? <Percent className="h-3.5 w-3.5 text-brand-600" /> : <Sparkles className="h-3.5 w-3.5 text-brand-600" />}
                 {badge}
-              </Badge>
+              </span>
             )}
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft max-sm:text-[12px]">
               <CalendarDays className="h-3.5 w-3.5 text-brand-600" />
               {offer.endsAt ? t('activeUntil', { date: longDate(offer.endsAt, lang) }) : t('noEnd')}
             </span>
@@ -81,16 +82,13 @@ export function OfferHero({ offer, discount, value, onCta }: { offer: Offer; dis
         </div>
 
         <div className="relative min-w-0 animate-fade-up [animation-delay:120ms]">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sand shadow-[0_40px_80px_-50px_rgba(17,17,17,0.7)] lg:aspect-square">
-            <Img src={offer.image} eager alt={l(offer.name)} className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
-          </div>
+          <WidePhoto src={offer.image} alt={l(offer.name)} upright="aspect-[4/3] lg:aspect-square" />
           {value && (
-            <div className="absolute -top-4 left-4 grid h-28 w-28 rotate-[-10deg] place-items-center rounded-full bg-brand-600 p-3 text-center text-on-brand shadow-2xl ring-8 ring-paper sm:-left-6 sm:-top-6 sm:h-36 sm:w-36">
-              <span className={cn('display leading-[0.95]', value.length > 5 ? 'text-[19px] sm:text-[24px]' : 'text-[36px] sm:text-[46px]')}>{value}</span>
+            <div className="absolute -right-2 -top-6 grid h-20 w-20 place-items-center rounded-full bg-brand-600 p-2 text-center text-on-brand sm:-right-5 sm:h-26 sm:w-26 max-xl:sm:-right-3">
+              <span className={cn('display leading-[0.95]', value.length > 5 ? 'text-[14px] sm:text-[18px]' : 'text-[25px] sm:text-[32px]')}>{value}</span>
             </div>
           )}
-          <div className="absolute inset-x-4 bottom-4 flex items-start gap-3 rounded-2xl bg-white/95 p-4 pr-5 shadow-xl backdrop-blur sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-[320px]">
+          <div className="mt-3 flex items-center gap-3.5 rounded-2xl bg-white p-4 pr-5 ring-1 ring-line sm:absolute sm:-bottom-11 sm:left-6 sm:mt-0 sm:max-w-[340px] sm:shadow-float">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-paper">
               <NoteIcon className="h-5 w-5" />
             </span>

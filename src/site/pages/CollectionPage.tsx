@@ -8,10 +8,12 @@ import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, Compass, Eye, LayoutGr
 import { ProductCard } from '@/site/components/ProductCard';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { HelpBand } from '@/site/components/shop/HelpBand';
+import { PAGE, ShowMore, useShowMore } from '@/site/components/shop/ShowMore';
+import { WidePhoto } from '@/site/components/shop/WidePhoto';
 import { CT, accentTitle, countLabel } from '@/site/components/collections/dict';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { ButtonLink, buttonClass } from '@/components/ui/Button';
-import { Accent, EmptyState, Img, Reveal } from '@/components/ui/misc';
+import { Accent, EmptyMark, EmptyState, Img, Reveal } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
@@ -58,6 +60,10 @@ function CollectionView({ collection, products, preview }: { collection: Collect
   const sort: SortKey = raw && SORTS.includes(raw) ? raw : 'featured';
   const list = useMemo(() => (sort === 'featured' ? products : sortProducts(products, sort)), [products, sort]);
 
+  // "show more" as in the shop; another order starts at the first step again
+  const { limit, more } = useShowMore(`paging:k:${collection.id}`, sort);
+  const shown = list.slice(0, limit);
+
   const title = l(collection.title);
   const cheapest = useMemo(() => products.filter((p) => !p.quoteOnly).sort((a, b) => basePrice(a) - basePrice(b))[0], [products]);
   const maxPct = Math.max(0, ...products.map(discountPct));
@@ -89,15 +95,15 @@ function CollectionView({ collection, products, preview }: { collection: Collect
       {/* ------------------------------ header ------------------------------ */}
       <section className="relative overflow-hidden border-b border-line bg-paper">
         <div className="bg-grain pointer-events-none absolute inset-0 opacity-70" />
-        <div className="container-x relative pb-12 pt-7 sm:pb-16 sm:pt-9">
+        <div className="container-x relative pb-[72px] pt-7 sm:pt-9">
           <Breadcrumbs items={[{ label: ts('nav_products'), to: '/produktet' }, { label: title }]} />
-          <div className="mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
+          <div className="mt-5 grid gap-9 sm:mt-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
             <div className="animate-fade-up">
               <div className="eyebrow">{t('eyebrow')}</div>
               <h1 className="display mt-3 text-[46px] leading-[1] text-ink sm:text-[68px]">
                 <Accent text={accentTitle(title)} />
               </h1>
-              {l(collection.description) && <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-ink-soft sm:text-[19px]">{l(collection.description)}</p>}
+              {l(collection.description) && <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted sm:text-[18px]">{l(collection.description)}</p>}
               <div className="mt-7 flex flex-wrap gap-2">
                 <span className={pill}>
                   <LayoutGrid className="h-3.5 w-3.5 text-brand-600" /> {countLabel(t, lang, products.length)}
@@ -115,13 +121,13 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                   </span>
                 )}
                 {auto && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
-                    <Percent className="h-3.5 w-3.5" /> {auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })}
+                  <span className={cn(pill, 'text-ink')}>
+                    <Percent className="h-3.5 w-3.5 text-brand-600" /> {auto.valueType === 'percent' ? t('autoPct', { pct: auto.value }) : t('autoFixed', { amount: money(auto.value, lang) })}
                   </span>
                 )}
                 {!auto && maxPct > 0 && (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-bold text-on-brand shadow-[0_10px_24px_-14px_var(--color-brand-700)]">
-                    <Percent className="h-3.5 w-3.5" /> {t('upTo', { pct: maxPct })}
+                  <span className={cn(pill, 'text-ink')}>
+                    <Percent className="h-3.5 w-3.5 text-brand-600" /> {t('upTo', { pct: maxPct })}
                   </span>
                 )}
               </div>
@@ -141,19 +147,12 @@ function CollectionView({ collection, products, preview }: { collection: Collect
             </div>
 
             <div className="relative animate-fade-up [animation-delay:120ms]">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-sand shadow-[0_40px_80px_-40px_rgb(17_17_17/0.55)]">
-                {collection.image ? (
-                  <Img src={collection.image} eager alt={title} className="absolute inset-0 h-full w-full object-cover" style={{ animation: 'kenburns 2.6s cubic-bezier(.16,1,.3,1) both' }} />
-                ) : (
-                  products[0]?.images[0] && <Img src={products[0].images[0]} eager alt={title} className="absolute inset-0 h-full w-full object-cover" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
-              </div>
+              <WidePhoto src={collection.image || products[0]?.images[0]} alt={title} upright="aspect-[4/3]" glide={!!collection.image} />
               {products.length > 0 && (
-                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(17_17_17/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
+                <div className="absolute -bottom-10 left-4 flex items-center gap-3 rounded-2xl bg-white py-2.5 pl-2.5 pr-4 shadow-float ring-1 ring-line sm:left-6">
                   <div className="flex -space-x-3">
                     {products.slice(0, 3).map((p) => (
-                      <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />
+                      <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full bg-sand object-cover ring-2 ring-white" />
                     ))}
                   </div>
                   <div className="leading-tight">
@@ -216,12 +215,13 @@ function CollectionView({ collection, products, preview }: { collection: Collect
               </label>
             </div>
             <div key={sort} className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:mt-8 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4 xl:gap-x-5">
-              {list.map((p, i) => (
-                <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
-                  <ProductCard product={p} priority={i < 8} />
+              {shown.map((p, i) => (
+                <div key={p.id} className="flex animate-fade-up" style={{ animationDelay: `${Math.min(i % PAGE, 11) * 45}ms` }}>
+                  <ProductCard product={p} priority={i < 8} className="w-full" />
                 </div>
               ))}
             </div>
+            <ShowMore shown={shown.length} total={list.length} onMore={more} />
           </>
         )}
       </section>
@@ -258,17 +258,17 @@ function CollectionTiles({ list }: { list: { c: Collection; items: Product[] }[]
         <Link
           key={c.id}
           to={`/koleksioni/${c.slug}`}
-          className={cn('group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-ink animate-fade-up sm:aspect-[5/4]', list.length > 1 && i === Math.min(list.length, 4) - 1 && Math.min(list.length, 4) % 2 === 1 && 'max-lg:hidden')}
+          className={cn('group relative block aspect-[4/5] overflow-hidden rounded-[20px] bg-ink animate-fade-up sm:aspect-[5/4] sm:rounded-[24px]', list.length > 1 && i === Math.min(list.length, 4) - 1 && Math.min(list.length, 4) % 2 === 1 && 'max-lg:hidden')}
           style={{ animationDelay: `${i * 60}ms` }}
         >
-          <Img src={c.image || items[0]?.images[0]} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-110" />
+          <Img src={c.image || items[0]?.images[0]} small alt="" className={cn('absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)]', c.image && 'group-hover:scale-105')} />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
           <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 transition-all duration-300 group-hover:opacity-100">
             <ArrowRight className="h-4 w-4" />
           </span>
           <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
             <div className="text-[15px] font-semibold leading-tight text-white sm:text-[17px]">{l(c.title)}</div>
-            <div className="mt-0.5 text-[12px] text-white/70">{countLabel(t, lang, items.length)}</div>
+            <div className="mt-0.5 text-[12.5px] text-white/80">{countLabel(t, lang, items.length)}</div>
           </div>
         </Link>
       ))}
@@ -281,7 +281,7 @@ function OtherCollections({ current }: { current: string }) {
   const list = usePublishedCollections(current);
   if (!list.length) return null;
   return (
-    <section className="container-x mt-20 sm:mt-28">
+    <section className="container-x mt-16 sm:mt-20 lg:mt-24">
       <Reveal>
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
@@ -311,9 +311,9 @@ function NotFoundCollection({ current }: { current?: string }) {
         <div aria-hidden className="bg-grain absolute inset-0 -z-10" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(70%_55%_at_50%_0%,var(--color-sand)_0%,transparent_75%)]" />
         <div className="container-x flex flex-col items-center pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <span className="grid h-14 w-14 animate-fade-up place-items-center rounded-full bg-white text-brand-600 shadow-sm ring-1 ring-line">
-            <Compass className="h-6 w-6" />
-          </span>
+          <EmptyMark className="animate-fade-up">
+            <Compass />
+          </EmptyMark>
           <div className="eyebrow mt-6 animate-fade-up">{t('eyebrow')}</div>
           <h1 className="display mt-3 max-w-3xl animate-fade-up text-[40px] leading-[1.04] text-ink [animation-delay:60ms] sm:text-[60px]">
             <Accent text={t('notFoundTitle')} />

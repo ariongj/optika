@@ -61,7 +61,7 @@ export default function OfferPage() {
       <HowItWorks offer={offer} discount={discount} value={value} wholeRange={scope === 'all'} />
 
       {/* Participating products */}
-      <section id="produktet" className="scroll-mt-24 py-20 sm:py-24">
+      <section id="produktet" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -83,8 +83,8 @@ export default function OfferPage() {
           )}
           <div className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4">
             {shown.map((p, i) => (
-              <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
-                <ProductCard product={p} priority={i < 4} />
+              <div key={p.id} className="flex animate-fade-up" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
+                <ProductCard product={p} priority={i < 4} className="w-full" />
               </div>
             ))}
           </div>
