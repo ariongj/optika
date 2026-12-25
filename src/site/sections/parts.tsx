@@ -196,26 +196,28 @@ export function HomeHeading({
 }) {
   const light = tone === 'light';
   return (
-    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 lg:grid-rows-[1fr_auto] lg:gap-x-12', className)}>
+    <div className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 lg:gap-x-12 xl:grid-rows-[1fr_auto]', className)}>
       <div className={cn('eyebrow col-start-1 row-start-1 max-lg:self-center', light && 'eyebrow-dark')}>{eyebrow}</div>
       <h2
         className={cn(
           'display col-span-2 col-start-1 row-start-2 mt-2.5 lg:mt-4',
           !big && 'lg:col-span-1',
-          big ? 'text-[46px] leading-[0.98] sm:text-[72px] lg:text-[clamp(88px,8.6vw,136px)] lg:leading-[0.94]' : 'max-w-3xl text-[32px] leading-[1.06] sm:text-[44px] lg:text-[56px] lg:leading-[1.02]',
+          big ? 'text-[46px] leading-[0.98] sm:text-[72px] lg:text-[clamp(88px,8.6vw,136px)] lg:leading-[0.94]' : 'max-w-3xl text-[32px] leading-[1.06] sm:text-[44px] lg:text-[48px] lg:leading-[1.02] xl:text-[56px]',
           light ? 'text-white' : 'text-ink',
         )}
       >
         <Lines text={title} accentClassName={light ? 'text-brand-400!' : undefined} />
       </h2>
-      {/* beside the headline on a wide screen; on a phone the parts take their own places in the grid */}
-      <div className={cn('contents lg:flex lg:gap-5', big ? 'lg:col-span-2 lg:mt-8 lg:items-center' : 'lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[400px] lg:flex-col lg:items-start lg:pb-1.5')}>
-        {subtitle && <p className={cn('col-span-2 mt-3 max-w-xl text-[15px] leading-relaxed sm:text-[16px] lg:mt-0', big && 'lg:mr-auto lg:text-[18px]', light ? 'text-paper/75' : 'text-muted')}>{subtitle}</p>}
+      {/* on a wide screen one row on the headline's last line, ending at the right edge (1024: the introduction under the
+          headline, the way on beside it); on a phone the parts take their own places in the grid */}
+      <div className={cn('contents', big ? 'lg:col-span-2 lg:mt-8 lg:flex lg:items-center lg:gap-5' : 'xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:flex xl:items-end xl:gap-8 xl:pb-1.5')}>
+        {subtitle && <p className={cn('col-span-2 mt-3 max-w-xl text-[15px] leading-relaxed sm:text-[16px]', big ? 'lg:mt-0 lg:mr-auto lg:text-[18px]' : 'lg:col-span-1 lg:col-start-1 lg:row-start-3 lg:mt-4 xl:mt-0 xl:max-w-[340px] xl:text-[15px]', light ? 'text-paper/75' : 'text-muted')}>{keepDash(subtitle)}</p>}
         {link && (
           <Link
             to={link.to}
             className={cn(
-              'group/more relative col-start-2 row-start-1 -my-3 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold lg:my-0 lg:rounded-full lg:border lg:px-5 lg:text-sm lg:transition-colors',
+              'group/more relative col-start-2 row-start-1 -my-3 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold lg:my-0 lg:shrink-0 lg:rounded-full lg:border lg:px-5 lg:text-sm lg:transition-colors',
+              !big && 'lg:row-start-2',
               light ? 'text-white lg:border-white/45 lg:hover:bg-white lg:hover:text-ink' : 'text-ink lg:border-ink/20 lg:hover:border-ink lg:hover:bg-ink lg:hover:text-paper',
             )}
           >

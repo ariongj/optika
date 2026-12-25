@@ -35,6 +35,8 @@ const isTryOnHref = (href: string) => href.trim().split(/[?#]/)[0] === '/provo-v
 
 /** Bundled hero photos have a 2:3 portrait crop for phones (`<name>-m.webp`); uploaded images don't. */
 const portraitOf = (src: string) => (/\/images\/hero\/[^/]+\.webp$/.test(src) && !src.endsWith('-m.webp') ? src.replace(/\.webp$/, '-m.webp') : null);
+/** Those with two people: a phone, narrower than the crop, shows one of them whole instead of two halves. */
+const oneFace = (portrait: string | null) => !!portrait && /\/hero\/(sun|family)-m\.webp$/.test(portrait);
 
 /**
  * The home page's slideshow: the running slides of "Slideshow & banners" (CMS), with its settings. `fallback`: the slides
@@ -93,8 +95,8 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       data-layout={layout}
       className={cn(
         'hero-exit relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
-        // (inset: under a solid header, see SiteLayout)
-        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-36px)]',
+        // (inset: under a solid header, see SiteLayout; computers: the four promises below stand whole in the first screen)
+        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[24px] sm:mx-6 sm:mt-5 sm:rounded-[32px]' : 'h-[calc(100svh-36px)] lg:h-[calc(100svh-94px)]',
       )}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -116,7 +118,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       <div className="hero-pics absolute inset-0 -z-20">
       {slides.map((sl, k) => {
         const portrait = sl.imageMobile || (moved(sl.focal) || moved(sl.focalMobile) ? null : portraitOf(sl.image));
-        const at = { '--at': objectPos(sl.focal), '--at-m': objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
+        const at = { '--at': objectPos(sl.focal), '--at-m': !sl.imageMobile && oneFace(portrait) ? '0% 50%' : objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
         return (
           <div key={sl.id} className={cn('absolute inset-0 transition-opacity duration-[1400ms] ease-out', k === i ? 'opacity-100' : 'opacity-0')} aria-hidden={k !== i}>
             {seen.has(k) && sl.image && (
@@ -132,7 +134,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
                 />
               </picture>
             )}
-            {seen.has(k) && <Shade overlay={sl.overlay} center={sl.center} />}
+            {seen.has(k) && <Shade on="hero" overlay={sl.overlay} center={sl.center} />}
           </div>
         );
       })}
@@ -218,10 +220,10 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
               ))}
             </div>
             <div className="pointer-events-auto hidden gap-2 md:flex">
-              <button onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('prev')}>
+              <button onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/25 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('prev')}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <button onClick={() => go(i + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('next')}>
+              <button onClick={() => go(i + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/25 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('next')}>
                 <ChevronRight className="h-5 w-5" />
               </button>
             </div>
