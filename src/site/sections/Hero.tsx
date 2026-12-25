@@ -35,6 +35,8 @@ const isTryOnHref = (href: string) => href.trim().split(/[?#]/)[0] === '/provo-v
 
 /** Bundled hero photos have a 2:3 portrait crop for phones (`<name>-m.webp`); uploaded images don't. */
 const portraitOf = (src: string) => (/\/images\/hero\/[^/]+\.webp$/.test(src) && !src.endsWith('-m.webp') ? src.replace(/\.webp$/, '-m.webp') : null);
+/** Those with two people: a phone, narrower than the crop, shows one of them whole instead of two halves. */
+const oneFace = (portrait: string | null) => !!portrait && /\/hero\/(sun|family)-m\.webp$/.test(portrait);
 
 /**
  * The home page's slideshow: the running slides of "Slideshow & banners" (CMS), with its settings. `fallback`: the slides
@@ -93,8 +95,8 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       data-layout={layout}
       className={cn(
         'hero-exit relative isolate min-h-[600px] max-h-[1000px] overflow-hidden bg-ink sm:min-h-[640px]',
-        // (inset: under a solid header, see SiteLayout)
-        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[28px] sm:mx-6 sm:mt-5 sm:rounded-[36px]' : 'h-[calc(100svh-36px)]',
+        // (inset: under a solid header, see SiteLayout; computers: the four promises below stand whole in the first screen)
+        layout === 'inset' ? 'mx-3 mt-3 h-[calc(100svh-136px)] rounded-[24px] sm:mx-6 sm:mt-5 sm:rounded-[32px]' : 'h-[calc(100svh-36px)] lg:h-[calc(100svh-94px)]',
       )}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -116,7 +118,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
       <div className="hero-pics absolute inset-0 -z-20">
       {slides.map((sl, k) => {
         const portrait = sl.imageMobile || (moved(sl.focal) || moved(sl.focalMobile) ? null : portraitOf(sl.image));
-        const at = { '--at': objectPos(sl.focal), '--at-m': objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
+        const at = { '--at': objectPos(sl.focal), '--at-m': !sl.imageMobile && oneFace(portrait) ? '0% 50%' : objectPos(sl.imageMobile ? sl.focalMobile : (sl.focalMobile ?? sl.focal)) } as CSSProperties;
         return (
           <div key={sl.id} className={cn('absolute inset-0 transition-opacity duration-[1400ms] ease-out', k === i ? 'opacity-100' : 'opacity-0')} aria-hidden={k !== i}>
             {seen.has(k) && sl.image && (
@@ -132,11 +134,13 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
                 />
               </picture>
             )}
-            {seen.has(k) && <Shade overlay={sl.overlay} center={sl.center} />}
+            {seen.has(k) && <Shade on="hero" overlay={sl.overlay} center={sl.center} />}
           </div>
         );
       })}
       </div>
+      {/* short phones (the browser's bars take their part): the headline reaches up to the bright face, the shade goes with it */}
+      {layout !== 'layered' && <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_top,transparent_46%,rgb(17_17_17/.52)_60%,rgb(17_17_17/.52)_78%,transparent_97%)] max-sm:[@media(max-height:700px)]:block" />}
       <div aria-hidden className="hero-frame" />
 
       {/* (where the text reaches the indicators' side - tablets, centred text, the card - it stays above them) */}
@@ -153,7 +157,7 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             {l(s.eyebrow) && (
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.1 } }, exit: { opacity: 0, y: -8, transition: { duration: 0.25 } } }}
-                className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md"
+                className="mb-5 max-sm:[@media(max-height:700px)]:mb-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink/45 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-white backdrop-blur-md"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
                 {l(s.eyebrow)}
@@ -161,19 +165,19 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
             )}
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, delay: 0.18, ease: [0.16, 1, 0.3, 1] } }, exit: { opacity: 0, y: -10, transition: { duration: 0.25 } } }}
-              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[46px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
+              className={cn('display text-shadow-soft leading-[0.98] text-white', layout === 'layered' ? 'text-[38px] sm:text-6xl lg:text-[68px]' : 'text-[clamp(42px,13.2vw,46px)] max-sm:[@media(max-height:700px)]:text-[40px] sm:text-7xl lg:text-[clamp(76px,min(7.6vw,12.2vh),128px)]')}
             >
               <Accent text={l(s.title)} accentClassName="text-brand-400!" />
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.3 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden sm:text-lg', s.center && 'mx-auto')}
+              className={cn('mt-6 max-w-xl text-[17px] leading-relaxed text-white/85 empty:hidden max-sm:[@media(max-height:700px)]:mt-4 max-sm:[@media(max-height:700px)]:text-[16px] max-sm:[@media(max-height:700px)]:leading-normal sm:text-lg', s.center && 'mx-auto')}
             >
               {l(s.subtitle)}
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.42 } }, exit: { opacity: 0, transition: { duration: 0.2 } } }}
-              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden', s.center && 'justify-center')}
+              className={cn('mt-9 flex flex-wrap gap-3 empty:hidden max-sm:[@media(max-height:700px)]:mt-6', s.center && 'justify-center')}
             >
               {l(s.primary.label) && s.primary.href && (
                 <CtaLink to={s.primary.href} size="lg" icon={isBookingHref(s.primary.href) ? <Eye className="h-4 w-4" /> : undefined} iconRight={isBookingHref(s.primary.href) ? undefined : <ArrowRight className="h-4 w-4" />}>
@@ -218,10 +222,10 @@ export function HeroSection({ fallback }: { fallback: HeroSlide[] }) {
               ))}
             </div>
             <div className="pointer-events-auto hidden gap-2 md:flex">
-              <button onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('prev')}>
+              <button onClick={() => go(i - 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/25 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('prev')}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <button onClick={() => go(i + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('next')}>
+              <button onClick={() => go(i + 1)} className="grid h-11 w-11 place-items-center rounded-full border border-white/30 bg-ink/25 text-white backdrop-blur transition hover:bg-white hover:text-ink" aria-label={tc('next')}>
                 <ChevronRight className="h-5 w-5" />
               </button>
             </div>

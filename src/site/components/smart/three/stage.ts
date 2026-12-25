@@ -65,10 +65,11 @@ export interface StudioTuning {
 
 export const DEFAULT_FRAMING: StageFraming = { fill: 0.74, fillHeight: 0.66, offsetX: 0, offsetY: 0, elevation: 0.16, fov: 22, restYaw: -0.5, restPitch: 0.06 };
 
+/** `dark`: the stills (scripts/smart-stills.mjs); `transparent`: the live glasses on the page. Both in the same light. */
 const STUDIO: Record<SmartBackground, StudioTuning> = {
   light: { top: '#f4f4f4', bottom: '#e6e6e6', glow: '#ffffff', glowAmount: 0.14, glowX: 0.5, glowY: 0.56, glowW: 0.5, glowH: 0.42, vignette: 0.22, shadow: 1, exposure: 1.0, key: 2.2, rim: 0.9, fill: 0.55 },
-  dark: { top: '#0d0d0d', bottom: '#060606', glow: '#3a3a3a', glowAmount: 0.5, glowX: 0.5, glowY: 0.54, glowW: 0.46, glowH: 0.4, vignette: 0.55, shadow: 0, exposure: 1.05, key: 2.0, rim: 2.8, fill: 0.15 },
-  transparent: { top: '#000000', bottom: '#000000', glow: '#000000', glowAmount: 0, glowX: 0.5, glowY: 0.5, glowW: 0.5, glowH: 0.5, vignette: 0, shadow: 0, exposure: 1.05, key: 2.0, rim: 2.8, fill: 0.2 },
+  dark: { top: '#0d0d0d', bottom: '#060606', glow: '#3a3a3a', glowAmount: 0.5, glowX: 0.5, glowY: 0.54, glowW: 0.46, glowH: 0.4, vignette: 0.55, shadow: 0, exposure: 1.22, key: 3.0, rim: 2.8, fill: 0.65 },
+  transparent: { top: '#000000', bottom: '#000000', glow: '#000000', glowAmount: 0, glowX: 0.5, glowY: 0.5, glowW: 0.5, glowH: 0.5, vignette: 0, shadow: 0, exposure: 1.22, key: 3.0, rim: 2.8, fill: 0.65 },
 };
 
 /* ------------------------------------------------------------------ */
@@ -94,9 +95,41 @@ function darkStudio() {
   panel(20, 1.6, new THREE.Vector3(0, 1.4, -11), new THREE.Color(0.94, 0.94, 0.94).multiplyScalar(2.4));
   panel(2, 9, new THREE.Vector3(9, 4, 4), new THREE.Color(1, 1, 1).multiplyScalar(1.6));
   panel(14, 6, new THREE.Vector3(0, -6, 4), new THREE.Color(0.26, 0.26, 0.26).multiplyScalar(0.35));
+  s.add(softWall());
   return s;
 }
 
+/**
+ * Black acetate shows only what it reflects, and its front and the outside of its temples reflect the dark room around the
+ * visitor. There stands a wide, soft half circle of light, brighter at both sides than in the middle and running out upwards
+ * and downwards: the form stays readable from every side, and black stays black.
+ */
+function softWall() {
+  const w = 128;
+  const h = 32;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(w, h);
+  const bump = (x: number, at: number, wide: number) => Math.exp(-(((x - at) / wide) ** 2));
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const u = (x + 0.5) / w;
+      const v = (y + 0.5) / h;
+      const along = Math.min(1, 0.34 + 0.66 * bump(u, 0.74, 0.13) + 0.5 * bump(u, 0.24, 0.12)) * Math.min(1, u * 9, (1 - u) * 9);
+      const up = bump(v, 0.52, 0.26);
+      const i = (y * w + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(255 * along * up);
+      img.data[i + 3] = 255;
+    }
+  ctx.putImageData(img, 0, 0);
+  const map = new THREE.CanvasTexture(c); // (linear: the values are light, not colour)
+  const geo = new THREE.CylinderGeometry(12, 12, 13, 48, 1, true, -1.95, 3.9);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, color: new THREE.Color(1, 1, 1).multiplyScalar(1.9), side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.y = -1.5;
+  return m;
+}
 /** Light studio: RoomEnvironment plus a long overhead strip for crisp highlights on glossy acetate. */
 function lightStudio(renderer: THREE.WebGLRenderer) {
   const s = new RoomEnvironment(renderer);

@@ -15,15 +15,15 @@
 .sg-mono {
   font-family: var(--font-mono);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-feature-settings: 'zero' 1;
+  font-feature-settings: 'zero' 1, 'liga' 0, 'calt' 0;
 }
 
-/* Accent word: medium weight, gold */
+/* Accent word: gold, in the weight of its headline */
 .sg-accent {
   font-style: normal;
-  font-weight: 500;
+  font-weight: inherit;
   color: var(--sg-gold);
 }
 
@@ -45,6 +45,11 @@
   to { transform: translate3d(64px, 64px, 0); }
 }
 
+/* The lit ground behind the glasses in the first screen: neutral grey, run out long before the stage's edges */
+.sg-ground {
+  background: radial-gradient(ellipse 48% 40% at 50% 48%, #3a3a3a 0%, #303030 26%, #202020 54%, #141414 78%, rgb(13 13 13 / 0) 100%);
+}
+
 /* Soft breathing glow */
 .sg-glow {
   animation: sg-breathe 7s ease-in-out infinite;
@@ -58,8 +63,8 @@
 .sg-card {
   position: relative;
   isolation: isolate;
-  background: rgb(255 255 255 / 0.035);
-  border: 1px solid rgb(255 255 255 / 0.09);
+  background: rgb(255 255 255 / 0.045);
+  border: 1px solid rgb(255 255 255 / 0.1);
   transition: border-color 0.4s ease, background-color 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* Frosted glass only with a mouse: on phones the blur re-renders under every card on every scroll frame, and over
@@ -81,7 +86,7 @@
   transition: opacity 0.4s ease;
 }
 .sg-card:hover {
-  border-color: rgb(212 175 55 / 0.28);
+  border-color: rgb(255 255 255 / 0.2);
   background: rgb(255 255 255 / 0.05);
 }
 .sg-card:hover::before {
@@ -117,7 +122,7 @@
 
 /* HUD callout dot */
 .sg-dot {
-  box-shadow: 0 0 0 3px rgb(212 175 55 / 0.18), 0 0 10px 1px rgb(212 175 55 / 0.35);
+  box-shadow: 0 0 0 3px rgb(212 175 55 / 0.22);
 }
 
 /* Battery fill */
@@ -138,23 +143,23 @@
 
 /* The shared light lead form (MeasureForm), re-skinned for the dark page. Unlayered, so it beats the utilities. */
 .sg-form label {
-  color: rgb(255 255 255 / 0.62);
+  color: rgb(255 255 255 / 0.75);
 }
 .sg-form input,
 .sg-form textarea,
 .sg-form select {
   background-color: rgb(255 255 255 / 0.04);
-  border-color: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.2);
   color: #fff;
   color-scheme: dark;
 }
 .sg-form input::placeholder,
 .sg-form textarea::placeholder {
-  color: rgb(255 255 255 / 0.3);
+  color: rgb(255 255 255 / 0.55);
 }
 .sg-form input:hover,
 .sg-form textarea:hover {
-  border-color: rgb(255 255 255 / 0.22);
+  border-color: rgb(255 255 255 / 0.34);
 }
 .sg-form input:focus,
 .sg-form textarea:focus,
@@ -170,7 +175,7 @@
   color: #fca5a5;
 }
 .sg-form .text-muted {
-  color: rgb(255 255 255 / 0.42);
+  color: rgb(255 255 255 / 0.62);
 }
 .sg-form h3 {
   color: #fff;
@@ -178,7 +183,7 @@
 .sg-form button[type='submit'] {
   background: var(--sg-gold);
   color: #111111;
-  box-shadow: 0 0 30px -16px rgb(212 175 55 / 0.5);
+  box-shadow: none;
 }
 .sg-form button[type='submit']:hover {
   background: #e3c766;

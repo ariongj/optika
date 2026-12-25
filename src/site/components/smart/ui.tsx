@@ -1,16 +1,16 @@
 import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { useReducedMotion } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { cn, keepDash } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks of the dark launch page                       */
 /* ------------------------------------------------------------------ */
 
-/** Bold headline with tight tracking; `*word*` becomes the medium-weight gold accent. */
+/** Bold headline with tight tracking; `*word*` becomes the gold accent, in the same weight. */
 export function Headline({ text, as: Tag = 'h2', className }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
-  const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
+  const parts = keepDash(text).split(/(\*[^*]+\*)/g).filter(Boolean);
   return (
-    <Tag className={cn('font-sans font-semibold tracking-[-0.035em] text-balance', className)}>
+    <Tag className={cn('font-sans font-bold tracking-[-0.035em] text-balance', className)}>
       {parts.map((p, i) =>
         p.startsWith('*') && p.endsWith('*') ? (
           <em key={i} className="sg-accent">
@@ -27,7 +27,7 @@ export function Headline({ text, as: Tag = 'h2', className }: { text: string; as
 /** Mono HUD kicker: "01 — Specs" with a short gold rule. */
 export function Kicker({ n, children, className, tone = 'dark' }: { n?: string; children: ReactNode; className?: string; tone?: 'dark' | 'light' }) {
   return (
-    <div className={cn('sg-mono flex items-center gap-3 text-[11px]', tone === 'dark' ? 'text-white/55' : 'text-muted', className)}>
+    <div className={cn('sg-mono flex items-center gap-3 text-[11px]', tone === 'dark' ? 'text-white/70' : 'text-muted', className)}>
       {n && <span className={tone === 'dark' ? 'text-[#d4af37]' : 'text-brand-700'}>{n}</span>}
       <span aria-hidden className={cn('h-px w-8', tone === 'dark' ? 'bg-[#d4af37]/50' : 'bg-brand-600/40')} />
       <span>{children}</span>
@@ -35,14 +35,9 @@ export function Kicker({ n, children, className, tone = 'dark' }: { n?: string; 
   );
 }
 
-/** Gold status dot (with a soft ping unless reduced motion). */
+/** Gold dot in front of a short label. */
 export function LiveDot({ className }: { className?: string }) {
-  return (
-    <span aria-hidden className={cn('relative inline-flex h-2 w-2 shrink-0', className)}>
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4af37] opacity-60 [animation-duration:2.4s]" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_10px_2px_rgb(212_175_55/0.7)]" />
-    </span>
-  );
+  return <span aria-hidden className={cn('h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4af37]', className)} />;
 }
 
 /** Pointer-follow glow for `.sg-card` (sets --x / --y). */

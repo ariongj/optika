@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '@/lib/motion';
 import { useDict } from '@/i18n';
+import { keepDash } from '@/lib/utils';
 import type { SmartPart, SmartVariant } from './three/SmartGlasses3D';
 import { SG, type SGKey } from './dict';
-import { POSTER, POSTER_M, STORY_PARTS } from './data';
+import { STORY_PARTS } from './data';
 import { Stage } from './Stage';
-import { Hud, type HudHandle, type PartPoints } from './Hud';
+import { Hud, type Corner, type HudHandle, type PartPoints } from './Hud';
 import { Headline, Kicker, useMedia } from './ui';
 
 const TITLE: Record<string, SGKey> = {
@@ -68,11 +69,14 @@ const DESKTOP_FRAMING = {
   offsetY: 0.07,
 };
 const PHONE_FRAMING = {
-  fill: 0.86,
-  fillHeight: 0.42,
+  fill: 0.98,
+  fillHeight: 0.48,
   offsetX: 0,
-  offsetY: 0.16,
+  offsetY: 0.1,
 };
+
+/** The label's corners: the step text has the bottom left one. */
+const CORNERS: Corner[] = ['tl', 'tr', 'br'];
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
@@ -133,7 +137,7 @@ export function SmartStory() {
       // the product rises into place as the headline leaves (Apple-style), so the line is never over the glasses
       if (model.current) {
         const r = r3(smooth(0, INTRO * 0.85, s));
-        put(model.current, 'opacity', String(r3(0.3 + 0.7 * r)));
+        put(model.current, 'opacity', String(r3(0.75 + 0.25 * r)));
         put(model.current, 'transform', still ? 'none' : `translate3d(0, ${r3((1 - r) * 22)}%, 0) scale(${r3(0.9 + 0.1 * r)})`);
       }
       if (intro.current) {
@@ -202,7 +206,6 @@ export function SmartStory() {
             {
               part: activePart,
               label: HUD[activePart] ? t(HUD[activePart]) : 'LED',
-              corner: 'tl' as const,
               tag: String(k + 1).padStart(2, '0'),
             },
           ]
@@ -218,7 +221,7 @@ export function SmartStory() {
           {t('storyEyebrow')}
         </Kicker>
         <Headline text={t('storyTitle')} className="mx-auto mt-5 max-w-4xl text-[40px] leading-[1.02] sm:text-[60px] lg:text-[80px] xl:text-[92px]" />
-        <p className="mx-auto mt-5 max-w-xl text-[15.5px] leading-relaxed text-white/60 sm:text-[17px]">{t('storyText')}</p>
+        <p className="mx-auto mt-5 max-w-xl text-[15.5px] leading-relaxed text-white/70 sm:text-[17px]">{keepDash(t('storyText'))}</p>
       </>
     ),
     [t],
@@ -236,34 +239,31 @@ export function SmartStory() {
             className="pointer-events-none absolute inset-x-0 bottom-0 will-change-transform"
             style={{ opacity: 0 }}
           >
-            {/* the step number, huge and outlined (decorative SVG) */}
+            {/* the step number, huge and quiet (decorative SVG; the progress line counts the steps too) */}
             <svg
               aria-hidden
               viewBox="0 0 320 170"
-              className="pointer-events-none -mb-3 -ml-2 h-[96px] w-[180px] select-none sm:h-[120px] sm:w-[226px] lg:h-[150px] lg:w-[282px]"
+              className="pointer-events-none -mb-1 -ml-2 h-[96px] w-[180px] select-none sm:h-[120px] sm:w-[226px] lg:h-[150px] lg:w-[282px]"
             >
               <text
                 x="0"
                 y="150"
-                fill="none"
-                stroke="#d4af37"
-                strokeOpacity="0.5"
-                strokeWidth="1.2"
+                fill="#d4af37"
+                fillOpacity="0.14"
                 fontSize="176"
-                fontWeight="600"
+                fontWeight="700"
                 letterSpacing="-8"
                 style={{ fontFamily: 'var(--font-sans)' }}
               >
                 {num}
               </text>
             </svg>
-            <div className="sg-mono flex items-center gap-3 text-[11px] text-white/55">
-              <span className="text-[#d4af37]">{num}</span>
+            <div className="sg-mono flex items-center gap-3 text-[11px] text-white/70">
               <span aria-hidden className="h-px w-12 bg-[#d4af37]" />
               {TAG[sp] && <span>{TAG[sp]}</span>}
             </div>
-            <h3 className="mt-3 text-[30px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[40px] lg:text-[56px]">{t(TITLE[sp])}</h3>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70 sm:text-[17px]">{t(TEXT[sp])}</p>
+            <h3 className="mt-3 text-[30px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[40px] lg:text-[56px]">{t(TITLE[sp])}</h3>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/75 sm:text-[17px]">{keepDash(t(TEXT[sp]))}</p>
           </li>
         );
       }),
@@ -279,7 +279,7 @@ export function SmartStory() {
             aria-hidden
             className="pointer-events-none absolute inset-0 transition-[opacity,transform] duration-700 ease-out"
             style={{
-              background: 'radial-gradient(ellipse 50% 45% at 55% 46%, rgb(255 255 255 / 0.09), transparent 70%)',
+              background: 'radial-gradient(ellipse 52% 48% at 60% 44%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05) 45%, transparent 74%)',
               opacity: 0.4 + zoom * 0.9,
               transform: `scale(${1 + zoom * 0.3})`,
             }}
@@ -288,14 +288,11 @@ export function SmartStory() {
             ref={model}
             className="absolute inset-0 will-change-transform"
             style={{
-              opacity: 0.3,
+              opacity: 0.75,
               transform: 'translate3d(0, 22%, 0) scale(0.9)',
             }}
           >
             <Stage
-              poster={POSTER}
-              posterMobile={POSTER_M}
-              posterClassName="object-[70%_42%] max-lg:object-[50%_30%]"
               variant={part === 'display' && !inIntro ? 'display' : 'camera'}
               showDisplayHud={part === 'display' && !inIntro}
               prepare={PREPARE}
@@ -309,13 +306,13 @@ export function SmartStory() {
               framing={desktop ? DESKTOP_FRAMING : PHONE_FRAMING}
               className="absolute inset-0 h-full w-full"
             >
-              <Hud ref={hud} callouts={callouts} />
+              <Hud ref={hud} callouts={callouts} corners={CORNERS} />
               {/* a scan sweeps the model each time a new part comes up */}
               {!reduce && !inIntro && (
                 <div key={k} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                   <div className="sg-scan absolute inset-y-[10%] left-0 w-1/3">
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#d4af37]/[0.06] to-[#d4af37]/[0.13]" />
-                    <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#ecd892] to-transparent shadow-[0_0_18px_2px_rgb(212_175_55/0.6)]" />
+                    <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#ecd892] to-transparent " />
                   </div>
                 </div>
               )}
@@ -325,7 +322,7 @@ export function SmartStory() {
           {/* legibility: the text sits on a soft fade, never on bright metal */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/75 to-transparent lg:h-[46%]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/75 to-transparent lg:h-[46%] lg:[mask-image:linear-gradient(to_right,#000_42%,transparent_70%)]"
           />
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0d0d0d] to-transparent" />
 
@@ -341,9 +338,9 @@ export function SmartStory() {
 
           {/* progress (desktop: the right half, clear of the corner badge) */}
           <div className="container-x pointer-events-none absolute inset-x-0 bottom-[4svh]">
-            <div className="sg-mono ml-auto flex items-center gap-3 text-[10.5px] text-white/55 lg:w-1/2">
+            <div className="sg-mono ml-auto flex items-center gap-3 text-[11px] text-white/60 lg:w-1/2">
               <span className="text-[#d4af37]">{String(k + 1).padStart(2, '0')}</span>
-              <span className="relative h-px flex-1 bg-white/10">
+              <span className="relative h-px flex-1 bg-white/15">
                 <span ref={rail} className="absolute inset-0 origin-left scale-x-0 bg-[#d4af37]" />
               </span>
               <span>{String(n).padStart(2, '0')}</span>
@@ -353,7 +350,7 @@ export function SmartStory() {
           {/* scroll cue during the opening */}
           <div
             aria-hidden
-            className="sg-mono pointer-events-none absolute inset-x-0 bottom-[11svh] flex flex-col items-center gap-2.5 text-[10px] text-white/55 transition-opacity duration-500"
+            className="sg-mono pointer-events-none absolute inset-x-0 bottom-[11svh] flex flex-col items-center gap-2.5 text-[11px] text-white/60 transition-opacity duration-500"
             style={{ opacity: s < 0.08 ? 1 : 0 }}
           >
             {t('scroll')}
@@ -363,7 +360,7 @@ export function SmartStory() {
           </div>
         </div>
       </div>
-      <p className="container-x sg-mono pb-16 pt-4 text-[10.5px] text-white/50 sm:pb-20">{t('storyNote')}</p>
+      <p className="container-x sg-mono pb-12 pt-4 text-[11px] text-white/60 sm:pb-16">{t('storyNote')}</p>
     </section>
   );
 }

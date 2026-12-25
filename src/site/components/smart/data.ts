@@ -8,13 +8,14 @@ export const SMART_CATEGORY = 'cat-smart';
 export const SMART_PATH = '/syze-inteligjente';
 export const BOOK_SMART = '/rezervo?sherbimi=sv-smart';
 
-/** Posters (dark renders by `smart3d`) shown until WebGL is ready, or instead of it. */
-export const POSTER = '/images/smart/hero.webp';
-export const POSTER_M = '/images/smart/hero-m.webp';
+/** The dark still picture of the request form (scripts/smart-stills.mjs). */
+export const PICTURE = '/images/smart/hero-m.webp';
 
 /** The three kinds on the page (the 3D model also has a 'sport' variant we don't sell separately). */
 export type Kind = Extract<SmartVariant, 'camera' | 'audio' | 'display'>;
 export const KINDS: Kind[] = ['camera', 'audio', 'display'];
+/** The glasses alone, cut out, in the pose and the light of the live ones: shown until WebGL draws, or instead of it. */
+export const posterOf = (kind: SmartVariant) => `/images/smart/stage-${kind === 'sport' ? 'camera' : kind}.webp`;
 
 /** Which kind each store product is (anything unknown in the category counts as a camera model). */
 const KIND_OF: Record<string, Kind> = {
