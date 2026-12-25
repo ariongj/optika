@@ -890,13 +890,16 @@ export function TryOnStudio() {
     if (pointers.current.size < 2) pinch.current = null;
   };
 
-  // Wheel zoom (non-passive so it can stop the page from scrolling — but only while there is zoom left).
+  // Wheel zoom (non-passive so it can stop the page from scrolling). The page comes first: a plain wheel makes the glasses
+  // smaller only as far as their normal size, and never stops a page that is on its way. Two fingers (ctrlKey) zoom freely.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const onWheel = (e: WheelEvent) => {
       if (modeRef.current !== 'viewer') return;
-      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), VIEWER_ZOOM.min, VIEWER_ZOOM.max);
+      if (!e.cancelable || (!e.ctrlKey && e.deltaY < 0 && window.scrollY > 60)) return;
+      const least = e.ctrlKey ? VIEWER_ZOOM.min : Math.min(1, zoomRef.current);
+      const next = clamp(zoomRef.current * Math.exp(-e.deltaY * 0.0015), least, VIEWER_ZOOM.max);
       if (Math.abs(next - zoomRef.current) < 0.001) return;
       e.preventDefault();
       stopAuto();
