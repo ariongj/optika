@@ -39,13 +39,14 @@ const shellPhoto = shellSrc ? (shellSrc.startsWith(BASE) ? shellSrc : href(shell
 /**
  * The photos the categories are delivered with. `wide`: the uncut photo of the same person or lens, for screens from 640 px,
  * where the upright one showed no more than a chin; `at`: its place in the banner; `tile`: the place of the upright one in the
- * low tiles over the list. A photo chosen in the CMS is not in here and is shown as it is.
+ * low tiles over the list; `narrow`: its own shade on the narrowest phones (the small line stands on the bright lens there).
+ * A photo chosen in the CMS is not in here and is shown as it is.
  */
 const SMART = '/images/cat/smart.webp';
-const OWN: Record<string, { wide?: string; at?: string; tile: string }> = {
+const OWN: Record<string, { wide?: string; at?: string; tile: string; narrow?: string }> = {
   '/images/cat/optike.webp': { wide: '/images/lookbook/optical-portrait.webp', at: 'sm:object-[50%_16%]', tile: '50% 21%' },
   '/images/cat/dielli.webp': { wide: '/images/lookbook/sun-portrait.webp', at: 'sm:object-[50%_16%]', tile: '50% 14%' },
-  '/images/cat/lente.webp': { wide: '/images/misc/lens.webp', at: 'sm:object-[50%_30%]', tile: '50% 43%' },
+  '/images/cat/lente.webp': { wide: '/images/misc/lens.webp', at: 'sm:object-[50%_30%]', tile: '50% 43%', narrow: 'max-[359px]:bg-[linear-gradient(0deg,rgb(17_17_17/.94)_36%,rgb(17_17_17/.76)_58%,rgb(17_17_17/.66)_71%,rgb(17_17_17/.12)_81%,rgb(17_17_17/.52)_88%,rgb(17_17_17/.6))]' },
   [SMART]: { tile: '50% 22%' },
 };
 
@@ -79,7 +80,7 @@ export function CategoryBanner({ category, products, sale, onSale }: { category:
       </picture>
       {own?.wide ? (
         // the words stand under the glasses on phones and beside them from 640 px
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgb(17_17_17/.94)_36%,rgb(17_17_17/.7)_58%,rgb(17_17_17/.52)_69%,rgb(17_17_17/.1)_79%,rgb(17_17_17/.52)_88%,rgb(17_17_17/.6))] sm:bg-[linear-gradient(90deg,#111_30%,rgb(17_17_17/.7)_58%,rgb(17_17_17/.1)_92%),linear-gradient(0deg,rgb(17_17_17/.6),transparent_55%)] xl:bg-[linear-gradient(90deg,#111_30%,rgb(17_17_17/.55)_52%,transparent_74%),linear-gradient(0deg,rgb(17_17_17/.35),transparent_40%)]" />
+        <div className={cn('absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgb(17_17_17/.94)_36%,rgb(17_17_17/.7)_58%,rgb(17_17_17/.52)_69%,rgb(17_17_17/.1)_79%,rgb(17_17_17/.52)_88%,rgb(17_17_17/.6))] sm:bg-[linear-gradient(90deg,#111_30%,rgb(17_17_17/.7)_58%,rgb(17_17_17/.1)_92%),linear-gradient(0deg,rgb(17_17_17/.6),transparent_55%)] xl:bg-[linear-gradient(90deg,#111_30%,rgb(17_17_17/.55)_52%,transparent_74%),linear-gradient(0deg,rgb(17_17_17/.35),transparent_40%)]', own.narrow)} />
       ) : (
         <>
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(17_17_17/0.9)_0%,rgb(17_17_17/0.62)_42%,rgb(17_17_17/0.12)_100%)]" />
