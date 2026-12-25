@@ -360,12 +360,16 @@ const SHELL_CSS = [
   '.sh-r{display:flex;align-items:center;gap:2px;margin-left:auto}',
   '.sh-w,.sh-b{display:none}',
   '.sh-dark{height:calc(100svh - 113px);min-height:560px;background:#111111}',
-  // measured heights of those heroes (the dark box's own min-height must not stretch them): services 681 / 634 / 602 px,
+  // measured heights of those heroes (the dark box's own min-height must not stretch them): services 664 / 689 / 598 px (692 on narrow phones),
   // categories 480 / 460 px (540 on the narrowest phones; a long description makes it a little taller, the app's box then takes over)
-  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:681px}.sh-cat{height:480px}@media(max-width:359px){.sh-cat{height:540px}}',
-  '@media(min-width:640px){.sh-srv{height:634px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:602px}}',
+  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:664px}.sh-cat{height:480px}@media(max-width:374px){.sh-srv{height:692px}}@media(max-width:359px){.sh-cat{height:540px}}',
+  '@media(min-width:640px){.sh-srv{height:689px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:598px}}@media(min-width:1024px){.sh-srv{height:599px}}',
   // services and category heroes: the photo covers the whole dark box (PageHero / ShopHeader), under the same shading
   '.sh-hero{position:relative;overflow:hidden}.sh-hero img,.sh-hero i{position:absolute;inset:0;width:100%;height:100%}.sh-hero img{object-fit:cover}',
+  // services: the photo behind the words, from 1024px beside them (PageHero with its veil in src/site/pages/Services.tsx)
+  '.sh-hero .sh-exam{object-position:78% 50%}.sh-vs{background:linear-gradient(to top,#111 0%,rgb(17 17 17/.86) 45%,rgb(17 17 17/.7) 76%,rgb(17 17 17/.66) 90%,rgb(17 17 17/.4) 100%)}',
+  '@media(min-width:1024px){.sh-hero .sh-exam{left:auto;right:0;width:68%;object-position:0% 30%}.sh-vs{background:linear-gradient(to right,#111 30%,rgb(17 17 17/.82) 54%,rgb(17 17 17/.7) 62%,transparent 82%)}}',
+  '@media(min-width:1280px){.sh-hero .sh-exam{object-position:50% 30%}.sh-vs{background:linear-gradient(to right,#111 32%,rgb(17 17 17/.72) 48%,rgb(17 17 17/.06) 74%)}}',
   // a category's own photo: upright, words under the glasses on phones; the wide one beside the words from 640px (CategoryBanner)
   '.sh-hero .sh-wide{object-position:50% 100%}.sh-ws{background:linear-gradient(0deg,rgb(17 17 17/.94) 36%,rgb(17 17 17/.7) 58%,rgb(17 17 17/.52) 69%,rgb(17 17 17/.1) 79%,rgb(17 17 17/.52) 88%,rgb(17 17 17/.6))}',
   '@media(max-width:359px){.sh-nar{background:linear-gradient(0deg,rgb(17 17 17/.94) 36%,rgb(17 17 17/.76) 58%,rgb(17 17 17/.66) 71%,rgb(17 17 17/.12) 81%,rgb(17 17 17/.52) 88%,rgb(17 17 17/.6))}}',
@@ -435,10 +439,10 @@ function appShell(route) {
   const heroBox = (cls, img, shades) => {
     const rel = img ? (BASE !== '/' && img.startsWith(BASE) ? img.slice(BASE.length) : img).replace(/^\/+/, '') : '';
     if (!rel || !fs.existsSync(path.join(DIST, rel))) return `<div class="sh-dark ${cls}"></div>`;
-    return `<div class="sh-dark sh-hero ${cls}" aria-hidden="true"><img src="${BASE}${rel}" alt="" fetchpriority="high" decoding="sync"${shades.img}>${shades.layers.map((bg) => `<i style="background:${bg}"></i>`).join('')}</div>`;
+    return `<div class="sh-dark sh-hero ${cls}" aria-hidden="true"><img src="${BASE}${rel}" alt="" fetchpriority="high" decoding="sync"${shades.img}>${shades.veil ? `<i class="${shades.veil}"></i>` : shades.layers.map((bg) => `<i style="background:${bg}"></i>`).join('')}</div>`;
   };
   if (first === 'sherbimet')
-    return `${bar}${header()}${heroBox('sh-srv', '/images/hero/exam.webp', { img: ' style="opacity:.55"', layers: ['linear-gradient(to top,#111111,rgb(17 17 17/.5),rgb(17 17 17/.2))'] })}`;
+    return `${bar}${header()}${heroBox('sh-srv', '/images/hero/exam.webp', { img: ' class="sh-exam"', veil: 'sh-vs' })}`;
   if (route.startsWith('produktet/')) {
     const cat = db.categories.find((c) => `produktet/${c.slug}` === route);
     // smart glasses open on their own dark launch banner, not on a photo

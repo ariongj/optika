@@ -25,8 +25,6 @@ export const C = defineDict({
     map_eyebrow: 'Naša optika',
     map_river: 'Ibar',
     map_open: 'Otvori u Google Maps',
-    map_north: 'S',
-    map_scale: '200 m',
   },
   sq: {
     minRead: '{n} min lexim',
@@ -51,8 +49,6 @@ export const C = defineDict({
     map_eyebrow: 'Optika jonë',
     map_river: 'Lumi Ibër',
     map_open: 'Hape në Google Maps',
-    map_north: 'V',
-    map_scale: '200 m',
   },
   en: {
     minRead: '{n} min read',
@@ -77,7 +73,5 @@ export const C = defineDict({
     map_eyebrow: 'Our store',
     map_river: 'Ibar river',
     map_open: 'Open in Google Maps',
-    map_north: 'N',
-    map_scale: '200 m',
   },
 });
