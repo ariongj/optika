@@ -5,6 +5,7 @@ import { Heart, Plus, ArrowUpRight, CalendarCheck, Glasses, FlaskConical } from 
 import type { Product } from '@/lib/types';
 import { Badge, Img } from '@/components/ui/misc';
 import { Price } from './Price';
+import { ProductName } from './ProductName';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
@@ -107,13 +108,17 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
 
   return (
     <article {...peek.on} data-peek={peek.by ?? undefined} className={cn('group relative flex flex-col', className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand">
+      {/* (the hairline lies on the photo's edge, not around it: a sideways row would cut it off; in ink, so that a dark photo has no light rim) */}
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-sand after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-ink/[0.07] sm:rounded-[24px]">
         {/* (this box, with its own round corners, is what travels to the product page: lib/photoTravel.ts) */}
         <Link to={href} aria-label={l(product.name)} data-photo={product.slug} className="absolute inset-0 overflow-hidden rounded-[inherit] bg-sand">
-          <Img src={product.images[0]} small eager={priority} alt={altOf(product.images[0], l(product.name))} className={cn('absolute inset-0 h-full w-full object-cover', !second && 'duration-[1.2s]! ease-[cubic-bezier(.16,1,.3,1)] group-data-[peek=mouse]:scale-[1.03]')} />
-          {second && peek.wanted && <Img src={second} small eager alt="" data-second className={cn('absolute inset-0 h-full w-full object-cover duration-500!', !peek.by && 'opacity-0!')} />}
+          <Img src={product.images[0]} small eager={priority} alt={altOf(product.images[0], l(product.name))} className={cn('absolute inset-0 h-full w-full object-cover', !second && 'group-data-[peek=mouse]:scale-[1.03]')} />
+          {second && peek.wanted && <Img src={second} small eager alt="" data-second className={cn('absolute inset-0 h-full w-full object-cover', !peek.by && 'opacity-0!')} />}
         </Link>
-        <ProductBadges product={product} className="pointer-events-none absolute left-3 top-3" />
+        <ProductBadges
+          product={product}
+          className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-68px)] max-[359px]:left-2 max-[359px]:top-2 max-[359px]:max-w-[calc(100%-56px)] max-[359px]:[&>span]:h-6 max-[359px]:[&>span]:px-2 max-[359px]:[&>span]:text-[10px]"
+        />
         {isRender(product.images[0]) && <RenderChip className="absolute bottom-3 left-3 transition-opacity duration-300 md:group-data-[peek]:opacity-0" />}
         <button
           type="button"
@@ -121,7 +126,7 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
           aria-label={t('wishlist')}
           aria-pressed={wish}
           className={cn(
-            'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-colors after:absolute after:-inset-1 after:content-[""] hover:bg-white',
+            'absolute right-3 top-3 grid h-9 w-9 place-items-center max-[359px]:right-2 max-[359px]:top-2 rounded-full bg-white/90 shadow-sm backdrop-blur transition-colors after:absolute after:-inset-1 after:content-[""] hover:bg-white',
             wish ? 'text-brand-700' : 'text-ink/70 hover:text-ink',
           )}
         >
@@ -129,11 +134,11 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
         </button>
         <div className="pointer-events-none absolute inset-x-3 bottom-3 opacity-0 transition-opacity duration-300 group-data-[peek=key]:pointer-events-auto group-data-[peek=key]:opacity-100 group-data-[peek=mouse]:pointer-events-auto group-data-[peek=mouse]:opacity-100 max-md:hidden">
           {simple ? (
-            <button type="button" onClick={quickAdd} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/95 text-sm font-semibold text-ink shadow-lg backdrop-blur hover:bg-ink hover:text-white">
+            <button type="button" onClick={quickAdd} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/95 text-sm font-semibold text-ink shadow-float backdrop-blur hover:bg-ink hover:text-white">
               <Plus className="h-4 w-4" /> {t('addToCart')}
             </button>
           ) : (
-            <Link to={href} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/95 text-sm font-semibold text-ink shadow-lg backdrop-blur hover:bg-ink hover:text-white">
+            <Link to={href} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/95 text-sm font-semibold text-ink shadow-float backdrop-blur hover:bg-ink hover:text-white">
               {onReq ? tp('request') : product.quoteOnly ? t('requestQuote') : t('chooseOptions')} <ArrowUpRight className="h-4 w-4" />
             </Link>
           )}
@@ -142,7 +147,7 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
       {/* the name's link covers the text below the photo, price included */}
       <div className="relative flex flex-1 flex-col pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-muted">{category ? l(category.name) : ''}</span>
+          <span className="meta truncate">{category ? l(category.name) : ''}</span>
           {swatches && (
             <span className="relative z-[1] flex shrink-0 items-center -space-x-1" title={swatches.values.map((v) => l(v.label)).join(' · ')}>
               {swatches.values.slice(0, 4).map((v) => (
@@ -154,7 +159,7 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
         </div>
         <h3 className="mt-1.5 text-[15.5px] font-semibold leading-snug text-ink">
           <Link to={href} className="link-u after:absolute after:inset-0 after:content-['']">
-            {l(product.name)}
+            <ProductName name={l(product.name)} />
           </Link>
         </h3>
         <div className="mt-auto pt-2.5">
