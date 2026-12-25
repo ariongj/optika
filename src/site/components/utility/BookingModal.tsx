@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/Overlay';
 import { Img } from '@/components/ui/misc';
 import { defineDict, useDict, useL } from '@/i18n';
 import { common } from '@/i18n/common';
+import { cn } from '@/lib/utils';
 import { useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
 import { resolveService } from '@/site/components/booking/availability';
@@ -77,14 +78,15 @@ export default function BookingModal() {
   ];
   return (
     <Modal open={open} onClose={hide} size="xl" className="sm:max-w-[1040px]" label={title}>
-      <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
+      {/* the photo and the head of the window stay, only the form moves */}
+      <div className="grid max-h-[92vh] grid-rows-[minmax(0,1fr)] lg:grid-cols-[0.78fr_1.22fr]">
         <div className="relative isolate hidden flex-col justify-end overflow-hidden bg-ink p-8 text-white lg:flex">
-          <Img src="/images/s/kontrolli.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/5" />
+          <Img src="/images/s/kontrolli.webp" eager alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[42%_50%]" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#111_0%,rgb(17_17_17/.8)_26%,rgb(17_17_17/.08)_54%,transparent)]" />
           <ul className="space-y-3">
             {perks.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-[14.5px] font-medium text-white/90">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/20 backdrop-blur">
+              <li key={text} className="flex items-center gap-3 text-[14.5px] font-medium leading-snug text-white">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400 ring-1 ring-white/15">
                   <Icon className="h-4 w-4" />
                 </span>
                 {text}
@@ -93,45 +95,54 @@ export default function BookingModal() {
           </ul>
           <a
             href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
-            className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-4 py-2 text-[13.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
+            className="mt-6 inline-flex h-11 items-center gap-2 self-start rounded-full border border-white/30 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
           >
             <Phone className="h-4 w-4" /> {settings.phone}
           </a>
         </div>
-        <div className="min-w-0">
-          <div className="px-6 pb-1 pr-16 pt-7 sm:px-8 sm:pt-8">
-            <div className="eyebrow">{t(exam ? 'eyebrow' : 'anyEyebrow')}</div>
-            <h2 className="display mt-2 text-[30px] leading-[1.06] text-ink sm:text-[36px]">{title}</h2>
-            {other && (
-              <p className="mt-2.5 text-[14.5px] font-semibold text-ink">
-                {l(other.name)} · {price(other)}
-              </p>
-            )}
-            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-muted">
-              {exam && `${examPrice('says')} `}
-              {t('text')}
-            </p>
-            <Link
-              to={`/rezervo${chosen ? `?sherbimi=${encodeURIComponent(chosen)}` : ''}`}
-              onClick={hide}
-              className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-700 underline-offset-4 hover:underline"
-            >
-              <CalendarDays className="h-4 w-4" />
-              {t('calendar')}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+        <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white pl-5 pr-1.5 sm:pl-8 sm:pr-3">
+            <div className="eyebrow max-sm:hidden">{t(exam ? 'eyebrow' : 'anyEyebrow')}</div>
+            <h2 className="display min-w-0 truncate text-[18px] text-ink sm:hidden">{title}</h2>
+            <button type="button" onClick={hide} aria-label={tc('close')} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition hover:bg-sand">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <MeasureForm key={`${open}-${service ?? ''}`} type="measurement" defaultService={service} draft={draft} onService={setPicked} className="rounded-none! p-6! ring-0! sm:p-8! sm:pt-6!" />
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="px-5 pt-4 sm:px-8 sm:pt-6">
+              <h2 className="display text-[32px] leading-[1.06] text-ink max-sm:hidden">{title}</h2>
+              {other && (
+                <p className="text-[14.5px] font-semibold text-ink sm:mt-2">
+                  {l(other.name)} · {price(other)}
+                </p>
+              )}
+              <p className={cn('max-w-lg text-[14.5px] leading-relaxed text-muted sm:mt-2', other && 'mt-1')}>
+                {exam && `${examPrice('says')} `}
+                {t('text')}
+              </p>
+              <Link
+                to={`/rezervo${chosen ? `?sherbimi=${encodeURIComponent(chosen)}` : ''}`}
+                onClick={hide}
+                className="group mt-4 flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2 text-[14px] font-semibold leading-snug text-ink ring-1 ring-inset ring-line transition hover:ring-ink/30"
+              >
+                <CalendarDays className="h-[18px] w-[18px] shrink-0 text-brand-600" />
+                <span className="flex-1">{t('calendar')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+              </Link>
+            </div>
+            <MeasureForm
+              key={`${open}-${service ?? ''}`}
+              type="measurement"
+              defaultService={service}
+              fallbackService="exam"
+              compact
+              draft={draft}
+              onService={setPicked}
+              className="rounded-none! p-5! ring-0! sm:px-8! sm:pb-7! sm:pt-5!"
+            />
+          </div>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={hide}
-        aria-label={tc('close')}
-        className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-md ring-1 ring-line backdrop-blur transition hover:bg-white sm:right-4 sm:top-4"
-      >
-        <X className="h-5 w-5" />
-      </button>
     </Modal>
   );
 }

@@ -49,16 +49,17 @@ export function resolveService(param: string | null | undefined, services: Servi
 /** Services the public can book: at least one staff member and a positive duration. */
 export const bookable = (s: Service) => s.durationMin > 0 && s.staffIds.length > 0;
 
-/** Card photo per seeded service (CMS-added services fall back to an icon). */
+/** Card photo per seeded service. Contact lenses, children and services added in the CMS have an icon: there is no photo of them. */
 export const SERVICE_IMAGE: Record<string, string> = {
   'sv-kontrolli': '/images/s/kontrolli.webp',
   'sv-pershtatja': '/images/s/pershtatja.webp',
-  'sv-lente-kontakti': '/images/misc/lens.webp',
-  'sv-femije': '/images/hero/family.webp',
   'sv-klinika': '/images/s/klinika.webp',
   'sv-marrja': '/images/s/riparime.webp',
-  'sv-smart': '/images/smart/hero.webp',
+  'sv-smart': '/images/smart/rb-wayfarer.webp',
 };
+
+/** For the wide head of the summary, where words stand on the photo (else the card photo). */
+export const SERVICE_WIDE: Record<string, string> = { 'sv-smart': '/images/smart/hero.webp' };
 
 /** The store a service is performed at (service.location → settings.locations, else the default store). */
 export function locationOf(service: Service | undefined, settings: Settings): StoreLocation | undefined {
