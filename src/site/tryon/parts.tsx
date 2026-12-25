@@ -3,6 +3,7 @@ import { Check, ChevronDown, Columns2, Copy, Download, Glasses, Info, Ruler, Sca
 import type { Category, Product, ProductOption } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
+import { ProductName } from '@/site/components/ProductName';
 import { basePrice, isOnSale } from '@/lib/pricing';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -20,6 +21,7 @@ export function StageCard({
   note,
   children,
   tone = 'default',
+  bar,
 }: {
   icon: ReactNode;
   title: string;
@@ -30,25 +32,42 @@ export function StageCard({
   note?: ReactNode;
   children?: ReactNode;
   tone?: 'default' | 'alert';
+  /** Round buttons stand at the lower edge of the stage: leave them their place. */
+  bar?: boolean;
 }) {
   const t = useDict(TRY);
   return (
-    <div className="no-scrollbar absolute inset-0 z-10 flex overflow-y-auto p-3 pb-16 pt-16 sm:p-8 sm:pt-20">
-      {/* m-auto centres the card but, unlike place-items, never pushes a tall card out of reach above the top */}
-      <div className="m-auto w-full max-w-[380px] motion-safe:animate-fade-up rounded-3xl bg-ink/60 p-5 text-center text-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/12 backdrop-blur-xl sm:p-8">
-        <span className={cn('mx-auto grid h-11 w-11 place-items-center rounded-2xl sm:h-14 sm:w-14', tone === 'alert' ? 'bg-amber-400/15 text-amber-200' : 'bg-white/10 text-brand-400')}>{icon}</span>
-        <h2 className="display mt-3 text-[22px] leading-[1.12] sm:mt-5 sm:text-[28px]">{title}</h2>
-        {text && <p className="mt-2 text-[13.5px] leading-relaxed text-white/70 sm:mt-2.5 sm:text-[14px]">{text}</p>}
+    <div className={cn('no-scrollbar absolute inset-0 z-10 flex overflow-y-auto p-3 pt-16 sm:p-6 sm:pt-20', bar && 'pb-16 sm:pb-20')}>
+      {/* The face on the photo behind stays free: the card stands at the lower edge, on wide stages at the left. The auto margins, unlike
+          place-items, never push a tall card out of reach above the top. */}
+      <div className="mx-auto mt-auto w-full max-w-[380px] motion-safe:animate-fade-up rounded-[16px] bg-ink/75 p-5 text-center text-white ring-1 ring-white/12 backdrop-blur-xl sm:rounded-[20px] sm:p-7 xl:my-auto xl:ml-6 xl:mr-auto xl:p-8">
+        <span className={cn('mx-auto grid h-11 w-11 place-items-center rounded-2xl sm:h-12 sm:w-12 xl:h-14 xl:w-14', tone === 'alert' ? 'bg-amber-400/15 text-amber-200' : 'bg-white/10 text-brand-400')}>{icon}</span>
+        <h2 className="display mt-3 text-[22px] leading-[1.12] sm:mt-4 sm:text-[26px] xl:mt-5 xl:text-[28px]">{title}</h2>
+        {text && <p className="mt-2 text-[13.5px] leading-relaxed text-white/75 sm:mt-2.5 sm:text-[14px]">{text}</p>}
         {detail && (
-          <p className="mt-2 break-words font-mono text-[11px] leading-snug text-white/45">
+          <p className="mt-2 break-words font-mono text-[11px] leading-snug text-white/65">
             <span className="sr-only">{t('techDetail')}: </span>
             {detail}
           </p>
         )}
-        {children && <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:gap-2.5">{children}</div>}
+        {children && <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:gap-2.5">{children}</div>}
         {note}
       </div>
     </div>
+  );
+}
+
+/** The portrait behind the start of the camera and of the photo: her face stands in the part that the card leaves free. */
+export function StageBackdrop() {
+  return (
+    <>
+      <Img
+        src="/images/hero/optical.webp"
+        alt=""
+        className="absolute inset-x-0 top-0 h-[76%] w-full object-cover object-[74%_50%] opacity-80 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] sm:h-full sm:object-[72%_20%] sm:[mask-image:none] xl:object-[72%_35%]"
+      />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(17_17_17/.35),transparent_30%,transparent_45%,rgb(17_17_17/.75))] xl:bg-[linear-gradient(to_right,rgb(17_17_17/.75),transparent_60%)]" />
+    </>
   );
 }
 
@@ -234,22 +253,24 @@ export const FramePicker = memo(function FramePicker({ products, categories, fil
           </div>
         )}
       </div>
-      <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 md:grid md:grid-cols-4 md:overflow-visible lg:grid-cols-6">
+      <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 md:grid md:grid-cols-4 md:gap-x-3 md:gap-y-5 md:overflow-visible xl:grid-cols-5">
         {shown.map((p) => {
           const on = p.id === value;
           const price = basePrice(p);
           return (
             <button key={p.id} type="button" onClick={() => onChange(p)} aria-pressed={on} className="group w-[128px] shrink-0 snap-start text-left md:w-auto">
-              <span className={cn('relative block aspect-square overflow-hidden rounded-2xl bg-sand ring-2 ring-offset-2 ring-offset-paper transition', on ? 'ring-ink' : 'ring-transparent group-hover:ring-ink/15')}>
-                <Img src={p.images[0]} small alt="" className="h-full w-full scale-[1.12] object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.18]" />
+              <span className={cn('relative block aspect-[4/3] overflow-hidden rounded-2xl bg-sand ring-2 ring-offset-2 ring-offset-paper transition', on ? 'ring-ink' : 'ring-transparent group-hover:ring-ink/15')}>
+                <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
                 {on && (
                   <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-ink text-paper">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                 )}
               </span>
-              <span className="mt-2 block truncate text-[13.5px] font-semibold text-ink">{l(p.name)}</span>
-              <span className="flex items-baseline gap-1.5 text-[12.5px] tabular-nums">
+              <span className="mt-2.5 line-clamp-2 min-h-[36px] text-[13.5px] font-semibold leading-[18px] text-ink">
+                <ProductName name={l(p.name)} secondClassName="mt-0 text-[12.5px] leading-[18px]" />
+              </span>
+              <span className="mt-0.5 flex items-baseline gap-1.5 text-[12.5px] tabular-nums">
                 <span className={cn('font-semibold', isOnSale(p) ? 'text-brand-700' : 'text-muted')}>{money(price, lang, { decimals: price % 1 !== 0 })}</span>
                 {isOnSale(p) && <span className="text-muted line-through">{money(p.price, lang, { decimals: false })}</span>}
               </span>
@@ -269,7 +290,7 @@ export const FramePicker = memo(function FramePicker({ products, categories, fil
 });
 
 /* ------------------------------------------------------------------ */
-/* Frame strip (phones / tablets): filter chips + 64 px snap thumbnails  */
+/* Frame strip (phones / tablets): filter chips + 88 px snap thumbnails  */
 /* ------------------------------------------------------------------ */
 export const FrameStrip = memo(function FrameStrip({ products, categories, filter, onFilter, value, onChange }: PickerProps) {
   const t = useDict(TRY);
@@ -308,22 +329,23 @@ export const FrameStrip = memo(function FrameStrip({ products, categories, filte
           const on = p.id === value;
           const name = l(p.name);
           return (
-            <button key={p.id} type="button" onClick={() => onChange(p)} aria-pressed={on} aria-label={name} title={name} className="group w-[68px] shrink-0 snap-start text-center">
+            <button key={p.id} type="button" onClick={() => onChange(p)} aria-pressed={on} aria-label={name} title={name} className="group w-[92px] shrink-0 snap-start text-left">
               <span
                 className={cn(
-                  'relative mx-auto block h-16 w-16 overflow-hidden rounded-2xl bg-sand ring-offset-2 ring-offset-paper transition',
+                  'relative mx-0.5 block h-[66px] w-[88px] overflow-hidden rounded-[14px] bg-sand ring-offset-2 ring-offset-paper transition',
                   on ? 'ring-2 ring-ink' : 'ring-1 ring-line group-hover:ring-ink/25',
                 )}
               >
-                <Img src={p.images[0]} small alt="" className="h-full w-full scale-[1.18] object-cover" />
+                <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
               </span>
-              <span className={cn('mt-1.5 block truncate text-[12px] leading-tight', on ? 'font-bold text-ink' : 'font-medium text-ink-soft')}>{name.split(' ')[0]}</span>
+              <span className={cn('mt-2 block truncate px-0.5 text-[12px] leading-tight', on ? 'font-bold text-ink' : 'font-medium text-ink-soft')}>{name.split(' ')[0]}</span>
+              <span className="block truncate px-0.5 text-[11.5px] leading-tight text-muted">{name.split(' ').slice(1).join(' ')}</span>
             </button>
           );
         })}
         {rest > 0 && (
-          <button type="button" onClick={more} aria-label={t('moreFrames', { n: Math.min(30, rest) })} className="w-[68px] shrink-0 snap-start text-center">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-[13px] font-bold tabular-nums text-ink ring-1 ring-line">+{rest}</span>
+          <button type="button" onClick={more} aria-label={t('moreFrames', { n: Math.min(30, rest) })} className="w-[92px] shrink-0 snap-start self-start text-center">
+            <span className="mx-0.5 grid h-[66px] w-[88px] place-items-center rounded-[14px] bg-white text-[13px] font-bold tabular-nums text-ink ring-1 ring-line">+{rest}</span>
           </button>
         )}
       </div>
@@ -355,10 +377,10 @@ export function CompareTray({ captures, onDownload, onCompare, onRemove, onClear
   const t = useDict(TRY);
   if (!captures.length) return null;
   return (
-    <div className="motion-safe:animate-fade-up rounded-3xl bg-white p-4 ring-1 ring-line sm:p-5">
+    <div className="motion-safe:animate-fade-up rounded-[20px] bg-white p-4 ring-1 ring-line sm:rounded-[24px] sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-50 text-brand-700">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-sand text-ink">
             <Columns2 className="h-4 w-4" />
           </span>
           <span className="text-[15px] font-bold text-ink">{t('compareTitle')}</span>
@@ -443,9 +465,9 @@ export function CompareStrip({ captures, onDownload, onCompare, onClear }: Compa
 /* ------------------------------------------------------------------ */
 export function ControlCard({ title, onReset, resetLabel, children }: { title: string; onReset?: () => void; resetLabel?: string; children: ReactNode }) {
   return (
-    <div className="rounded-3xl bg-white p-4 ring-1 ring-line sm:px-6 sm:py-5">
+    <div className="rounded-[20px] bg-white p-4 ring-1 ring-line sm:rounded-[24px] sm:px-6 sm:py-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{title}</span>
+        <span className="meta">{title}</span>
         {onReset && <ResetButton onClick={onReset} label={resetLabel} />}
       </div>
       <div className="mt-2">{children}</div>
@@ -470,7 +492,7 @@ export function Disclosure({ icon, title, sub, children }: { icon: ReactNode; ti
   return (
     <div className="border-b border-line last:border-b-0">
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex min-h-[60px] w-full items-center gap-3 py-2.5 text-left">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-brand-600 ring-1 ring-line">{icon}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand text-ink">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-semibold leading-tight text-ink">{title}</span>
           {sub && <span className="mt-0.5 block truncate text-[12px] text-muted">{sub}</span>}
@@ -499,7 +521,7 @@ export function MeasureTiles({ dims }: { dims: FrameDims }) {
           ['mTemple', dims.templeLength],
         ] as const
       ).map(([key, value]) => (
-        <div key={key} className="rounded-2xl bg-paper px-1 py-2.5">
+        <div key={key} className="rounded-xl bg-sand px-1 py-2.5">
           <dt className="text-[11px] font-semibold text-muted">{t(key)}</dt>
           <dd className="mt-0.5 text-[15px] font-bold tabular-nums text-ink">
             {value}

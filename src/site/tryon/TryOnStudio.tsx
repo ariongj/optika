@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { ArrowUpRight, Box, CalendarCheck, Camera, CameraOff, CircleAlert, ImagePlus, Loader2, LockKeyhole, MessageSquareText, RefreshCw, Ruler, ScanFace, ShoppingBag, SlidersHorizontal, SwitchCamera, Trash2, Video } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { Img } from '@/components/ui/misc';
+import { ProductName } from '@/site/components/ProductName';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { useDict, useL, useLang } from '@/i18n';
 import { useActiveProducts, useCategories } from '@/store/hooks';
@@ -32,6 +33,7 @@ import {
   MeasureTiles,
   RangeField,
   ResetButton,
+  StageBackdrop,
   StageCard,
   StageIconButton,
   StepsList,
@@ -76,7 +78,7 @@ const MODES: { id: Mode; icon: typeof Video; key: 'modeLive' | 'modePhoto' | 'mo
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO = 12 * 1024 * 1024;
-const VIEWER_BG = 'radial-gradient(120% 90% at 50% 38%, #2b2b2b 0%, #1a1a1a 42%, #111111 78%)';
+const VIEWER_BG = 'radial-gradient(120% 90% at 50% 42%, #3a3a3a 0%, #262626 42%, #151515 82%)';
 /** detectForVideo failures in a row before the tracker is re-created on the CPU. */
 const MAX_DETECT_ERRORS = 3;
 /** A GPU tracker that sees no face for this long while the video plays is treated as broken. */
@@ -973,10 +975,10 @@ export function TryOnStudio() {
     ctx.fillRect(0, 0, c.width, c.height);
     const m = modeRef.current;
     if (m === 'viewer') {
-      const g = ctx.createRadialGradient(c.width / 2, c.height * 0.38, 0, c.width / 2, c.height * 0.38, Math.max(c.width, c.height) * 0.7);
-      g.addColorStop(0, '#2b2b2b');
-      g.addColorStop(0.55, '#1a1a1a');
-      g.addColorStop(1, '#111111');
+      const g = ctx.createRadialGradient(c.width / 2, c.height * 0.42, 0, c.width / 2, c.height * 0.42, Math.max(c.width, c.height) * 0.7);
+      g.addColorStop(0, '#3a3a3a');
+      g.addColorStop(0.55, '#262626');
+      g.addColorStop(1, '#151515');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
     }
@@ -1120,7 +1122,7 @@ export function TryOnStudio() {
       {pct != null && (
         <div className="mx-auto w-full max-w-[240px]">
           <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-brand-200 transition-[width] duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
+            <div className="h-full rounded-full bg-brand-400 transition-[width] duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
           </div>
           <div className="mt-2 text-[12px] font-semibold tabular-nums text-white/60">{pct}%</div>
         </div>
@@ -1215,6 +1217,7 @@ export function TryOnStudio() {
             title={status === 'trackerError' ? trackerTitle : t('photoTitle')}
             text={status === 'photoMultiple' ? t('photoMultiple') : status === 'trackerError' ? (trackerFail === 'runtime' ? t('trackerRuntime') : t('trackerError')) : t('photoNoFace')}
             detail={status === 'trackerError' ? errorDetail : null}
+            bar
           >
             <button type="button" className={stageBtn(true)} onClick={() => fileRef.current?.click()}>
               <ImagePlus className="h-4 w-4" /> {t('photoChange')}
@@ -1244,7 +1247,7 @@ export function TryOnStudio() {
   );
   const viewControls = (
     <div className="grid items-center gap-x-6 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
-      <div className="flex gap-1 rounded-full bg-paper p-1 ring-1 ring-line">
+      <div className="flex gap-1 rounded-full bg-sand p-1">
         {(
           [
             ['viewLeft', -0.62],
@@ -1252,7 +1255,7 @@ export function TryOnStudio() {
             ['viewRight', 0.62],
           ] as const
         ).map(([key, yaw]) => (
-          <button key={key} type="button" onClick={() => preset(yaw)} className="h-10 flex-1 rounded-full px-4 text-[13px] font-semibold text-ink-soft transition hover:bg-white hover:text-ink hover:shadow-sm">
+          <button key={key} type="button" onClick={() => preset(yaw)} className="h-10 flex-1 rounded-full px-4 text-[13px] font-semibold text-ink-soft transition hover:bg-white hover:text-ink">
             {t(key)}
           </button>
         ))}
@@ -1268,9 +1271,11 @@ export function TryOnStudio() {
       data-delegate={delegate ?? undefined}
       data-status={status}
       className={cn(
-        'relative isolate select-none overflow-hidden bg-ink shadow-[0_40px_90px_-50px_rgba(17,17,17,0.9)] outline-none',
-        // phones: a tall, nearly full-bleed camera view; tablets 4:3; desktop 16:10
-        '-mx-1 h-[min(68svh,600px)] min-h-[420px] rounded-[24px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[28px] lg:aspect-[16/10]',
+        'relative isolate select-none overflow-hidden bg-ink shadow-card outline-none ring-1 ring-line',
+        // phones: a tall, nearly full-bleed camera view (glasses alone need less height); tablets 4:3; desktop 16:10
+        '-mx-1 rounded-[20px] sm:mx-0 sm:aspect-[4/3] sm:h-auto sm:min-h-0 sm:rounded-[24px] xl:aspect-[16/10]',
+        // (beside the panel of a small desktop the stage is narrow: a square leaves room for face and card)
+        mode === 'viewer' ? 'h-[min(52svh,440px)] min-h-[360px]' : 'h-[min(68svh,600px)] min-h-[420px] lg:max-xl:aspect-square',
         mode === 'viewer' && 'cursor-grab touch-pan-y active:cursor-grabbing',
         dragOver && 'ring-4 ring-brand-300',
       )}
@@ -1291,11 +1296,11 @@ export function TryOnStudio() {
       {mode === 'viewer' && (
         <>
           <div className="absolute inset-0" style={{ background: VIEWER_BG }} />
-          <div className="absolute left-1/2 top-[64%] h-12 w-[44%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-2xl" />
+          <div className="absolute left-1/2 top-[70%] h-10 w-[56%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
           <div className="bg-grain absolute inset-0 opacity-60" />
         </>
       )}
-      {showBackdrop && <Img src="/images/hero/optical.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[72%_35%] opacity-25 blur-[3px]" />}
+      {showBackdrop && <StageBackdrop />}
       {/* Always in the DOM, so the stream is never attached to an element React is still creating. */}
       <video
         ref={videoRef}
@@ -1372,7 +1377,7 @@ export function TryOnStudio() {
               {chip.tone === 'busy' ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
               ) : (
-                <span className={cn('h-2 w-2 shrink-0 rounded-full', chip.tone === 'ok' ? 'bg-emerald-400' : chip.tone === 'warn' ? 'bg-amber-300' : 'bg-brand-200')} />
+                <span className={cn('h-2 w-2 shrink-0 rounded-full', chip.tone === 'ok' ? 'bg-emerald-400' : chip.tone === 'warn' ? 'bg-amber-300' : 'bg-brand-400')} />
               )}
               <span className="leading-snug sm:truncate">
                 {chip.text}
@@ -1438,7 +1443,7 @@ export function TryOnStudio() {
     />
   );
 
-  const round = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white/60 text-ink transition hover:border-ink/35 hover:bg-white active:scale-95';
+  const round = 'grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-ink/35 active:scale-95';
   const buyCls = 'inline-flex h-12 min-w-0 flex-1 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-600 px-4 text-[14.5px] font-semibold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_24px_-14px_var(--color-brand-700)] transition hover:bg-brand-500 active:scale-[0.98]';
   const disclosureRows: { icon: ReactNode; title: string; sub: string; body: ReactNode }[] = [
     {
@@ -1535,7 +1540,7 @@ export function TryOnStudio() {
         </div>
       )}
 
-      <div className="mt-4 rounded-3xl bg-white px-4 ring-1 ring-line">
+      <div className="mt-4 rounded-[20px] bg-white px-4 ring-1 ring-line sm:rounded-[24px]">
         {disclosureRows.map((row) => (
           <Disclosure key={row.title} icon={row.icon} title={row.title} sub={row.sub}>
             {row.body}
@@ -1577,14 +1582,16 @@ export function TryOnStudio() {
           </div>
 
           {/* ------------------------------------------------------------ panel */}
-          <aside className="self-start rounded-[28px] bg-white p-5 ring-1 ring-line sm:p-7 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <aside className="self-start rounded-[24px] bg-white p-5 ring-1 ring-line sm:p-6 xl:p-7 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex items-start gap-4">
               <Link to={`/produkt/${product.slug}`} className="block h-[88px] w-[70px] shrink-0 overflow-hidden rounded-2xl bg-sand">
                 <Img src={product.images[0]} small alt={productName} className="h-full w-full object-cover" />
               </Link>
               <div className="min-w-0 flex-1">
                 {category && <div className="eyebrow">{l(category.name)}</div>}
-                <h2 className="display mt-1.5 text-[30px] leading-[1.02] text-ink">{productName}</h2>
+                <h2 className="display mt-1.5 text-[28px] leading-[1.05] text-ink">
+                  <ProductName name={productName} as="title" />
+                </h2>
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
                   <span className={cn('text-[20px] font-bold tabular-nums tracking-tight', isOnSale(product) ? 'text-brand-700' : 'text-ink')}>{priceText}</span>
                   {regularText && <span className="text-[13.5px] font-medium tabular-nums text-muted line-through">{regularText}</span>}
@@ -1601,8 +1608,8 @@ export function TryOnStudio() {
 
             <div className="mt-6 border-t border-line pt-5">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-ink-soft">{t('measurements')}</span>
-                <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{t('approx')}</span>
+                <span className="meta">{t('measurements')}</span>
+                <span className="rounded-full bg-sand px-2.5 py-1 text-[12px] font-semibold text-ink-soft">{t('approx')}</span>
               </div>
               {!engineError && <p className="-mt-1.5 mb-3 text-right text-[12px] leading-snug text-muted">{t('simple')}</p>}
               <MeasureTiles dims={dims} />
@@ -1632,7 +1639,7 @@ export function TryOnStudio() {
               <p className="pt-1 text-[12.5px] leading-relaxed text-muted">{t('cartNote')}</p>
             </div>
 
-            <div className="mt-5 flex gap-3 rounded-2xl bg-paper p-4 text-[12.5px] leading-relaxed text-ink-soft">
+            <div className="mt-5 flex gap-3 rounded-2xl bg-sand p-4 text-[12.5px] leading-relaxed text-ink-soft">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
               <span>{t('privacy')}</span>
             </div>

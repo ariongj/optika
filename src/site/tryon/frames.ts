@@ -284,6 +284,9 @@ export function lookFor(p: Product, frame: TryOnFrame, colorId: string | undefin
   const lens = frame.kind === 'sun' ? sunLens(p) : LENS.clear;
   // ("black / gold": the bar is black, the wire and the bridge are gold)
   const wire = frame.rims === 'brow' || frame.rims === 'bar' || frame.rims === 'two' ? (/gold/i.test(colour?.label.en ?? '') ? '#c6a35e' : '#c9ccd0') : undefined;
+  // "havana", "tortoise": the pattern of the material, not one flat brown
+  const flecked = /havan|breshk|tortoise|kornja/i.test(Object.values(colour?.label ?? {}).join(' '));
+  if (flecked) return look(swatch || '#5a3a26', 'tortoise', lens, wire ?? GOLD);
   return look(swatch || '#2a2725', frame.build === 'metal' ? 'metal' : 'gloss', lens, wire);
 }
 
