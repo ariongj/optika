@@ -153,6 +153,41 @@ function PhotoArrives() {
   return null;
 }
 
+const SMALL = '(max-width: 1023.98px)';
+const onSmall = (changed: () => void) => {
+  const mq = window.matchMedia(SMALL);
+  mq.addEventListener('change', changed);
+  return () => mq.removeEventListener('change', changed);
+};
+const onScroll = (changed: () => void) => {
+  window.addEventListener('scroll', changed, { passive: true });
+  return () => window.removeEventListener('scroll', changed);
+};
+/** 8px under the header (76px), which stands 36px lower while the strip of announcements above it is in view */
+const underHeader = () => 84 + Math.round(Math.min(36, Math.max(0, 36 - window.scrollY)));
+
+/**
+ * Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
+ * Shop: bottom right, and at the top, under the header, on phones and tablets, where the buy bar and the buttons of a form
+ * are at the foot, and while the bag is open, whose buttons are at the bottom right.
+ */
+function Messages({ admin }: { admin: boolean }) {
+  const bagOpen = useUi((s) => s.cartOpen);
+  const small = useSyncExternalStore(onSmall, () => window.matchMedia(SMALL).matches);
+  const under = useSyncExternalStore(onScroll, underHeader);
+  const top = bagOpen ? 84 : under;
+  return (
+    <Toaster
+      position={admin || bagOpen || small ? 'top-center' : 'bottom-right'}
+      offset={admin ? { top: 10 } : small ? { top } : undefined}
+      mobileOffset={{ top: admin ? 72 : top }}
+      richColors
+      closeButton
+      toastOptions={{ className: 'font-sans' }}
+    />
+  );
+}
+
 function Root() {
   const brand = useDb((s) => s.settings.brandColor);
   // opening hours and booking times are on the shop's clock, whatever the visitor's time zone
@@ -160,7 +195,6 @@ function Root() {
   setFallbackLang(useDb((s) => (s.settings as { ext?: { langFallback?: Lang } }).ext?.langFallback));
   const { pathname } = useLocation();
   const admin = pathname === '/admin' || pathname.startsWith('/admin/');
-  const bagOpen = useUi((s) => s.cartOpen);
   // Neutral CMS theme under /admin (PDF p.07); the storefront (and the builder's preview iframe) keeps the Miftari Vision gold.
   useLayoutEffect(() => setAdminTheme(admin), [admin]);
   // the static first screen and its styles are gone with the first commit (unlayered, the rules would beat the sheet's base styles)
@@ -185,9 +219,7 @@ function Root() {
       <Suspense fallback={<Loader />}>
         <Outlet />
       </Suspense>
-      {/* Messages stay clear of buttons. CMS: top centre, off the foot of drawers and dialogs (phones: also of their close button).
-          Shop: bottom right, and at the top while the bag is open, whose buttons are at the bottom right. */}
-      <Toaster position={admin || bagOpen ? 'top-center' : 'bottom-right'} offset={admin ? { top: 10 } : undefined} mobileOffset={admin ? { top: 72 } : bagOpen ? { top: 80 } : undefined} richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      <Messages admin={admin} />
     </>
   );
 }

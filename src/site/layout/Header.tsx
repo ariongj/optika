@@ -663,7 +663,7 @@ export function Header({ transparentTop = false, dark = false }: { transparentTo
               <Heart className="h-[19px] w-[19px]" />
               {wishCount > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-on-brand">{wishCount}</span>}
             </Link>
-            <button className={iconBtn} onClick={() => setCartOpen(true)} aria-label={t('cart')}>
+            <button className={iconBtn} onClick={() => setCartOpen(true)} aria-label={cartCount > 0 ? `${t('cart')}: ${cartCount}` : t('cart')}>
               <ShoppingBag className="h-[19px] w-[19px]" />
               {cartCount > 0 && (
                 <span key={cartCount} className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] animate-pop place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-on-brand">

@@ -45,6 +45,15 @@ export function FreeShippingBar({ remaining, threshold, reason, className }: { r
   );
 }
 
+/** A line is about to go, and its button with it: the keyboard goes on from the next line, else the one before, else the window or the page. */
+function focusBeside(button: HTMLElement) {
+  const ground = button.closest('[role="dialog"]') ?? button.closest('main');
+  const all = [...(ground?.querySelectorAll<HTMLElement>('[data-remove-line]') ?? [])];
+  const at = all.indexOf(button);
+  const next = all[at + 1] ?? all[at - 1];
+  requestAnimationFrame(() => (next ?? ground?.querySelector<HTMLElement>('h1') ?? (ground as HTMLElement | null))?.focus({ preventScroll: true }));
+}
+
 export function CartLine({ line, compact }: { line: PricedLine; compact?: boolean }) {
   const t = useDict(site);
   const td = useDict(D);
@@ -63,7 +72,8 @@ export function CartLine({ line, compact }: { line: PricedLine; compact?: boolea
   const rx = needsRx(p, line.item.options);
   return (
     <div className="flex gap-4 py-5">
-      <Link to={`/produkt/${p.slug}`} onClick={() => setCartOpen(false)} className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-sand sm:h-28 sm:w-24">
+      {/* (the name beside it is the same link) */}
+      <Link to={`/produkt/${p.slug}`} onClick={() => setCartOpen(false)} tabIndex={-1} aria-hidden="true" className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-sand sm:h-28 sm:w-24">
         <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
       </Link>
       <div className="min-w-0 flex-1">
@@ -79,7 +89,15 @@ export function CartLine({ line, compact }: { line: PricedLine; compact?: boolea
               </p>
             )}
           </div>
-          <button onClick={() => remove(line.item.key)} className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink" aria-label={tc('remove')}>
+          <button
+            data-remove-line
+            onClick={(e) => {
+              focusBeside(e.currentTarget);
+              remove(line.item.key);
+            }}
+            className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
+            aria-label={tc('remove')}
+          >
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -105,7 +123,7 @@ export function CartLine({ line, compact }: { line: PricedLine; compact?: boolea
             </span>
             <span className="flex shrink-0 items-center gap-2">
               {line.item.installation && <span className="text-[12.5px] font-semibold tabular-nums">{money(line.installationTotal, lang)}</span>}
-              <Switch size="sm" checked={line.item.installation} onChange={(v) => setInstallation(line.item.key, v)} />
+              <Switch size="sm" name={`${t('withInstallation')} — ${l(p.name)}`} checked={line.item.installation} onChange={(v) => setInstallation(line.item.key, v)} />
             </span>
           </div>
         )}

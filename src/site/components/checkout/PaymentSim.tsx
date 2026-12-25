@@ -42,7 +42,7 @@ export function PaymentSim({ phase, amount, merchant }: { phase: 'idle' | 'proce
   const t = useDict(T);
   const lang = useLang();
   return (
-    <Modal open={phase !== 'idle'} onClose={() => {}} title={t('title')} description={t('desc')} size="sm">
+    <Modal open={phase !== 'idle'} onClose={() => {}} back={false} title={t('title')} description={t('desc')} size="sm">
       <div className="px-6 pb-8 pt-8 text-center sm:px-8">
         {phase === 'approved' ? (
           <motion.div key="ok" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>

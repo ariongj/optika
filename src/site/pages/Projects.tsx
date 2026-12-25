@@ -8,6 +8,8 @@ import { usePageTitle } from '@/site/layout/SiteLayout';
 import { CtaBand } from '@/site/components/company/Blocks';
 import { ProjectLightbox } from '@/site/components/company/ProjectLightbox';
 import { useHomeData } from '@/site/components/company/data';
+import { tagKey } from '@/site/components/content/posts';
+import { inLang } from '@/site/components/places';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
@@ -100,6 +102,7 @@ const ASPECT: Record<Size, string> = {
 function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Size; onOpen: () => void }) {
   const l = useL();
   const t = useDict(T);
+  const lang = useLang();
   const big = size === 'big' || size === 'solo';
   return (
     <button
@@ -133,7 +136,7 @@ function ProjectTile({ project: p, size, onOpen }: { project: Project; size: Siz
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
         <div className="flex items-center gap-1.5 text-[11.5px] font-mono font-medium uppercase tracking-[0.08em] text-white/70">
           <MapPin className="h-3.5 w-3.5" />
-          {p.location} · {p.year}
+          {inLang(p.location, lang)} · {p.year}
         </div>
         <h3 className={cn('display mt-2 max-w-xl leading-[1.08] text-white', big ? 'text-[28px] sm:text-[38px] lg:text-[44px]' : 'text-[24px] sm:text-[28px]')}>{l(p.title)}</h3>
         <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100">
@@ -150,40 +153,51 @@ export default function Projects() {
   const ts = useDict(site);
   const t = useDict(T);
   const l = useL();
-  const lang = useLang();
   const all = useDb((s) => s.projects);
   const head = useHomeData('projects');
   usePageTitle(ts('nav_projects'));
 
-  // Selected tag is remembered together with the language it was picked in,
-  // so switching language simply falls back to "all".
-  const [sel, setSel] = useState<{ lang: string; label: string } | null>(null);
-  const active = sel && sel.lang === lang ? sel.label : null;
-  // Homepage lookbook cards link to /lookbook?p=<id> — open that story straight away.
+  // The theme stands in the address (?tag=<key>, the same in every language): it survives a reload and another language, and
+  // the link can be sent on.
   const [params, setParams] = useSearchParams();
-  const [open, setOpen] = useState(() => all.some((p) => p.id === params.get('p')));
-  const [index, setIndex] = useState(() => Math.max(0, all.findIndex((p) => p.id === params.get('p'))));
-  const close = () => {
-    setOpen(false);
-    if (params.has('p')) setParams({}, { replace: true, preventScrollReset: true });
-  };
+  const patchParams = (key: 'tag' | 'p', value: string | null) =>
+    setParams(
+      (was) => {
+        const next = new URLSearchParams(was);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
 
   const tags = useMemo(() => {
-    const m = new Map<string, number>();
+    const m = new Map<string, { key: string; label: string; count: number }>();
     all.forEach((p) => {
       const seen = new Set<string>();
       p.tags.forEach((tg) => {
+        const key = tagKey({ tag: tg });
         const label = l(tg).trim();
-        if (!label || seen.has(label)) return;
-        seen.add(label);
-        m.set(label, (m.get(label) ?? 0) + 1);
+        if (!key || !label || seen.has(key)) return;
+        seen.add(key);
+        m.set(key, { key, label, count: (m.get(key)?.count ?? 0) + 1 });
       });
     });
-    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, count]) => ({ label, count }));
+    return [...m.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   }, [all, l]);
+  // (a theme that no longer exists shows everything)
+  const active = tags.find((x) => x.key === params.get('tag'))?.key ?? null;
 
-  const list = useMemo(() => (active ? all.filter((p) => p.tags.some((tg) => l(tg).trim() === active)) : all), [all, active, l]);
+  const list = useMemo(() => (active ? all.filter((p) => p.tags.some((tag) => tagKey({ tag }) === active)) : all), [all, active]);
   const sizes = useMemo(() => bento(list.length), [list.length]);
+
+  // Homepage lookbook cards link to /lookbook?p=<id> — open that story straight away.
+  const [open, setOpen] = useState(() => list.some((p) => p.id === params.get('p')));
+  const [index, setIndex] = useState(() => Math.max(0, list.findIndex((p) => p.id === params.get('p'))));
+  const close = () => {
+    setOpen(false);
+    if (params.has('p')) patchParams('p', null);
+  };
 
   const facts = useMemo(() => {
     const cities = new Set(all.map((p) => p.location.trim()).filter(Boolean)).size;
@@ -234,14 +248,14 @@ export default function Projects() {
           <div className="sticky top-[76px] z-30 border-b border-line bg-paper/90 backdrop-blur-xl">
             <div className="container-x flex items-center gap-4 py-3">
               <div role="group" aria-label={t('filter')} className="no-scrollbar -mx-4 flex flex-1 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-                <button type="button" aria-pressed={!active} onClick={() => setSel(null)} className={chip(!active)}>
+                <button type="button" aria-pressed={!active} onClick={() => patchParams('tag', null)} className={chip(!active)}>
                   {t('all')}
                   <span className={cn('text-[12px] tabular-nums', !active ? 'text-paper/55' : 'text-muted')}>{all.length}</span>
                 </button>
                 {tags.map((tg) => {
-                  const on = active === tg.label;
+                  const on = active === tg.key;
                   return (
-                    <button key={tg.label} type="button" aria-pressed={on} onClick={() => setSel(on ? null : { lang, label: tg.label })} className={chip(on)}>
+                    <button key={tg.key} type="button" aria-pressed={on} onClick={() => patchParams('tag', on ? null : tg.key)} className={chip(on)}>
                       {tg.label}
                       <span className={cn('text-[12px] tabular-nums', on ? 'text-paper/55' : 'text-muted')}>{tg.count}</span>
                     </button>
@@ -252,8 +266,8 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* Bento grid */}
-          <section className="pb-4 pt-10 sm:pt-14">
+          {/* Bento grid (--stick: height of the bar above it, see app.css) */}
+          <section className="pb-4 pt-10 [--stick:69px] sm:pt-14">
             <div className="container-x">
               <div key={active ?? '*'} className="grid grid-cols-1 gap-4 sm:grid-flow-row-dense sm:grid-cols-2 lg:auto-rows-[300px] lg:grid-flow-row lg:grid-cols-12 lg:gap-6">
                 {list.map((p, i) => (

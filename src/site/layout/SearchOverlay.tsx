@@ -8,6 +8,7 @@ import { Img } from '@/components/ui/misc';
 import { Guard, useLockBody, useWindowKeys } from '@/components/ui/Overlay';
 import { Price } from '@/site/components/Price';
 import { useDict, useL, useLang } from '@/i18n';
+import { useBackCloses } from '@/lib/backCloses';
 import { cn } from '@/lib/utils';
 import { site } from '@/i18n/site';
 import { common } from '@/i18n/common';
@@ -36,19 +37,14 @@ export function SearchOverlay() {
     if (open) {
       setQ('');
       const later = setTimeout(() => input.current?.focus(), 60);
-      // the browser's Back changes the page behind: the search must not stay on top of it
-      const back = () => setOpen(false);
-      window.addEventListener('popstate', back);
-      return () => {
-        clearTimeout(later);
-        window.removeEventListener('popstate', back);
-      };
+      return () => clearTimeout(later);
     }
-  }, [open, setOpen]);
+  }, [open]);
   useLockBody(open);
   const panel = useWindowKeys(open, () => setOpen(false));
+  useBackCloses(open, () => setOpen(false));
 
-  // nor after any other move to another page
+  // another page behind it: the search must not stay on top of that
   const { pathname } = useLocation();
   const at = useRef(pathname);
   useEffect(() => {

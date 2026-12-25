@@ -149,7 +149,7 @@ export default function CartPage() {
               <span className="relative grid h-20 w-20 place-items-center rounded-full bg-sand text-ink-soft">
                 <ShoppingBag className="h-8 w-8" strokeWidth={1.6} />
               </span>
-              <h1 className="display relative mt-6 text-[34px] leading-tight text-ink sm:text-5xl">{t('emptyTitle')}</h1>
+              <h1 tabIndex={-1} className="display relative mt-6 outline-none text-[34px] leading-tight text-ink sm:text-5xl">{t('emptyTitle')}</h1>
               <p className="relative mt-3 max-w-lg text-[15.5px] leading-relaxed text-muted">{t('emptyText')}</p>
               <div className="relative mt-8 flex flex-wrap justify-center gap-3">
                 <ButtonLink to="/produktet" size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>

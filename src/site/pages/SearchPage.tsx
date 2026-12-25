@@ -346,7 +346,13 @@ export default function SearchPage() {
 
       {/* ---------------------------------------------------------------- Body */}
       <div className="container-x pt-12 sm:pt-16">
-        {hasQuery && !noResults && <ProductGrid products={shown} />}
+        {hasQuery && !noResults && (
+          <>
+            {/* outline: page h1 → this h2 → the product-card h3s */}
+            <h2 className="sr-only">{count(shown.length, 'productOne', 'productMany')}</h2>
+            <ProductGrid products={shown} />
+          </>
+        )}
 
         {related.length > 0 && (
           <section className="mt-16 border-t border-line pt-12 sm:mt-20 sm:pt-16">

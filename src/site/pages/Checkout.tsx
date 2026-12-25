@@ -531,7 +531,8 @@ export default function Checkout() {
     const first = FIELD_ORDER.find((k) => errors[k]);
     if (first) {
       const el = document.getElementById('f-' + first);
-      el?.scrollIntoView({ behavior: scrollMotion(), block: 'center' });
+      // (the box one ticks is the label around the hidden input)
+      (el?.closest('label') ?? el)?.scrollIntoView({ behavior: scrollMotion(), block: 'center' });
       later(() => el?.focus({ preventScroll: true }), 450);
       toast.error(t('fixErrors'));
       return;
@@ -761,7 +762,7 @@ export default function Checkout() {
                       <div className="text-[14px] font-semibold text-ink">{t('asCompany')}</div>
                       <div className="text-[12.5px] text-muted">{t('asCompanyHint')}</div>
                     </div>
-                    {co.companyField !== 'required' && <Switch checked={form.isCompany} onChange={(v) => setForm((f) => ({ ...f, isCompany: v }))} />}
+                    {co.companyField !== 'required' && <Switch name={t('asCompany')} checked={form.isCompany} onChange={(v) => setForm((f) => ({ ...f, isCompany: v }))} />}
                   </div>
                   <AnimatePresence initial={false}>
                     {companyOn && (
@@ -907,11 +908,12 @@ export default function Checkout() {
                   <div className="my-5 h-px bg-line" />
                 </div>
                 <div
-                  id="f-terms"
-                  tabIndex={-1}
-                  className={cn('rounded-2xl p-4 outline-none ring-1 ring-inset transition-colors', err('terms') ? 'bg-red-50/70 ring-red-300' : 'bg-paper ring-line')}
+                  className={cn('rounded-2xl p-4 ring-1 ring-inset transition-colors', err('terms') ? 'bg-red-50/70 ring-red-300' : 'bg-paper ring-line')}
                 >
                   <Checkbox
+                    id="f-terms"
+                    required
+                    errorId={err('terms') && 'f-terms-error'}
                     checked={terms}
                     onChange={(v) => {
                       setTerms(v);
@@ -927,7 +929,7 @@ export default function Checkout() {
                     }
                     description={t('termsDesc')}
                   />
-                  {err('terms') && <p className="mt-2 pl-8 text-xs font-medium text-red-600">{err('terms')}</p>}
+                  {err('terms') && <p id="f-terms-error" className="mt-2 pl-8 text-xs font-medium text-red-600">{err('terms')}</p>}
                 </div>
                 {/* Settings → Checkout → marketing opt-in: unticked by default, never required */}
                 {co.marketingOptIn && (

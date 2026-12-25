@@ -23,7 +23,8 @@ export function LensTypes({ lenses }: { lenses: Product[] }) {
   const l = useL();
   const known = TYPES.map((x) => ({ ...x, product: lenses.find((p) => p.id === x.id) })).filter((x): x is (typeof TYPES)[number] & { product: Product } => !!x.product);
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-5">
+    // (-mb-3 pb-5: room for cards that are still coming in, 20px lower; without it a focused link pushed the strip up)
+    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 -mb-3 pb-5 sm:mx-0 sm:mb-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-5">
       {known.map(({ product: p, zone, forWho, know }, i) => (
         <Reveal key={p.id} as="article" delay={(i % 3) * 80} className="flex w-[84%] shrink-0 snap-start flex-col rounded-[28px] bg-white p-6 ring-1 ring-line sm:w-auto sm:p-7">
           <div className="flex items-start justify-between gap-4">
@@ -161,7 +162,8 @@ export function Coatings({ lenses }: { lenses: Product[] }) {
   const t = useDict(LG);
   const l = useL();
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-5">
+    // (-mb-3 pb-5: room for cards that are still coming in, 20px lower; without it a focused link pushed the strip up)
+    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 -mb-3 pb-5 sm:mx-0 sm:mb-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-5">
       {COATINGS.map((c, i) => {
         const Icon = COAT_ICON[c.id];
         const inPk = lenses.filter((p) => coatingIn(p, c));

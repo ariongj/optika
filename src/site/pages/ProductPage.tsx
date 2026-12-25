@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { useDb } from '@/store/db';
 import { toast } from 'sonner';
@@ -90,6 +90,8 @@ function ProductView({ product }: { product: Product }) {
   const tc = useDict(common);
   const cfg = useConfigurator(product);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  // what was typed in the request window stays while this model's page is open (in memory only: personal data)
+  const draft = useRef(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const sticky = useStickyVisibility(ctaRef);
 
@@ -124,7 +126,8 @@ function ProductView({ product }: { product: Product }) {
     : t('quoteMsg', { name: l(product.name), opts: opts ? ` (${opts})` : '' });
 
   return (
-    <div>
+    // --under: the buy bar covers the foot of the window (see app.css)
+    <div style={sticky ? ({ '--under': '80px' } as CSSProperties) : undefined}>
       <div className="container-x pt-6 sm:pt-8">
         <Breadcrumbs oneLine items={[...(category ? [{ label: l(category.name), to: `/produktet/${category.slug}` }] : []), { label: l(product.name) }]} />
 
@@ -185,6 +188,7 @@ function ProductView({ product }: { product: Product }) {
               defaultService={t('sg_service')}
               defaultMessage={quoteMessage}
               tags={['smart-glasses']}
+              {...{ draft }}
               className="p-0! ring-0! sm:p-0!"
             />
           ) : (

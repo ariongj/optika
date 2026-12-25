@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObje
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from '@/lib/motion';
 import { X } from 'lucide-react';
+import { useBackCloses } from '@/lib/backCloses';
 import { cn } from '@/lib/utils';
 import { common } from '@/i18n/common';
 import { useUi } from '@/store/ui';
@@ -13,13 +14,23 @@ function useCloseLabel() {
   return common[document.documentElement.hasAttribute('data-admin') ? admin : site].close;
 }
 
+/** In the shop the Back button closes what lies over the page; the screens of the CMS keep their own ways. */
+const inShop = () => !document.documentElement.hasAttribute('data-admin');
+
+/** Open layers that hold the page still, and what the page had before the first of them */
+let locks = 0;
+let unlocked = '';
+
 export function useLockBody(open: boolean) {
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!locks++) {
+      unlocked = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    // (counted: two layers can close in any order, and at once when the visitor goes back)
     return () => {
-      document.body.style.overflow = prev;
+      if (!--locks) document.body.style.overflow = unlocked;
     };
   }, [open]);
 }
@@ -138,6 +149,7 @@ export function Drawer({
 }) {
   useLockBody(open);
   const panel = useWindowKeys(open, onClose);
+  useBackCloses(open && inShop(), onClose);
   const titleId = useId();
   const closeLabel = useCloseLabel();
   return createPortal(
@@ -201,6 +213,7 @@ export function Modal({
   size = 'md',
   className,
   label,
+  back = true,
 }: {
   open: boolean;
   onClose: () => void;
@@ -212,9 +225,12 @@ export function Modal({
   className?: string;
   /** Name for screen readers when there is no title */
   label?: string;
+  /** false: a window that nobody can close; the Back button leaves the page then, as ever */
+  back?: boolean;
 }) {
   useLockBody(open);
   const panel = useWindowKeys(open, onClose);
+  useBackCloses(open && back && inShop(), onClose);
   const titleId = useId();
   const closeLabel = useCloseLabel();
   const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl', full: 'max-w-[1200px]' }[size];
