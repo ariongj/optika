@@ -147,7 +147,7 @@ export function ProductCard({ product, className, priority, inBag }: { product: 
       {/* the name's link covers the text below the photo, price included */}
       <div className="relative flex flex-1 flex-col pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="meta truncate">{category ? l(category.name) : ''}</span>
+          <span className="meta truncate max-sm:tracking-[0.08em]">{category ? l(category.name) : ''}</span>
           {swatches && (
             <span className="relative z-[1] flex shrink-0 items-center -space-x-1" title={swatches.values.map((v) => l(v.label)).join(' · ')}>
               {swatches.values.slice(0, 4).map((v) => (
