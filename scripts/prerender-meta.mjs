@@ -366,6 +366,10 @@ const SHELL_CSS = [
   '@media(min-width:640px){.sh-srv{height:689px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:598px}}@media(min-width:1024px){.sh-srv{height:599px}}',
   // services and category heroes: the photo covers the whole dark box (PageHero / ShopHeader), under the same shading
   '.sh-hero{position:relative;overflow:hidden}.sh-hero img,.sh-hero i{position:absolute;inset:0;width:100%;height:100%}.sh-hero img{object-fit:cover}',
+  // home: the first slide under the shade of the slides (sections/Hero.tsx, Shade.tsx); on computers the four promises stand below it
+  '.sh-home{position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#111}.sh-home img,.sh-home i{position:absolute;inset:0;width:100%;height:100%}.sh-home img{object-fit:cover}',
+  '.sh-home i{background:linear-gradient(to top,rgb(17 17 17/.92) 8%,rgb(17 17 17/.82) 42%,rgb(17 17 17/.62) 56%,rgb(17 17 17/.2) 70%,transparent 78%,transparent 84%,rgb(17 17 17/.45))}@media(min-width:640px){.sh-home{min-height:640px}}',
+  '@media(min-width:1024px){.sh-home{height:calc(100svh - 94px)}.sh-home i{background:linear-gradient(to right,rgb(17 17 17/.8),rgb(17 17 17/.62) 40%,transparent 72%),linear-gradient(to top,rgb(17 17 17/.6),transparent 45%,transparent 76%,rgb(17 17 17/.62))}}',
   // services: the photo behind the words, from 1024px beside them (PageHero with its veil in src/site/pages/Services.tsx)
   '.sh-hero .sh-exam{object-position:78% 50%}.sh-vs{background:linear-gradient(to top,#111 0%,rgb(17 17 17/.86) 45%,rgb(17 17 17/.7) 76%,rgb(17 17 17/.66) 90%,rgb(17 17 17/.4) 100%)}',
   '@media(min-width:1024px){.sh-hero .sh-exam{left:auto;right:0;width:68%;object-position:0% 30%}.sh-vs{background:linear-gradient(to right,#111 30%,rgb(17 17 17/.82) 54%,rgb(17 17 17/.7) 62%,transparent 82%)}}',
@@ -415,7 +419,7 @@ function withoutScript() {
     '.sh-n1 h1{font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-.03em;font-weight:600}.sh-n1 p{max-width:44ch}.sh-n1 a{background:#d4af37;color:#111111}',
     '.sh-n2{display:grid;gap:40px;max-width:1320px;margin:0 auto!important;padding:56px 16px}.sh-n2 h2{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.02em;font-weight:600}',
     '.sh-n2 ul{list-style:none;padding:0;margin-top:20px}.sh-n2 li{padding:14px 0;border-top:1px solid #e5e5e5}.sh-n2 p{margin:12px 0}',
-    '@media(min-width:1024px){.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
+    '@media(min-width:640px){.sh-n1{min-height:640px}}@media(min-width:1024px){.sh-n1{height:calc(100svh - 94px)}.sh-n1,.sh-n2{padding-left:32px;padding-right:32px}.sh-n2{grid-template-columns:1.2fr 1fr;gap:64px;padding-top:88px;padding-bottom:88px}}',
   ].join('');
   return (
     `<noscript><style>${css}</style><div class="sh-n"><div class="sh-n1">${slide ? `<h1>${rich(slide.title)}</h1><p>${rich(slide.text ?? slide.subtitle)}</p>` : ''}<a href="tel:${tel(s.phone)}">${t(s.phone)}</a></div><div class="sh-n2">` +
@@ -470,10 +474,8 @@ function appShell(route) {
   const src = `${BASE}${heroRel}`;
   const portrait = heroPortrait && fs.existsSync(path.join(DIST, heroPortrait)) ? `<source media="(max-width: 767px)" srcset="${BASE}${heroPortrait}">` : '';
   return (
-    `${bar}${header(true)}<div aria-hidden="true" style="position:relative;height:calc(100svh - 36px);min-height:600px;max-height:1000px;overflow:hidden;background:#111111">` +
-    `<picture>${portrait}<img src="${src}" alt="" fetchpriority="high" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>` +
-    '<div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(17,17,17,.8),rgba(17,17,17,.4),rgba(17,17,17,.05))"></div>' +
-    '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(17,17,17,.7),transparent,rgba(17,17,17,.3))"></div></div>' +
+    `${bar}${header(true)}<div class="sh-home" aria-hidden="true">` +
+    `<picture>${portrait}<img src="${src}" alt="" fetchpriority="high" decoding="sync"></picture><i></i></div>` +
     withoutScript()
   );
 }
