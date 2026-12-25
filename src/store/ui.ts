@@ -31,6 +31,8 @@ interface UiState {
   /** Role the demo admin acts as (Roles & permissions, PDF p.42) */
   adminRole: RoleId;
   cartOpen: boolean;
+  /** The line that went into the bag last, and when: the bag that opens right after shows it first. Not kept in the browser. */
+  lastAdded: { key: string; at: number } | null;
   searchOpen: boolean;
 
   setLang: (lang: Lang) => void;
@@ -76,6 +78,7 @@ export const useUi = create<UiState>()(
       adminAuthed: false,
       adminRole: 'owner',
       cartOpen: false,
+      lastAdded: null,
       searchOpen: false,
 
       setLang: (lang) => set({ lang, langChosen: true }),
@@ -91,11 +94,11 @@ export const useUi = create<UiState>()(
           if (existing) {
             const qty = Math.max(1, Math.min(room, existing.qty + item.qty));
             added = Math.max(0, qty - existing.qty);
-            return qty === existing.qty ? {} : { cart: s.cart.map((c) => (c.key === key ? { ...c, qty } : c)) };
+            return qty === existing.qty ? {} : { lastAdded: { key, at: Date.now() }, cart: s.cart.map((c) => (c.key === key ? { ...c, qty } : c)) };
           }
           if (room < 1) return {};
           added = Math.min(room, item.qty);
-          return { cart: [...s.cart, { ...item, qty: added, key }] };
+          return { lastAdded: { key, at: Date.now() }, cart: [...s.cart, { ...item, qty: added, key }] };
         });
         return added;
       },
@@ -143,7 +146,8 @@ export const useUi = create<UiState>()(
         }),
       removeFromCart: (key) => set((s) => ({ cart: s.cart.filter((c) => c.key !== key) })),
       clearCart: () => set({ cart: [], ...withCodes([]) }),
-      setCartOpen: (cartOpen) => set({ cartOpen }),
+      // opened later, from the header: the bag as it is, nothing stands out
+      setCartOpen: (cartOpen) => set((s) => (cartOpen && s.lastAdded && Date.now() - s.lastAdded.at > 1000 ? { cartOpen, lastAdded: null } : { cartOpen })),
       setSearchOpen: (searchOpen) => set({ searchOpen }),
       toggleWishlist: (id) =>
         set((s) => ({ wishlist: s.wishlist.includes(id) ? s.wishlist.filter((w) => w !== id) : [...s.wishlist, id] })),

@@ -60,7 +60,7 @@ export function CheckoutSteps({ current, className }: { current: 0 | 1 | 2 | 3 |
               className={cn(
                 'grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold transition-colors duration-300',
                 done && 'bg-ink text-paper',
-                active && 'bg-brand-600 text-on-brand ring-4 ring-brand-600/15',
+                active && 'bg-brand-600 text-on-brand',
                 !done && !active && 'border border-ink/20 bg-white text-muted',
               )}
             >
@@ -136,17 +136,17 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
     const c = totals.coupon;
     const used = totals.applied.find((a) => a.code === c.code);
     return (
-      <div className={cn('flex animate-fade-in items-center gap-3 rounded-xl bg-emerald-50 px-3.5 py-3 ring-1 ring-inset ring-emerald-600/15', className)}>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-emerald-600 shadow-sm">
+      <div className={cn('flex animate-fade-in items-center gap-3 rounded-xl bg-white py-2.5 pl-3 pr-1.5 ring-1 ring-inset ring-line', className)}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand text-brand-700">
           <TicketPercent className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[13.5px] font-bold tracking-wide text-emerald-800">
-            {c.code}
-            <span className="ml-1.5 font-semibold tracking-normal text-emerald-700">· {used?.kind === 'shipping' ? t('freeDelivery') : c.type === 'percent' ? `−${c.value}%` : `−${money(c.value, lang, { decimals: c.value % 1 !== 0 })}`}</span>
+          <div className="text-[13px] font-semibold text-ink">
+            <span className="font-mono font-medium tracking-[0.04em]">{c.code}</span>
+            <span className="ml-1.5 text-emerald-700">· {used?.kind === 'shipping' ? t('freeDelivery') : c.type === 'percent' ? `−${c.value}%` : `−${money(c.value, lang, { decimals: c.value % 1 !== 0 })}`}</span>
           </div>
           {/* saving of THIS code only — automatic discounts are listed separately in the totals */}
-          <div className="text-[12.5px] leading-snug text-emerald-700">{t('couponSaving', { amount: money(used?.amount ?? totals.discount, lang) })}</div>
+          <div className="text-[13px] leading-snug text-muted">{t('couponSaving', { amount: money(used?.amount ?? totals.discount, lang) })}</div>
         </div>
         <button
           type="button"
@@ -154,7 +154,7 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
             setCoupon(null);
             setCode('');
           }}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-emerald-700 transition-colors hover:bg-white hover:text-ink"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-ink/5 hover:text-ink"
           aria-label={t('couponRemove')}
           title={t('couponRemove')}
         >
@@ -188,7 +188,7 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
   return (
     <div className={className}>
       {collapsible ? (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-ink hover:text-brand-700" aria-expanded={open}>
+        <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 text-left text-[13px] font-semibold text-ink hover:text-brand-700" aria-expanded={open}>
           <span className="flex items-center gap-2">
             <TicketPercent className="h-4 w-4 text-brand-600" />
             {t('couponHave')}
@@ -232,13 +232,13 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
                   type="button"
                   onClick={() => apply()}
                   disabled={!code.trim() || checking}
-                  className="h-11 shrink-0 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-paper transition-colors hover:bg-ink-soft disabled:opacity-40"
+                  className="h-11 shrink-0 rounded-xl border border-ink bg-ink px-4 text-[13px] font-semibold text-paper transition-colors hover:bg-ink-soft disabled:border-line disabled:bg-white disabled:text-muted"
                 >
                   {t('couponApply')}
                 </button>
               </div>
               {error ? (
-                <p className="mt-2 text-[12.5px] font-medium leading-snug text-red-600" role="alert">
+                <p className="mt-2 text-[13px] font-medium leading-snug text-red-600" role="alert">
                   {error}{' '}
                   {/* a wrong code stays saved with the bag until it is taken off */}
                   <button
@@ -254,9 +254,9 @@ export function CouponBox({ totals, collapsible, className }: { totals: Totals; 
                 </p>
               ) : (
                 demo && (
-                  <p className="mt-2 text-[12px] text-muted">
+                  <p className="mt-2 text-[13px] text-muted">
                     {settings.demoBanner ? t('couponDemo') : t('couponAvailable')}{' '}
-                    <button type="button" onClick={() => apply(demo.code)} className="tap font-bold tracking-wide text-ink-soft underline decoration-dotted underline-offset-2 hover:text-brand-700">
+                    <button type="button" onClick={() => apply(demo.code)} className="tap font-mono font-medium tracking-[0.04em] text-ink underline decoration-dotted underline-offset-2 hover:text-brand-700">
                       {demo.code}
                     </button>
                   </p>
@@ -301,7 +301,7 @@ function Row({ label, value, sub, className }: { label: ReactNode; value: ReactN
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <span className="text-muted">
         {label}
-        {sub && <span className="block text-[11.5px] leading-snug text-muted">{sub}</span>}
+        {sub && <span className="block text-[13px] leading-snug text-muted">{sub}</span>}
       </span>
       <span className="shrink-0 text-right font-medium tabular-nums text-ink">{value}</span>
     </div>
@@ -332,7 +332,7 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
   const lang = useLang();
   const settings = useSettings();
   return (
-    <div className={cn('text-[14px]', className)}>
+    <div className={cn('text-[14.5px]', className)}>
       <div className="space-y-2.5">
         <Row label={tc('subtotal')} value={money(v.subtotal, lang)} />
         {v.installationTotal > 0 && <Row label={tc('installation')} value={money(v.installationTotal, lang)} />}
@@ -343,7 +343,7 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
                 label={
                   <span className="inline-flex flex-wrap items-center gap-1.5">
                     {d.label}
-                    {d.code && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-emerald-700">{d.code}</span>}
+                    {d.code && <span className="whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] text-ink ring-1 ring-inset ring-line">{d.code}</span>}
                   </span>
                 }
                 value={<span className="text-emerald-700">−{money(d.amount, lang)}</span>}
@@ -354,7 +354,7 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
             label={
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 {tc('discount')}
-                {v.couponCode && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-emerald-700">{v.couponCode}</span>}
+                {v.couponCode && <span className="whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] text-ink ring-1 ring-inset ring-line">{v.couponCode}</span>}
               </span>
             }
             value={<span className="text-emerald-700">−{money(v.discount, lang)}</span>}
@@ -378,7 +378,7 @@ export function TotalsRows({ v, className, big }: { v: TotalsView; className?: s
         <span className="text-[15px] font-bold text-ink">{tc('total')}</span>
         <span className={cn('font-bold tracking-tight tabular-nums text-ink', big ? 'text-[28px] leading-none' : 'text-[22px] leading-none')}>{money(v.total, lang)}</span>
       </div>
-      <p className="mt-1.5 text-right text-[11.5px] text-muted">{t('vatNote', { rate: settings.vatRate, amount: money(v.vat, lang) })}</p>
+      <p className="mt-1.5 text-right text-[13px] text-muted">{t('vatNote', { rate: settings.vatRate, amount: money(v.vat, lang) })}</p>
     </div>
   );
 }
@@ -480,8 +480,8 @@ export function TrustNotes({ className, compact }: { className?: string; compact
             <Icon className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} />
           </span>
           <span className="min-w-0 pt-0.5">
-            <span className="block text-[13.5px] font-semibold text-ink">{title}</span>
-            {!compact && <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{text}</span>}
+            <span className="block text-[14px] font-semibold text-ink">{title}</span>
+            {!compact && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{text}</span>}
           </span>
         </li>
       ))}
@@ -504,9 +504,11 @@ export function LineDiscounts({ line, className }: { line: PricedLine; className
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)}>
       {rows.map(({ a, d }) => (
-        <span key={a.discountId} className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-          <TicketPercent className="h-3 w-3 shrink-0" />
-          {label({ id: d!.id, code: d!.code })} · −{money(a.amount, lang)}
+        <span key={a.discountId} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[13px] font-medium leading-tight text-ink-soft ring-1 ring-inset ring-line">
+          <TicketPercent className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+          <span>
+            {label({ id: d!.id, code: d!.code })} · <span className="font-semibold text-emerald-700">−{money(a.amount, lang)}</span>
+          </span>
         </span>
       ))}
     </div>
@@ -526,26 +528,26 @@ export function CompactLine({ line }: { line: PricedLine }) {
   return (
     <div className="flex gap-3.5 py-3.5">
       <div className="relative shrink-0">
-        <div className="h-16 w-16 overflow-hidden rounded-xl bg-sand ring-1 ring-line">
+        <div className="h-[54px] w-[72px] overflow-hidden rounded-xl bg-sand ring-1 ring-line">
           <Img src={p.images[0]} small alt="" className="h-full w-full object-cover" />
         </div>
-        <span className="absolute -right-2 -top-2 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold tabular-nums text-paper ring-2 ring-white">{line.item.qty}</span>
+        {line.item.qty > 1 && <span className="absolute -right-2 -top-2 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold tabular-nums text-paper ring-2 ring-white">{line.item.qty}</span>}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-ink">{name}</p>
-          <span className="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{money(line.lineTotal, lang)}</span>
+          <p className="line-clamp-2 text-[14.5px] font-semibold leading-snug text-ink">{name}</p>
+          <span className="shrink-0 text-[14.5px] font-semibold tabular-nums text-ink">{money(line.lineTotal, lang)}</span>
         </div>
         {(line.optionsLabel || isPack) && (
-          <p className="mt-0.5 text-[12px] text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : line.optionsLabel}</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-muted">{isPack ? t('packsArea', { packs: line.item.qty, area: num(line.units, lang), unit: unitLabel('m2', lang) }) : line.optionsLabel}</p>
         )}
         {line.installationTotal > 0 && (
-          <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[11.5px] font-semibold text-brand-700">
-            <ShieldPlus className="h-3 w-3" />
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[13px] font-medium leading-tight text-ink-soft ring-1 ring-inset ring-line">
+            <ShieldPlus className="h-3.5 w-3.5 text-brand-600" />
             {t('plusInstallation', { amount: money(line.installationTotal, lang) })}
           </p>
         )}
-        <LineDiscounts line={line} className="mt-1" />
+        <LineDiscounts line={line} className="mt-1.5" />
       </div>
     </div>
   );

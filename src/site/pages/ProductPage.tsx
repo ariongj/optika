@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { useDb } from '@/store/db';
 import { toast } from 'sonner';
@@ -22,6 +22,7 @@ import { Gallery } from '@/site/components/product/Gallery';
 import { BuyBox } from '@/site/components/product/BuyBox';
 import { DetailTabs } from '@/site/components/product/DetailTabs';
 import { StickyBar } from '@/site/components/product/StickyBar';
+import { useStickyVisibility } from '@/site/components/product/useStickyVisibility';
 import { openBooking } from '@/site/components/utility/Booking';
 import { ProductRail } from '@/site/components/product/ProductRail';
 import { useCartFull } from '@/site/components/product/useCartFull';
@@ -198,47 +199,4 @@ function ProductView({ product }: { product: Product }) {
       </Modal>
     </div>
   );
-}
-
-/**
- * Sticky bar visibility: on phones whenever the main CTA is off-screen,
- * on desktop only once the shopper has scrolled past it. Hidden while the
- * site footer is on screen so it never covers it.
- */
-function useStickyVisibility(ref: RefObject<HTMLDivElement | null>) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const footer = document.querySelector('footer');
-    let cta: IntersectionObserverEntry | null = null;
-    let footerVisible = false;
-    const apply = () => {
-      if (!cta) return;
-      const off = !cta.isIntersecting && (!mq.matches || cta.boundingClientRect.top < 0);
-      setShow(off && !footerVisible);
-    };
-    // the sticky header (76px) hides whatever scrolls under it
-    const io = new IntersectionObserver(
-      ([e]) => {
-        cta = e;
-        apply();
-      },
-      { rootMargin: '-76px 0px 0px 0px' },
-    );
-    const fo = new IntersectionObserver(([e]) => {
-      footerVisible = e.isIntersecting;
-      apply();
-    });
-    io.observe(el);
-    if (footer) fo.observe(footer);
-    mq.addEventListener('change', apply);
-    return () => {
-      io.disconnect();
-      fo.disconnect();
-      mq.removeEventListener('change', apply);
-    };
-  }, [ref]);
-  return show;
 }
