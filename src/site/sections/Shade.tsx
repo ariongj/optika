@@ -8,7 +8,7 @@ const HERO = [
 /** banner: a picture strip with its words at the left, over more of it the narrower it is. The picture keeps its own colours at the right. */
 const BANNER = [
   'sm:bg-[linear-gradient(90deg,rgb(17_17_17/.94)_0,rgb(17_17_17/.86)_58%,rgb(17_17_17/.66)_86%,rgb(17_17_17/.4))]',
-  'xl:bg-[linear-gradient(90deg,rgb(17_17_17/.94)_0,rgb(17_17_17/.86)_38%,rgb(17_17_17/.62)_70%,rgb(17_17_17/.08)_96%)]',
+  'xl:bg-[linear-gradient(90deg,rgb(17_17_17/.86)_0,rgb(17_17_17/.76)_36%,rgb(17_17_17/.54)_64%,transparent_88%)]',
 ];
 
 /**

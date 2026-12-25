@@ -179,9 +179,26 @@ function pageChunkLinks(route) {
   return name ? chunkLinks([`src/site/pages/${name}.tsx`]) : [];
 }
 /** The picture a page opens with, fetched from the HTML: nothing else finds it until the JavaScript has run. */
-const openingImage = (src) => {
+const inDist = (src) => {
   const rel = (BASE !== '/' && src.startsWith(BASE) ? src.slice(BASE.length) : src).replace(/^\/+/, '');
-  return fs.existsSync(path.join(DIST, rel)) ? [`<link rel="preload" as="image" href="${BASE}${rel}" fetchpriority="high" />`] : [];
+  return rel && fs.existsSync(path.join(DIST, rel)) ? rel : '';
+};
+const openingImage = (src, media) => {
+  const rel = inDist(src);
+  return rel ? [`<link rel="preload" as="image" href="${BASE}${rel}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`] : [];
+};
+/** The categories' own photos and the wide ones their banner shows from 640 px (`OWN` in src/site/components/shop/ShopHeader.tsx). */
+const WIDE = {
+  'images/cat/optike.webp': { wide: '/images/lookbook/optical-portrait.webp', at: '50% 16%' },
+  'images/cat/dielli.webp': { wide: '/images/lookbook/sun-portrait.webp', at: '50% 16%' },
+  'images/cat/lente.webp': { wide: '/images/misc/lens.webp', at: '50% 30%', narrow: true },
+};
+const wideOf = (image) => { const own = WIDE[inDist(image)]; return own && inDist(own.wide) ? own : undefined; };
+const isSmart = (image) => /\/images\/(?:smart\/|cat\/smart)/.test(image);
+const smallOf = (image) => image.replace(/\.webp$/, '-sm.webp');
+const bannerImage = (image) => {
+  const wide = wideOf(image)?.wide ?? (isSmart(image) ? image : '');
+  return wide ? [...openingImage(isSmart(image) ? smallOf(image) : image, '(max-width: 639px)'), ...openingImage(wide, '(min-width: 640px)')] : openingImage(image);
 };
 pages.get('lentet').preload = openingImage('/images/sim/street-poster.webp');
 pages.get('sherbimet').preload = openingImage('/images/hero/exam.webp');
@@ -192,7 +209,7 @@ const catName = new Map(db.categories.map((c) => [c.id, c.name.sq]));
 /** Product route → its first photo (file path inside dist) and whether a thumbnail strip stands beside it. */
 const productPhoto = new Map();
 for (const c of db.categories)
-  put(`produktet/${c.slug}`, { title: fitTitle(c.name.sq, c.tagline.sq), description: c.description.sq, image: c.image, preload: openingImage(c.image), jsonld: crumbs([['Produktet', 'produktet'], [c.name.sq, `produktet/${c.slug}`]]) });
+  put(`produktet/${c.slug}`, { title: fitTitle(c.name.sq, c.tagline.sq), description: c.description.sq, image: c.image, preload: bannerImage(c.image), jsonld: crumbs([['Produktet', 'produktet'], [c.name.sq, `produktet/${c.slug}`]]) });
 const catSlug = new Map(db.categories.map((c) => [c.id, c.slug]));
 // Frames photographed in several colours can share the same short text: those descriptions start with the product's
 // own name, so no two pages hand search engines the same summary.
@@ -344,17 +361,26 @@ const SHELL_CSS = [
   '.sh-w,.sh-b{display:none}',
   '.sh-dark{height:calc(100svh - 113px);min-height:560px;background:#111111}',
   // measured heights of those heroes (the dark box's own min-height must not stretch them): services 681 / 634 / 602 px,
-  // categories 409 / 460 px (a long description makes a phone's a little taller; the app's box then takes over)
-  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:681px}.sh-cat{height:409px}',
+  // categories 480 / 460 px (540 on the narrowest phones; a long description makes it a little taller, the app's box then takes over)
+  '.sh-srv,.sh-cat{min-height:0}.sh-srv{height:681px}.sh-cat{height:480px}@media(max-width:359px){.sh-cat{height:540px}}',
   '@media(min-width:640px){.sh-srv{height:634px}.sh-cat{height:460px}}@media(min-width:768px){.sh-srv{height:602px}}',
   // services and category heroes: the photo covers the whole dark box (PageHero / ShopHeader), under the same shading
   '.sh-hero{position:relative;overflow:hidden}.sh-hero img,.sh-hero i{position:absolute;inset:0;width:100%;height:100%}.sh-hero img{object-fit:cover}',
+  // a category's own photo: upright, words under the glasses on phones; the wide one beside the words from 640px (CategoryBanner)
+  '.sh-hero .sh-wide{object-position:50% 100%}.sh-ws{background:linear-gradient(0deg,rgb(17 17 17/.94) 36%,rgb(17 17 17/.7) 58%,rgb(17 17 17/.52) 69%,rgb(17 17 17/.1) 79%,rgb(17 17 17/.52) 88%,rgb(17 17 17/.6))}',
+  '@media(max-width:359px){.sh-nar{background:linear-gradient(0deg,rgb(17 17 17/.94) 36%,rgb(17 17 17/.76) 58%,rgb(17 17 17/.66) 71%,rgb(17 17 17/.12) 81%,rgb(17 17 17/.52) 88%,rgb(17 17 17/.6))}}',
+  '@media(min-width:640px){.sh-hero .sh-wide{left:auto;right:0;width:66%;object-position:var(--at);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}' +
+    '.sh-ws{background:linear-gradient(90deg,#111 30%,rgb(17 17 17/.7) 58%,rgb(17 17 17/.1) 92%),linear-gradient(0deg,rgb(17 17 17/.6),transparent 55%)}}',
+  '@media(min-width:1280px){.sh-ws{background:linear-gradient(90deg,#111 30%,rgb(17 17 17/.55) 52%,transparent 74%),linear-gradient(0deg,rgb(17 17 17/.35),transparent 40%)}}',
+  // the smart glasses category: its dark launch banner, on phones with the picture card where it stands (SmartBanner)
+  '.sh-sg{position:relative;box-sizing:border-box;min-height:0;height:787px;padding:68px 16px 0;background:#0d0d0d}.sh-sg img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 17%;border-radius:20px}',
+  '@media(max-width:374px){.sh-sg{height:798px}}@media(max-width:339px){.sh-sg{height:886px}}@media(min-width:640px){.sh-sg{height:1023px}.sh-sg img{display:none}}@media(min-width:768px){.sh-sg{height:1119px}}@media(min-width:1024px){.sh-sg{height:532px}}',
   // product page: the main photo where the gallery draws it (src/site/pages/ProductPage.tsx, product/Gallery.tsx):
-  // page padding, one line of breadcrumb (19.5px), the gap, then a 4:5 rounded box; from 1024px the 7-of-12 column,
+  // page padding, one line of breadcrumb (19.5px), the gap, then a square rounded box; from 1024px the 7-of-12 column,
   // with room on its left for the thumbnail strip (84px + 16px) when the product has more than one photo
   '.sh-p{box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;padding:24px 16px 0}',
   '.sh-pg{margin-top:43.5px}',
-  '.sh-pm{aspect-ratio:4/5;overflow:hidden;border-radius:24px;background:#f2f2f2}',
+  '.sh-pm{aspect-ratio:1/1;overflow:hidden;border-radius:20px;background:#f2f2f2}@media(min-width:640px){.sh-pm{border-radius:24px}}',
   '.sh-pm img{display:block;width:100%;height:100%;object-fit:cover}',
   '.sh-load{position:fixed;inset:0 0 auto;z-index:2;height:2px;overflow:hidden;animation:sh-in .2s .9s both}',
   '.sh-load:before{content:"";display:block;width:40%;height:100%;background:#d4af37;animation:sh-run 1.1s ease-in-out infinite}',
@@ -416,7 +442,17 @@ function appShell(route) {
   if (route.startsWith('produktet/')) {
     const cat = db.categories.find((c) => `produktet/${c.slug}` === route);
     // smart glasses open on their own dark launch banner, not on a photo
-    const photo = cat && !/\/images\/(?:smart\/|cat\/smart)/.test(cat.image) ? cat.image : '';
+    if (cat && isSmart(cat.image)) {
+      const card = inDist(smallOf(cat.image));
+      return `${bar}${header()}<div class="sh-dark sh-sg" aria-hidden="true">${card ? `<img src="${BASE}${card}" alt="" decoding="sync">` : ''}</div>`;
+    }
+    const photo = cat ? cat.image : '';
+    const own = photo && wideOf(photo);
+    if (own)
+      return (
+        `${bar}${header()}<div class="sh-dark sh-hero sh-cat" aria-hidden="true"><picture><source media="(min-width: 640px)" srcset="${BASE}${inDist(own.wide)}">` +
+        `<img class="sh-wide" style="--at:${own.at}" src="${BASE}${inDist(photo)}" alt="" fetchpriority="high" decoding="sync"></picture><i class="sh-ws${own.narrow ? ' sh-nar' : ''}"></i></div>`
+      );
     return `${bar}${header()}${heroBox('sh-cat', photo, { img: '', layers: ['linear-gradient(90deg,rgb(17 17 17/.9) 0%,rgb(17 17 17/.62) 42%,rgb(17 17 17/.12) 100%)', 'linear-gradient(to top,rgb(17 17 17/.7),transparent,rgb(17 17 17/.3))'] })}`;
   }
   // a product: its first photo, in place. On a slow phone that is seconds before the JavaScript has it.
