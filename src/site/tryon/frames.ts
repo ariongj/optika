@@ -38,9 +38,10 @@ export interface FrameDims {
   templeLength: number;
 }
 
-/** Where the front has a rim: brow = a thick bar above, a thin wire below · bar = the same without the wire · half = above only ·
- *  none = rimless. All around when left out. For the drawing alone; the finder goes by shape and build. */
-export type FrameRims = 'brow' | 'bar' | 'half' | 'none';
+/** Where the front has a rim: brow = a thick bar above, a thin wire below · bar = the same without the wire · two = a flat rim above,
+ *  a thin wire of the second colour below · half = above only · none = rimless. All around when left out. For the drawing alone;
+ *  the finder goes by shape and build. */
+export type FrameRims = 'brow' | 'bar' | 'two' | 'half' | 'none';
 
 export interface TryOnFrame extends FrameDims {
   shape: FrameShape;
@@ -225,12 +226,13 @@ const SHAPE_WORDS: [RegExp, FrameShape][] = [
 ];
 
 // The catalogue says "browline" for the one kind; that a frame has no lower rim, or none at all, it does not say. Read off the
-// photos of the shop.
-const HALF = /-(?:o053|o061|o063|o155|o162|o164|o180|o182|o184)$/;
+// photos of the shop. By id: the shop can change a pair's web address, its id stays.
+const HALF = /-(?:o053|o063|o162|o164|o184)$/;
+const TWO = /-(?:o061|o155|o182)$/;
 const NONE = /-(?:o051|o065)$/;
 const BAR = /-o033$/;
 const rimsOf = (p: Product, shapeText: string): FrameRims | undefined =>
-  /brow/i.test(shapeText) ? (BAR.test(p.slug) ? 'bar' : 'brow') : NONE.test(p.slug) ? 'none' : HALF.test(p.slug) ? 'half' : undefined;
+  /brow[- ]?line/i.test(shapeText) ? (BAR.test(p.id) ? 'bar' : 'brow') : NONE.test(p.id) ? 'none' : HALF.test(p.id) ? 'half' : TWO.test(p.id) ? 'two' : undefined;
 
 function specText(p: Product, re: RegExp) {
   const s = p.specs.find((x) => re.test(x.label.en) || re.test(x.label.sq));
@@ -281,7 +283,7 @@ export function lookFor(p: Product, frame: TryOnFrame, colorId: string | undefin
   if (!swatch && first) return first;
   const lens = frame.kind === 'sun' ? sunLens(p) : LENS.clear;
   // ("black / gold": the bar is black, the wire and the bridge are gold)
-  const wire = frame.rims === 'brow' || frame.rims === 'bar' ? (/gold/i.test(colour?.label.en ?? '') ? '#c6a35e' : '#c9ccd0') : undefined;
+  const wire = frame.rims === 'brow' || frame.rims === 'bar' || frame.rims === 'two' ? (/gold/i.test(colour?.label.en ?? '') ? '#c6a35e' : '#c9ccd0') : undefined;
   return look(swatch || '#2a2725', frame.build === 'metal' ? 'metal' : 'gloss', lens, wire);
 }
 

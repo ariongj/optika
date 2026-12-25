@@ -341,8 +341,9 @@ export function createGlassesModel(spec: FrameModelSpec) {
 
   const mats = frameMaterials(look);
   const lens = lensMaterials(look.lens);
-  // the ground edge of a lens that no rim covers: faint, or it would look like a wire on the dark stage
-  const edge = rims && rims !== 'brow' ? new THREE.MeshStandardMaterial({ color: '#8b959b', transparent: true, opacity: 0.42, metalness: 0, roughness: 0.5 }) : null;
+  // a thin wire holds the lens from below; without one its ground edge shows: faint, or it would look like a wire on the dark stage
+  const wired = rims === 'brow' || rims === 'two';
+  const edge = rims && !wired ? new THREE.MeshStandardMaterial({ color: '#8b959b', transparent: true, opacity: 0.42, metalness: 0, roughness: 0.5 }) : null;
 
   let rightOuter: THREE.Vector2[] = [];
   for (const side of [-1, 1]) {
@@ -364,13 +365,14 @@ export function createGlassesModel(spec: FrameModelSpec) {
       // how far the rim comes down: a quarter of the way round is the side of the lens (outlines begin above, towards x < 0)
       const [nose, ear] = brow ? [18, 25] : [27, 27];
       const [to, from] = side > 0 ? [nose, -ear] : [ear, -nose];
-      if (brow) {
-        ring.add(new THREE.Mesh(browGeometry(points, from, to, halfW, halfH, 4.6 * unit, 0.085, 0.3), mats.front));
-        ring.add(rims === 'brow' ? wire(points, 0.012, mats.hardware, to - 1, n + from + 1) : wire(points, 0.006, edge!, to - 1, n + from + 1));
-      } else if (rims === 'half') {
-        ring.add(new THREE.Mesh(browGeometry(points, from, to, halfW, halfH, (build === 'metal' ? 1.5 : 2.2) * unit, 0.05, 0.5), mats.front));
-        ring.add(wire(points, 0.006, edge!, to - 1, n + from + 1));
-      } else ring.add(wire(points, 0.007, edge!));
+      if (rims === 'none') ring.add(wire(points, 0.007, edge!));
+      else {
+        const above = brow
+          ? browGeometry(points, from, to, halfW, halfH, 4.6 * unit, 0.085, 0.3)
+          : browGeometry(points, from, to, halfW, halfH, (build === 'metal' ? 1.5 : 2.2) * unit, 0.05, 0.5);
+        ring.add(new THREE.Mesh(above, mats.front));
+        ring.add(wire(points, wired ? 0.012 : 0.006, wired ? mats.hardware : edge!, to - 1, n + from + 1));
+      }
     }
     const lensGeo = lensGeometry(points);
     const tint = new THREE.Mesh(lensGeo, lens.tint);
