@@ -87,10 +87,10 @@ const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.mat
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const stripAccent = (s: string) => s.replace(/\*/g, '');
 
-function supportDetail(support: CameraSupport) {
-  if (support === 'insecure') return `window.isSecureContext = false (${window.location.protocol}//${window.location.host})`;
-  if (support === 'unsupported') return 'navigator.mediaDevices.getUserMedia is not available';
-  return null;
+/** Why there is no camera, for the shop's helper: the visitor reads it in his own words on the card. */
+function logSupport(support: CameraSupport) {
+  if (support === 'insecure') console.warn(`[try-on] no camera: window.isSecureContext = false (${window.location.protocol}//${window.location.host})`);
+  if (support === 'unsupported') console.warn('[try-on] no camera: navigator.mediaDevices.getUserMedia is not available');
 }
 
 /** Media query as state (desktop two-column layout vs. the compact phone/tablet dock). */
@@ -288,7 +288,7 @@ export function TryOnStudio() {
       engine = createTryOnRenderer(host, initial, {
         onContextLost: () => {
           if (!mounted.current) return;
-          setErrorDetail('WebGL: context lost');
+          console.warn('[try-on] WebGL: context lost');
           setEngineError(true);
           stopCamera();
         },
@@ -296,7 +296,6 @@ export function TryOnStudio() {
       });
     } catch (error) {
       console.error('[try-on] the 3D renderer could not start', error);
-      setErrorDetail(describeError(error, 'WebGL'));
       setEngineError(true);
       return;
     }
@@ -608,7 +607,7 @@ export function TryOnStudio() {
   const startCamera = async (wantFacing: 'user' | 'environment' = facingRef.current) => {
     const support = cameraSupport();
     if (support !== 'ok') {
-      setErrorDetail(supportDetail(support));
+      logSupport(support);
       setStatus(support);
       return;
     }
@@ -840,7 +839,7 @@ export function TryOnStudio() {
     if (next === 'viewer') setStatus('viewer');
     if (next === 'live') {
       const support = cameraSupport();
-      setErrorDetail(supportDetail(support));
+      logSupport(support);
       setStatus(support === 'ok' ? 'idle' : support);
     }
     if (next === 'photo') setStatus(photoUrlRef.current ? 'analyzing' : 'photoEmpty');
@@ -1144,7 +1143,7 @@ export function TryOnStudio() {
   const overlay = (() => {
     if (engineError)
       return (
-        <StageCard icon={<CircleAlert className="h-6 w-6" />} tone="alert" title={t('webglTitle')} text={t('webglText')} detail={errorDetail}>
+        <StageCard icon={<CircleAlert className="h-6 w-6" />} tone="alert" title={t('webglTitle')} text={t('webglText')}>
           <ButtonLink to={`/produkt/${product.slug}`} variant="light" size="lg" className="w-full" iconRight={<ArrowUpRight className="h-4 w-4" />}>
             {t('viewProduct')}
           </ButtonLink>
@@ -1168,7 +1167,6 @@ export function TryOnStudio() {
             icon={<LockKeyhole className="h-6 w-6" />}
             title={status === 'insecure' ? t('insecureTitle') : t('unsupportedTitle')}
             text={status === 'insecure' ? t('insecureText') : t('unsupportedText')}
-            detail={errorDetail}
             note={inAppNote}
           >
             {fallbackActions}
@@ -1184,7 +1182,8 @@ export function TryOnStudio() {
             tone="alert"
             title={status === 'denied' ? t('deniedTitle') : status === 'trackerError' ? trackerTitle : t('cameraErrorTitle')}
             text={text}
-            detail={errorDetail}
+            // (the other cards say what is wrong themselves)
+            detail={status === 'camError' || status === 'trackerError' ? errorDetail : null}
             note={inAppNote}
           >
             <button type="button" className={stageBtn(true)} onClick={() => startCamera()}>

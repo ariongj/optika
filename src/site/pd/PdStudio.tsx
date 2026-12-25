@@ -63,8 +63,12 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   else ctx.rect(x, y, w, h);
 };
 
-const supportDetail = (support: CameraSupport) =>
-  support === 'insecure' ? `isSecureContext = false (${window.location.protocol}//${window.location.host})` : support === 'unsupported' ? 'navigator.mediaDevices.getUserMedia is not available' : null;
+/** Why there is no camera, for the shop's helper: the visitor reads it in his own words on the card. */
+const logSupport = (support: CameraSupport) =>
+  console.warn(`[pd] no camera: ${support === 'insecure' ? `isSecureContext = false (${window.location.protocol}//${window.location.host})` : 'navigator.mediaDevices.getUserMedia is not available'}`);
+
+/** The booking page with the free fitting and PD measurement chosen: that is what the button here promises. */
+const FITTING = '/rezervo?sherbimi=sv-pershtatja';
 
 export function PdStudio() {
   const t = useDict(PD);
@@ -569,7 +573,7 @@ export function PdStudio() {
   const startCamera = async (goal: Goal) => {
     const support = cameraSupport();
     if (support !== 'ok') {
-      setErrorDetail(supportDetail(support));
+      logSupport(support);
       setPhase(support);
       return;
     }
@@ -713,10 +717,9 @@ export function PdStudio() {
           icon={<LockKeyhole className="h-6 w-6" />}
           title={phase === 'insecure' ? t('insecureTitle') : t('unsupportedTitle')}
           text={phase === 'insecure' ? t('insecureText') : t('unsupportedText')}
-          detail={errorDetail}
           note={inAppNote}
         >
-          <Link to="/rezervo" className={stageBtn(true)}>
+          <Link to={FITTING} className={stageBtn(true)}>
             <CalendarCheck className="h-4 w-4" /> {t('book')}
           </Link>
         </StageCard>
@@ -743,13 +746,14 @@ export function PdStudio() {
           tone="alert"
           title={phase === 'denied' ? t('deniedTitle') : phase === 'trackerError' ? (trackerFail === 'runtime' ? t('trackerStoppedTitle') : t('trackerErrorTitle')) : t('cameraErrorTitle')}
           text={text}
-          detail={errorDetail}
+          // (the other cards say what is wrong themselves)
+          detail={phase === 'camError' || phase === 'trackerError' ? errorDetail : null}
           note={inAppNote}
         >
           <button type="button" className={stageBtn(true)} onClick={() => startCamera(goalRef.current)}>
             <RefreshCw className="h-4 w-4" /> {t('retry')}
           </button>
-          <Link to="/rezervo" className={stageBtn()}>
+          <Link to={FITTING} className={stageBtn()}>
             <CalendarCheck className="h-4 w-4" /> {t('book')}
           </Link>
         </StageCard>
@@ -884,7 +888,7 @@ export function PdStudio() {
   /* ---------------------------------------------------------------- the panel beside (below) the stage */
   const links = (
     <div className="grid gap-2.5">
-      <ButtonLink to="/rezervo" size="lg" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
+      <ButtonLink to={FITTING} size="lg" className="w-full" icon={<CalendarCheck className="h-4 w-4" />}>
         {t('book')}
       </ButtonLink>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)]">
