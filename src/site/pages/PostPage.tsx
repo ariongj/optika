@@ -268,7 +268,7 @@ export default function PostPage() {
 
         {/* Body */}
         <div className="container-x pb-16 pt-10 sm:pb-20 sm:pt-14">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] lg:gap-12">
+          <div className="grid gap-10 lg:grid-cols-[76px_minmax(0,1fr)_196px] xl:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] xl:gap-12">
             <aside className="hidden lg:block">
               <div className="sticky top-28 flex justify-start">
                 <ShareButtons title={title} variant="rail" />

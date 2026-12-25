@@ -55,9 +55,9 @@ export default function FrameFinder() {
             <div className="relative hidden h-[380px] lg:block" aria-hidden>
               <div className="absolute right-[38%] top-0 h-[330px] w-[62%] overflow-hidden rounded-[24px] bg-sand-2">
                 <Img src="/images/lookbook/editorial.webp" eager alt="" className="h-full w-full object-cover object-[80%_30%]" />
-                <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-float ring-1 ring-line">
-                  <FrameGlyph shape="round" build="metal" className="h-7 w-[70px] text-ink" />
-                  <span className="text-[13px] font-semibold text-ink">
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 whitespace-nowrap rounded-2xl bg-white px-3 py-2.5 shadow-float ring-1 ring-line xl:bottom-5 xl:left-5 xl:gap-3 xl:px-4 xl:py-3">
+                  <FrameGlyph shape="round" build="metal" className="h-5 w-11 shrink-0 text-ink xl:h-7 xl:w-[70px]" />
+                  <span className="text-[12px] font-semibold text-ink xl:text-[13px]">
                     {l(FACES[0].label)} · {l(SHAPE_NAME.round)}
                   </span>
                 </div>
@@ -101,19 +101,19 @@ export default function FrameFinder() {
                     <FaceGlyph face={g.face} className="h-[104px] w-[87px] text-ink" />
                   </span>
                   <div className="flex flex-1 flex-col px-2.5">
-                  <h3 className="display mt-5 text-[22px] leading-tight text-ink">{l(face.label)}</h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-muted">{l(face.hint)}</p>
-                  <div className="mt-auto pt-5">
-                    <div className="meta">{t('tryShapes')}</div>
-                    <ul className="mt-2.5 space-y-2">
-                      {g.shapes.map((s) => (
-                        <li key={s} className="flex items-center gap-3 text-[13.5px] font-semibold text-ink-soft">
-                          <FrameGlyph shape={s} build={s === 'aviator' || s === 'round' ? 'metal' : 'acetate'} className="h-5 w-12 shrink-0 text-ink" />
-                          {l(SHAPE_NAME[s])}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                    <h3 className="display mt-5 text-[22px] leading-tight text-ink">{l(face.label)}</h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted">{l(face.hint)}</p>
+                    <div className="mt-auto pt-5">
+                      <div className="meta">{t('tryShapes')}</div>
+                      <ul className="mt-2.5 space-y-2">
+                        {g.shapes.map((s) => (
+                          <li key={s} className="flex items-center gap-3 text-[13.5px] font-semibold text-ink-soft">
+                            <FrameGlyph shape={s} build={s === 'aviator' || s === 'round' ? 'metal' : 'acetate'} className="h-5 w-12 shrink-0 text-ink" />
+                            {l(SHAPE_NAME[s])}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </Reveal>
               );

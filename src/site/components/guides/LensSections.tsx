@@ -31,7 +31,7 @@ export function LensTypes({ lenses }: { lenses: Product[] }) {
             <span className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-2xl bg-sand p-2 sm:h-28 sm:w-28 sm:p-3 lg:h-[76px] lg:w-[76px] lg:p-2 xl:h-28 xl:w-28 xl:p-3">
               <LensZones kind={zone} className="h-full w-full" />
             </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-ink-soft ring-1 ring-line">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-2 py-1 text-[11.5px] font-semibold text-ink-soft ring-1 ring-line sm:max-lg:gap-1.5 sm:max-lg:px-2.5 sm:max-lg:text-[12px] xl:gap-1.5 xl:px-2.5 xl:text-[12px]">
               <FlaskConical className="h-3 w-3" /> {t('labDays', { days: labDays(p) })}
             </span>
           </div>

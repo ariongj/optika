@@ -67,7 +67,7 @@ export default function PdMeasure() {
           <ol className="mt-10 grid grid-cols-3 gap-4 xl:gap-6">
             {STEPS.map(([title, text], i) => (
               <Reveal key={title} as="li" delay={i * 60} className="relative rounded-[24px] bg-white p-7 ring-1 ring-line xl:p-8">
-                <span className="display text-[40px] leading-none text-ink/25">{String(i + 1).padStart(2, '0')}</span>
+                <span className="display text-[40px] leading-none text-brand-600">{String(i + 1).padStart(2, '0')}</span>
                 <h3 className="mt-5 text-[19px] font-bold text-ink">{t(title)}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(text)}</p>
               </Reveal>

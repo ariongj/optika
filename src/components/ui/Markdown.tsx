@@ -98,7 +98,7 @@ export function Markdown({ source, className, prices }: { source: string; classN
                     {r![3] && (
                       <>
                         <span className="px-2 text-muted sm:sr-only"> · </span>
-                        <span className="text-muted sm:w-[8.5em] sm:text-right">{r![3]}</span>
+                        <span className="text-muted sm:w-[10em] sm:text-right">{r![3]}</span>
                       </>
                     )}
                   </span>
