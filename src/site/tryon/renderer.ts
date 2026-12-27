@@ -1,3 +1,4 @@
+import { orbitFit, silhouette, tableShadow } from './studio';
 // Virtual try-on renderer: a procedural glasses model built from catalogue measurements, drawn with three.js
 // on a transparent canvas above the camera video / uploaded photo (or alone, in the 3D viewer).
 // Ported and extended from the original Optika try-on (virtualTryOn3D.js): face-depth occlusion, pose
@@ -232,6 +233,120 @@ function tube(points: THREE.Vector3[], radius: number, material: THREE.Material,
 /* ------------------------------------------------------------------ */
 /* Materials                                                           */
 /* ------------------------------------------------------------------ */
+// The Havana sheets have broad, very dark islands separated by narrow amber
+// windows, not regularly spaced dots. Warp a periodic field in the rolling
+// direction of the acetate. This runs at frame selection, never per pixel
+// on the GPU. The temples use a different crop of the same stock.
+function havanaSheet(frame: string, seed: number) {
+  const random = mulberry32(seed + 17);
+  const tile = Float32Array.from({ length: 64 * 64 }, () => random());
+  function noise(x: number, y: number, nx: number, ny: number) {
+    x *= nx;
+    y *= ny;
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const a = ix & (nx - 1), b = (ix + 1) & (nx - 1);
+    const c = (iy & (ny - 1)) * 64, d = ((iy + 1) & (ny - 1)) * 64;
+    const u = THREE.MathUtils.smoothstep(x - ix, 0, 1);
+    const v = THREE.MathUtils.smoothstep(y - iy, 0, 1);
+    return (1 - v) * ((1 - u) * tile[c + a] + u * tile[c + b]) +
+      v * ((1 - u) * tile[d + a] + u * tile[d + b]);
+  }
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  const base = new THREE.Color(frame).convertLinearToSRGB();
+  const rgb = [base.r, base.g, base.b].map(v => 255 * v);
+  const ink = [25, 19, 20], honey = [202, 127, 58];
+  for (let i = 0; i < size * size; i++) {
+    const x = (i % size) / size, y = Math.floor(i / size) / size;
+    const u = x + 0.085 * noise(x, y, 4, 4) + 0.012 * noise(x, y, 16, 16);
+    const v=y+.12*noise(x,y,8,8);
+    const value = 0.7 * noise(u, v, 8, 8) + 0.21 * noise(x, y, 8, 4) + 0.09 * noise(u, v, 64, 32);
+    const chestnut = THREE.MathUtils.smoothstep(value, 0.38, 0.66);
+    const amber = THREE.MathUtils.smoothstep(value, 0.54, 0.91);
+    for (let j = 0; j < 3; j++) {
+      const stain = THREE.MathUtils.lerp(ink[j], rgb[j], chestnut);
+      data[i * 4 + j] = THREE.MathUtils.lerp(stain, honey[j], amber);
+    }
+    data[i * 4 + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// Softboxes raking across a polished acetate edge. Analytic so the highlight
+// survives even on phones without half-float environment maps.
+function polished(stock: THREE.MeshPhysicalMaterial) {
+  stock.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      vec3 bounce = reflect(-geometryViewDir, normal);
+      float grazing = 1.0-saturate(dot(geometryViewDir,normal));
+      float card = 1.0-smoothstep(.08,.18,abs(bounce.y-.53+.12*bounce.x));
+      float stripLight = 1.0-smoothstep(.035,.105,abs(bounce.x+.72-.24*bounce.y));
+      float gloss = .007 + .036*pow(grazing,2.0)
+        + (.16*card+.105*stripLight)*smoothstep(-.3,.54,bounce.z);
+      outgoingLight += vec3(.95,.945,1.)*gloss;
+      #include <opaque_fragment>
+    `);
+  };
+  return stock;
+}
+
+function sunMaterials(look: FrameLook, id: number) {
+  const hardware = new THREE.MeshStandardMaterial({
+    color: look.hardware, metalness: 0.95, roughness: 0.155, envMapIntensity: 0.68,
+  });
+  const p = { color: look.frame, envMapIntensity: 0.34 };
+  const lacquer = { metalness: 0, roughness: 0.26, clearcoat: 0.86, clearcoatRoughness: 0.095, ior: 1.42 };
+  let front: THREE.MeshPhysicalMaterial;
+  switch (look.finish) {
+    case 'metal':
+      front = new THREE.MeshPhysicalMaterial({
+        ...p, metalness: 0.94, roughness: 0.19, clearcoat: 0.14, clearcoatRoughness: 0.12, envMapIntensity: 0.57,
+      });
+      break;
+    case 'matte':
+      front = new THREE.MeshPhysicalMaterial({
+        ...p, roughness: 0.57, clearcoat: 0.09, clearcoatRoughness: 0.32, ior: 1.37,
+      });
+      break;
+    case 'crystal':
+      front = new THREE.MeshPhysicalMaterial({
+        ...p, ...lacquer, transparent: true, opacity: 0.72, clearcoat: 1, roughness: 0.18,
+      });
+      front.color.multiplyScalar(0.56);
+      // Approximate the greater optical thickness at the rolled edges.
+      // No extra refraction camera/pass, including over the live video.
+      front.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          float pathLength = 1.0 - saturate(abs(dot(geometryViewDir, normal)));
+          outgoingLight -= totalDiffuse * pathLength * 0.78;
+          diffuseColor.a = mix(diffuseColor.a, 0.99, sqrt(pathLength));
+          #include <opaque_fragment>
+        `);
+      };
+      break;
+    case 'tortoise': {
+      const map = havanaSheet(look.frame, id);
+      const templeMap = map.clone();
+      templeMap.repeat.set(1.94, 0.23);
+      templeMap.offset.set(0.25, 0.68);
+      const stock = { ...lacquer, envMapIntensity: 0.31 };
+      front = new THREE.MeshPhysicalMaterial({ ...stock, map });
+      return { front: polished(front), hardware, temple: polished(new THREE.MeshPhysicalMaterial({ ...stock, map: templeMap })) };
+    }
+    default:
+      front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
+  }
+  return { front, temple: front, hardware };
+}
+
 function frameMaterials(look: FrameLook) {
   const p: THREE.MeshPhysicalMaterialParameters = { color: look.frame, envMapIntensity: 0.85 };
   let front: THREE.MeshPhysicalMaterial;
@@ -346,24 +461,19 @@ export function createGlassesModel(spec: FrameModelSpec) {
   const hingeY = halfH * (brow ? 0.6 : shape === 'aviator' ? 0.62 : shape === 'cat-eye' ? 0.55 : 0.42);
   const hingeZ = shape === 'wrap' ? -0.13 : -0.025;
 
-  const mats = frameMaterials(look);
   if (spec.sun) {
-    if (look.finish === 'crystal') {
-      // A thick translucent acetate slab transmits less light than a clear optical rim.
-      mats.front.opacity = 0.87;
-      mats.front.color.multiplyScalar(0.52);
-      mats.front.envMapIntensity = 0.52;
-    }
-    if (look.finish === 'metal') mats.front.envMapIntensity = 0.77;
-    mats.hardware.envMapIntensity = 0.85;
+    const mats = sunMaterials(look, spec.sun.id);
     const front = new THREE.Group();
     front.scale.setScalar(unit);
     root.userData.shadow = buildSunFront(front, { ...spec.sun, dims: d }, mats);
+    const thickness = spec.sun.style.rim==='acetate' ? spec.sun.style.thick*.73 : 1;
+    root.userData.restHeight=(d.lensHeight/2+thickness+.28)*unit;
     const mask = faceOccluder();
     root.userData.occluder = mask;
     root.add(front, mask);
     return root;
   }
+  const mats = frameMaterials(look);
   const lens = lensMaterials(look.lens);
   // a thin wire holds the lens from below; without one its ground edge shows: faint, or it would look like a wire on the dark stage
   const wired = rims === 'brow' || rims === 'two';
@@ -584,7 +694,7 @@ export function createTryOnRenderer(
   camera.lookAt(0, 0, 0);
   // The product shot uses a long lens. Camera/portrait overlays remain
   // orthographic: their pixel registration must not vary with camera depth.
-  const distance = 7.5;
+  const distance = 10.5;
   const studio = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(1 / distance)), 1, 0.01, 40);
   studio.position.z = distance;
   let productView = !!initial.sun;
@@ -596,15 +706,23 @@ export function createTryOnRenderer(
   const rimLight = new THREE.DirectionalLight('#e3e9ed', 0.95);
   rimLight.position.set(4, 1, 3);
   scene.add(rimLight);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment(renderer);
-  const envTarget = pmrem.fromScene(room, 0.04);
-  scene.environment = envTarget.texture;
-  room.dispose();
-  pmrem.dispose();
+  let envTarget:THREE.WebGLRenderTarget | undefined;
+  if (renderer.capabilities.isWebGL2 || renderer.extensions.has('OES_texture_half_float')) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment(renderer);
+    envTarget = pmrem.fromScene(room, 0.04);
+    scene.environment = envTarget.texture;
+    room.dispose();
+    pmrem.dispose();
+  }
+  const table=tableShadow();
+  scene.add(table);
 
   let model = createGlassesModel(initial);
   let bounds = visualBounds(model);
+  let hull = productView ? silhouette(model) : null;
+  const fitAt=(yaw:number,pitch:number)=>hull?orbitFit(hull,yaw,pitch,aspect,viewerZoom,distance)
+    :fitViewer(bounds,yaw,pitch,aspect,viewerZoom);
   showFaceHelpers(model, false);
   scene.add(model);
 
@@ -665,7 +783,7 @@ export function createTryOnRenderer(
     let cy = 0;
     if (viewer) {
       // Fit the current (interpolated) angle so fast preset changes never crop a temple; ease the fit itself.
-      const fit = fitViewer(bounds, current.yaw, current.pitch, aspect, viewerZoom);
+      const fit = fitAt(current.yaw, current.pitch);
       current.fit = Math.min(damp(current.fit, fit.scale, 6, delta), fit.maxScale);
       scale = current.fit;
       cx = fit.center.x * scale;
@@ -680,6 +798,15 @@ export function createTryOnRenderer(
       // it recedes into the image, including both ear tips in the front view.
       const rotatedBounds = bounds.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(model.rotation));
       model.position.z = -rotatedBounds.max.z * scale;
+    }
+    table.visible = viewer && productView && current.pitch>-.03;
+    if(table.visible){
+      const size=bounds.getSize(new THREE.Vector3());
+      table.scale.set(1.94*size.x*scale,1.94*size.z*scale,1);
+      table.position.set(0,-(model.userData.restHeight ?? -bounds.min.y),bounds.getCenter(new THREE.Vector3()).z);
+      table.position.applyEuler(model.rotation).multiplyScalar(scale).add(model.position);
+      table.quaternion.copy(model.quaternion);
+      table.rotateX(-Math.PI/2);
     }
     renderer.render(scene, activeCamera());
     // One transparent draw clears the old overlay on tracking loss. The next pose wakes the loop.
@@ -755,7 +882,7 @@ export function createTryOnRenderer(
       else {
         // Never carry the previous face's position, roll or accumulated yaw into the product view.
         Object.assign(current, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: true });
-        current.fit = fitViewer(bounds, viewerYaw, viewerPitch, aspect, viewerZoom).scale;
+        current.fit = fitAt(viewerYaw, viewerPitch).scale;
       }
       resume();
     },
@@ -808,7 +935,7 @@ export function createTryOnRenderer(
         if (!touched) {
           viewerYaw = current.yaw = THREE_QUARTER;
           viewerPitch = current.pitch = OPENING_PITCH;
-          current.fit = fitViewer(bounds, viewerYaw, viewerPitch, aspect, viewerZoom).scale;
+          current.fit = fitAt(viewerYaw, viewerPitch).scale;
         }
         autoBase = viewerYaw;
         autoT = 0;
@@ -826,6 +953,7 @@ export function createTryOnRenderer(
       whenCompiled(() => disposeObject(old));
       model = next;
       bounds = visualBounds(model);
+      hull = productView ? silhouette(model) : null;
       resume();
     },
     canCapture() {
@@ -846,7 +974,9 @@ export function createTryOnRenderer(
       const last = model;
       whenCompiled(() => {
         disposeObject(last);
-        envTarget.dispose();
+        envTarget?.dispose();
+        table.geometry.dispose();
+        table.material.dispose();
         renderer.dispose();
       });
       el.remove();

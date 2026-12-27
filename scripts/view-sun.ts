@@ -31,7 +31,7 @@ function choose(){
 }
 const engine = createTryOnRenderer(stage,choose());
 engine.setMode('viewer');
-engine.setViewerAngle(.58,.23);
+engine.setViewerAngle(.49,.19);
 function change(i:number){
   selected=(i+items.length)%items.length;
   engine.setFrame(choose());
@@ -48,7 +48,7 @@ el('next').onclick=()=>change(selected+1);
 selector.onchange=()=>change(selector.selectedIndex);
 el('change').onclick=()=>{photo=(photo+1)%items[selected].photos.length;showPhoto()};
 el('front').onclick=()=>{toggle();engine.setViewerAngle(0)};
-el('angle').onclick=()=>{toggle();engine.setViewerAngle(.58,.23)};
+el('angle').onclick=()=>{toggle();engine.setViewerAngle(.49,.19)};
 el('side').onclick=()=>{toggle();engine.setViewerAngle(-Math.PI/2)};
 stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);toggle()};
 stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId)) engine.rotateViewer(e.movementX*.011,e.movementY*.011)};

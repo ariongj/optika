@@ -3,6 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
+import { Euler } from 'three';
+
+// Each edge of a closed milled blank must border exactly two faces; a
+// missing cap or crack in the seat can otherwise pass finite-mesh tests.
+function inspectBlank(g,product) {
+  const edge=new Map(), ix=g.index.array;
+  for(let i=0;i<ix.length;i+=3) for(let j=0;j<3;j++){
+    const a=ix[i+j],b=ix[i+(j+1)%3];
+    const k=Math.min(a,b)*65536+Math.max(a,b);
+    edge.set(k,(edge.get(k)??0)+1);
+  }
+  assert.ok([...edge.values()].every(n=>n===2),product+' open front');
+}
 
 test('every photographed frame builds a finite 3D mesh and retains product identity',async () => {
   const server = await createServer({ cacheDir: 'node_modules/.vite-sun-test', optimizeDeps:{noDiscovery:true}, server:{ middlewareMode:true, hmr:false, watch:null }, appType:'custom', logLevel:'error' });
@@ -12,6 +25,7 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
     const { resolveTryOnFrame, colorOption, lookFor } = await server.ssrLoadModule('/src/site/tryon/frames.ts');
     const { sunProfile } = await server.ssrLoadModule('/src/site/tryon/sunProfile.ts');
     const { createGlassesModel } = await server.ssrLoadModule('/src/site/tryon/renderer.ts');
+    const { silhouette,orbitFit } = await server.ssrLoadModule('/src/site/tryon/studio.ts');
     const paint = new Proxy({}, { get: () => () => paint });
     globalThis.document = {createElement: () => ({getContext: () => paint})};
     const ids = new Set();
@@ -36,10 +50,24 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       const root = createGlassesModel({...frame,sun,dims:sun?.dims??frame,look:sun?.look??lookFor(product,frame,colour)});
       assert.ok(root.userData.occluder);
       root.updateMatrixWorld(true);
+      if(sun) {
+        const hull=silhouette(root);
+        for(const aspect of [1.23,1.75,2.36]) for(const yaw of [-1.57,0,.49,1.23,2.4,3.14]) {
+          const pitch=yaw===0?0:.19;
+          const fit=orbitFit(hull,yaw,pitch,aspect,1,10.5);
+          const pts=hull.map(p=>p.clone().applyEuler(new Euler(pitch,yaw,0,'YXZ')));
+          const front=Math.max(...pts.map(p=>p.z));
+          for(const p of pts) {
+            const f=fit.scale/(1+(front-p.z)*fit.scale/10.5);
+            assert.ok(Math.abs(p.x-fit.center.x)*f<aspect*.96 && Math.abs(p.y-fit.center.y)*f<.88,product.id+' cropped');
+          }
+        }
+      }
       let lenses = 0, triangles = 0;
       root.traverse(m => {
         if (!m.isMesh) return;
         const g = m.geometry;
+        if(m.name==='milled-acetate-front' || m.name==='brow-cap') inspectBlank(g,product.id);
         triangles += (g.index?.count ?? g.attributes.position.count)/3;
         for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite),product.id);
         if (m.name === 'curved-sun-lens') {
