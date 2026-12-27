@@ -20,6 +20,12 @@ const LIVE_PRICES = process.env.VITE_BACKEND === '1';
 const raw = (process.env.BASE_PATH ?? '/').trim();
 const BASE = !raw || raw === '/' ? '/' : `/${raw.replace(/^\/+|\/+$/g, '')}/`;
 const ORIGIN = (process.env.SITE_URL ?? 'https://ariongj.github.io').replace(/\/+$/, '');
+// Shareable photo comparison for the public demo only. Never include a
+// second copy of the catalogue in the shop's server-backed installation.
+if (!LIVE_PRICES && ORIGIN === 'https://ariongj.github.io' && BASE === '/optika/') {
+  const { buildComparison } = await import('./preview-sun.mjs');
+  await buildComparison(path.join(DIST, 'Miftari-3D.html'));
+}
 // Seeded image paths may already carry the base (the vite config prefixes "/images/…" literals at build time).
 const abs = (p = '') => `${ORIGIN}${BASE}${(BASE !== '/' && p.startsWith(BASE) ? p.slice(BASE.length) : p).replace(/^\/+/, '')}`;
 

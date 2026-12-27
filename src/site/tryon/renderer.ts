@@ -6,9 +6,12 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { FrameBuild, FrameDims, FrameLook, FrameRims, FrameShape, LensTint } from './frames';
 import { outlinePoints } from './outline';
+import type { SunProfile } from './sunProfile';
+import { buildSunFront } from './sunModel';
 import { clamp, NOMINAL_WIDTH, safeDims, type FacePose } from './pose';
 
 export interface FrameModelSpec {
+  sun?: SunProfile;
   shape: FrameShape;
   build: FrameBuild;
   rims?: FrameRims;
@@ -31,6 +34,7 @@ export interface TryOnRenderer {
   /** gentle idle sway in the viewer (off for prefers-reduced-motion or after the first interaction) */
   setAutoRotate(on: boolean): void;
   setFrame(spec: FrameModelSpec): void;
+  canCapture(): boolean;
   /** renders a fresh frame and returns the WebGL canvas (for captures) */
   getCanvas(): HTMLCanvasElement;
   dispose(): void;
@@ -62,7 +66,10 @@ function mulberry32(seed: number) {
   };
 }
 
-const css = (c: THREE.Color, a = 1) => `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`;
+const css = (c: THREE.Color, a = 1) => {
+  const { r, g, b } = c.clone().convertLinearToSRGB();
+  return `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
+};
 
 /** Seamless tortoiseshell: dark base, warm amber flecks and a few near-black spots. */
 function tortoiseTexture(hex: string) {
@@ -340,6 +347,23 @@ export function createGlassesModel(spec: FrameModelSpec) {
   const hingeZ = shape === 'wrap' ? -0.13 : -0.025;
 
   const mats = frameMaterials(look);
+  if (spec.sun) {
+    if (look.finish === 'crystal') {
+      // A thick translucent acetate slab transmits less light than a clear optical rim.
+      mats.front.opacity = 0.87;
+      mats.front.color.multiplyScalar(0.52);
+      mats.front.envMapIntensity = 0.52;
+    }
+    if (look.finish === 'metal') mats.front.envMapIntensity = 0.77;
+    mats.hardware.envMapIntensity = 0.85;
+    const front = new THREE.Group();
+    front.scale.setScalar(unit);
+    root.userData.shadow = buildSunFront(front, { ...spec.sun, dims: d }, mats);
+    const mask = faceOccluder();
+    root.userData.occluder = mask;
+    root.add(front, mask);
+    return root;
+  }
   const lens = lensMaterials(look.lens);
   // a thin wire holds the lens from below; without one its ground edge shows: faint, or it would look like a wire on the dark stage
   const wired = rims === 'brow' || rims === 'two';
@@ -354,7 +378,7 @@ export function createGlassesModel(spec: FrameModelSpec) {
 
     const lensRoot = new THREE.Group();
     lensRoot.position.x = side * lensCenter;
-    lensRoot.rotation.y = side * -wrapYaw;
+    lensRoot.rotation.y = side * wrapYaw;
     const { geometry, outer } = ringGeometry(points, halfW, halfH, rims ? 1.15 * unit : rim, depth);
     if (side > 0) rightOuter = outer;
     const ring = new THREE.Group();
@@ -464,33 +488,54 @@ export function createGlassesModel(spec: FrameModelSpec) {
 function visualBounds(model: THREE.Object3D) {
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3();
-  model.traverse((child) => {
-    if (!(child instanceof THREE.Mesh) || child === model.userData.occluder) return;
-    child.geometry.computeBoundingBox();
-    bounds.union(child.geometry.boundingBox!.clone().applyMatrix4(child.matrixWorld));
-  });
+  const include = (child: THREE.Object3D) => {
+    // Try-on-only helpers may be whole groups, and are not part of the frame's silhouette.
+    if (child === model.userData.occluder || child === model.userData.shadow) return;
+    if (child instanceof THREE.Mesh) {
+      child.geometry.computeBoundingBox();
+      bounds.union(child.geometry.boundingBox!.clone().applyMatrix4(child.matrixWorld));
+    }
+    child.children.forEach(include);
+  };
+  include(model);
   return bounds;
 }
 
+function showFaceHelpers(model: THREE.Object3D, visible: boolean) {
+  for (const helper of [model.userData.occluder, model.userData.shadow]) {
+    if (helper) helper.visible = visible;
+  }
+  // The section turning down behind the ears isn't visible on a wearer.
+  // Leave it intact for the freestanding product shot.
+  model.traverse(child => {
+    if (child instanceof THREE.Mesh && child.geometry.userData.earStart != null) {
+      child.geometry.setDrawRange(0, visible ? child.geometry.userData.earStart : Infinity);
+    }
+  });
+}
+
 /** The view in which the 3D stage opens. */
-const THREE_QUARTER = -0.42;
+const THREE_QUARTER = 0.46;
+const OPENING_PITCH = 0.21;
 
 /** Scale + centre that fit the rotated model bounds into the stage (viewer mode). */
 function fitViewer(bounds: THREE.Box3, yaw: number, pitch: number, aspect: number, zoom: number) {
   const rotation = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
-  const rotated = new THREE.Box3();
-  for (const x of [bounds.min.x, bounds.max.x])
-    for (const y of [bounds.min.y, bounds.max.y])
-      for (const z of [bounds.min.z, bounds.max.z]) rotated.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(rotation));
+  const rotated = bounds.clone().applyMatrix4(rotation);
   const size = rotated.getSize(new THREE.Vector3());
   const center = rotated.getCenter(new THREE.Vector3());
-  const widthShare = aspect < 1 ? 0.9 : 0.8; // portrait (phone) stages have height to spare
-  const scale = Math.min((2 * aspect * widthShare) / Math.max(size.x, 0.001), 1.05 / Math.max(size.y, 0.001)) * clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
-  // Turned to the side, the temples reach far to one side of the front: aim between the middle of the whole and the middle of
-  // the front, so that the glasses stand in the middle of the stage. (Seen from the side the whole counts: nothing is cut off.)
+  const widthShare = clamp(1.02 - aspect * 0.14, 0.8, 0.9);
+  const halfW = Math.max(size.x / 2, 0.001);
+  const halfH = Math.max(size.y / 2, 0.001);
+  const base = Math.min((aspect * widthShare) / halfW, 0.64 / halfH);
+  // Bias toward the front without spending the gutter needed by the far temple on narrow screens.
   const front = new THREE.Vector3((bounds.min.x + bounds.max.x) / 2, (bounds.min.y + bounds.max.y) / 2, bounds.max.z).applyMatrix4(rotation);
-  center.x += (front.x - center.x) * 0.5 * Math.max(0, Math.cos(yaw)) ** 2;
-  return { scale, center };
+  const slack = Math.max(0, (aspect * 0.95) / base - halfW);
+  const shift = clamp((front.x - center.x) * 0.5 * Math.max(0, Math.cos(yaw)) ** 2, -slack, slack);
+  center.x += shift;
+  // Damping may lag a rapid turn or resize. Constrain that lag, not an intentional close-up.
+  const limit = Math.min((aspect * 0.96) / (halfW + Math.abs(shift)), 0.84 / halfH);
+  return { scale: base * zoom, maxScale: limit * Math.max(1, zoom), center };
 }
 
 function disposeObject(object: THREE.Object3D) {
@@ -537,6 +582,13 @@ export function createTryOnRenderer(
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
   camera.position.set(0, 0, 6);
   camera.lookAt(0, 0, 0);
+  // The product shot uses a long lens. Camera/portrait overlays remain
+  // orthographic: their pixel registration must not vary with camera depth.
+  const distance = 7.5;
+  const studio = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(1 / distance)), 1, 0.01, 40);
+  studio.position.z = distance;
+  let productView = !!initial.sun;
+  const activeCamera = () => mode === 'viewer' && productView ? studio : camera;
   scene.add(new THREE.HemisphereLight('#fff7ea', '#625e56', 0.85));
   const key = new THREE.DirectionalLight('#fff2dc', 1.7);
   key.position.set(-3, 5, 6);
@@ -553,11 +605,12 @@ export function createTryOnRenderer(
 
   let model = createGlassesModel(initial);
   let bounds = visualBounds(model);
+  showFaceHelpers(model, false);
   scene.add(model);
 
   let aspect = 1;
   let mode: RenderMode = 'viewer';
-  let frame = 0;
+  let frame: number | null = null;
   let last = performance.now();
   let disposed = false;
   let contextLost = false;
@@ -569,7 +622,7 @@ export function createTryOnRenderer(
   let touched = false; // the visitor has turned the glasses or chosen a view
   let autoBase = 0;
   let autoT = 0;
-  const current = { x: 0.5, y: 0.47, scale: 0.34, yaw: 0, pitch: 0, roll: 0, visible: 1, fit: 1 };
+  const current = { x: 0.5, y: 0.47, scale: 0.34, yaw: 0, pitch: 0, roll: 0, visible: true, fit: 1 };
   const target = { ...current };
 
   const resize = () => {
@@ -581,12 +634,15 @@ export function createTryOnRenderer(
     camera.top = 1;
     camera.bottom = -1;
     camera.updateProjectionMatrix();
+    studio.aspect = aspect;
+    studio.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     resume();
   };
 
   const loop = (time: number) => {
-    if (disposed || contextLost) return;
+    frame = null;
+    if (disposed || contextLost || document.hidden || !inViewport) return;
     const delta = Math.min(0.05, Math.max(0.001, (time - last) / 1000));
     last = time;
     const viewer = mode === 'viewer';
@@ -595,7 +651,7 @@ export function createTryOnRenderer(
         autoT += delta;
         viewerYaw = autoBase + 0.35 * Math.sin(autoT * 0.55);
       }
-      Object.assign(target, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: 1 });
+      Object.assign(target, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: true });
     }
     current.x = damp(current.x, target.x, 13, delta);
     current.y = damp(current.y, target.y, 13, delta);
@@ -603,15 +659,14 @@ export function createTryOnRenderer(
     current.yaw = damp(current.yaw, target.yaw, viewer ? 7 : 11, delta);
     current.pitch = damp(current.pitch, target.pitch, viewer ? 7 : 11, delta);
     current.roll = damp(current.roll, target.roll, 12, delta);
-    current.visible = damp(current.visible, target.visible, 14, delta);
-    model.visible = current.visible > 0.04;
+    model.visible = current.visible = target.visible;
     let scale = current.scale * aspect;
     let cx = 0;
     let cy = 0;
     if (viewer) {
       // Fit the current (interpolated) angle so fast preset changes never crop a temple; ease the fit itself.
       const fit = fitViewer(bounds, current.yaw, current.pitch, aspect, viewerZoom);
-      current.fit = damp(current.fit, fit.scale, 6, delta);
+      current.fit = Math.min(damp(current.fit, fit.scale, 6, delta), fit.maxScale);
       scale = current.fit;
       cx = fit.center.x * scale;
       cy = fit.center.y * scale;
@@ -620,16 +675,34 @@ export function createTryOnRenderer(
     model.position.set((current.x - 0.5) * 2 * aspect - cx, (0.5 - current.y) * 2 - cy, 0);
     model.scale.setScalar(scale);
     model.rotation.set(current.pitch, current.yaw, -current.roll, 'YXZ');
-    (model.userData.occluder as THREE.Object3D).visible = !viewer;
-    renderer.render(scene, camera);
-    if (!document.hidden && inViewport) frame = requestAnimationFrame(loop);
+    if (viewer && productView) {
+      // Keep the nearest corner on the framing plane. Everything behind
+      // it recedes into the image, including both ear tips in the front view.
+      const rotatedBounds = bounds.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(model.rotation));
+      model.position.z = -rotatedBounds.max.z * scale;
+    }
+    renderer.render(scene, activeCamera());
+    // One transparent draw clears the old overlay on tracking loss. The next pose wakes the loop.
+    if (model.visible && !disposed && !contextLost && frame === null) frame = requestAnimationFrame(loop);
   };
 
+  function pause() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+  }
+
   function resume() {
-    if (disposed || contextLost || !compiled || document.hidden || !inViewport) return;
-    cancelAnimationFrame(frame);
+    if (document.hidden || !inViewport) return pause();
+    // Camera updates and resize callbacks must not cancel a scheduled draw or reset its time delta.
+    if (disposed || contextLost || !compiled || frame !== null) return;
     last = performance.now();
     frame = requestAnimationFrame(loop);
+  }
+
+  function hideFace() {
+    if (!target.visible && !model.visible) return;
+    model.visible = target.visible = current.visible = false;
+    resume();
   }
 
   // Shaders compile in the background (KHR_parallel_shader_compile where available) before the first frame, so
@@ -653,13 +726,13 @@ export function createTryOnRenderer(
   resizeObserver.observe(host);
   const viewportObserver = new IntersectionObserver(([entry]) => {
     inViewport = entry.isIntersecting;
-    if (inViewport) resume();
+    resume();
   });
   viewportObserver.observe(host);
   const onLost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
-    cancelAnimationFrame(frame);
+    pause();
     hooks.onContextLost?.();
   };
   const onRestored = () => {
@@ -674,15 +747,22 @@ export function createTryOnRenderer(
 
   return {
     setMode(next) {
+      // Re-placing an existing photo (resize / sliders) is not a mode change.
+      if (next === mode && next !== 'viewer') return;
       mode = next;
-      if (next !== 'viewer') target.visible = 0;
-      else current.fit = fitViewer(bounds, current.yaw, current.pitch, aspect, viewerZoom).scale;
+      showFaceHelpers(model, mode !== 'viewer');
+      if (next !== 'viewer') hideFace();
+      else {
+        // Never carry the previous face's position, roll or accumulated yaw into the product view.
+        Object.assign(current, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: true });
+        current.fit = fitViewer(bounds, viewerYaw, viewerPitch, aspect, viewerZoom).scale;
+      }
       resume();
     },
     setFacePose(pose) {
-      if (!pose || ![pose.x, pose.y, pose.scale, pose.yaw, pose.pitch, pose.roll].every(Number.isFinite) || pose.x < -0.05 || pose.x > 1.05 || pose.y < -0.05 || pose.y > 1.05) {
-        target.visible = 0;
-        return;
+      if (mode === 'viewer') return;
+      if (!pose || pose.visible === false || ![pose.x, pose.y, pose.scale, pose.yaw, pose.pitch, pose.roll].every(Number.isFinite) || pose.x < -0.05 || pose.x > 1.05 || pose.y < -0.05 || pose.y > 1.05) {
+        return hideFace();
       }
       Object.assign(target, {
         x: clamp(pose.x, 0.04, 0.96),
@@ -691,10 +771,10 @@ export function createTryOnRenderer(
         yaw: clamp(pose.yaw, -1.05, 1.05),
         pitch: clamp(pose.pitch, -0.55, 0.55),
         roll: clamp(pose.roll, -0.7, 0.7),
-        visible: pose.visible === false ? 0 : 1,
+        visible: true,
       });
       // Appearing from hidden: start in place instead of gliding in from the last position.
-      if (current.visible < 0.05) Object.assign(current, { x: target.x, y: target.y, scale: target.scale, yaw: target.yaw, pitch: target.pitch, roll: target.roll });
+      if (!current.visible) Object.assign(current, target);
       resume();
     },
     rotateViewer(dYaw, dPitch) {
@@ -717,7 +797,7 @@ export function createTryOnRenderer(
     },
     resetViewer() {
       viewerYaw = Math.round(viewerYaw / TAU) * TAU + (autoRotate ? THREE_QUARTER : 0);
-      viewerPitch = 0;
+      viewerPitch = autoRotate ? OPENING_PITCH : 0;
       viewerZoom = 1;
       autoBase = viewerYaw;
       autoT = 0;
@@ -725,7 +805,11 @@ export function createTryOnRenderer(
     setAutoRotate(on) {
       if (on && !autoRotate) {
         // it opens half turned to the side and swings gently around that view (with reduced motion it stands still, seen from the front)
-        if (!touched) viewerYaw = current.yaw = THREE_QUARTER;
+        if (!touched) {
+          viewerYaw = current.yaw = THREE_QUARTER;
+          viewerPitch = current.pitch = OPENING_PITCH;
+          current.fit = fitViewer(bounds, viewerYaw, viewerPitch, aspect, viewerZoom).scale;
+        }
         autoBase = viewerYaw;
         autoT = 0;
       }
@@ -733,7 +817,9 @@ export function createTryOnRenderer(
     },
     setFrame(spec) {
       const next = createGlassesModel(spec);
-      (next.userData.occluder as THREE.Object3D).visible = mode !== 'viewer';
+      productView = !!spec.sun;
+      showFaceHelpers(next, mode !== 'viewer');
+      next.visible = model.visible;
       scene.add(next);
       scene.remove(model);
       const old = model;
@@ -742,13 +828,16 @@ export function createTryOnRenderer(
       bounds = visualBounds(model);
       resume();
     },
+    canCapture() {
+      return compiled && !contextLost && !disposed && model.visible && target.visible;
+    },
     getCanvas() {
-      renderer.render(scene, camera);
+      renderer.render(scene, activeCamera());
       return el;
     },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(frame);
+      pause();
       resizeObserver.disconnect();
       viewportObserver.disconnect();
       document.removeEventListener('visibilitychange', resume);

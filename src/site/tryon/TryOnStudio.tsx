@@ -17,6 +17,7 @@ import { money } from '@/lib/format';
 import { bySlug, cn } from '@/lib/utils';
 import { TRY } from './dict';
 import { colorOption, lookFor, resolveTryOnFrame } from './frames';
+import { sunProfile } from './sunProfile';
 import { clamp, coverRect, createCameraSession, mapToStage, poseFromLandmarks, safeDims, stopMediaStream, type ManualFit, type Point, type Rect } from './pose';
 import { createTryOnRenderer, VIEWER_ZOOM, type FrameModelSpec, type TryOnRenderer } from './renderer';
 import { createFaceTracker, trackerAssetsLoaded, type FaceLandmarkerResult, type FaceTracker, type TrackerMode } from './tracker';
@@ -79,6 +80,7 @@ const MODES: { id: Mode; icon: typeof Video; key: 'modeLive' | 'modePhoto' | 'mo
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO = 12 * 1024 * 1024;
 const VIEWER_BG = 'radial-gradient(120% 90% at 50% 42%, #3a3a3a 0%, #262626 42%, #151515 82%)';
+const SUN_BG = 'radial-gradient(110% 85% at 52% 39%, #f9f8f6, #ecebe9 56%, #d8d6d3)';
 /** detectForVideo failures in a row before the tracker is re-created on the CPU. */
 const MAX_DETECT_ERRORS = 3;
 /** A GPU tracker that sees no face for this long while the video plays is treated as broken. */
@@ -200,7 +202,11 @@ export function TryOnStudio() {
 
   const frame = useMemo(() => resolveTryOnFrame(product), [product]);
   const spec = useMemo<FrameModelSpec | null>(
-    () => (product && frame ? { shape: frame.shape, build: frame.build, rims: frame.rims, dims: safeDims(frame), look: lookFor(product, frame, activeColor?.id) } : null),
+    () => {
+      if (!product || !frame) return null;
+      const sun = sunProfile(product, frame, activeColor?.id);
+      return { shape: frame.shape, build: frame.build, rims: frame.rims, sun, dims: safeDims(sun?.dims ?? frame), look: sun?.look ?? lookFor(product, frame, activeColor?.id) };
+    },
     [product, frame, activeColor?.id],
   );
   const options = useMemo(() => {
@@ -955,14 +961,15 @@ export function TryOnStudio() {
   };
 
   /* ---------------------------------------------------------------- capture & compare */
-  const canCapture = !engineError && (mode === 'viewer' || (mode === 'photo' && status === 'photoReady') || (mode === 'live' && cameraActive));
+  const tracking = cameraActive && !videoPaused && ['tracking', 'tooClose', 'tooFar', 'lowLight'].includes(status);
+  const canCapture = !engineError && (mode === 'viewer' || (mode === 'photo' && status === 'photoReady') || (mode === 'live' && tracking));
   const productName = product ? l(product.name) : '';
   const colorLabel = activeColor ? l(activeColor.label) : '';
 
   const composite = (): HTMLCanvasElement | null => {
     const stage = stageRef.current;
     const engine = engineRef.current;
-    if (!stage || !engine) return null;
+    if (!stage || !engine?.canCapture()) return null;
     const W = stage.clientWidth;
     const H = stage.clientHeight;
     const s = Math.min(window.devicePixelRatio || 1, 2);
@@ -976,9 +983,10 @@ export function TryOnStudio() {
     const m = modeRef.current;
     if (m === 'viewer') {
       const g = ctx.createRadialGradient(c.width / 2, c.height * 0.42, 0, c.width / 2, c.height * 0.42, Math.max(c.width, c.height) * 0.7);
-      g.addColorStop(0, '#3a3a3a');
-      g.addColorStop(0.55, '#262626');
-      g.addColorStop(1, '#151515');
+      const sun = specRef.current?.sun;
+      g.addColorStop(0, sun ? '#f9f8f6' : '#3a3a3a');
+      g.addColorStop(0.55, sun ? '#ecebe9' : '#262626');
+      g.addColorStop(1, sun ? '#d8d6d3' : '#151515');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, c.width, c.height);
     }
@@ -1077,7 +1085,7 @@ export function TryOnStudio() {
 
   if (!product || !frame) return null;
   const category = categories.find((c) => c.id === product.categoryId);
-  const dims = safeDims(frame);
+  const dims = spec?.dims ?? safeDims(frame);
   const showFit = mode !== 'viewer';
   const fitEnabled = (mode === 'photo' && status === 'photoReady') || (mode === 'live' && cameraActive);
   const priceText = money(price, lang, { decimals: price % 1 !== 0 });
@@ -1295,9 +1303,11 @@ export function TryOnStudio() {
       {/* backgrounds */}
       {mode === 'viewer' && (
         <>
-          <div className="absolute inset-0" style={{ background: VIEWER_BG }} />
-          <div className="absolute left-1/2 top-[70%] h-10 w-[56%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
-          <div className="bg-grain absolute inset-0 opacity-60" />
+          <div className="absolute inset-0" style={{ background: spec?.sun ? SUN_BG : VIEWER_BG }} />
+          {!spec?.sun && <>
+            <div className="absolute left-1/2 top-[70%] h-10 w-[56%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-2xl" />
+            <div className="bg-grain absolute inset-0 opacity-60" />
+          </>}
         </>
       )}
       {showBackdrop && <StageBackdrop />}
@@ -1491,7 +1501,7 @@ export function TryOnStudio() {
         <LockKeyhole className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 text-brand-600" />
         {t('privacy')}
         {/* on its own under the stage it would push the frames out of a phone's first screen */}
-        {!engineError && <span className="text-ink-soft"> {t('simple')}.</span>}
+        {!engineError && <span className="text-ink-soft"> {t(spec?.sun ? 'photoModel' : 'simple')}.</span>}
       </p>
 
       <div className="mt-4">
@@ -1500,7 +1510,7 @@ export function TryOnStudio() {
 
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="min-w-0 flex-1">
-          <h2 className="display truncate text-[23px] leading-tight text-ink">{productName}</h2>
+          <h2 className="display text-balance break-words text-[21px] leading-tight text-ink sm:text-[23px]">{productName}</h2>
           <div className="mt-0.5 flex min-w-0 items-baseline gap-x-2 text-[13px]">
             <span className={cn('text-[16px] font-bold tabular-nums tracking-tight', isOnSale(product) ? 'text-brand-700' : 'text-ink')}>{priceText}</span>
             {regularText && <span className="font-medium tabular-nums text-muted line-through">{regularText}</span>}
@@ -1514,8 +1524,8 @@ export function TryOnStudio() {
         {inStock ? (
           <button type="button" onClick={add} className={buyCls}>
             <ShoppingBag className="h-4 w-4 shrink-0 max-[379px]:hidden" />
-            <span className="truncate">
-              {t('addToCart')} <span className="font-medium text-white/70">·</span> <span className="tabular-nums">{priceText}</span>
+            <span className="whitespace-normal leading-tight">
+              {t('addToCart')} <span className="hidden tabular-nums sm:inline">· {priceText}</span>
             </span>
           </button>
         ) : (
@@ -1611,7 +1621,7 @@ export function TryOnStudio() {
                 <span className="meta">{t('measurements')}</span>
                 <span className="rounded-full bg-sand px-2.5 py-1 text-[12px] font-semibold text-ink-soft">{t('approx')}</span>
               </div>
-              {!engineError && <p className="-mt-1.5 mb-3 text-right text-[12px] leading-snug text-muted">{t('simple')}</p>}
+              {!engineError && <p className="-mt-1.5 mb-3 text-right text-[12px] leading-snug text-muted">{t(spec?.sun ? 'photoModel' : 'simple')}</p>}
               <MeasureTiles dims={dims} />
             </div>
 

@@ -130,7 +130,8 @@ export const TRY = defineDict({
     step3Title: 'Dođite na prilagođavanje',
     step3: 'U optici merimo PD i visinu centriranja i prilagođavamo okvir vašem licu.',
     noteTitle: 'Približan prikaz, *ne* merenje',
-    noteText: 'Okvir na ekranu je napravljen prema merama iz kataloga (širina, sočivo, most, drška) — to je približan prikaz dimenzija, a ne sken proizvoda. Boje i nijanse sočiva su vizuelizacija. Pupilarnu distancu (PD), visinu centriranja i prilagođavanje okvira uvek proverava naš optometrista u optici.',
+    photoModel: '3D model prema fotografijama · procenjene mere',
+    noteText: 'Model je napravljen prema fotografijama ili podacima iz kataloga, a ne 3D skeniranjem. Mere, boje i nijanse sočiva su približne. Pupilarnu distancu (PD), visinu centriranja i prilagođavanje okvira uvek proverava naš optometrista u optici.',
     notePrivacy: 'Kamera i fotografije se obrađuju u vašem pregledaču. Ne snimamo video, ne čuvamo fotografije i ne beležimo tačke lica.',
   },
   sq: {
@@ -261,7 +262,8 @@ export const TRY = defineDict({
     step3Title: 'Ejani për përshtatjen',
     step3: 'Në optikë masim PD-në dhe lartësinë e montimit dhe e përshtatim kornizën sipas fytyrës suaj.',
     noteTitle: 'Një përafrim, *jo* matje',
-    noteText: 'Korniza në ekran ndërtohet nga përmasat e katalogut (gjerësia, lentja, ura, bishti) — është përafrim dimensional, jo skanim i produktit. Ngjyrat dhe tonet e lenteve janë vizualizim. Distanca pupilare (PD), lartësia e montimit dhe përshtatja e kornizës verifikohen gjithmonë në optikë nga optometristi ynë.',
+    photoModel: 'Model 3D sipas fotografive · përmasa të përafërta',
+    noteText: 'Modeli bazohet në fotografi ose të dhëna të katalogut, jo në skanim 3D. Përmasat, ngjyrat dhe nuancat e lenteve janë të përafërta. Distanca pupilare (PD), lartësia e montimit dhe përshtatja e kornizës verifikohen gjithmonë në optikë nga optometristi ynë.',
     notePrivacy: 'Kamera dhe fotot përpunohen në shfletuesin tuaj. Nuk regjistrojmë video, nuk ruajmë foto dhe nuk mbajmë pika të fytyrës.',
   },
   en: {
@@ -392,7 +394,8 @@ export const TRY = defineDict({
     step3Title: 'Visit for the fitting',
     step3: 'In store we measure your PD and fitting height and adjust the frame to your face.',
     noteTitle: 'An approximation, *not* a measurement',
-    noteText: 'The on-screen frame is built from catalogue measurements (frame, lens, bridge and temple size) — a dimensional approximation, not a scan of the product. Colours and lens tints are a visualisation. Pupillary distance (PD), fitting height and frame fit are always verified in store by our optometrist.',
+    photoModel: 'Photo-based 3D model · estimated dimensions',
+    noteText: 'The preview uses catalogue photos or specifications, not a 3D scan. Dimensions, colours and lens tints are approximate. Pupillary distance (PD), fitting height and frame fit are always verified in store by our optometrist.',
     notePrivacy: 'The camera and photos are processed in your browser. We don’t record video, keep photos or store facial landmarks.',
   },
 });

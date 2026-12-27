@@ -17,7 +17,7 @@ export interface FacePose {
   pitch: number;
   roll: number;
   visible?: boolean;
-  /** iris distance as a fraction of the stage width (used for "too close / too far" hints) */
+  /** Projected eye spacing as a fraction of the stage width (used for "too close / too far" hints). */
   eyeDistance: number;
 }
 
@@ -40,6 +40,16 @@ function mean(points: Point[], indexes: number[]): Point | undefined {
   const valid = indexes.map((i) => points[i]).filter(finite);
   if (!valid.length) return undefined;
   return valid.reduce((s, p) => ({ x: s.x + p.x / valid.length, y: s.y + p.y / valid.length }), { x: 0, y: 0 });
+}
+
+/** The corners move with the head, not with gaze or blinking. Keep the iris / lid fallback for partial tracks. */
+function eyeAnchor(points: Point[], outer: number, inner: number, iris: number, upper: number, lower: number) {
+  const a = points[outer];
+  const b = points[inner];
+  if (finite(a) && finite(b) && (a.x !== b.x || a.y !== b.y)) {
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+  return finite(points[iris]) ? points[iris] : mean(points, [outer, inner, upper, lower]);
 }
 
 export interface Rect {
@@ -103,7 +113,7 @@ export function safeDims(d: Partial<FrameDims>): FrameDims {
 
 /**
  * Pose for the glasses from 478 face landmarks (stage-normalised) and the facial transformation matrix.
- * The frame is scaled so that its lens centres sit on the irises: frame width ≈ eye distance × frameWidth /
+ * The frame is scaled to the centres of the eyes: frame width ≈ eye distance × frameWidth /
  * (lensWidth + bridgeWidth).
  */
 export function poseFromLandmarks(
@@ -111,10 +121,9 @@ export function poseFromLandmarks(
   opts: { mirror?: boolean; manual?: ManualFit; matrix?: ArrayLike<number> | null; aspect: number; dims: FrameDims },
 ): FacePose | null {
   const { mirror = false, manual = NO_FIT, matrix = null, aspect, dims } = opts;
-  if (!points?.length || !(aspect > 0)) return null;
-  // Iris centres when available; eye corners are a stable fallback for non-refined landmarks.
-  const left = finite(points[468]) ? points[468] : mean(points, [33, 133, 159, 145]);
-  const right = finite(points[473]) ? points[473] : mean(points, [263, 362, 386, 374]);
+  if (!points?.length || !Number.isFinite(aspect) || !(aspect > 0)) return null;
+  const left = eyeAnchor(points, 33, 133, 468, 159, 145);
+  const right = eyeAnchor(points, 263, 362, 473, 386, 374);
   const nose = points[1];
   const bridge = finite(points[168]) ? points[168] : nose;
   if (!finite(left) || !finite(right) || !finite(nose) || !finite(bridge) || !finite(points[234]) || !finite(points[454])) return null;
@@ -124,17 +133,24 @@ export function poseFromLandmarks(
   const faceWidth = Math.hypot(points[454].x - points[234].x, (points[454].y - points[234].y) / aspect);
   if (eyeDistance < 0.005 || faceWidth < 0.01) return null;
   const midpoint = { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 };
+  // Project along the eye line in equal units: tilting the head must not look like turning it.
+  const ux = dx / eyeDistance;
+  const uy = dy / eyeDistance;
+  const alongEyes = (p: Point) => (p.x - midpoint.x) * ux + ((p.y - midpoint.y) / aspect) * uy;
   const head = headRotationFromMatrix(matrix);
-  const yaw = clamp(head?.yaw ?? ((nose.x - midpoint.x) / faceWidth) * 3.2, -0.95, 0.95);
+  const yaw = clamp(head?.yaw ?? (alongEyes(nose) / faceWidth) * 3.2, -0.95, 0.95);
   const pitch = clamp(head?.pitch ?? 0, -0.48, 0.48);
   // Compensate 2D eye-distance foreshortening once; the model rotation supplies the projection.
   const frontalEyeDistance = eyeDistance / Math.max(0.64, Math.cos(yaw));
   const projectedFrameWidth = (frontalEyeDistance * dims.frameWidth) / (dims.lensWidth + dims.bridgeWidth);
-  const centerX = midpoint.x * 0.78 + bridge.x * 0.22;
+  // Rotate the bridge correction and the natural drop with the face. UI offsets stay screen-relative.
+  const lateral = alongEyes(bridge) * 0.22;
+  const centerX = midpoint.x + lateral * ux - dy * 0.055;
+  const centerY = midpoint.y + (lateral * uy + dx * 0.055) * aspect;
   const roll = Math.atan2(dy, dx);
   return {
     x: (mirror ? 1 - centerX : centerX) + manual.horizontal,
-    y: midpoint.y + eyeDistance * aspect * (0.055 + manual.vertical * 2.4),
+    y: centerY + eyeDistance * aspect * manual.vertical * 2.4,
     scale: projectedFrameWidth * (2 / NOMINAL_WIDTH) * (manual.scale || 1),
     yaw: mirror ? -yaw : yaw,
     pitch,
