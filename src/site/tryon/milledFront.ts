@@ -84,6 +84,14 @@ function cutBlank(outer:XY[], holes:XY[][], sag:Sag, depth:number, roll:number, 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  // Path through the plate increases at both the outside roll and the
+  // lens seat. Keep the two independent for layered clear stock.
+  const rollDepth = new Float32Array(pos.length/3);
+  for (let j=0;j<rings.length;j++) for(let i=0;i<stride;i++) {
+    const brow = i<loops[0].length && loops[0][i].y>4;
+    rollDepth[j*stride+i]=(brow?1:-1)*(1-rings[j][0]);
+  }
+  geometry.setAttribute('rollDepth',new THREE.BufferAttribute(rollDepth,1));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   // Slender triangles between cutouts would bias the normal toward the
@@ -129,6 +137,19 @@ function mirror(p:XY) {return new V(-p.x,p.y);}
 // Landmarks from the matched catalogue fronts (half frame, image levelled).
 // Retain the flat tabletop, chamfered edges and ear flare, not just lens shape.
 const family = [8,9,10,12,14,20,53];
+// Pivot heights relative to lens height, positioned on the matching lug.
+// Keep the hinge, inlay and temple coincident when the crown changes.
+const pivots:Partial<Record<number,number>>={
+  1:.262,2:.372,4:.393,5:.389,6:.389,7:.278,15:.39,18:.34,19:.19,
+  24:.402,25:.418,28:.385,38:.309,39:.381,40:.384,41:.44,42:.405,
+  43:.44,44:.396,45:.18,46:.396,48:.38,50:.46,51:.444,52:.354,
+  60:.46,62:.4,64:.418,65:.298,67:.4,68:.285,70:.31,71:.46,73:.395,
+  74:.321,75:.41,78:.291,79:.41,81:.396,83:.18,84:.208,
+};
+export function hingeRatio(id:number):number|undefined {
+  return pivots[id];
+}
+
 function signature({dims:d,id}:SunProfile) {
   const w=d.lensWidth, h=d.lensHeight, gap=d.bridgeWidth*.5;
   const edge=d.frameWidth/2;
@@ -142,6 +163,164 @@ function signature({dims:d,id}:SunProfile) {
       [gap-2.6,.154*h],[gap-3.5,.219*h],[2.1,.249*h],[0,.249*h],
     ];
   }
+  // Half-front landmarks in the same millimetre coordinates as the lenses.
+  // Closely spaced points hold a chamfer; wider spacing rounds the cheek.
+  // These designs either have an interrupted brow, a swept wing, or a
+  // distinctive outer corner that doesn't follow the cut of the glass.
+  if (id===1 || id===78) {
+    const rise=id===1 ? 3 : 0;
+    return [
+      [0,13.8],[4,13.8],[8,12.9],[15,17.4],[25,19+rise],[54,21.9+rise],
+      [56,21.9+rise],[edge,14.2],[edge,12.7],[edge-2,6.8],[edge-3.5,5.6],
+      [60,0],[52,-13-rise],[41,-20-rise],[29,-21-rise],[17,-17-rise],
+      [10,-9],[6,6.8],[4.6,9.3],[3,9.9],[0,9.9],
+    ];
+  }
+  if (id===4 || id===5 || id===6) return [
+    [0,13],[5,13],[13,.48*h],[29,.5*h+3],[47,.5*h+4.6],
+    [edge-1,.5*h+4.4],[edge,.5*h+4.1],[edge-1,12],[65,-3],[58,-15],
+    [48,-.5*h-1.8],[34,-.5*h-4],[20,-.5*h-2],[11,-9],[6.3,2],[4,6],[0,6],
+  ];
+  if (id===7) return [
+    [0,9.8],[4,9.8],[12,16],[23,20],[40,21.6],[58,20],[edge-2,16.8],
+    [edge,11.6],[edge,4],[69,-4],[60,-14],[48,-19],[31,-20.6],[17,-17.6],
+    [8,-9],[5,0],[3,3],[0,3.5],
+  ];
+  if (id===15 || id===18 || id===28) {
+    const deep=id===15;
+    return [
+      [0,deep?18.4:17.7],[5,deep?18.4:17.7],[24,h/2+3],[39,h/2+4.9],
+      [edge-3,h/2+4],[edge,h/2+3],[edge-1.3,deep?11:6],[edge-2,deep?10:4.8],
+      [edge-4,deep?8.8:3.6],[61,-6],[56,-15],[48,-20],[34,-22.7],
+      [25,-22.3],[18,-20],[11,-12],[6,2],[4.6,deep?6.8:4.3],[0,deep?6.8:4.3],
+    ];
+  }
+  if (id===19) return [
+    [0,22.6],[39,23],[44,22.9],[47,21.8],[56,21],[60,19.8],
+    [65,14.1],[edge,13],[edge-.25,2],[edge-1,1.4],[65,.2],
+    [63,-11],[59,-16.4],[43,-21.3],[26,-23.4],[18,-20],
+    [11,-12],[4.4,2],[3.5,3.5],[0,3.5],
+  ];
+  if (id===24) return [
+    [0,15.8],[5,16],[10,22.7],[14,24.1],[edge,25.5],[edge,24.5],
+    [edge-2,11],[63,-13],[60,-20],[55,-22.4],[30,-24.9],
+    [17,-24],[12,-21],[7,-7],[5,5],[3,7],[0,7],
+  ];
+  if (id===38 || id===51 || id===60) {
+    const high=id===51, square=id===38;
+    return [
+      [0,high?12.4:square?13.5:11.7],[5.8,high?12.4:square?13.5:11.7],
+      [10.4,high?18.4:16],[14.8,high?19.5:18.7],[44,high?22:20.5],
+      [58,high?22:21],[edge,square?17:21.5],[edge,square?16.4:20.8],
+      [edge-.75,square?4.1:9],[edge-4,square?3.2:7.1],[63,2],
+      [56,-15.7],[52,-18.8],[32,-21.1],[20,-20],[16,-17],
+      [9,-2],[6,high?4.6:4],[0,high?4.6:4],
+    ];
+  }
+  if (id===39 || id===65) return [
+    [0,8.5],[3.3,8.5],[11,14],[26,18.7],[42,19.8],[58,19.3],
+    [edge,17.6],[edge,16.8],[edge-.4,id===39?4.5:0],[edge-1.3,id===39?3:-1.6],
+    [57,-8.5],[47,-14],[36,-16.7],[23,-16],[15,-12.7],[5,.7],[3,2],[0,2],
+  ];
+  if (id===40 || id===2) {
+    const rise=id===2?2.5:0;
+    return [
+      [0,9.1+rise],[5,9.1+rise],[27,15.8+rise],[47,19+rise],[edge-4,19+rise],
+      [edge,18.1+rise],[edge,16+rise],[edge-2.1,8],[59,-7],[53,-15-rise],
+      [44,-17.6-rise],[25,-18.3-rise],[15,-16-rise],[10,-11],[5.7,.9+rise],[3,2.4+rise],[0,2.4+rise],
+    ];
+  }
+  if (id===44) return [
+    [0,15],[6.5,15],[10,16.2],[15.1,21],[23,21.6],[edge-1.4,22.5],[edge,22],
+    [edge-.75,12],[edge-3.8,4.4],[53,-17.7],[49,-20.1],[32,-22.3],[19,-21.4],
+    [16,-19.5],[12,-14],[5,.4],[3.6,2.2],[0,2.2],
+  ];
+  if (id===45) return [
+    [0,12],[6,12.6],[13,17.9],[23,19.7],[51,20.5],[60,19.8],
+    [64,17.2],[67,10],[edge,9.2],[edge,.4],[edge-3,-.6],[60,-12.7],
+    [51,-17.6],[31,-20.8],[19,-18.9],[12,-13.7],[5,2.1],[4,3.3],[0,3.3],
+  ];
+  if (id===46) return [
+    [0,13.1],[5,13.2],[15,18.6],[28,20],[56,19.3],[edge,17.9],
+    [edge,17.2],[edge-1.3,10.4],[55,-12],[50,-17.4],[39,-19.6],[24,-19.7],
+    [16,-16.5],[8,-4],[5,4.5],[3.1,5.8],[0,5.8],
+  ];
+  if (id===48) return [
+    [0,11.4],[5,11.4],[22,16.5],[40,19.9],[58,19],[edge,17.3],[edge,15.2],
+    [edge-.5,10],[edge-2.4,9.3],[edge-2.6,4.5],[edge-1.1,4.2],[edge-2.3,-2.5],
+    [52,-15],[43,-17.2],[22,-19.2],[15,-16.5],[6,-1],[4,1.4],[0,1.4],
+  ];
+  if (id===52) return [
+    [0,11.7],[5,11.7],[22,18],[41,21.4],[61,21.8],[edge,20.2],[edge,18.5],
+    [edge-1.6,-1.4],[66,-4],[55,-16],[47,-19],[30,-20.1],[17,-18.3],
+    [11,-12.4],[6,2.6],[3.7,4],[0,4],
+  ];
+  if (id===62) return [
+    [0,15],[6,15],[9,15.4],[16,22.8],[21,25],[37,26.1],[54,25],[61,20],
+    [edge,20],[edge,19],[edge-.45,10.3],[edge-3,10],[64,9],[59,-6],
+    [52,-16.5],[42,-22],[28,-23.7],[18,-19.5],[9,-4],[5,3],[0,4.3],
+  ];
+  if (id===67) return [
+    [0,12.4],[4.6,12.4],[28,19.9],[35,20.3],[edge-1,18],[edge,17.3],
+    [edge,6],[edge-2,4.2],[47,-15],[42,-16.9],[18,-17.4],[14,-16.5],
+    [6.4,-2],[4.5,3.3],[0,3.6],
+  ];
+  if (id===70) return [
+    [0,7.7],[8,7.7],[21,16],[41,20.2],[56,20.1],[edge-2,17.8],
+    [edge,11],[edge,5],[65,-4],[56,-12],[39,-18.7],[25,-19.2],[16,-16.4],
+    [9,-9],[6,.65],[3.6,1.1],[0,1.1],
+  ];
+  if (id===71 || id===50) return [
+    [0,7.6],[3,7.6],[21,15],[46,22.6],[edge-3,24.6],[edge,23.2],[edge,20.1],
+    [edge-.5,14.7],[edge-4.7,8.7],[59,-3],[44,-17.7],[30,-20.7],[18,-18],[5,.5],[3.4,1.5],[0,1.5],
+  ];
+  if (id===74) return [
+    [0,6.6],[4.3,6.6],[14,12.9],[32,16.5],[59,17.7],
+    [edge-1,16.5],[edge,15.1],[edge,-5],[edge-3,-9],[56,-14],[39,-18.3],
+    [19,-18.7],[13,-16],[6,-4.5],[5,-3],[0,-3],
+  ];
+  if (id===75 || id===79) return [
+    [0,16.2],[7,16.2],[27,24.6],[39,26.7],[edge-1,26.3],[edge,25.8],
+    [edge-.4,16.1],[edge-2.9,15],[62,-2],[53,-17],[41,-.5*h-2.2],
+    [23,-.5*h-2.7],[15,-17],[7,0],[4,4.8],[0,4.8],
+  ];
+  if (id===81) return [
+    [0,24.2],[edge-.7,24.7],[edge,24],[edge-1,13],[edge-3,9],[60,-17],
+    [57,-20],[48,-23.2],[24,-24.7],[19,-23.6],[13,-11],[5.2,4.9],
+    [4.3,5.8],[0,5.8],
+  ];
+  if (id===25 || id===64 || id===73) return [
+    [0,17.6],[4.3,17.6],[7.6,16.8],[20,id===73?22.8:21.1],[36,23.8],
+    [51,23.8],[edge,21.5],[edge,20.8],[edge-1,12.4],[edge-2.7,11.4],
+    [edge-5.7,8.8],[60,-5],[53,-16],[41,-.5*h-3.8],[27,-.5*h-3],
+    [17,-17],[10,-8],[gap-4.1,3.2],[gap-4.5,5.2],[gap-3.4,7],
+    [gap-3.7,9.8],[4,10.9],[0,10.9],
+  ];
+  if (id===42 || id===43 || id===41) {
+    const angular=id===42;
+    const crown=angular?12.3:id===43?18.4:15.1;
+    const wing=angular?23.4:id===43?23.6:21.2;
+    return [
+      [0,crown],[6.8,crown],[10,crown+.35],[18,wing-4.4],[23,wing-3.5],
+      [angular?56:37,wing],[angular?58:55,wing],[edge,angular?18.7:wing-.8],
+      [edge,angular?12.2:11.5],[edge-2.2,10.6],[edge-4.8,9.2],
+      [60,-7],[55,-15],[48,-19],[30,-.5*h-4],[19,-.5*h-1.8],
+      [12,-14],[gap-3.8,0],[gap-3.9,1.2],[gap-2.9,3.7],
+      [gap-3.6,angular?5.6:9.9],[3.4,angular?6.3:10.3],[0,angular?6.3:10.3],
+    ];
+  }
+  if (id===68) return [
+    [0,16.2],[4.8,16.2],[8.2,14.8],[12.2,16.7],[22,22.3],[32,23.5],
+    [46,22.6],[55,19.1],[61,16.7],[edge,16.5],[edge,7.6],[edge-3,7.5],
+    [edge-6,4],[60,-8],[50,-19.8],[39,-24],[22,-23.7],[11,-16],
+    [6,-6],[5.2,5.1],[6,7.5],[5,9.1],[0,9.4],
+  ];
+  if (id===83 || id===84) return [
+    [0,id===84?23.3:22],[27,id===84?23.3:24],[45,24],
+    [54,23.3],[61,19.6],[65,14],[edge,12.6],[edge,5.5],[edge-1,4.9],
+    [65,3.5],[58,-12],[48,-21.1],[33,-.5*h-3.5],[21,-.5*h-1.6],
+    [14,-16.7],[7,-4],[4,5.9],[2.5,7.1],[0,7.1],
+  ];
   if (id===49) return [
     [0,10.8],[4,10.8],[29,18.7],[37,19.2],[edge-1,17.4],[edge,16.9],[edge-1,-1.1],
     [edge-1.3,-1.7],[42,-16.1],[39,-16.6],[17,-16.9],[13,-15.9],[9,-10],
@@ -164,10 +343,9 @@ function milledOutline(profile:SunProfile, points:XY[], hinge:number) {
   const topBar=s.bridge==='bar'||s.bridge==='double';
   const key=s.bridge==='keyhole';
   // Bridge crown and underside measured relative to the optical centres.
-  const high=[16,21,22,23,26,28,30,32,47,54,55,58,82,83,87].includes(id);
-  const flat=[15,18,24,38,39,44,45,48,51,52,62,65,67,70,71,74].includes(id);
-  const lift = topBar ? .5*h+s.thick : key ? h*.442 : h*(high?.495:flat?.414:.36);
-  const arch = key ? .256*h : s.bridge==='double' ? .133*h : s.bridge==='bar' ? h*.193 : h*(high?.218:flat?.158:.134);
+  const high=[16,21,22,23,26,30,32,47,54,55,58,82,87].includes(id);
+  const lift = topBar ? .5*h+s.thick : key ? h*.442 : h*(high?.495:.36);
+  const arch = key ? .256*h : s.bridge==='double' ? .133*h : s.bridge==='bar' ? h*.193 : h*(high?.218:.134);
   const outerH=s.arm==='wide'?6.6:s.arm==='wire'?3.6:4.6;
   const half=signature(profile);
   let right:XY[];
@@ -180,12 +358,10 @@ function milledOutline(profile:SunProfile, points:XY[], hinge:number) {
     if(!topBar)contour.push([gap+1,lift+(high?.03:.05)*h]);
     const low=hinge-outerH;
     const corner=hinge+outerH+(high?1.9:0);
-    const flared=[1,2,4,5,6,39,46,48,50,52,65,67,71,74,75,79].includes(id);
     let hasEar=false;
     for(const {x,y} of sorted){
       if(!hasEar && x>gap+.78*w && y<=corner) {
-        contour.push([edge-.25,corner+(flared?1.25:0)],[edge+.12,corner-.6],[edge-1.15,low+.38]);
-        if(!flared)contour.push([edge-1.8,low]);
+        contour.push([edge-.25,corner],[edge+.12,corner-.6],[edge-1.15,low+.38],[edge-1.8,low]);
         hasEar=true;
       }
       if(!hasEar){
@@ -193,7 +369,7 @@ function milledOutline(profile:SunProfile, points:XY[], hinge:number) {
           contour.push([x,topBar && x<gap+w*.74 ? Math.max(y,lift-.5) : y]);
         }
       }else if(x>gap+w*.5) {
-        if(y<low-(flared?4:2.2))contour.push([x,y]);
+        if(y<low-2.2)contour.push([x,y]);
       }else if (y<(key?-.135*h:-.045*h))contour.push([x,y]);
       else break;
     }

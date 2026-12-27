@@ -2,15 +2,18 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { SunProfile } from './sunProfile';
 import { sunOptics } from './sunOptics';
-import { millFront, browCaps } from './milledFront';
+import { millFront, browCaps, hingeRatio } from './milledFront';
+import { addLensDetails } from './lensDetails';
 import { addEtching } from './sunEtching';
+import { atHeight, bridge, wireLug } from './sunFittings';
+import { addInlays } from './frontDetails';
 import { addTemple } from './temples';
 
 type XY = THREE.Vector2;
 type Sag = (x: number, y: number) => number;
 type Materials = { front: THREE.Material; temple: THREE.Material; hardware: THREE.Material };
 const { Vector2: V2, Vector3: V3 } = THREE;
-const { smoothstep, lerp } = THREE.MathUtils;
+const { smoothstep } = THREE.MathUtils;
 
 // All parts share one millimetre coordinate system and a continuous front
 // surface. Contact points are computed on the actual outline, not a bounding box.
@@ -28,10 +31,17 @@ function perimeter(profile: SunProfile, side: number) {
     // Join the two open halves around the nose notch, with no centre seam.
     raw.push(...raw.slice(1, -1).reverse().map(p => new V3(-p.x, p.y, 0)));
   }
-  const curve = new THREE.CatmullRomCurve3(raw, true);
+  // Preserve the flat facets of the octagon and the corners of the
+  // flat-top visor. Round the junctions, not the entire straight run.
+  const angular=profile.id===35 || profile.id===81;
+  const knots=angular ? raw.flatMap((p,i)=>[
+    p.clone().lerp(raw[(i-1+raw.length)%raw.length],.145),
+    p.clone().lerp(raw[(i+1)%raw.length],.145),
+  ]) : raw;
+  const curve = new THREE.CatmullRomCurve3(knots, true);
   const count = shield ? 160 : 88;
   const points = Array.from({ length: count }, (_, i) => {
-    const p = curve.getPoint(i / count);
+    const p = angular||shield ? curve.getPointAt(i/count) : curve.getPoint(i / count);
     return new V2(p.x, p.y);
   });
   return THREE.ShapeUtils.isClockWise(points) ? points.reverse() : points;
@@ -115,71 +125,6 @@ function bezel(points: XY[], sag: Sag, width: (p: XY) => number, depth: number, 
   return surface(pos,uv,indices);
 }
 
-function atHeight(points: XY[], y: number, outer: boolean) {
-  const xs: number[] = [];
-  points.forEach((p,i) => {
-    const q = points[(i+1)%points.length];
-    if ((p.y > y) !== (q.y > y)) {
-      const x = lerp(p.x,q.x,(y-p.y)/(q.y-p.y));
-      if (x > 0) xs.push(x);
-    }
-  });
-  if (!xs.length) throw new Error('Frame attachment outside traced lens');
-  return outer ? Math.max(...xs) : Math.min(...xs);
-}
-
-function path(points: THREE.Vector3[], radius: number, material: THREE.Material) {
-  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),20,radius,12),material);
-}
-
-function bridge(root: THREE.Group, points: XY[], profile: SunProfile, sag: Sag, mats: Materials) {
-  const { style: s, dims, id } = profile;
-  const h = dims.lensHeight;
-  const material = s.rim === 'brow' || id === 69 ? mats.hardware : mats.front;
-  const double = s.bridge === 'double';
-  if (s.rim === 'shield') {
-    const y = h / 2;
-    root.add(path([-1,-.96,-.85,0,.85,.96,1].map(t => {
-      const x = t*33;
-      return new V3(x,y+(Math.abs(t)===1 ? -1.5 : 1.2),sag(x,y));
-    }),1,material));
-  } else {
-    const y = h * (double ? .15 : s.rim === 'brow' ? .35 : id===57 ? .283 : .22);
-    const x = atHeight(points,y,false);
-    const rise = s.rim==='brow' ? .23 : 1.65;
-    root.add(path([-1,-.68,0,.68,1].map(t => new V3(t*x,y+(1-t*t)*rise,sag(t*x,y)+.15)),s.rim==='brow'?1.5:.92,material));
-    if (double) {
-      const y = h*.453;
-      const x = atHeight(points,y,false);
-      const r = .83;
-      const bar = new THREE.Mesh(new RoundedBoxGeometry(2*x+r,2*r,1.8,3,r*.54),material);
-      bar.position.set(0,y+r*.62,sag(x,y));
-      root.add(bar);
-    }
-  }
-
-  const pads = s.pads ?? true;
-  const silicone = pads ? new THREE.MeshPhysicalMaterial({color:'#efece6',transparent:true,opacity:.46,roughness:.21,depthWrite:false}) : null;
-  for (const side of [-1,1]) {
-    const x = side*atHeight(points,-2,false);
-    const z = sag(x,-2);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(1,16,12),silicone ?? mats.front);
-    pad.position.set(x-side*(pads?1.1:1.25),-5,z-(pads?7:3));
-    pad.scale.set(pads?1.25:1.8,6.3,pads?3:3.7);
-    pad.rotation.z = side*.31;
-    pad.rotation.y = -side*.24;
-    root.add(pad);
-    if (pads) {
-      const plate=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),mats.hardware);
-      plate.position.copy(pad.position);
-      plate.scale.set(.55,2.7,1);
-      plate.rotation.copy(pad.rotation);
-      root.add(plate);
-      root.add(path([new V3(x,-2,z),new V3(x,-1,z-4),new V3(x-side*1.1,-3,z-7),pad.position.clone()],.52,material));
-    }
-  }
-}
-
 function shadowMesh(loops: XY[][], width: number) {
   const canvas = document.createElement('canvas');
   canvas.width = 512; canvas.height = 256;
@@ -227,8 +172,8 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
   const loops = shield ? [perimeter(profile,1)] : [perimeter(profile,1),perimeter(profile,-1)];
   const right = loops[0];
   const milled=s.rim==='acetate' && profile.id!==69;
-  const height=h*(brow ? (profile.id===61?.309:.421) : thin ? (profile.id===101?.08:.16)
-    : profile.id===17?.274 : profile.id===49?.284 : [8,9,10,12,14,20,53].includes(profile.id)?.391:.326);
+  const height=h*(hingeRatio(profile.id) ?? (brow ? (profile.id===61?.309:.421) : thin ? (profile.id===101?.118:profile.id===57?.21:.16)
+    : profile.id===17?.274 : profile.id===49?.284 : [8,9,10,12,14,20,53].includes(profile.id)?.391:.326));
   const glassMat = sunOptics(s, right);
   const thickness = (p: XY) => {
     const outside = smoothstep(Math.abs(p.x)-center, d.lensWidth*.21,d.lensWidth*.48);
@@ -244,11 +189,12 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
     if (brow) {
       root.add(new THREE.Mesh(bezel(loop,sag,()=>1.05,1.65),mats.hardware));
     } else if (!milled) {
-      const rim = bezel(loop,sag,thin ? ()=>s.thick : thickness,thin ? 1.85 : 4.8);
+      const rim = bezel(loop,sag,thin ? ()=>s.thick : thickness,profile.id===93 ? 3.7 : thin ? 1.85 : 4.8);
       root.add(new THREE.Mesh(rim,mats.front));
     }
   }
   addEtching(root,profile,loops[1] ?? right,sag);
+  addLensDetails(root,profile,loops,sag);
   if (milled) {
     const blank=new THREE.Mesh(millFront(profile,loops,sag,height),mats.front);
     blank.name='milled-acetate-front';
@@ -265,27 +211,15 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
     const edge = thin ? Math.max(d.frameWidth/2,x+3.8) : d.frameWidth/2;
     const axis = edge-(thin?1.25:2.25);
     const anchor = new V3(side*axis,y,sag(axis,y)-(thin?2.35:2.65));
-    if (!milled && !brow) {
+    if (thin) wireLug(root,side,x,edge,y,sag,profile,mats);
+    else if (!milled && !brow) {
       const blockW = edge-x+.22;
-      const block = new RoundedBoxGeometry(blockW,thin?3.2:8,thin?3.7:5.5,3,thin?.65:1.25);
+      const block = new RoundedBoxGeometry(blockW,8,5.5,3,1.25);
       const base = new THREE.Mesh(block,mats.front);
-      base.position.set(side*(edge-blockW/2),y,sag(x,y)-(thin?.9:1.25));
+      base.position.set(side*(edge-blockW/2),y,sag(x,y)-1.25);
       root.add(base);
     }
-    if (s.pins !== 'none') {
-      const count = s.pins==='pair'?2:1;
-      for (let i=0;i<count;i++) {
-        const pin = new THREE.Mesh(new THREE.SphereGeometry(1,16,10),mats.hardware);
-        const length = s.pins==='almond' ? 2.35 : s.pins==='dash' ? 2.12 : .67;
-        const px = side*(edge-(brow?4.9:4.3)), py = y+(i-(count-1)*.5)*4.6;
-        pin.scale.set(length,s.pins==='dash'?.39:.65,.33);
-        pin.position.set(px,py,sag(px,py)+(brow?2.24:s.arm==='wide'?2.51:2.09));
-        pin.rotation.y = Math.atan((sag(px-.1,py)-sag(px+.1,py))*5);
-        pin.rotation.x = Math.atan(-py/147.5);
-        pin.name='flush-inlay';
-        root.add(pin);
-      }
-    }
+    addInlays(root,profile,side,edge,y,sag,mats.hardware);
     addTemple(root,side,anchor,d.templeLength,arm,tip,mats.hardware,s.pins,profile.id);
   }
   const shadow = shadowMesh(loops,s.thick);

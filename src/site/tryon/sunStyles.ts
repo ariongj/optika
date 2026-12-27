@@ -110,7 +110,7 @@ export const sunStyles: Record<number, SunStyle> = {
   90: { rim: 'wire', thick: 1.1, bridge: 'single', pins: 'none', frame: '#6B6967', accent: '#C7C5C1', lens: '#42503D', arm: 'medium', pads: true },
   91: { rim: 'wire', thick: 1.0, bridge: 'double', pins: 'none', frame: '#181817', accent: '#353434', lens: '#352F32', arm: 'wire', pads: true },
   92: { rim: 'wire', thick: 1.0, bridge: 'double', pins: 'none', frame: '#121212', accent: '#2A2A29', lens: '#2C2D30', arm: 'medium', pads: true },
-  93: { rim: 'wire', thick: 1.3, bridge: 'double', pins: 'none', frame: '#141412', accent: '#1E1F1A', lens: '#34442F', arm: 'wire', pads: false },
+  93: { rim: 'wire', thick: 2.1, bridge: 'double', pins: 'none', frame: '#141412', accent: '#1E1F1A', lens: '#34442F', arm: 'wire', pads: false },
   94: { rim: 'wire', thick: 0.8, bridge: 'double', pins: 'none', frame: '#C2A585', accent: '#D4B896', lens: '#551815', bottom: '#BEAA9C', arm: 'medium', pads: true },
   95: { rim: 'wire', thick: 0.8, bridge: 'double', pins: 'none', frame: '#CEAE90', accent: '#DEC4A1', lens: '#531717', bottom: '#B9A69B', arm: 'wire', pads: true },
   96: { rim: 'acetate', thick: 3.8, bridge: 'single', pins: 'almond', frame: '#777679', accent: '#C9C8C1', lens: '#3F3C43', finish: 'crystal', arm: 'medium' },

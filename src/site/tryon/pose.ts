@@ -142,11 +142,29 @@ export function poseFromLandmarks(
   const pitch = clamp(head?.pitch ?? 0, -0.48, 0.48);
   // Compensate 2D eye-distance foreshortening once; the model rotation supplies the projection.
   const frontalEyeDistance = eyeDistance / Math.max(0.64, Math.cos(yaw));
-  const projectedFrameWidth = (frontalEyeDistance * dims.frameWidth) / (dims.lensWidth + dims.bridgeWidth);
+  const eyeFit = (frontalEyeDistance * dims.frameWidth) / (dims.lensWidth + dims.bridgeWidth);
+  const ridge = points[6];
+  const temples = finite(points[127]) && finite(points[356]);
+  const full = temples && finite(ridge) && finite(points[168]) &&
+    Math.hypot(ridge.x-midpoint.x,(ridge.y-midpoint.y)/aspect) < eyeDistance*.76;
+  // A wide bridge does not make a pair look narrower on a wearer. Use the
+  // measured temple span as a second constraint so the endpieces reach the
+  // sides of the face. At a turn, the rear silhouette starts to widen again.
+  const span = full ? Math.abs(alongEyes(points[356])-alongEyes(points[127])) : 0;
+  const tracked = full && span > eyeDistance*1.55 && span < eyeDistance*2.9;
+  const headFit = span / Math.max(.68,Math.cos(yaw)) * (1.064-.12*yaw*yaw);
+  const projectedFrameWidth = tracked
+    ? eyeFit*.28 + clamp(headFit,eyeFit*.96,eyeFit*1.23)*.72
+    : eyeFit;
   // Rotate the bridge correction and the natural drop with the face. UI offsets stay screen-relative.
-  const lateral = alongEyes(bridge) * 0.22;
-  const centerX = midpoint.x + lateral * ux - dy * 0.055;
-  const centerY = midpoint.y + (lateral * uy + dx * 0.055) * aspect;
+  // The front sits ahead of the eye plane. Measure the nasal ridge, not
+  // the tip: the tip is strongly displaced by perspective in close selfies.
+  const lateral = tracked
+    ? clamp(alongEyes(bridge)*.50+alongEyes(ridge)*.46,-eyeDistance*.37,eyeDistance*.37)
+    : alongEyes(bridge)*.22;
+  const drop = tracked ? .091 + pitch*.22 : .055;
+  const centerX = midpoint.x + lateral * ux - dy * drop;
+  const centerY = midpoint.y + (lateral * uy + dx * drop) * aspect;
   const roll = Math.atan2(dy, dx);
   return {
     x: (mirror ? 1 - centerX : centerX) + manual.horizontal,

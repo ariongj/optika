@@ -22,11 +22,7 @@ const offsets: Record<number, number> = {
   61: 5, 64: 6, 100: 6, 101: 6.5,
 };
 
-export function addEtching(root: THREE.Group, profile: SunProfile, left: THREE.Vector2[], sag: (x: number, y: number) => number) {
-  const offset = offsets[profile.id];
-  if (offset === undefined) return;
-  const x0 = Math.min(...left.map(p => p.x)) + offset;
-  const scale = 8.35 / 237;
+export function scriptShapes(x0: number, scale: number) {
   const loops = trace.map(coords => {
     const points: THREE.Vector2[] = [];
     for (let i = 0; i < coords.length; i += 2) {
@@ -41,7 +37,14 @@ export function addEtching(root: THREE.Group, profile: SunProfile, left: THREE.V
   const shapes = [0,2,3,5,6].map(i => new THREE.Shape(loops[i]));
   shapes[0].holes.push(new THREE.Path(loops[1]));
   shapes[2].holes.push(new THREE.Path(loops[4]));
-  const geometry = new THREE.ShapeGeometry(shapes);
+  return new THREE.ShapeGeometry(shapes);
+}
+
+export function addEtching(root: THREE.Group, profile: SunProfile, left: THREE.Vector2[], sag: (x: number, y: number) => number) {
+  const offset = offsets[profile.id];
+  if (offset === undefined) return;
+  const x0 = Math.min(...left.map(p => p.x)) + offset;
+  const geometry = scriptShapes(x0, 8.35 / 237);
   const pos = geometry.getAttribute('position');
   // Fit the transfer under the actual traced top edge including cat-eye and
   // aviator corners. Keep the transfer upright rather than warping the script.

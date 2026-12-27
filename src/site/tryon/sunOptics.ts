@@ -63,7 +63,8 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
       tintTop: { value: top },
       tintBottom: { value: bottom },
       densityRange: { value: new THREE.Vector2(bottomAlpha, topAlpha) },
-      reflectance: { value: mirror ? 0.38 : 0.047 },
+      reflectance: { value: mirror ? 0.27 : 0.052 },
+      graduated: { value: !!style.bottom },
       edgeMap: { value: rim },
       paired: { value: style.rim !== 'shield' },
     },
@@ -88,6 +89,8 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
       uniform vec3 tintBottom;
       uniform vec2 densityRange;
       uniform float reflectance;
+      uniform bool graduated;
+      uniform bool paired;
       uniform sampler2D edgeMap;
 
       // A softly lit floor, broad window and opposing fill in view space.
@@ -127,6 +130,27 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
         float extinction = min(0.88, 0.47 * shade + 0.64 * edge);
         tintAlpha = mix(tintAlpha, 1.0, extinction);
         tint *= 1.0 - 0.34 * extinction;
+        if (isOrthographic) {
+          // The catalogue's white paper is not pigment in the glass.
+          // Keep the underlying skin and eyes visible under a light tint.
+          float clarity = smoothstep(.07,.58,dot(tintBottom,vec3(.21,.72,.07)));
+          float coverage = graduated ? mix(.20-.108*clarity,.755,g) : .755-.59*clarity;
+          tint *= coverage / max(tintAlpha,.01);
+          tintAlpha = mix(coverage,1.,extinction*.69);
+          f *= .63;
+        } else {
+          // Preserve the observed tint over the neutral studio instead of
+          // letting the folded tips paint sharp silhouettes through it.
+          float veil = (.74 + .12 * g) * (1.0 - tintAlpha);
+          // Leave the nose support visible behind the one-piece shield.
+          if (!paired) veil *= smoothstep(.006,.010,abs(lensUV.x-.5));
+          vec3 body = mix(tintBottom, tintTop, g);
+          // Light through the folded arms takes on the colour of the lens,
+          // particularly on the amber, violet and green filters.
+          vec3 bounce = mix(vec3(.39,.40,.42), body * 1.95, graduated ? .38 : .61+.28*smoothstep(.08,.18,body.r-body.b));
+          tint += min(bounce, vec3(.94)) * veil;
+          tintAlpha += veil;
+        }
         float alpha = mix(tintAlpha, 1.0, f);
         gl_FragColor = vec4(mix(tint, reflection, f) / alpha, alpha);
         #include <colorspace_fragment>

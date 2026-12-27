@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { trimShoulder } from './templeDetail';
 
 type Section = [distance: number, width: number, height: number, lift?: number];
 
@@ -68,14 +69,35 @@ function hinge(radius: number, height: number) {
   return new THREE.LatheGeometry(section.map(([r, y]) => new THREE.Vector2(r * radius, y * height / 2)), 16);
 }
 
+// Fine cross grooves in the dark jackets (D056 / D095 / D098 / D099).
+// Use a one-dimensional repeated map so each rib costs no extra draw.
+function ribbedSleeve(repeats: number) {
+  const rgba = new Uint8Array(8*4);
+  [38,56,88,94,78,60,46,38].forEach((v,i)=>rgba.set([v,v,v+3,255],i*4));
+  const map = new THREE.DataTexture(rgba,8,1);
+  map.wrapS=THREE.RepeatWrapping;
+  map.minFilter=THREE.LinearMipmapLinearFilter;
+  map.magFilter=THREE.LinearFilter;
+  map.generateMipmaps=true;
+  map.repeat.set(repeats,1);
+  map.needsUpdate=true;
+  // Linear texture modulates the near-black rubber, no separate normal pass.
+  return new THREE.MeshStandardMaterial({color:'#585962',map,roughness:.53});
+}
+
 // Shoulder heights and taper positions estimated from the oblique product
 // shots. These describe the silhouettes, not advertised fitting measurements.
 function shoulder(id: number, wide: boolean) {
   // Raised lower edge just before the bend on the RB4147 family.
   if ([8, 9, 10, 12, 14, 20, 53].includes(id)) return { height: 8.25, start: .43, end: .62, tip: 8.5 };
+  if (id===3) return {height:8.2,start:.46,end:.64,tip:5.2};
+  if (id===61) return {height:12.8,start:.34,end:.53,tip:9.5};
+  if (id===18) return {height:15.35,start:.11,end:.64,tip:7.9};
+  if (id===46 || id===50) return {height:10.25,start:.32,end:.62,tip:6.4};
+  if (id===13 || id===83) return {height:6.57,start:.23,end:.58,tip:6};
   if (id === 100) return { height: 5.8, start: .065, end: .62, tip: 6.1 };
-  if ([15, 24, 25, 30, 38, 39, 40, 60, 61, 64].includes(id)) return { height: 10, start: .37, end: .64, tip: 7.5 };
-  if ([18, 45, 49, 50, 67, 74].includes(id)) return { height: id === 49 ? 14.4 : 13, start: .21, end: .65, tip: 6.3 };
+  if ([15, 24, 25, 30, 38, 39, 40, 60, 64].includes(id)) return { height: 10, start: .37, end: .64, tip: 7.5 };
+  if ([45, 49, 67, 74].includes(id)) return { height: id === 49 ? 14.4 : 13, start: .21, end: .65, tip: 6.3 };
   if ([1, 16, 23, 26, 33, 41, 54, 55, 78, 82, 87].includes(id)) return { height: 5.2, start: .14, end: .67, tip: 5.4 };
   return { height: wide ? 10.6 : 7.5, start: .19, end: .66, tip: 6.8 };
 }
@@ -182,6 +204,29 @@ export function addTemple(
     return;
   }
   if (wire) {
+    const ribbed = [36,37,56,80,95,98,99].includes(id);
+    if (ribbed) {
+      const wide = id===95 || id===98;
+      const end = wide ? .416:.564;
+      const height = wide ? 3.8:id===99 ? 2.35:1.98;
+      const hub = wide ? .107:.081;
+      add('temple-shoe',blade(path,[
+        [.001,1.84,3.18],[.038,1.96,3.12],[hub-.013,wide?2.32:1.96,wide?4.2:2.91],
+        [hub,wide?2.3:1.92,wide?4.1:2.85],[hub+.002,1.71,2],
+      ]),metal);
+      const jacket:Section[] = [[hub-.002,1.55,height*.83]];
+      for(let k=0;k<=12;k++) jacket.push([THREE.MathUtils.lerp(hub,end-.009,k/12),wide?1.99:1.7,height]);
+      jacket.push([end-.002,1.52,height*.85],[end,1.31,1.49]);
+      add('temple-ribbed-jacket',blade(path,jacket),ribbedSleeve(wide?178:212));
+      add('temple-collar',blade(path,[
+        [end-.003,1.31,1.49],[end+.001,1.18,1.4],...(wide?[[.541,1.22,1.42]] as Section[]:[]),
+        [.567,1.35,1.59],[.57,2.14,2.78],[.591,2.18,2.8],[.593,1.84,2.18],
+      ]),metal);
+      add('temple-sleeve',blade(path,[
+        [.59,1.93,2.64],[.595,2.37,2.85],[.623,2.41,3],...tipSections(2.42,3,5.9),
+      ]),body);
+      return;
+    }
     const fine = [11, 34, 35, 57, 101].includes(id);
     const cuff = fine ? .575 : id === 17 ? .618 : .533;
     const gauge = fine ? 1.22 : 1.68;
@@ -227,10 +272,12 @@ export function addTemple(
       THREE.MathUtils.lerp(height, neck, u), upperBias * u]);
   }
   for (const [t, w, h] of tipSections(neckWidth, neck, tip)) sections.push([t, w, h, upperBias]);
-  add('temple-sculpted-blade', blade(path, sections), body);
+  const stem = id===3 ? new THREE.MeshPhysicalMaterial({color:'#ede4d3',roughness:.23,clearcoat:.6}) :
+    id===68 ? new THREE.MeshPhysicalMaterial({color:'#211f20',roughness:.27,clearcoat:.45}) : body;
+  add('temple-sculpted-blade', blade(path, sections), stem);
   // Visible through the clear acetate: a flat hinge plate narrowing into
   // the wire reinforcement. Keep its axis centred within the curved stock.
-  if (body.transparent) {
+  if (stem.transparent) {
     const plateEnd = id === 21 ? .17 : .265;
     const core: Section[] = [];
     for (const [t, , , lift = 0] of sections) {
@@ -251,8 +298,7 @@ export function addTemple(
     head.scale.set(.19, .61, .61);
     head.position.set(-side * (stock / 2 + .09), 0, z);
   }
-  const hidden = [8, 9, 10, 12, 14, 15, 20, 25, 30, 40, 53, 61, 64].includes(id);
-  if (pins !== 'none' && !hidden) {
+  if (!trimShoulder(group,id,side,path,sections,metal) && pins !== 'none') {
     const count = pins === 'pair' ? 2 : 1;
     for (let i = 0; i < count; i++) {
       const pin = add('temple-inlay', rivet, metal);

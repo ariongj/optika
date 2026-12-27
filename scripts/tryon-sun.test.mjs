@@ -29,6 +29,20 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
     const paint = new Proxy({}, { get: () => () => paint });
     globalThis.document = {createElement: () => ({getContext: () => paint})};
     const ids = new Set();
+    const transfers = new Set();
+    const expected = {
+      9: ['oval-rivet','temple-emblem','lens-etching'],
+      21: ['temple-reinforcement','lens-transfer-ax'],
+      35: ['hinge-elbow','lens-transfer-vogue'],
+      42: ['kite-inlay'],
+      48: ['inset-bridge-end','hinge-tab'],
+      68: ['trefoil','lens-transfer-link'],
+      69: ['lens-transfer-polo','pad-wire'],
+      81: ['lens-transfer-cross'],
+      93: ['moulded-nose-rest'],
+      99: ['hinge-band','temple-ribbed-jacket'],
+      101: ['brow-rail','shield-centre-support','lens-transfer-wings','lens-etching'],
+    };
     let optical = 0;
     for (const product of buildProducts().filter(p => p.status === 'active')) {
       const frame = resolveTryOnFrame(product);
@@ -67,6 +81,7 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       root.traverse(m => {
         if (!m.isMesh) return;
         const g = m.geometry;
+        if(m.name.startsWith('lens-transfer-')) transfers.add(sun.id);
         if(m.name==='milled-acetate-front' || m.name==='brow-cap') inspectBlank(g,product.id);
         triangles += (g.index?.count ?? g.attributes.position.count)/3;
         for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite),product.id);
@@ -81,11 +96,20 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       });
       if (sun) {
         assert.equal(lenses,sun.id===101?1:2);
+        for(const name of expected[sun.id]??[]) assert.ok(root.getObjectByName(name), product.id+' missing '+name);
+        if(sun.id===93) assert.equal(root.getObjectByName('nose-pad'),undefined);
+        if(sun.id===1) assert.equal(root.getObjectByName('temple-emblem'),undefined);
+        if([44,68,69].includes(sun.id)) {
+          let laminate=false;
+          root.traverse(o=>{if(o.material?.map?.image?.width===256) laminate=true;});
+          assert.ok(laminate,product.id+' missing patterned acetate');
+        }
         assert.ok(root.getObjectByName('temple-left') && root.getObjectByName('temple-right'));
         assert.ok(triangles<45000,product.id+' '+triangles);
       }
     }
     assert.equal(ids.size,102);
+    assert.equal(transfers.size,61);
     assert.ok(optical>=237);
   } finally {
     globalThis.document = oldDocument;

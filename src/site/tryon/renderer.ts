@@ -1,4 +1,5 @@
 import { orbitFit, silhouette, tableShadow } from './studio';
+import { laminate } from './acetateStock';
 // Virtual try-on renderer: a procedural glasses model built from catalogue measurements, drawn with three.js
 // on a transparent canvas above the camera video / uploaded photo (or alone, in the 3D viewer).
 // Ported and extended from the original Optika try-on (virtualTryOn3D.js): face-depth occlusion, pose
@@ -316,22 +317,42 @@ function sunMaterials(look: FrameLook, id: number) {
         ...p, roughness: 0.57, clearcoat: 0.09, clearcoatRoughness: 0.32, ior: 1.37,
       });
       break;
-    case 'crystal':
+    case 'crystal': {
+      const clear=[21,27,32,39,65,71].includes(id);
+      const patterned=[44,68,69].includes(id);
       front = new THREE.MeshPhysicalMaterial({
-        ...p, ...lacquer, transparent: true, opacity: 0.72, clearcoat: 1, roughness: 0.18,
+        ...p, ...lacquer, transparent: true, opacity: clear ? .19 : patterned ? .89 : .54,
+        clearcoat: 1, roughness: 0.155, ior:1.49,
       });
-      front.color.multiplyScalar(0.56);
+      if(patterned){
+        front.map=laminate(id);
+        front.color.set('#ffffff');
+      }else front.color.multiplyScalar(clear?1.15:.93);
       // Approximate the greater optical thickness at the rolled edges.
       // No extra refraction camera/pass, including over the live video.
       front.onBeforeCompile = shader => {
-        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        shader.uniforms.roseLaminate = {value:id===71};
+        shader.vertexShader='attribute float rollDepth; varying float bevelDepth;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+          #include <begin_vertex>
+          bevelDepth=rollDepth;
+        `);
+        shader.fragmentShader = 'varying float bevelDepth; uniform bool roseLaminate;\n'+shader.fragmentShader.replace('#include <opaque_fragment>', `
           float pathLength = 1.0 - saturate(abs(dot(geometryViewDir, normal)));
-          outgoingLight -= totalDiffuse * pathLength * 0.78;
-          diffuseColor.a = mix(diffuseColor.a, 0.99, sqrt(pathLength));
+          vec3 r=reflect(-geometryViewDir,normal);
+          float glint=1.-smoothstep(.035,.14,abs(r.y-.54-.15*r.x));
+          float rimLight=1.-smoothstep(.045,.135,abs(pathLength-.29));
+          outgoingLight -= totalDiffuse * pathLength * .84;
+          outgoingLight += vec3(.74,.81,.96)*(.38*glint+.19*rimLight+.028);
+          float roll = smoothstep(.0,.79,abs(bevelDepth));
+          outgoingLight *= 1.0-.71*roll;
+          outgoingLight += vec3(.43,.45,.46)*(1.-smoothstep(.04,.3,abs(abs(bevelDepth)-.36)));
+          if (roseLaminate && bevelDepth>0.) outgoingLight = mix(outgoingLight,vec3(.47,.058,.063),roll*.87);
+          diffuseColor.a = mix(diffuseColor.a, .96, min(1.,roll+pathLength*1.28));
           #include <opaque_fragment>
         `);
       };
       break;
+    }
     case 'tortoise': {
       const map = havanaSheet(look.frame, id);
       const templeMap = map.clone();
@@ -341,6 +362,27 @@ function sunMaterials(look: FrameLook, id: number) {
       front = new THREE.MeshPhysicalMaterial({ ...stock, map });
       return { front: polished(front), hardware, temple: polished(new THREE.MeshPhysicalMaterial({ ...stock, map: templeMap })) };
     }
+    case 'gloss':
+      if(id===81 || id===79){
+        front=polished(new THREE.MeshPhysicalMaterial({...p,...lacquer,transparent:true}));
+        const shine=front.onBeforeCompile;
+        front.onBeforeCompile=(shader,renderer)=>{
+          shine(shader,renderer);
+          shader.vertexShader='varying float shadeHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+            #include <begin_vertex>
+            shadeHeight=position.y;
+          `);
+          shader.fragmentShader='varying float shadeHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+            float fade=smoothstep(-5.,20.,-shadeHeight);
+            outgoingLight+=vec3(.051,.039,.029)*fade;
+            diffuseColor.a=1.-.29*fade;
+            #include <opaque_fragment>
+          `);
+        };
+        return {front,temple:polished(new THREE.MeshPhysicalMaterial({...p,...lacquer})),hardware};
+      }
+      front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
+      break;
     default:
       front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
   }
@@ -466,6 +508,7 @@ export function createGlassesModel(spec: FrameModelSpec) {
     const front = new THREE.Group();
     front.scale.setScalar(unit);
     root.userData.shadow = buildSunFront(front, { ...spec.sun, dims: d }, mats);
+    root.userData.arms = [front.getObjectByName('temple-left'),front.getObjectByName('temple-right')];
     const thickness = spec.sun.style.rim==='acetate' ? spec.sun.style.thick*.73 : 1;
     root.userData.restHeight=(d.lensHeight/2+thickness+.28)*unit;
     const mask = faceOccluder();
@@ -771,12 +814,18 @@ export function createTryOnRenderer(
       }
       Object.assign(target, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: true });
     }
-    current.x = damp(current.x, target.x, 13, delta);
-    current.y = damp(current.y, target.y, 13, delta);
-    current.scale = damp(current.scale, target.scale, 12, delta);
-    current.yaw = damp(current.yaw, target.yaw, viewer ? 7 : 11, delta);
-    current.pitch = damp(current.pitch, target.pitch, viewer ? 7 : 11, delta);
-    current.roll = damp(current.roll, target.roll, 12, delta);
+    // Smooth sub-pixel jitter at rest, but follow intentional head movement
+    // quickly. Measure displacement as a fraction of the worn frame width.
+    const shift = Math.hypot(target.x-current.x, (target.y-current.y)/aspect,
+      .5*(target.scale-current.scale)) / Math.max(.1,target.scale);
+    const turn = Math.hypot(target.yaw-current.yaw,target.pitch-current.pitch,target.roll-current.roll);
+    const follow = viewer ? 0 : 39 * THREE.MathUtils.smoothstep(Math.max(shift,turn*.42),.004,.066);
+    current.x = damp(current.x, target.x, 13+follow, delta);
+    current.y = damp(current.y, target.y, 13+follow, delta);
+    current.scale = damp(current.scale, target.scale, 12+follow, delta);
+    current.yaw = damp(current.yaw, target.yaw, viewer ? 7 : 11+follow, delta);
+    current.pitch = damp(current.pitch, target.pitch, viewer ? 7 : 11+follow, delta);
+    current.roll = damp(current.roll, target.roll, 12+follow, delta);
     model.visible = current.visible = target.visible;
     let scale = current.scale * aspect;
     let cx = 0;
@@ -792,7 +841,15 @@ export function createTryOnRenderer(
     // Live/photo stay anchored at the bridge; only the viewer centres the rotated volume.
     model.position.set((current.x - 0.5) * 2 * aspect - cx, (0.5 - current.y) * 2 - cy, 0);
     model.scale.setScalar(scale);
-    model.rotation.set(current.pitch, current.yaw, -current.roll, 'YXZ');
+    model.rotation.set(current.pitch, current.yaw, -current.roll, viewer ? 'YXZ' : 'ZYX');
+    // In an orthographic overlay even the far ear tip can project above
+    // the head on a pitched face. Keep the near shoulder visible through
+    // the turn but tuck the far side away behind its endpiece.
+    const arms:THREE.Group[]|undefined=model.userData.arms;
+    if(arms) for(let i=0;i<2;i++){
+      const near=THREE.MathUtils.smoothstep((1-2*i)*current.yaw,-.04,.58);
+      arms[i].scale.z=viewer?1:.068+.805*near;
+    }
     if (viewer && productView) {
       // Keep the nearest corner on the framing plane. Everything behind
       // it recedes into the image, including both ear tips in the front view.
@@ -878,7 +935,10 @@ export function createTryOnRenderer(
       if (next === mode && next !== 'viewer') return;
       mode = next;
       showFaceHelpers(model, mode !== 'viewer');
-      if (next !== 'viewer') hideFace();
+      if (next !== 'viewer') {
+        table.visible = false;
+        hideFace();
+      }
       else {
         // Never carry the previous face's position, roll or accumulated yaw into the product view.
         Object.assign(current, { x: 0.5, y: 0.47, yaw: viewerYaw, pitch: viewerPitch, roll: 0, visible: true });
@@ -901,7 +961,7 @@ export function createTryOnRenderer(
         visible: true,
       });
       // Appearing from hidden: start in place instead of gliding in from the last position.
-      if (!current.visible) Object.assign(current, target);
+      if (!current.visible || mode === 'photo') Object.assign(current, target);
       resume();
     },
     rotateViewer(dYaw, dPitch) {

@@ -7,13 +7,14 @@ const options = { dims: safeDims({}), aspect: 1 };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' != ' + b);
 
 // Synthetic rigid face. Rotate in image space before stage normalisation.
-function face(aspect = 1, tilt = 0, turn = 0) {
+function face(aspect = 1, tilt = 0, turn = 0, full = false) {
   const points = [];
   const c = Math.cos(tilt), s = Math.sin(tilt);
   for (const [i, x, y] of [
     [33, -.15, 0], [133, -.05, 0], [263, .15, 0], [362, .05, 0],
     [468, -.1, 0], [473, .1, 0], [168, 0, -.015], [1, 0, .1],
     [234, -.22, .05], [454, .22, .05],
+    ...(full ? [[6, .018, .03], [127, -.21, -.01], [356, .21, -.01]] : []),
   ]) {
     const u = x * Math.cos(turn);
     points[i] = { x: .44 + c * u - s * y, y: .4 + aspect * (s * u + c * y) };
@@ -72,4 +73,46 @@ test('partial eye tracks fall back to iris or lids; insufficient tracks return n
   close(poseFromLandmarks(p, options).eyeDistance, .2);
   p[159] = p[145] = undefined;
   assert.equal(poseFromLandmarks(p, options), null);
+});
+
+test('the temple fit and off-centre ridge rotate rigidly in portrait and landscape', () => {
+  const flat = poseFromLandmarks(face(1, 0, 0, true), options);
+  const eyesOnly = poseFromLandmarks(face(), options);
+  assert.ok(flat.scale > eyesOnly.scale);
+  assert.ok(flat.x > eyesOnly.x && flat.y > eyesOnly.y);
+  const x = flat.x - .44, y = flat.y - .4;
+  for (const aspect of [9 / 16, 16 / 9]) {
+    for (const tilt of [-.45, .45]) {
+      const pose = poseFromLandmarks(face(aspect, tilt, 0, true), { ...options, aspect });
+      close(pose.scale, flat.scale);
+      close(pose.yaw, 0);
+      close(pose.x, .44 + Math.cos(tilt) * x - Math.sin(tilt) * y);
+      close(pose.y, .4 + aspect * (Math.sin(tilt) * x + Math.cos(tilt) * y));
+    }
+  }
+});
+
+test('a missing ridge, missing temple or implausible span falls back to eye fit', () => {
+  const expected = poseFromLandmarks(face(1, .3), options);
+  for (const index of [6, 127, 356]) {
+    const p = face(1, .3, 0, true);
+    p[index] = undefined;
+    assert.deepEqual(poseFromLandmarks(p, options), expected);
+  }
+  const p = face(1, .3, 0, true);
+  p[356] = p[127];
+  assert.deepEqual(poseFromLandmarks(p, options), expected);
+});
+
+test('mirroring a turned face reflects the nasal offset and angles, not scale or height', () => {
+  const p = face(1, -.25, .4, true);
+  const c = Math.cos(.4), s = Math.sin(.4);
+  const matrix = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1];
+  const photo = poseFromLandmarks(p, { ...options, matrix });
+  const live = poseFromLandmarks(p, { ...options, matrix, mirror: true });
+  close(live.x, 1 - photo.x);
+  close(live.y, photo.y);
+  close(live.scale, photo.scale);
+  close(live.yaw, -.4);
+  close(live.roll, .25);
 });
