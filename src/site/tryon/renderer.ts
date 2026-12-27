@@ -1,6 +1,7 @@
-import { orbitFit, silhouette, tableShadow } from './studio';
+import { orbitFit, orbitRotation, silhouette, tableShadow } from './studio';
 import { laminate } from './acetateStock';
 import { frontPitch, isCalibrated, shotRoll } from './catalogueShot';
+import { setFolded } from './folded';
 // Virtual try-on renderer: a procedural glasses model built from catalogue measurements, drawn with three.js
 // on a transparent canvas above the camera video / uploaded photo (or alone, in the 3D viewer).
 // Ported and extended from the original Optika try-on (virtualTryOn3D.js): face-depth occlusion, pose
@@ -32,7 +33,9 @@ export interface TryOnRenderer {
   rotateViewer(dYaw: number, dPitch: number): void;
   /** viewer: go to an absolute angle (presets) */
   setViewerAngle(yaw: number, pitch?: number): void;
-  setViewerZoom(zoom: number): void;
+  /** Static catalogue pose only. Never enabled on a face. */
+  setFoldedView(on: boolean): void;
+  setViewerZoom(zoom: number, offsetX?:number, offsetY?:number): void;
   resetViewer(): void;
   /** gentle idle sway in the viewer (off for prefers-reduced-motion or after the first interaction) */
   setAutoRotate(on: boolean): void;
@@ -293,8 +296,11 @@ function polished(stock: THREE.MeshPhysicalMaterial, edgeFill = false) {
       float grazing = 1.0-saturate(dot(geometryViewDir,normal));
       float card = 1.0-smoothstep(.08,.18,abs(bounce.y-.53+.12*bounce.x));
       float stripLight = 1.0-smoothstep(.035,.105,abs(bounce.x+.72-.24*bounce.y));
-      float gloss = .007 + .036*pow(grazing,2.0)
+      float gloss = .012 + .048*pow(grazing,2.0)
         + (.16*card+.105*stripLight)*smoothstep(-.3,.54,bounce.z);
+      // Long soft box across the top roll and a cool fill at the nose.
+      gloss+=.034*(1.-smoothstep(.06,.48,abs(bounce.x+.28)))*(1.-smoothstep(.03,.3,abs(bounce.y+.38)));
+      gloss+=.18*(1.-smoothstep(.02,.11,abs(bounce.y-.76)));
       outgoingLight += vec3(.95,.945,1.)*gloss;
       if (edgeFill) {
         // Light reflected off the studio cards at the rolled shoulders.
@@ -323,6 +329,9 @@ function sunMaterials(look: FrameLook, id: number) {
         #include <opaque_fragment>
       `);
     };
+  } else if(id!==33) {
+    hardware.emissive.copy(hardware.color);
+    hardware.emissiveIntensity=.38;
   }
   const p = { color: look.frame, envMapIntensity: 0.34 };
   const lacquer = { metalness: 0, roughness: 0.26, clearcoat: 0.86, clearcoatRoughness: 0.095, ior: 1.42 };
@@ -351,6 +360,20 @@ function sunMaterials(look: FrameLook, id: number) {
             #include <opaque_fragment>
           `);
         };
+      } else {
+        // Even without an HDR environment, give the wire a bright
+        // reflection and a shadow return on the opposite rolled edge.
+        front.onBeforeCompile=shader=>{
+          shader.uniforms.wireTint={value:front.color};
+          shader.fragmentShader='uniform vec3 wireTint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+            vec3 ray=reflect(-geometryViewDir,normal);
+            float band=1.-smoothstep(.08,.35,abs(ray.y+.18*ray.x));
+            float value=smoothstep(.012,.33,max(wireTint.r,wireTint.b));
+            vec3 alloy=wireTint*(.48+.93*abs(ray.x)+.48*ray.y);
+            outgoingLight=outgoingLight*.57+alloy+(.01+.04*value)+band*mix(vec3(.063),vec3(.82,.79,.71),value);
+            #include <opaque_fragment>
+          `);
+        };
       }
       break;
     case 'matte':
@@ -361,6 +384,10 @@ function sunMaterials(look: FrameLook, id: number) {
         front.emissive.set('#202331');
         front.emissiveIntensity=.67;
         polished(front,true);
+      } else {
+        front.emissive.copy(front.color);
+        front.emissiveIntensity=.31;
+        polished(front);
       }
       break;
     case 'crystal': {
@@ -374,15 +401,18 @@ function sunMaterials(look: FrameLook, id: number) {
         front.map=laminate(id);
         front.color.set('#ffffff');
       }else front.color.multiplyScalar(clear?1.15:.93);
-      if (id===13 || id===19) {
-        front.opacity=.365;
+      if (!patterned && id!==71) {
+        const smoked=[6,13,19,26,27,31,47,52,75,96].includes(id);
+        front.opacity=clear && id!==27 ? .14 : smoked ? .365 : .43;
         front.side=THREE.DoubleSide;
         front.onBeforeCompile=shader=>{
           shader.vertexShader='attribute float rollDepth; varying float bevelDepth;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
             #include <begin_vertex>
             bevelDepth=abs(rollDepth);
           `);
-          shader.fragmentShader='varying float bevelDepth;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+          shader.uniforms.stockColour={value:new THREE.Color(look.frame)};
+          shader.uniforms.coolStock={value:smoked};
+          shader.fragmentShader='varying float bevelDepth; uniform vec3 stockColour; uniform bool coolStock;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
             vec3 reflected=reflect(-geometryViewDir,normal);
             float shoulder=smoothstep(.0,.52,bevelDepth);
             float line=1.-smoothstep(.03,.135,abs(bevelDepth-.235));
@@ -395,6 +425,13 @@ function sunMaterials(look: FrameLook, id: number) {
             outgoingLight+=vec3(.39,.38,.45)*line*(.75+.24*reflected.y);
             outgoingLight*=1.-.44*smoothstep(.54,.85,bevelDepth);
             diffuseColor.a=mix(diffuseColor.a,.80,path);
+            if (!coolStock) {
+              vec3 core=stockColour*stockColour*.45;
+              vec3 layer=mix(stockColour*.70,core,path);
+              outgoingLight=layer+.095*spec+.22*line+.045*abs(reflected.x);
+              outgoingLight*=1.-.49*smoothstep(.29,.91,bevelDepth);
+              diffuseColor.a=mix(opacity,.87,path);
+            }
             #include <opaque_fragment>
           `);
         };
@@ -462,7 +499,13 @@ function sunMaterials(look: FrameLook, id: number) {
     default:
       front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
   }
-  return { front, temple: front, hardware };
+  // Keep the bevel-depth attribute exclusive to the milled front.
+  // A temple has a different cross section and no rollDepth.
+  const temple=look.finish==='crystal'?
+    new THREE.MeshPhysicalMaterial({color:look.frame,map:front.map,transparent:true,opacity:Math.min(.88,front.opacity+.19),
+      roughness:.23,clearcoat:.65,envMapIntensity:.56}):front;
+  if (temple.map) temple.color.set('#ffffff');
+  return { front, temple, hardware };
 }
 
 function frameMaterials(look: FrameLook) {
@@ -855,12 +898,24 @@ export function createTryOnRenderer(
     pmrem.dispose();
   }
   const table=tableShadow();
-  const rollAxis=new THREE.Vector3(0,0,1);
   scene.add(table);
 
   let model = createGlassesModel(initial);
   let bounds = visualBounds(model);
   let hull = productView ? silhouette(model) : null;
+  let folded=false;
+  function poseFolded(on:boolean) {
+    const desired=on && mode==='viewer' && productId===102;
+    if (folded===desired) return;
+    folded=desired;
+    model.position.set(0,0,0);
+    model.quaternion.identity();
+    model.scale.setScalar(1);
+    setFolded(model,folded);
+    bounds=visualBounds(model);
+    hull=silhouette(model);
+    current.fit=fitAt(current.yaw,current.pitch).scale;
+  }
   const fitAt=(yaw:number,pitch:number)=>hull?orbitFit(hull,yaw,pitch,aspect,viewerZoom,distance,shotRoll(productId,yaw))
     :fitViewer(bounds,yaw,pitch,aspect,viewerZoom);
   showFaceHelpers(model, false);
@@ -876,6 +931,7 @@ export function createTryOnRenderer(
   let viewerYaw = 0;
   let viewerPitch = frontPitch(productId);
   let viewerZoom = 1;
+  let offsetX=0,offsetY=0;
   let autoRotate = false;
   let touched = false; // the visitor has turned the glasses or chosen a view
   let autoBase = 0;
@@ -932,15 +988,14 @@ export function createTryOnRenderer(
       const fit = fitAt(current.yaw, current.pitch);
       current.fit = Math.min(damp(current.fit, fit.scale, 6, delta), fit.maxScale);
       scale = current.fit;
-      cx = fit.center.x * scale;
-      cy = fit.center.y * scale;
+      cx = fit.center.x * scale - offsetX*2*aspect;
+      cy = fit.center.y * scale - offsetY*2*aspect;
     }
     // Live/photo stay anchored at the bridge; only the viewer centres the rotated volume.
     model.position.set((current.x - 0.5) * 2 * aspect - cx, (0.5 - current.y) * 2 - cy, 0);
     model.scale.setScalar(scale);
-    model.rotation.set(current.pitch, current.yaw, -current.roll, viewer ? 'YXZ' : 'ZYX');
-    const rake=viewer ? shotRoll(productId,current.yaw) : 0;
-    if (rake) model.rotateOnWorldAxis(rollAxis,rake);
+    if (viewer && productView) model.quaternion.copy(orbitRotation(current.yaw,current.pitch,shotRoll(productId,current.yaw)));
+    else model.rotation.set(current.pitch,current.yaw,-current.roll,viewer?'YXZ':'ZYX');
     // In an orthographic overlay even the far ear tip can project above
     // the head on a pitched face. Keep the near shoulder visible through
     // the turn but tuck the far side away behind its endpiece.
@@ -1031,10 +1086,12 @@ export function createTryOnRenderer(
   resume();
 
   return {
+    setFoldedView: poseFolded,
     setMode(next) {
       // Re-placing an existing photo (resize / sliders) is not a mode change.
       if (next === mode && next !== 'viewer') return;
       mode = next;
+      if(next!=='viewer') poseFolded(false);
       showFaceHelpers(model, mode !== 'viewer');
       if (next !== 'viewer') {
         table.visible = false;
@@ -1082,7 +1139,9 @@ export function createTryOnRenderer(
       autoBase = viewerYaw;
       autoT = 0;
     },
-    setViewerZoom(zoom) {
+    setViewerZoom(zoom,x=0,y=0) {
+      offsetX=x;
+      offsetY=y;
       viewerZoom = clamp(zoom, VIEWER_ZOOM.min, VIEWER_ZOOM.max);
     },
     resetViewer() {
@@ -1090,6 +1149,7 @@ export function createTryOnRenderer(
       frontPreset = !autoRotate;
       viewerPitch = autoRotate ? OPENING_PITCH : frontPitch(productId);
       viewerZoom = 1;
+      offsetX=offsetY=0;
       autoBase = viewerYaw;
       autoT = 0;
     },
@@ -1109,6 +1169,7 @@ export function createTryOnRenderer(
     },
     setFrame(spec) {
       const next = createGlassesModel(spec);
+      folded=false;
       productView = !!spec.sun;
       productId = spec.sun?.id;
       if (frontPreset) viewerPitch = frontPitch(productId);

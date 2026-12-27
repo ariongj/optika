@@ -38,6 +38,69 @@ function letters() {
     poly([.04,-.95,.04,.95,.44,.95,1.05,-.14,1.66,.95,2.06,.95,2.06,-.95,1.7,-.95,1.7,.26,1.04,-.72,.39,.26,.39,-.95])];
 }
 
+// D069, second view. Narrow capitals on the grey-marbled temple. Keeping
+// these strokes in one mesh avoids a separate material/draw per character.
+function poloClub() {
+  const out: THREE.Shape[] = [];
+  let x = -13.8;
+  for (const c of 'SANTA BARBARA POLO CLUB') {
+    if (c===' ') { x+=.71; continue; }
+    const bar = (u:number,y:number,w:number,h:number) => out.push(rect(x+u,y,w,h));
+    if (c==='O') out.push(ring(x,.55,.98,.16));
+    if (c==='C') {
+      const open = new THREE.Shape();
+      open.absellipse(x,0,.54,.98,.6,2*Math.PI-.6,false,0);
+      open.absellipse(x,0,.38,.82,2*Math.PI-.6,.6,true,0);
+      open.closePath();
+      out.push(open);
+    }
+    if ('BPR'.includes(c)) {
+      bar(-.41,0,.17,1.93);
+      for(const y of c==='B'?[.46,-.46]:[.46]) {
+        const bowl = new THREE.Shape();
+        bowl.moveTo(x-.41,y+.51);
+        bowl.absarc(x-.02,y,.51,Math.PI/2,-Math.PI/2,true);
+        bowl.lineTo(x-.41,y-.51);
+        bowl.lineTo(x-.41,y-.35);
+        bowl.absarc(x-.02,y,.35,-Math.PI/2,Math.PI/2,false);
+        bowl.lineTo(x-.41,y+.35);
+        bowl.closePath();
+        out.push(bowl);
+      }
+      if(c==='R') out.push(poly([x-.21,0,x,-.01,x+.53,-.96,x+.32,-.96]));
+    }
+    if (c==='S') {
+      for(const sign of [-1,1]) {
+        const arc = new THREE.Shape();
+        const angle = sign===1?0:Math.PI;
+        arc.absarc(x,.43*sign,.51,.35+angle,1.5*Math.PI+angle,false);
+        arc.absarc(x,.43*sign,.35,1.5*Math.PI+angle,.35+angle,true);
+        arc.closePath();
+        out.push(arc);
+      }
+    }
+    if(c==='A') {
+      out.push(poly([x-.56,-.96,x-.1,.96,x+.1,.96,x+.56,-.96,x+.38,-.96,x,.59,x-.38,-.96]));
+      bar(0,-.35,.66,.16);
+    }
+    if (c==='N') {
+      bar(-.4,0,.17,1.93); bar(.4,0,.17,1.93);
+      out.push(poly([x-.47,.96,x-.32,.96,x+.48,-.96,x+.32,-.96]));
+    }
+    if (c==='T') {bar(0,.88,1.04,.16);bar(0,0,.17,1.93);}
+    if (c==='L') {bar(-.4,0,.17,1.93);bar(0,-.88,.91,.16);}
+    if (c==='U') {
+      bar(-.42,.26,.17,1.4); bar(.42,.26,.17,1.4);
+      const bowl = new THREE.Shape();
+      bowl.absarc(x,-.44,.5,Math.PI,2*Math.PI,false);
+      bowl.absarc(x,-.44,.33,2*Math.PI,Math.PI,true);
+      bowl.closePath(); out.push(bowl);
+    }
+    x+=1.34;
+  }
+  return out;
+}
+
 type Stock = [t: number, width: number, height: number, lift?: number];
 
 /** Follow the actual shoulder, including the flare along the narrow cat-eye stems.
@@ -62,7 +125,8 @@ export function trimShoulder(group: THREE.Group, id: number, side: number, path:
       const across = tangent.clone().cross(up).normalize();
       const vertical = across.clone().cross(tangent);
       const u = Math.abs(y)*2/h;
-      const r = w/2 * Math.pow(Math.max(0, 1-Math.pow(u,5)),.2);
+      const power = id===56 ? .2+.22*THREE.MathUtils.smoothstep(t,.5,.88) : .2;
+      const r = w/2 * Math.pow(Math.max(0, 1-Math.pow(u,1/power)),power);
       const q = path.getPointAt(t)
         .addScaledVector(across,side*(r+relief+p.getZ(i)))
         .addScaledVector(vertical,y+THREE.MathUtils.lerp(a[3]??0,b[3]??0,f));
@@ -87,6 +151,31 @@ export function trimShoulder(group: THREE.Group, id: number, side: number, path:
   };
   if (id===18) {
     stamp('temple-ax-print',transferGeometry('ax',21),36.2,-1.43,foil('#92939f'));
+    return true;
+  }
+  if (id===21) {
+    const y=-sections[3][2]*.23;
+    plate([rect(0,0,21.4,3.34)],11.55,foil('#50535d'),y);
+    stamp('temple-ax-print',transferGeometry('ax',17.65),11.55,y,foil('#c6c9d2'),.23);
+    return true;
+  }
+  if (id===35) {
+    stamp('temple-vogue',transferGeometry('vogueStem',10.3),9.4,0,foil('#352320'));
+    return true;
+  }
+  if (id===56) {
+    const tip = new THREE.ShapeGeometry(letters(),7).scale(.95,.88,1);
+    tip.userData.earStart = 0;
+    stamp('temple-paddle-foil',tip,length*.921,0,foil('#e8c68d'));
+    return true;
+  }
+  if (id===69) {
+    plate(poloClub(),20.5,foil('#d0c9c4'));
+    return true;
+  }
+  if (id===100) {
+    stamp('temple-gold-stud',new THREE.SphereGeometry(1,16,8).scale(2.42,.78,.27),5.2,0,
+      foil('#e8c888'),.07);
     return true;
   }
   if (scripts.includes(id)) {
@@ -140,8 +229,10 @@ export function trimShoulder(group: THREE.Group, id: number, side: number, path:
     const band = id===13||id===28||id===83;
     const d = rails ? 20 : band ? 19 : pins ? 15.5 : [42,65].includes(id) ? 13.5 : 8.25;
     if (como.includes(id)) plate(letters(),d,gold);
-    if (rings.includes(id)) plate([ring(-1.11,1.14,1.16,.31),ring(1.11,1.14,1.16,.31),
-      rect(-2.59,.28,.76,.32),rect(2.59,.28,.76,.32)],d,gold);
+    if (rings.includes(id)) {
+      const width = id===74 ? 5.63 : 4.63;
+      stamp('temple-link',transferGeometry('link',width).rotateZ(.115),d,0,gold);
+    }
     if (stem.includes(id)) {
       // Narrow looped G, angular A and short I dots as on the D060 / D083 foils.
       const g=new THREE.Shape();
@@ -164,10 +255,10 @@ export function trimShoulder(group: THREE.Group, id: number, side: number, path:
       stamp('temple-twin-rails',new THREE.ExtrudeGeometry(pair,{depth:.31,bevelSegments:2,bevelSize:.08,bevelThickness:.1}),10,0,chrome);
       dots(4.65,true);
     }
-    if (id===42) plate([poly([-2.5,0,1.6,1.6,2.47,0,1.6,-1.6])],5.8,chrome);
+    if (id===42) plate([poly([side*2.5,0,-side*1.6,1.6,-side*2.47,0,-side*1.6,-1.6])],5.8,chrome);
     if (id===48) stamp('hinge-tab',new THREE.BoxGeometry(1.8,5.3,.5),1.28,-1,foil('#d1b88c'));
-    if (id===65) plate([rect(0,.86,6,.63),rect(0,-.86,6,.63),rect(-2.73,0,.54,1.8)],3.76,chrome);
-    if (id===85) plate([poly([-1.3,2,0,2,1.46,0,0,-2,-1.3,-2,.13,0])],3,chrome);
+    if (id===65) plate([rect(0,.86,6,.63),rect(0,-.86,6,.63),rect(side*2.73,0,.54,1.8)],3.76,chrome);
+    if (id===85) plate([poly([side*1.3,2,0,2,-side*1.46,0,0,-2,side*1.3,-2,-side*.13,0])],3,chrome);
     if (band) {
       plate([rect(0,0,id===13?7:12,1.22)],id===13?4.3:6.6,chrome);
       if(id!==28)plate([rect(0,0,.68,sections[3][2]*.91)],id===13?12.4:26.64,chrome);

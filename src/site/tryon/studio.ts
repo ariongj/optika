@@ -24,11 +24,21 @@ export function silhouette(model:THREE.Group) {
   return samples;
 }
 
+// Close to a true side profile, lift the studio camera over the
+// table, rather than pitching the hinges about their own axis.
+// The same orientation must be used for projection and for fitting.
+export function orbitRotation(yaw:number,pitch:number,roll:number) {
+  const lift=THREE.MathUtils.smoothstep(Math.abs(Math.sin(yaw)),.93,.997);
+  const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch*(1-lift),yaw,0,'YXZ'));
+  if(lift) rotation.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),pitch*lift));
+  if(roll) rotation.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),roll));
+  return rotation;
+}
+
 // Fit projected support points to a fixed crop including perspective.
 // The optical centre in camera space is not the centre of the world box.
 export function orbitFit(samples:THREE.Vector3[],yaw:number,pitch:number,aspect:number,zoom:number,distance:number,roll=0) {
-  const rotation=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
-  if (roll) rotation.premultiply(new THREE.Matrix4().makeRotationZ(roll));
+  const rotation=new THREE.Matrix4().makeRotationFromQuaternion(orbitRotation(yaw,pitch,roll));
   const pts=samples.map(p=>p.clone().applyMatrix4(rotation));
   const box=new THREE.Box3().setFromPoints(pts);
   const centre=box.getCenter(new THREE.Vector3());

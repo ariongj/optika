@@ -76,7 +76,7 @@ const loopsOnGlass = new Set([
 // Per-mark dimensions in visual model millimetres. Restrict marks to photos
 // with visible ink: a similar frame or matching brand isn't enough.
 function detail(id: number) {
-  if (id === 79 || id === 81) return {name:'cross', width:2.84, inset:2.25, opacity:.54, white:true};
+  if (id === 81) return {name:'cross', width:2.65, inset:1.92, opacity:.54, white:true};
   if (id === 101) return {name:'wings', width:9.1, inset:5.6, opacity:.77, white:true};
   // The dark print shows in reverse on the inside of the D102 folded pair (photo 2).
   if (id === 102) return {name:'ax', width:13, inset:5.4, opacity:.71, white:false};
@@ -133,7 +133,9 @@ export function addLensDetails(root: THREE.Group, profile: SunProfile, loops: TH
 
 // The D018 shoulder carries the same narrow transfer as the lens.
 export function transferGeometry(name:string,width:number) {
-  const paths=transfers[name].map(part=>{
+  // The D035 temple prints just “vogue”; the final P is only on the lens.
+  const marks=name==='vogueStem'?transfers.vogue.slice(1):transfers[name];
+  const paths=marks.map(part=>{
     const rings=part.map(coords=>{
       const points: THREE.Vector2[]=[];
       for(let i=0;i<coords.length;i+=2) points.push(new THREE.Vector2(coords[i],-coords[i+1]));

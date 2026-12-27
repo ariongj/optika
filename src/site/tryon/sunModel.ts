@@ -5,7 +5,7 @@ import { sunOptics } from './sunOptics';
 import { millFront, browCaps, hingeRatio } from './milledFront';
 import { addLensDetails } from './lensDetails';
 import { addEtching } from './sunEtching';
-import { atHeight, bridge, wireLug } from './sunFittings';
+import { atHeight, bridge, wireHingeRatio, wireLug } from './sunFittings';
 import { addInlays } from './frontDetails';
 import { addTemple } from './temples';
 
@@ -172,7 +172,7 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
   const loops = shield ? [perimeter(profile,1)] : [perimeter(profile,1),perimeter(profile,-1)];
   const right = loops[0];
   const milled=s.rim==='acetate' && profile.id!==69;
-  const height=h*(hingeRatio(profile.id) ?? (brow ? (profile.id===61?.309:.421) : thin ? (profile.id===101?.118:profile.id===57?.21:.16)
+  const height=h*(hingeRatio(profile.id) ?? wireHingeRatio(profile.id) ?? (brow ? (profile.id===61?.309:.421) : thin ? (profile.id===101?.118:profile.id===57?.21:.16)
     : profile.id===17?.274 : profile.id===49?.284 : [8,9,10,12,14,20,53].includes(profile.id)?.391:.326));
   const glassMat = sunOptics(s, right, profile.id);
   const thickness = (p: XY) => {
@@ -216,13 +216,14 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
   for (const side of [-1,1]) {
     const y = height;
     const x = atHeight(right,y,true);
-    const edge = thin ? Math.max(d.frameWidth/2,x+3.8) : d.frameWidth/2;
-    const axis = edge-(thin?1.25:2.25);
+    const inset=profile.id===69;
+    const edge = thin ? Math.max(d.frameWidth/2,x+3.8) : inset ? x+2.35 : d.frameWidth/2;
+    const axis = edge-(thin?1.25:inset?.62:2.25);
     const anchor = new V3(side*axis,y,sag(axis,y)-(thin?2.35:2.65));
     if (thin) wireLug(root,side,x,edge,y,sag,profile,mats);
     else if (!milled && !brow) {
       const blockW = edge-x+.22;
-      const block = new RoundedBoxGeometry(blockW,8,5.5,3,1.25);
+      const block = new RoundedBoxGeometry(blockW,inset?4.8:8,inset?3.6:5.5,3,inset?.72:1.25);
       const base = new THREE.Mesh(block,mats.front);
       base.position.set(side*(edge-blockW/2),y,sag(x,y)-1.25);
       root.add(base);

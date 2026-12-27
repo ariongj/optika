@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
-import { Euler, Vector3 } from 'three';
+import { Vector3 } from 'three';
 
 // Each edge of a closed milled blank must border exactly two faces; a
 // missing cap or crack in the seat can otherwise pass finite-mesh tests.
@@ -25,8 +25,9 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
     const { resolveTryOnFrame, colorOption, lookFor } = await server.ssrLoadModule('/src/site/tryon/frames.ts');
     const { sunProfile } = await server.ssrLoadModule('/src/site/tryon/sunProfile.ts');
     const { createGlassesModel } = await server.ssrLoadModule('/src/site/tryon/renderer.ts');
-    const { silhouette,orbitFit } = await server.ssrLoadModule('/src/site/tryon/studio.ts');
-    const { shot,shotRoll } = await server.ssrLoadModule('/src/site/tryon/catalogueShot.ts');
+    const { silhouette,orbitFit,orbitRotation } = await server.ssrLoadModule('/src/site/tryon/studio.ts');
+    const { shot,shotRoll,shotCount,threeQuarter } = await server.ssrLoadModule('/src/site/tryon/catalogueShot.ts');
+    const { setFolded } = await server.ssrLoadModule('/src/site/tryon/folded.ts');
     const paint = new Proxy({}, { get: () => () => paint });
     globalThis.document = {createElement: () => ({getContext: () => paint})};
     const ids = new Set();
@@ -43,14 +44,22 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       35: ['hinge-elbow','lens-transfer-vogue'],
       42: ['kite-inlay'],
       48: ['inset-bridge-end','hinge-tab'],
-      68: ['trefoil','lens-transfer-link'],
-      69: ['lens-transfer-polo','pad-wire'],
+      68: ['double-lobe','temple-link','lens-transfer-link'],
+      34: ['bridge-tab'],
+      36: ['rail-shoe'],
+      57: ['bridge-rolled-edge'],
+      61: ['bridge-bead'],
+      69: ['lens-transfer-polo','pad-wire','brow-wire'],
+      76: ['bridge-milgrain'],
+      79: ['acetate-cross'],
+      95: ['spear-lug'],
+      98: ['spear-lug'],
       81: ['lens-transfer-cross'],
       93: ['moulded-nose-rest'],
       99: ['hinge-band','temple-ribbed-jacket'],
       101: ['brow-rail','shield-centre-support','lens-transfer-wings','lens-etching'],
     };
-    let optical = 0;
+    let optical = 0, photos = 0;
     for (const product of buildProducts().filter(p => p.status === 'active')) {
       const frame = resolveTryOnFrame(product);
       if (!frame) continue;
@@ -72,19 +81,36 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       assert.ok(root.userData.occluder);
       root.updateMatrixWorld(true);
       if(sun) {
-        const hull=silhouette(root);
+        const original=silhouette(root);
+        assert.equal(shotCount(sun.id),product.images.length,product.id+' missing shot');
+        photos+=product.images.length;
+        assert.ok(threeQuarter(sun.id)[0]>.35 && threeQuarter(sun.id)[0]<1);
         const angles=[-1.57,0,.49,1.23,2.4,3.14].map(yaw=>[yaw,yaw===0?0:.19]);
+        for(let i=0;i<product.images.length;i++){
+          const view=shot(sun.id,i);
+          assert.ok(view.every(Number.isFinite) && view[1]<=.5 && view[1]>0);
+          angles.push(view);
+        }
         if ([11,13,16,18,19,33].includes(sun.id)) {
           const [yaw,pitch]=shot(sun.id);
           assert.ok(pitch>.12 && (sun.id===11 ? yaw>.4 : yaw===0),product.id+' wrong opening angle');
           assert.ok(shot(sun.id,1)[0]>.4,product.id+' expected an oblique second view');
-          angles.push(shot(sun.id),shot(sun.id,1));
-          if (sun.id===11 || sun.id===18) angles.push(shot(sun.id,2));
+        }
+        let closed;
+        if(sun.id===102) {
+          setFolded(root,true);
+          closed=silhouette(root);
+          assert.ok(Math.max(...closed.map(p=>Math.abs(p.x)))<.84);
+          setFolded(root,false);
+          assert.deepEqual(silhouette(root),original);
         }
         for(const aspect of [1.23,1.75,2.36]) for(const [yaw,pitch] of angles) {
+          const hull=closed && yaw<0 && pitch>0 && yaw>-1.5 ? closed : original;
           const roll=shotRoll(sun.id,yaw);
           const fit=orbitFit(hull,yaw,pitch,aspect,1,10.5,roll);
-          const pts=hull.map(p=>p.clone().applyEuler(new Euler(pitch,yaw,0,'YXZ')).applyAxisAngle(new Vector3(0,0,1),roll));
+          const q=orbitRotation(yaw,pitch,roll);
+          if (yaw>1.4 && yaw<1.6) assert.ok(new Vector3(1,0,0).applyQuaternion(q).y>.22,product.id+' side arms overlap');
+          const pts=hull.map(p=>p.clone().applyQuaternion(q));
           const front=Math.max(...pts.map(p=>p.z));
           for(const p of pts) {
             const f=fit.scale/(1+(front-p.z)*fit.scale/10.5);
@@ -124,7 +150,10 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       }
     }
     assert.equal(ids.size,102);
-    assert.equal(transfers.size,61);
+    assert.equal(photos,221);
+    // D079 carries the cross on acetate, not over the tint like D081.
+    assert.ok(!transfers.has(79) && transfers.has(81));
+    assert.equal(transfers.size,60);
     assert.ok(optical>=237);
   } finally {
     globalThis.document = oldDocument;

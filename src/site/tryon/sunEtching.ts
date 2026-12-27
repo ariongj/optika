@@ -22,7 +22,7 @@ const offsets: Record<number, number> = {
   61: 5, 64: 6, 100: 6, 101: 6.5,
 };
 
-export function scriptShapes(x0: number, scale: number) {
+export function scriptShapes(x0: number, scale: number, polarized = false) {
   const loops = trace.map(coords => {
     const points: THREE.Vector2[] = [];
     for (let i = 0; i < coords.length; i += 2) {
@@ -37,6 +37,20 @@ export function scriptShapes(x0: number, scale: number) {
   const shapes = [0,2,3,5,6].map(i => new THREE.Shape(loops[i]));
   shapes[0].holes.push(new THREE.Path(loops[1]));
   shapes[2].holes.push(new THREE.Path(loops[4]));
+  if (polarized) {
+    // D100 photo 1: separate high P, positioned to the right of the signature.
+    const point = (u:number,v:number)=>new THREE.Vector2(x0+u*scale,-v*scale);
+    const p = new THREE.Shape([
+      point(255,20), point(273,7), point(295,0), point(305,1), point(313,9),
+      point(314,20), point(306,34), point(290,48), point(290,68),
+      point(283,73), point(282,54), point(275,59), point(275,52),
+      point(282,46), point(281,17), point(255,28),
+    ]);
+    p.holes.push(new THREE.Path([
+      point(289,40),point(301,27),point(305,18),point(302,10),point(297,9),point(288,12),
+    ]));
+    shapes.push(p);
+  }
   return new THREE.ShapeGeometry(shapes);
 }
 
@@ -44,7 +58,7 @@ export function addEtching(root: THREE.Group, profile: SunProfile, left: THREE.V
   const offset = offsets[profile.id];
   if (offset === undefined) return;
   const x0 = Math.min(...left.map(p => p.x)) + offset;
-  const geometry = scriptShapes(x0, 8.35 / 237);
+  const geometry = scriptShapes(x0, 8.35 / 237, profile.id===100);
   const pos = geometry.getAttribute('position');
   // Fit the transfer under the actual traced top edge including cat-eye and
   // aviator corners. Keep the transfer upright rather than warping the script.
