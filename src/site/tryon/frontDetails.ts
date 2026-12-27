@@ -43,6 +43,27 @@ export function addInlays(root:THREE.Group, profile:SunProfile, side:number,
       depth:.1,bevelThickness:.12,bevelSize:.12,bevelSegments:2,
     }),6.44,y);
     insert.scale.x=-side;
+  } else if (id===13 || id===16) {
+    // A polished return bent around the outside of the hinge, rather
+    // than a flat line that stops short of the endpiece.
+    const broad=id===13;
+    const y0=height-(broad?1.03:0);
+    const rail=[[5.82,-.18,0],[4.65,-.12,.06],[1.17,.09,.14],[.22,.31,-.09],
+      [-.06,.44,-.96],[-.08,.48,-3.63],[.18,.46,-5.15],[1.03,.45,-6.34]]
+      .map(([d,v,z])=>new THREE.Vector3(side*(edge-d),y0+v,sag(edge-d,y0+v)+z0+z));
+    const curve=new THREE.CatmullRomCurve3(rail);
+    const inlay=new THREE.TubeGeometry(curve,24,broad?1.07:.72,12);
+    const pos=inlay.getAttribute('position');
+    for(let i=0;i<pos.count;i++){
+      const t=Math.floor(i/13)/24;
+      const p=curve.getPointAt(t);
+      pos.setXYZ(i,p.x+.6*(pos.getX(i)-p.x),p.y+(pos.getY(i)-p.y)*(.39+.61*THREE.MathUtils.smoothstep(t,0,.26)),p.z+.6*(pos.getZ(i)-p.z));
+    }
+    inlay.computeVertexNormals();
+    finish.emissiveIntensity=.71;
+    const band=new THREE.Mesh(inlay,finish);
+    band.name='wrapped-hinge-inlay';
+    root.add(band);
   } else if(s.pins==='dash'){
     const twin=id===41 || id===43;
     for(const v of twin?[-.62,0,.62]:[0]) {

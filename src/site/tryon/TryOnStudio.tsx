@@ -944,7 +944,7 @@ export function TryOnStudio() {
   };
   const preset = (yaw: number) => {
     stopAuto();
-    engineRef.current?.setViewerAngle(yaw, 0);
+    engineRef.current?.setViewerAngle(yaw);
   };
 
   /* ---------------------------------------------------------------- drop a photo on the stage */

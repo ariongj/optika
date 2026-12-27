@@ -3,6 +3,27 @@ import { trimShoulder } from './templeDetail';
 
 type Section = [distance: number, width: number, height: number, lift?: number];
 
+// Behind the focal plane, lift the deep blacks with the white studio fill.
+// Do not tint the camera overlay or the hinge and its lettering.
+function depthFill<T extends THREE.Material>(stock:T) {
+  stock.onBeforeCompile=shader=>{
+    shader.vertexShader='varying float armDepth;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      armDepth=smoothstep(42.,136.,-position.z);
+    `);
+    shader.fragmentShader='varying float armDepth;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if (!isOrthographic) {
+        float fill=.115*armDepth;
+        vec3 bounce=reflect(-geometryViewDir,normal);
+        float card=1.-smoothstep(.055,.47,abs(bounce.y-.41));
+        outgoingLight=mix(outgoingLight,vec3(.82,.85,.98),fill)+vec3(.049,.048,.064)*card;
+      }
+      #include <opaque_fragment>
+    `);
+  };
+  return stock;
+}
+
 /** Sweep rounded, flattened sections along the centreline. Distances are fractions
  * of arc length, so the sleeve and the metal core meet even around the ear bend. */
 function blade(path: THREE.CatmullRomCurve3, sections: Section[]) {
@@ -85,6 +106,28 @@ function ribbedSleeve(repeats: number) {
   return new THREE.MeshStandardMaterial({color:'#585962',map,roughness:.53});
 }
 
+// D016 has mostly dark arms, with an amber patch just beyond the lower
+// chamfer and a smaller one near the paddle, not all-over tortoise stock.
+function havanaArm() {
+  const width = 192, height = 24;
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const v = y / height;
+    for (let x = 0; x < width; x++) {
+      const t = x / width;
+      const wisp = (at: number, span: number) =>
+        Math.exp(-(((t - at + .048 * (v - .5)) / span) ** 2 + ((v - .41) / .39) ** 2));
+      const fleck = (wisp(.523, .059) + .76 * wisp(.91, .019)) * (.95 + .05 * Math.sin(141 * t + 15 * v));
+      rgba.set([30 + 163 * fleck, 19 + 112 * fleck, 18 + 43 * fleck, 255], (y * width + x) * 4);
+    }
+  }
+  const map = new THREE.DataTexture(rgba, width, height);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return new THREE.MeshPhysicalMaterial({map, roughness:.22, clearcoat:.76, envMapIntensity:.35});
+}
+
 // Shoulder heights and taper positions estimated from the oblique product
 // shots. These describe the silhouettes, not advertised fitting measurements.
 function shoulder(id: number, wide: boolean) {
@@ -92,13 +135,16 @@ function shoulder(id: number, wide: boolean) {
   if ([8, 9, 10, 12, 14, 20, 53].includes(id)) return { height: 8.25, start: .43, end: .62, tip: 8.5 };
   if (id===3) return {height:8.2,start:.46,end:.64,tip:5.2};
   if (id===61) return {height:12.8,start:.34,end:.53,tip:9.5};
-  if (id===18) return {height:15.35,start:.11,end:.64,tip:7.9};
+  if (id===13) return {height:6.85,start:.24,end:.685,tip:5.05};
+  if (id===16) return {height:5.85,start:.31,end:.49,tip:5.6};
+  if (id===18) return {height:15.1,start:.035,end:.655,tip:9.15};
+  if (id===19) return {height:8.95,start:.365,end:.635,tip:7.85};
   if (id===46 || id===50) return {height:10.25,start:.32,end:.62,tip:6.4};
-  if (id===13 || id===83) return {height:6.57,start:.23,end:.58,tip:6};
+  if (id===83) return {height:6.57,start:.23,end:.58,tip:6};
   if (id === 100) return { height: 5.8, start: .065, end: .62, tip: 6.1 };
   if ([15, 24, 25, 30, 38, 39, 40, 60, 64].includes(id)) return { height: 10, start: .37, end: .64, tip: 7.5 };
   if ([45, 49, 67, 74].includes(id)) return { height: id === 49 ? 14.4 : 13, start: .21, end: .65, tip: 6.3 };
-  if ([1, 16, 23, 26, 33, 41, 54, 55, 78, 82, 87].includes(id)) return { height: 5.2, start: .14, end: .67, tip: 5.4 };
+  if ([1, 23, 26, 33, 41, 54, 55, 78, 82, 87].includes(id)) return { height: 5.2, start: .14, end: .67, tip: 5.4 };
   return { height: wide ? 10.6 : 7.5, start: .19, end: .66, tip: 6.8 };
 }
 
@@ -115,6 +161,24 @@ function tipSections(width: number, neck: number, paddle: number): Section[] {
   }
   return sections;
 }
+
+// The side shots of these six frames reveal different return lengths and
+// bends. Positions are fractions back from the hinge, spread and drop (mm).
+type Bend = [back:number, spread:number, drop:number];
+const returns: Partial<Record<number, Bend[]>> = {
+  11: [[.25,.23,0],[.53,.5,.16],[.66,.36,.35],[.701,-.15,.72],[.735,-1.3,2.46],
+    [.787,-5,9.8],[.854,-10.7,19.7],[.902,-15.7,25.5],[.92,-17.9,26.45]],
+  13: [[.15,.42,0],[.43,1.03,.62],[.595,.16,1.17],[.681,-.8,1.93],[.717,-2.55,3.82],
+    [.78,-5.38,10.3],[.895,-12.35,21.22],[.95,-15.7,24.05]],
+  16: [[.19,.28,0],[.425,1.36,.57],[.62,.27,.86],[.686,-.85,1.5],[.734,-3,3.76],
+    [.821,-6.9,11.8],[.894,-10.54,19.75],[.952,-12.82,24.19]],
+  18: [[.135,.48,.29],[.392,1.87,1.14],[.54,1.75,1.36],[.628,.72,1.68],
+    [.701,-2.71,4.7],[.773,-9.15,11.06],[.852,-16.55,18.2],[.923,-21.25,22.23]],
+  19: [[.185,.29,0],[.427,1.04,.78],[.579,.71,1.46],[.645,-.5,2.13],
+    [.704,-2.5,4.6],[.821,-8.3,14.6],[.894,-12.8,21.5],[.95,-15.3,25.7]],
+  33: [[.21,.24,0],[.48,.37,.13],[.625,.21,.24],[.688,-.21,.83],[.746,-2.2,3.3],
+    [.814,-5.3,10.16],[.895,-10.8,18.77],[.956,-14.1,21.67]],
+};
 
 /** Millimetres, with the pivot at the back of the endpiece. The arm bows
  * out for clearance, then sweeps inwards and down behind the ear. */
@@ -154,7 +218,11 @@ export function addTemple(
 
   const upperBias = wire ? 0 : (height - 3.6) * .39;
   const bend = wire ? 18 : id === 100 ? 21 : 24;
-  const path = new THREE.CatmullRomCurve3([
+  const custom = returns[id];
+  const path = new THREE.CatmullRomCurve3(custom ? [
+    new THREE.Vector3(0,0,0),
+    ...custom.map(([back,spread,drop])=>new THREE.Vector3(spread*side,-drop,-length*back)),
+  ] : [
     new THREE.Vector3(0, 0, 0),
     new THREE.Vector3(.24 * side, 0, -.08 * length),
     new THREE.Vector3(1.05 * side, -.24, -.21 * length),
@@ -204,6 +272,52 @@ export function addTemple(
     return;
   }
   if (wire) {
+    if (id===11 || id===33) {
+      // The gold pair has a fluted front shaft, bright cuff and peach
+      // paddle. D033 starts with a wider gunmetal shoe and narrows into
+      // a fine silver spine visible under its transparent cover.
+      const gold = id===11;
+      const joint = gold ? .558 : .589;
+      const gauge = gold ? 1.11 : 1.04;
+      const shaft = new THREE.MeshStandardMaterial({
+        color:gold?'#e6bc82':'#56575f',metalness:.86,roughness:.185,
+        emissive:gold?'#f8c289':'#28272d',emissiveIntensity:gold?.51:.59,
+      });
+      shaft.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec3 r=reflect(-geometryViewDir,normal);
+          float stripe=1.-smoothstep(.05,.28,abs(r.y+.48*r.z));
+          outgoingLight=outgoingLight*(.41+.72*abs(r.y))+vec3(.8,.75,.67)*stripe;
+          #include <opaque_fragment>
+        `);
+      };
+      add('temple-metal-stem',blade(path,[
+        [.001,1.85,3.02],[.013,1.9,3.09],[.035,1.68,gold?2.18:2.91],
+        [.073,1.54,gold?1.88:2.38],[.148,1.31,gold?1.68:1.91],
+        [.275,1.15,gold?1.37:1.49],[.418,1.06,gauge],[joint-.021,1,gauge],[joint,1,gauge],
+      ]),depthFill(shaft));
+      add('temple-collar',blade(path,[
+        [joint-.022,1.37,1.5],[joint-.018,1.96,2.15],[joint-.015,2.1,2.38],
+        [joint-.002,2.11,2.45],[joint+.003,1.92,2.18],
+      ]),metal);
+      const sleeve = new THREE.MeshPhysicalMaterial({
+        color:gold?'#f2bb90':'#c3c9d0',roughness:.23,clearcoat:.78,
+        transparent:true,opacity:gold?.86:.36,emissive:gold?'#edac7d':'#000000',emissiveIntensity:.46,
+      });
+      const jacket:Section[]=[
+        [joint,2.02,2.39],[joint+.005,2.31,2.65],[.622,2.33,2.78],[.662,2.27,2.83],
+        [.683,2.23,2.77],[.7,2.23,2.74],[.718,2.26,2.65],[.739,2.23,2.57],
+        [.763,2.21,2.47],[.793,2.14,2.51],[.829,2.22,2.72],[.864,2.42,3.48],
+        [.9,2.58,4.68],[.932,2.77,gold?6.5:5.45],[.951,2.82,gold?7.8:5.95],
+        [.966,2.85,gold?8.12:6.22],[.98,2.75,gold?7.88:6.06],[.989,2.44,gold?6.76:5.21],
+        [.995,1.87,4.55],[.999,1.03,2.51],[1,.14,.33],
+      ];
+      add('temple-sleeve',blade(path,jacket),depthFill(sleeve));
+      if (!gold) {
+        add('temple-sleeve-spine',blade(path,jacket.slice(0,-4).map(([t]):Section=>[t,.64,.7])),metal);
+      }
+      return;
+    }
     const ribbed = [36,37,56,80,95,98,99].includes(id);
     if (ribbed) {
       const wide = id===95 || id===98;
@@ -227,7 +341,7 @@ export function addTemple(
       ]),body);
       return;
     }
-    const fine = [11, 34, 35, 57, 101].includes(id);
+    const fine = [34, 35, 57, 101].includes(id);
     const cuff = fine ? .575 : id === 17 ? .618 : .533;
     const gauge = fine ? 1.22 : 1.68;
     const trim = fine ? 2.35 : 2.95;
@@ -239,8 +353,8 @@ export function addTemple(
       [cuff - .008, 1.98, trim], [cuff + .002, 1.98, trim], [cuff + .004, 1.6, trim * .9],
     ]), metal);
     // Silicone-like half jackets on the pale gold metals and on the A|X aviator.
-    const clear = [17, 33, 34, 35, 101].includes(id);
-    const peach = id === 11 || id === 57;
+    const clear = [17, 34, 35, 101].includes(id);
+    const peach = id === 57;
     const cover = clear || peach
       ? new THREE.MeshPhysicalMaterial({color: clear ? '#c8c6c9' : '#edb995', roughness: .24,
           transparent: true, opacity: clear ? .55 : .88, clearcoat: .65})
@@ -257,9 +371,9 @@ export function addTemple(
 
   // Follow the upper edge of each blank as the underside sweeps up. Broad
   // fashion frames have a more pronounced step than classic thin arms.
-  const stock = height >= 10 ? 4.1 : height <= 6 ? 3.3 : 3.7;
-  const neck = height <= 6 ? 3.05 : 3.6;
-  const neckWidth = height <= 6 ? 2.65 : 3.12;
+  const stock = id===13 ? 2.65 : id===16 ? 2.82 : id===19 ? 3.25 : height >= 10 ? 4.1 : height <= 6 ? 3.3 : 3.7;
+  const neck = id===16 ? 2.76 : id===18 ? 4.28 : height <= 6 ? 3.05 : 3.6;
+  const neckWidth = id===13 || id===16 ? 2.2 : height <= 6 ? 2.65 : 3.12;
   const sections: Section[] = [
     [.001, stock - .84, height - .98], [.0035, stock - .25, height - .29],
     [.007, stock - .045, height - .045], [.012, stock, height],
@@ -267,18 +381,23 @@ export function addTemple(
   for (let j = 1; j <= 27; j++) {
     const t = .012 + j / 28 * .648;
     const taper = THREE.MathUtils.smoothstep(t, start, end);
-    const u = .82 * taper + .18 * t / .66;
+    const u = id===16 ? .58 * THREE.MathUtils.smoothstep(t,.31,.42) + .42 * t / .66 :
+      id===18 ? .63 * t / .66 + .37 * taper : .82 * taper + .18 * t / .66;
     sections.push([t, THREE.MathUtils.lerp(stock, neckWidth, u),
       THREE.MathUtils.lerp(height, neck, u), upperBias * u]);
   }
   for (const [t, w, h] of tipSections(neckWidth, neck, tip)) sections.push([t, w, h, upperBias]);
   const stem = id===3 ? new THREE.MeshPhysicalMaterial({color:'#ede4d3',roughness:.23,clearcoat:.6}) :
+    id===13 ? new THREE.MeshPhysicalMaterial({color:'#272633',transparent:true,opacity:.82,roughness:.23,envMapIntensity:.34,clearcoat:.6}) :
+    id===16 ? havanaArm() :
+    id===18 ? new THREE.MeshPhysicalMaterial({color:'#181b26',emissive:'#292a36',emissiveIntensity:.82,roughness:.45,clearcoat:.18}) :
+    id===19 ? new THREE.MeshPhysicalMaterial({color:'#443d51',transparent:true,opacity:.69,roughness:.24,envMapIntensity:.34,clearcoat:.6}) :
     id===68 ? new THREE.MeshPhysicalMaterial({color:'#211f20',roughness:.27,clearcoat:.45}) : body;
-  add('temple-sculpted-blade', blade(path, sections), stem);
+  add('temple-sculpted-blade', blade(path, sections), [13,16,18,19].includes(id) ? depthFill(stem) : stem);
   // Visible through the clear acetate: a flat hinge plate narrowing into
   // the wire reinforcement. Keep its axis centred within the curved stock.
   if (stem.transparent) {
-    const plateEnd = id === 21 ? .17 : .265;
+    const plateEnd = id === 13 ? .105 : id === 19 ? .245 : id === 21 ? .17 : .265;
     const core: Section[] = [];
     for (const [t, , , lift = 0] of sections) {
       if (t > .66) break;

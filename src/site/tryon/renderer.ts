@@ -1,5 +1,6 @@
 import { orbitFit, silhouette, tableShadow } from './studio';
 import { laminate } from './acetateStock';
+import { frontPitch, isCalibrated, shotRoll } from './catalogueShot';
 // Virtual try-on renderer: a procedural glasses model built from catalogue measurements, drawn with three.js
 // on a transparent canvas above the camera video / uploaded photo (or alone, in the 3D viewer).
 // Ported and extended from the original Optika try-on (virtualTryOn3D.js): face-depth occlusion, pose
@@ -283,8 +284,10 @@ function havanaSheet(frame: string, seed: number) {
 
 // Softboxes raking across a polished acetate edge. Analytic so the highlight
 // survives even on phones without half-float environment maps.
-function polished(stock: THREE.MeshPhysicalMaterial) {
+function polished(stock: THREE.MeshPhysicalMaterial, edgeFill = false) {
   stock.onBeforeCompile = shader => {
+    shader.uniforms.edgeFill = {value:edgeFill};
+    shader.fragmentShader = 'uniform bool edgeFill;\n'+shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec3 bounce = reflect(-geometryViewDir, normal);
       float grazing = 1.0-saturate(dot(geometryViewDir,normal));
@@ -293,6 +296,12 @@ function polished(stock: THREE.MeshPhysicalMaterial) {
       float gloss = .007 + .036*pow(grazing,2.0)
         + (.16*card+.105*stripLight)*smoothstep(-.3,.54,bounce.z);
       outgoingLight += vec3(.95,.945,1.)*gloss;
+      if (edgeFill) {
+        // Light reflected off the studio cards at the rolled shoulders.
+        float cardEdge = 1.-smoothstep(.04,.48,abs(bounce.x-.65));
+        float rake = smoothstep(.06,.55,grazing);
+        outgoingLight += vec3(.92,.93,1.)*(.035*cardEdge+.039*rake);
+      }
       #include <opaque_fragment>
     `);
   };
@@ -303,6 +312,18 @@ function sunMaterials(look: FrameLook, id: number) {
   const hardware = new THREE.MeshStandardMaterial({
     color: look.hardware, metalness: 0.95, roughness: 0.155, envMapIntensity: 0.68,
   });
+  if (id===11) {
+    hardware.emissive.set('#d89851');
+    hardware.emissiveIntensity=.44;
+    hardware.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 r=reflect(-geometryViewDir,normal);
+        float glint=1.-smoothstep(.06,.31,abs(r.y-.18));
+        outgoingLight=outgoingLight*(.35+.72*abs(r.x))+vec3(.98,.81,.58)*glint;
+        #include <opaque_fragment>
+      `);
+    };
+  }
   const p = { color: look.frame, envMapIntensity: 0.34 };
   const lacquer = { metalness: 0, roughness: 0.26, clearcoat: 0.86, clearcoatRoughness: 0.095, ior: 1.42 };
   let front: THREE.MeshPhysicalMaterial;
@@ -311,11 +332,36 @@ function sunMaterials(look: FrameLook, id: number) {
       front = new THREE.MeshPhysicalMaterial({
         ...p, metalness: 0.94, roughness: 0.19, clearcoat: 0.14, clearcoatRoughness: 0.12, envMapIntensity: 0.57,
       });
+      if (id===11 || id===33) {
+        front.onBeforeCompile=shader=>{
+          shader.uniforms.goldRim={ value:id===11 };
+          shader.fragmentShader='uniform bool goldRim;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+            vec3 n=normalize(normal);
+            vec3 r=reflect(-geometryViewDir,n);
+            float line=1.-smoothstep(.08,.33,abs(r.z-.66));
+            float ceiling=.5+.5*r.y;
+            vec3 alloy=goldRim ? vec3(.77,.425,.147) : vec3(.37,.38,.43);
+            float edge=goldRim ? .24 : .045;
+            float gloss=edge+.48*(1.-ceiling)+.58*line;
+            outgoingLight=outgoingLight*.48+gloss*alloy+line*vec3(.29,.25,.21);
+            if(goldRim) {
+              float streak=1.-smoothstep(.04,.24,abs(r.y-.22*r.x+.13));
+              outgoingLight=outgoingLight*(.59+.51*abs(r.x))+vec3(.95,.8,.59)*streak;
+            }
+            #include <opaque_fragment>
+          `);
+        };
+      }
       break;
     case 'matte':
       front = new THREE.MeshPhysicalMaterial({
         ...p, roughness: 0.57, clearcoat: 0.09, clearcoatRoughness: 0.32, ior: 1.37,
       });
+      if(id===18) {
+        front.emissive.set('#202331');
+        front.emissiveIntensity=.67;
+        polished(front,true);
+      }
       break;
     case 'crystal': {
       const clear=[21,27,32,39,65,71].includes(id);
@@ -328,6 +374,32 @@ function sunMaterials(look: FrameLook, id: number) {
         front.map=laminate(id);
         front.color.set('#ffffff');
       }else front.color.multiplyScalar(clear?1.15:.93);
+      if (id===13 || id===19) {
+        front.opacity=.365;
+        front.side=THREE.DoubleSide;
+        front.onBeforeCompile=shader=>{
+          shader.vertexShader='attribute float rollDepth; varying float bevelDepth;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+            #include <begin_vertex>
+            bevelDepth=abs(rollDepth);
+          `);
+          shader.fragmentShader='varying float bevelDepth;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+            vec3 reflected=reflect(-geometryViewDir,normal);
+            float shoulder=smoothstep(.0,.52,bevelDepth);
+            float line=1.-smoothstep(.03,.135,abs(bevelDepth-.235));
+            float grazing=1.-abs(dot(normal,geometryViewDir));
+            float path=saturate(.85*shoulder+grazing);
+            vec3 lustre=vec3(.063,.054,.094);
+            float spec=1.-smoothstep(.1,.39,abs(reflected.x+.55));
+            outgoingLight=mix(.56*outgoingLight+lustre*.66,vec3(.025,.02,.039),path);
+            outgoingLight+=vec3(.095,.084,.105)*(spec+.28*abs(reflected.y));
+            outgoingLight+=vec3(.39,.38,.45)*line*(.75+.24*reflected.y);
+            outgoingLight*=1.-.44*smoothstep(.54,.85,bevelDepth);
+            diffuseColor.a=mix(diffuseColor.a,.80,path);
+            #include <opaque_fragment>
+          `);
+        };
+        break;
+      }
       // Approximate the greater optical thickness at the rolled edges.
       // No extra refraction camera/pass, including over the live video.
       front.onBeforeCompile = shader => {
@@ -381,7 +453,11 @@ function sunMaterials(look: FrameLook, id: number) {
         };
         return {front,temple:polished(new THREE.MeshPhysicalMaterial({...p,...lacquer})),hardware};
       }
-      front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
+      front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }),id===16);
+      if (id===16) {
+        front.emissive.set('#241314');
+        front.emissiveIntensity=.77;
+      }
       break;
     default:
       front = polished(new THREE.MeshPhysicalMaterial({ ...p, ...lacquer }));
@@ -511,6 +587,24 @@ export function createGlassesModel(spec: FrameModelSpec) {
     root.userData.arms = [front.getObjectByName('temple-left'),front.getObjectByName('temple-right')];
     const thickness = spec.sun.style.rim==='acetate' ? spec.sun.style.thick*.73 : 1;
     root.userData.restHeight=(d.lensHeight/2+thickness+.28)*unit;
+    if (isCalibrated(spec.sun.id)) {
+      // Locate the actual contact line of each custom front, excluding
+      // the dropped ear tips. Thin metal rims and broad acetate frames
+      // rest at different depths relative to the face plane.
+      const base=new THREE.Vector3(0,Infinity,0);
+      for(const mesh of front.children) {
+        if (!(mesh instanceof THREE.Mesh) || mesh===root.userData.shadow) continue;
+        const p=mesh.geometry.getAttribute('position');
+        mesh.updateMatrix();
+        const v=new THREE.Vector3();
+        for(let i=0;i<p.count;i++) {
+          v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrix);
+          if (v.y<base.y) base.copy(v);
+        }
+      }
+      root.userData.restHeight=-base.y*unit;
+      root.userData.restDepth=base.z*unit;
+    }
     const mask = faceOccluder();
     root.userData.occluder = mask;
     root.add(front, mask);
@@ -741,6 +835,8 @@ export function createTryOnRenderer(
   const studio = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(1 / distance)), 1, 0.01, 40);
   studio.position.z = distance;
   let productView = !!initial.sun;
+  let productId = initial.sun?.id;
+  let frontPreset = true;
   const activeCamera = () => mode === 'viewer' && productView ? studio : camera;
   scene.add(new THREE.HemisphereLight('#fff7ea', '#625e56', 0.85));
   const key = new THREE.DirectionalLight('#fff2dc', 1.7);
@@ -759,12 +855,13 @@ export function createTryOnRenderer(
     pmrem.dispose();
   }
   const table=tableShadow();
+  const rollAxis=new THREE.Vector3(0,0,1);
   scene.add(table);
 
   let model = createGlassesModel(initial);
   let bounds = visualBounds(model);
   let hull = productView ? silhouette(model) : null;
-  const fitAt=(yaw:number,pitch:number)=>hull?orbitFit(hull,yaw,pitch,aspect,viewerZoom,distance)
+  const fitAt=(yaw:number,pitch:number)=>hull?orbitFit(hull,yaw,pitch,aspect,viewerZoom,distance,shotRoll(productId,yaw))
     :fitViewer(bounds,yaw,pitch,aspect,viewerZoom);
   showFaceHelpers(model, false);
   scene.add(model);
@@ -777,7 +874,7 @@ export function createTryOnRenderer(
   let contextLost = false;
   let inViewport = true;
   let viewerYaw = 0;
-  let viewerPitch = 0;
+  let viewerPitch = frontPitch(productId);
   let viewerZoom = 1;
   let autoRotate = false;
   let touched = false; // the visitor has turned the glasses or chosen a view
@@ -842,6 +939,8 @@ export function createTryOnRenderer(
     model.position.set((current.x - 0.5) * 2 * aspect - cx, (0.5 - current.y) * 2 - cy, 0);
     model.scale.setScalar(scale);
     model.rotation.set(current.pitch, current.yaw, -current.roll, viewer ? 'YXZ' : 'ZYX');
+    const rake=viewer ? shotRoll(productId,current.yaw) : 0;
+    if (rake) model.rotateOnWorldAxis(rollAxis,rake);
     // In an orthographic overlay even the far ear tip can project above
     // the head on a pitched face. Keep the near shoulder visible through
     // the turn but tuck the far side away behind its endpiece.
@@ -860,7 +959,9 @@ export function createTryOnRenderer(
     if(table.visible){
       const size=bounds.getSize(new THREE.Vector3());
       table.scale.set(1.94*size.x*scale,1.94*size.z*scale,1);
-      table.position.set(0,-(model.userData.restHeight ?? -bounds.min.y),bounds.getCenter(new THREE.Vector3()).z);
+      const contact=model.userData.restDepth;
+      const depth=contact===undefined ? bounds.getCenter(new THREE.Vector3()).z : contact-.516*size.z;
+      table.position.set(0,-(model.userData.restHeight ?? -bounds.min.y),depth);
       table.position.applyEuler(model.rotation).multiplyScalar(scale).add(model.position);
       table.quaternion.copy(model.quaternion);
       table.rotateX(-Math.PI/2);
@@ -966,16 +1067,18 @@ export function createTryOnRenderer(
     },
     rotateViewer(dYaw, dPitch) {
       touched = true;
+      frontPreset = false;
       viewerYaw += dYaw;
       viewerPitch = clamp(viewerPitch + dPitch, -0.5, 0.5);
       autoBase = viewerYaw;
       autoT = 0;
     },
-    setViewerAngle(yaw, pitch = 0) {
+    setViewerAngle(yaw, pitch) {
+      frontPreset = yaw===0 && pitch===undefined;
       touched = true;
       // Take the short way round from wherever the frame has been spun to.
       viewerYaw = yaw + Math.round((viewerYaw - yaw) / TAU) * TAU;
-      viewerPitch = clamp(pitch, -0.5, 0.5);
+      viewerPitch = clamp(pitch ?? (frontPreset ? frontPitch(productId) : 0), -0.5, 0.5);
       autoBase = viewerYaw;
       autoT = 0;
     },
@@ -984,13 +1087,15 @@ export function createTryOnRenderer(
     },
     resetViewer() {
       viewerYaw = Math.round(viewerYaw / TAU) * TAU + (autoRotate ? THREE_QUARTER : 0);
-      viewerPitch = autoRotate ? OPENING_PITCH : 0;
+      frontPreset = !autoRotate;
+      viewerPitch = autoRotate ? OPENING_PITCH : frontPitch(productId);
       viewerZoom = 1;
       autoBase = viewerYaw;
       autoT = 0;
     },
     setAutoRotate(on) {
       if (on && !autoRotate) {
+        frontPreset = false;
         // it opens half turned to the side and swings gently around that view (with reduced motion it stands still, seen from the front)
         if (!touched) {
           viewerYaw = current.yaw = THREE_QUARTER;
@@ -1005,6 +1110,8 @@ export function createTryOnRenderer(
     setFrame(spec) {
       const next = createGlassesModel(spec);
       productView = !!spec.sun;
+      productId = spec.sun?.id;
+      if (frontPreset) viewerPitch = frontPitch(productId);
       showFaceHelpers(next, mode !== 'viewer');
       next.visible = model.visible;
       scene.add(next);

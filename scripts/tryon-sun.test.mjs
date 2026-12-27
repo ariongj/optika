@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
-import { Euler } from 'three';
+import { Euler, Vector3 } from 'three';
 
 // Each edge of a closed milled blank must border exactly two faces; a
 // missing cap or crack in the seat can otherwise pass finite-mesh tests.
@@ -26,12 +26,19 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
     const { sunProfile } = await server.ssrLoadModule('/src/site/tryon/sunProfile.ts');
     const { createGlassesModel } = await server.ssrLoadModule('/src/site/tryon/renderer.ts');
     const { silhouette,orbitFit } = await server.ssrLoadModule('/src/site/tryon/studio.ts');
+    const { shot,shotRoll } = await server.ssrLoadModule('/src/site/tryon/catalogueShot.ts');
     const paint = new Proxy({}, { get: () => () => paint });
     globalThis.document = {createElement: () => ({getContext: () => paint})};
     const ids = new Set();
     const transfers = new Set();
     const expected = {
       9: ['oval-rivet','temple-emblem','lens-etching'],
+      11: ['forged-saddle','saddle-screw','clear-pad','swept-pad-arm','temple-collar'],
+      13: ['wrapped-hinge-inlay','temple-reinforcement'],
+      16: ['wrapped-hinge-inlay','lens-transfer-link'],
+      18: ['temple-ax-print','lens-transfer-ax'],
+      19: ['temple-reinforcement','temple-pin','lens-transfer-link'],
+      33: ['brow-rail','crystal-liner','saddle-clamp','rolled-lug','pad-insert'],
       21: ['temple-reinforcement','lens-transfer-ax'],
       35: ['hinge-elbow','lens-transfer-vogue'],
       42: ['kite-inlay'],
@@ -66,10 +73,18 @@ test('every photographed frame builds a finite 3D mesh and retains product ident
       root.updateMatrixWorld(true);
       if(sun) {
         const hull=silhouette(root);
-        for(const aspect of [1.23,1.75,2.36]) for(const yaw of [-1.57,0,.49,1.23,2.4,3.14]) {
-          const pitch=yaw===0?0:.19;
-          const fit=orbitFit(hull,yaw,pitch,aspect,1,10.5);
-          const pts=hull.map(p=>p.clone().applyEuler(new Euler(pitch,yaw,0,'YXZ')));
+        const angles=[-1.57,0,.49,1.23,2.4,3.14].map(yaw=>[yaw,yaw===0?0:.19]);
+        if ([11,13,16,18,19,33].includes(sun.id)) {
+          const [yaw,pitch]=shot(sun.id);
+          assert.ok(pitch>.12 && (sun.id===11 ? yaw>.4 : yaw===0),product.id+' wrong opening angle');
+          assert.ok(shot(sun.id,1)[0]>.4,product.id+' expected an oblique second view');
+          angles.push(shot(sun.id),shot(sun.id,1));
+          if (sun.id===11 || sun.id===18) angles.push(shot(sun.id,2));
+        }
+        for(const aspect of [1.23,1.75,2.36]) for(const [yaw,pitch] of angles) {
+          const roll=shotRoll(sun.id,yaw);
+          const fit=orbitFit(hull,yaw,pitch,aspect,1,10.5,roll);
+          const pts=hull.map(p=>p.clone().applyEuler(new Euler(pitch,yaw,0,'YXZ')).applyAxisAngle(new Vector3(0,0,1),roll));
           const front=Math.max(...pts.map(p=>p.z));
           for(const p of pts) {
             const f=fit.scale/(1+(front-p.z)*fit.scale/10.5);

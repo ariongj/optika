@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { scriptShapes } from './sunEtching';
+import { transferGeometry } from './lensDetails';
 
 // Details confirmed on the oblique catalogue angles. The small transfers
 // are geometry, not fonts or externally loaded textures. No model-name or
@@ -84,6 +85,10 @@ export function trimShoulder(group: THREE.Group, id: number, side: number, path:
       stamp('temple-pin',dot,distance+(vertical?0:sign*1.4),vertical?sign*1.52:0,mono,.02);
     }
   };
+  if (id===18) {
+    stamp('temple-ax-print',transferGeometry('ax',21),36.2,-1.43,foil('#92939f'));
+    return true;
+  }
   if (scripts.includes(id)) {
     const w = id===61 ? 10.1 : id===7 ? 8.6 : 9.15;
     const g=scriptShapes(-w/2, w/237);

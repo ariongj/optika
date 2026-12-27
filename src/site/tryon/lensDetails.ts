@@ -109,25 +109,7 @@ export function addLensDetails(root: THREE.Group, profile: SunProfile, loops: TH
   const centre=left ? bounds.min.x+mark.inset+mark.width/2 : bounds.max.x-mark.inset-mark.width/2;
   const slope=(browHeight(lens,centre+1)-browHeight(lens,centre-1))/2;
   const tilt=THREE.MathUtils.clamp(Math.atan(slope)*.64,-.47,.4);
-  const paths=transfers[mark.name].map(part=>{
-    const rings=part.map(coords=>{
-      const points: THREE.Vector2[]=[];
-      for(let i=0;i<coords.length;i+=2) points.push(new THREE.Vector2(coords[i],-coords[i+1]));
-      // Roll off raster stair-steps without closing counters in the tiny type.
-      return points.flatMap((p,i)=>{
-        const next=points[(i+1)%points.length];
-        return [p.clone().lerp(next,.18),p.clone().lerp(next,.82)];
-      });
-    });
-    const shape=new THREE.Shape(rings[0]);
-    for(const ring of rings.slice(1)) shape.holes.push(new THREE.Path(ring));
-    return shape;
-  });
-  const geometry=new THREE.ShapeGeometry(paths);
-  geometry.computeBoundingBox();
-  const size=geometry.boundingBox!.getSize(new THREE.Vector3());
-  const scale=mark.width/size.x;
-  geometry.center().scale(scale,scale,1);
+  const geometry=transferGeometry(mark.name,mark.width);
   // The polo crest and the shield wordmark were already photographed on a slant.
   if(mark.name!=='wings' && !left) geometry.rotateZ(tilt+(mark.name==='link' ? .09 : .04));
   const pos=geometry.getAttribute('position');
@@ -147,4 +129,28 @@ export function addLensDetails(root: THREE.Group, profile: SunProfile, loops: TH
   stamp.name='lens-transfer-'+mark.name;
   stamp.renderOrder=3;
   root.add(stamp);
+}
+
+// The D018 shoulder carries the same narrow transfer as the lens.
+export function transferGeometry(name:string,width:number) {
+  const paths=transfers[name].map(part=>{
+    const rings=part.map(coords=>{
+      const points: THREE.Vector2[]=[];
+      for(let i=0;i<coords.length;i+=2) points.push(new THREE.Vector2(coords[i],-coords[i+1]));
+      // Roll off raster stair-steps without closing counters in the tiny type.
+      return points.flatMap((p,i)=>{
+        const next=points[(i+1)%points.length];
+        return [p.clone().lerp(next,.18),p.clone().lerp(next,.82)];
+      });
+    });
+    const shape=new THREE.Shape(rings[0]);
+    for(const ring of rings.slice(1)) shape.holes.push(new THREE.Path(ring));
+    return shape;
+  });
+  const geometry=new THREE.ShapeGeometry(paths);
+  geometry.computeBoundingBox();
+  const size=geometry.boundingBox!.getSize(new THREE.Vector3());
+  const scale=width/size.x;
+  geometry.center().scale(scale,scale,1);
+  return geometry;
 }

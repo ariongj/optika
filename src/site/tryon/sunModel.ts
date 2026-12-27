@@ -174,7 +174,7 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
   const milled=s.rim==='acetate' && profile.id!==69;
   const height=h*(hingeRatio(profile.id) ?? (brow ? (profile.id===61?.309:.421) : thin ? (profile.id===101?.118:profile.id===57?.21:.16)
     : profile.id===17?.274 : profile.id===49?.284 : [8,9,10,12,14,20,53].includes(profile.id)?.391:.326));
-  const glassMat = sunOptics(s, right);
+  const glassMat = sunOptics(s, right, profile.id);
   const thickness = (p: XY) => {
     const outside = smoothstep(Math.abs(p.x)-center, d.lensWidth*.21,d.lensWidth*.48);
     const lift = smoothstep(p.y/h,-.25,.4);
@@ -191,6 +191,14 @@ export function buildSunFront(root: THREE.Group, profile: SunProfile, mats: Mate
     } else if (!milled) {
       const rim = bezel(loop,sag,thin ? ()=>s.thick : thickness,profile.id===93 ? 3.7 : thin ? 1.85 : 4.8);
       root.add(new THREE.Mesh(rim,mats.front));
+      if (profile.id===33) {
+        // Transparent gunmetal liner visible inside the polished wire.
+        const liner=new THREE.Mesh(bezel(loop,sag,()=>.61,1.02,.84),
+          new THREE.MeshPhysicalMaterial({color:'#a5a8b1',transparent:true,
+            opacity:.66,clearcoat:.71,roughness:.18,emissive:'#b0b3c4',emissiveIntensity:.58}));
+        liner.name='crystal-liner';
+        root.add(liner);
+      }
     }
   }
   addEtching(root,profile,loops[1] ?? right,sag);

@@ -26,8 +26,9 @@ export function silhouette(model:THREE.Group) {
 
 // Fit projected support points to a fixed crop including perspective.
 // The optical centre in camera space is not the centre of the world box.
-export function orbitFit(samples:THREE.Vector3[],yaw:number,pitch:number,aspect:number,zoom:number,distance:number) {
+export function orbitFit(samples:THREE.Vector3[],yaw:number,pitch:number,aspect:number,zoom:number,distance:number,roll=0) {
   const rotation=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
+  if (roll) rotation.premultiply(new THREE.Matrix4().makeRotationZ(roll));
   const pts=samples.map(p=>p.clone().applyMatrix4(rotation));
   const box=new THREE.Box3().setFromPoints(pts);
   const centre=box.getCenter(new THREE.Vector3());

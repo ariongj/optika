@@ -50,7 +50,7 @@ export const sunStyles: Record<number, SunStyle> = {
   30: { rim: 'acetate', thick: 4.4, bridge: 'single', pins: 'almond', frame: '#101115', accent: '#D3D3D3', lens: '#3B5348', arm: 'wide' },
   31: { rim: 'acetate', thick: 3.6, bridge: 'double', pins: 'none', frame: '#686A7C', accent: '#AAAAB8', lens: '#374056', finish: 'crystal', arm: 'medium' },
   32: { rim: 'acetate', thick: 2.8, bridge: 'single', pins: 'none', frame: '#D0CFD4', accent: '#A9ABAB', lens: '#31374A', finish: 'crystal', arm: 'medium' },
-  33: { rim: 'wire', thick: 1.3, bridge: 'double', pins: 'none', frame: '#81818A', accent: '#74777D', lens: '#2B3745', bottom: '#B9B8B9', arm: 'wire', pads: true },
+  33: { rim: 'wire', thick: 1.82, bridge: 'double', pins: 'none', frame: '#81818A', accent: '#74777D', lens: '#2B3745', bottom: '#B9B8B9', arm: 'wire', pads: true },
   34: { rim: 'wire', thick: 0.9, bridge: 'double', pins: 'none', frame: '#9E826F', accent: '#D2B18A', lens: '#324A42', arm: 'wire', pads: true },
   35: { rim: 'wire', thick: 1.0, bridge: 'double', pins: 'none', frame: '#C79A86', accent: '#D3A28A', lens: '#53736B', arm: 'wire', pads: true },
   36: { rim: 'wire', thick: 0.9, bridge: 'double', pins: 'none', frame: '#B78F7C', accent: '#DEC1A7', lens: '#591421', bottom: '#B69BA4', arm: 'wire', pads: true },

@@ -38,8 +38,19 @@ function rimDistance(loop: THREE.Vector2[]) {
   return map;
 }
 
+const fills: Partial<Record<number, [string,string,number]>> = {
+  // Top tint, reflected softbox and boundary height sampled from photo 1.
+  11: ['#6683b2','#c0c2ce',.50],
+  13: ['#7d7480','#9993a0',.48],
+  16: ['#a66c34','#b58e73',.46],
+  18: ['#70778f','#acb6ca',.37],
+  19: ['#69897b','#889f9b',.47],
+  33: ['#4e5865','#bdc0c7',.39],
+};
+
 /** One curved surface per lens (UV v=1 at the brow). Shared by both eyes. */
-export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Material {
+export function sunOptics(style: SunStyle, outline: THREE.Vector2[], id:number): THREE.Material {
+  const fill=fills[id];
   const mirror = style.finish === 'mirror';
   const top = new THREE.Color(style.lens);
   const bottom = style.bottom ? new THREE.Color(style.bottom) : top;
@@ -67,13 +78,21 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
       graduated: { value: !!style.bottom },
       edgeMap: { value: rim },
       paired: { value: style.rim !== 'shield' },
+      stockId: {value:fill ? id : 0},
+      studioTop: {value:new THREE.Color(fill?.[0] ?? style.lens)},
+      studioBase: {value:new THREE.Color(fill?.[1] ?? style.lens)},
+      cut: {value:fill?.[2] ?? 0},
     },
     vertexShader: /* glsl */ `
       uniform bool paired;
       varying vec2 lensUV;
       varying vec3 viewNormal;
       varying vec3 toEye;
+      varying vec3 faceAxis;
+      varying float side;
       void main() {
+        faceAxis=normalize(normalMatrix*vec3(0.,0.,1.));
+        side=sign(position.x);
         vec4 p = modelViewMatrix * vec4(position, 1.0);
         lensUV = vec2(paired && position.x < 0.0 ? 1.0 - uv.x : uv.x, uv.y);
         viewNormal = normalMatrix * normal;
@@ -90,6 +109,12 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
       uniform vec2 densityRange;
       uniform float reflectance;
       uniform bool graduated;
+      uniform int stockId;
+      uniform vec3 studioTop;
+      uniform vec3 studioBase;
+      uniform float cut;
+      varying vec3 faceAxis;
+      varying float side;
       uniform bool paired;
       uniform sampler2D edgeMap;
 
@@ -120,6 +145,63 @@ export function sunOptics(style: SunStyle, outline: THREE.Vector2[]): THREE.Mate
         float shade = 1.0 - smoothstep(0.12, 3.2, distanceMM);
         float bevel = 1.0 - smoothstep(0.0, 0.32, abs(distanceMM - 0.54));
         reflection += bevel * vec3(0.28, 0.30, 0.33);
+        if (stockId != 0) {
+          // The broad curved reflection crosses the two lenses at different
+          // heights. Keep it tied to view angle when the product is turned.
+          float u=lensUV.x, y=lensUV.y;
+          float curve=u-(stockId==18 ? .18 : .37);
+          float slope=faceAxis.x*side;
+          float elevation=faceAxis.y+(stockId==19 ? .266 : stockId==33 ? .186 : .215);
+          float boundary=cut+curve*curve*.46+elevation*.84+slope*(1.21*(u-.48)-.09);
+          float arc=1.-smoothstep(boundary-.012,boundary+.012,y);
+          vec3 body=mix(studioTop,studioBase,arc);
+          float density=.969;
+          if(stockId==13) {
+            float tip=smoothstep(.76,.98,y);
+            density-=tip*.46;
+            body*=1.-tip*.56;
+          }
+          if (stockId==33) {
+            body=mix(studioTop,studioBase,.72*smoothstep(.07,.99,1.-y)+.22*arc);
+          } else if (stockId==11) {
+            vec3 sky=mix(studioTop+vec3(-.018,.018,.03),studioTop+vec3(.021,-.044,-.06),smoothstep(-.46,.48,slope));
+            body=mix(sky,studioBase,smoothstep(.26,.85,1.-y+.083*slope));
+            density=.963;
+          }
+          body*=1.-.22*shade-.10*smoothstep(.7,1.,1.-y);
+          if(stockId==16 || stockId==13 || stockId==19) body*=.924;
+          // On the far lens the return from the light tent is broad
+          // and low contrast; it fades as the frame faces the camera.
+          float returnLight=smoothstep(.20,.69,slope);
+          if(stockId!=11) {
+            vec3 ambient=mix(studioTop,studioBase,.71)+vec3(.056,.059,.092);
+            // Cool reflected card on the far lens, with a soft falloff
+            // towards its outer edge. Keep the near lens warm.
+            if(stockId==16) ambient=mix(ambient,vec3(.55,.563,.67),.51);
+            if(stockId==33) ambient=mix(studioTop,studioBase,.85-.81*smoothstep(.12,.92,y));
+            if(stockId==18) ambient=studioBase*1.04;
+            body=mix(body,ambient,returnLight*(.61+.23*u));
+          }
+          if(stockId==11) body*=vec3(.94,.94,1.);
+          body+=.023*reflection+.047*bevel;
+          body*=1.-.135*smoothstep(.63,1.,u)*smoothstep(.60,.98,y);
+          if (isOrthographic) {
+            // Admit the wearer's eyes and skin through the actual tint;
+            // white catalogue paper must not be composited onto the face.
+            density=stockId==11||stockId==33 ? mix(.26,.80,smoothstep(.08,.96,y)) : stockId==18 ? .87 : .7;
+            body*=.63;
+          } else if (stockId==11 || stockId==33) {
+            // An inset pad and its pivot sit directly behind the near
+            // nasal edge. Let their silhouette through the tinted glass.
+            float pad=(1.-smoothstep(.10,.235,u))*(1.-smoothstep(.22,.39,abs(y-.52)))*smoothstep(.12,.45,-slope);
+            body*=1.-.78*pad;
+            density-=.67*pad;
+          }
+          float opacity=mix(density,1.,min(1.,edge*.8+.42*shade));
+          gl_FragColor=vec4(mix(body,reflection,pow(edge,5.)),opacity);
+          #include <colorspace_fragment>
+          return;
+        }
 
         // Interpolate in premultiplied form so a nearly clear bottom does
         // not wash out the dark tint. Return straight alpha for Three.js.
