@@ -62,7 +62,7 @@ export function KindSwitch({ value, onChange, labels, className }: { value: Kind
 
 export const kindLabels = (t: T): Record<Kind, string> => ({ camera: t('v_camera'), audio: t('v_audio'), display: t('v_display') });
 
-/** HUD callouts per kind (facts as in the catalogue: Gen 3 camera, Audio battery & weight, Display in-lens screen). */
+/** HUD callouts per kind (facts as in the catalogue: camera models up to 9 h and 6 mics — the Gen 3 figures, Oakley Meta HSTN has 8 h and 5 —, Audio battery & weight, Display in-lens screen). */
 function calloutsFor(kind: Kind, t: T): Callout[] {
   if (kind === 'audio')
     return [

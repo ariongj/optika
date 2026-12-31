@@ -1,5 +1,6 @@
 // Procedural smart-glasses model (millimetres internally, scaled to scene units by the root group).
-// Fronts are rounded acetate slabs (cap + pill-profile edges, face-form bend) or thin metal wire rims (aviator);
+// Fronts are rounded acetate slabs (cap + pill-profile edges, face-form bend) — also the Aviator, whose real frame is a
+// thick plastic one with a single bridge, not a metal wire;
 // temples are superellipse sweeps that house the battery and the open-ear speaker. Every feature part
 // (camera, LED, mics, speaker, touch pad, battery, display, hinge) registers an anchor, explode movers and
 // highlight materials so the stage can animate and project them.
@@ -30,7 +31,6 @@ import {
   finish,
   keyed,
   orientTo,
-  slab,
   slabSteps,
   stitchFront,
 } from './geometry';
@@ -110,14 +110,14 @@ function frontSpec(shape: SmartShape, variant: SmartVariant): FrontSpec {
         tilt: 0.1,
         hingeFrac: 0.66,
         apexFrac: 0.45,
-        topLift: -0.6,
-        wing: [3.0, 2.8, -0.55],
+        topLift: -3.4, // the brow is low over the nose and rises to the corners
+        wing: [3.2, 0.5, -0.55],
         cornerDir: [1, 0.62],
         rim: (ux, uy) => {
           const up = smooth((uy + 0.1) / 0.9);
           const dn = smooth((-uy - 0.1) / 0.9);
           let w = 3.9 + up * (0.6 + 1.6 * smooth((ux + 0.2) / 1.2)) - 0.8 * dn;
-          w += 1.6 * smooth((ux - 0.3) / 0.6) * smooth((uy + 0.05) / 0.75);
+          w += 1.1 * smooth((ux - 0.1) / 0.8) * smooth((uy + 0.05) / 0.75);
           w -= 0.6 * smooth((-ux - 0.5) / 0.5) * dn;
           return w * thick;
         },
@@ -149,18 +149,49 @@ function frontSpec(shape: SmartShape, variant: SmartVariant): FrontSpec {
       return {
         W: 54,
         H: 46,
-        bridge: 16,
-        r: 1,
-        rt: 1,
-        depth: 2.4,
-        bend: makeBend(6),
+        bridge: 17,
+        r: 1.35,
+        rt: 2.6,
+        depth: 7,
+        bend: makeBend(7),
         tilt: 0.1,
-        hingeFrac: 0.6,
-        apexFrac: 0.3,
-        topLift: 0,
-        wing: [0, 0, 0],
-        cornerDir: [1, 0.5],
-        rim: () => 1.8,
+        hingeFrac: 0.66,
+        apexFrac: 0.46,
+        topLift: 0.2,
+        wing: [2.4, 0.4, -0.5],
+        cornerDir: [1, 0.62],
+        rim: (ux, uy) => {
+          const up = smooth((uy + 0.1) / 0.9);
+          const dn = smooth((-uy - 0.1) / 0.9);
+          let w = 4.3 + 1.6 * up - 0.7 * dn;
+          w += 1.5 * smooth((ux - 0.35) / 0.55) * smooth((uy - 0.02) / 0.7);
+          w -= 0.5 * smooth((-ux - 0.5) / 0.5) * dn;
+          return w;
+        },
+      };
+    case 'round':
+      return {
+        W: 50,
+        H: 44,
+        bridge: 21,
+        r: 1.35,
+        rt: 2.6,
+        depth: 7,
+        bend: makeBend(8.5),
+        tilt: 0.1,
+        hingeFrac: 0.58,
+        apexFrac: 0.44,
+        topLift: 0.2,
+        wing: [3.0, 0.6, -0.6],
+        cornerDir: [1, 0.62],
+        rim: (ux, uy) => {
+          const up = smooth((uy + 0.1) / 0.9);
+          const dn = smooth((-uy - 0.1) / 0.9);
+          let w = 4.5 + 1.4 * up - 0.9 * dn;
+          w += 2.1 * smooth((ux - 0.3) / 0.55) * smooth((uy - 0.02) / 0.7);
+          w -= 0.5 * smooth((-ux - 0.5) / 0.5) * dn;
+          return w;
+        },
       };
     default:
       return {
@@ -207,11 +238,10 @@ export function lensOutline(shape: SmartShape, W: number, H: number, n = 260): V
     let y: number;
     switch (shape) {
       case 'cateye': {
-        [x, y] = quad(t, [6, 2.7, 2.3, 2.6]);
+        [x, y] = quad(t, [4.4, 2.7, 2.3, 2.6]);
         x *= 1 + 0.12 * y;
-        // upswept outer corner, lower nasal brow
-        y += 0.42 * Math.pow(Math.max(0, x), 3) * Math.max(0, y + 0.2);
-        y -= 0.16 * Math.max(0, -x + 0.1) * Math.max(0, y);
+        // the whole brow slants up to the outer corner
+        y += 0.24 * (x + 0.5) * Math.max(0, y);
         break;
       }
       case 'aviator': {
@@ -220,6 +250,11 @@ export function lensOutline(shape: SmartShape, W: number, H: number, n = 260): V
         x -= 0.2 * low * low * (0.95 + 0.3 * x); // bowl swings towards the nose
         y -= 0.16 * low * low;
         y += 0.06 * x * Math.max(0, y); // brow rises gently to the temple
+        break;
+      }
+      case 'round': {
+        [x, y] = quad(t, [2.7, 2.3, 2.05, 2.15]);
+        y += 0.05 * x * Math.max(0, y); // a slightly flatter, rising brow
         break;
       }
       case 'wrap': {
@@ -321,7 +356,7 @@ interface TempleDims {
 }
 
 function templeDims(variant: SmartVariant, shape: SmartShape, start: THREE.Vector3): TempleDims {
-  const k = variant === 'display' ? 1.1 : shape === 'aviator' ? 0.9 : 1;
+  const k = variant === 'display' ? 1.1 : 1;
   const sport = shape === 'wrap';
   const rel = (x: number, y: number, z: number) => start.clone().add(v3(x, y, z));
   const path = sport
@@ -507,7 +542,7 @@ function buildTemple(b: Built, variant: SmartVariant, shape: SmartShape, start: 
     addAnchor(b, 'speaker', g, gs.p, gs.normal);
     addAnchor(b, 'battery', battery, v3(0, 0, 0), v3(0, 0, 1).applyQuaternion(battery.quaternion.clone().invert()), true);
     const ms = templeSurface(curve, wFn, hFn, E, 0.068, Math.PI / 2, 0.3);
-    if (shape === 'aviator' || shape === 'wrap') addAnchor(b, 'mics', g, ms.p, ms.normal);
+    if (shape === 'wrap') addAnchor(b, 'mics', g, ms.p, ms.normal);
     addGlow(b, 'battery', battery, v3(0, 0, 0), GOLD, 34, 0.5);
   }
   addGlow(b, 'speaker', g, gs.p.clone().addScaledVector(gs.normal, 1.5), GOLD, 22, 0.7);
@@ -563,7 +598,6 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   const b: Built = { look, movers: [], anchors: {}, emissive: [], glows: [], ghosts: [], rings: [] };
   yield;
   const spec = frontSpec(o.shape, o.variant);
-  const metalFront = o.shape === 'aviator';
   const hasCamera = o.variant !== 'audio';
   const hasDisplay = o.variant === 'display';
   const centreCamera = o.variant === 'sport' || o.shape === 'wrap';
@@ -578,7 +612,7 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   const cx = (spec.W + spec.bridge) / 2;
   const bend = spec.bend;
   const lensSag = (dx: number, dy: number) => -(dx * dx + dy * dy) / (2 * 88);
-  const glassC = offsetClosed(A, () => (metalFront ? 0.5 : 1.0));
+  const glassC = offsetClosed(A, () => 1.0);
 
   let hingeY = spec.hingeFrac * (spec.H / 2);
   let hingeX = 0;
@@ -589,125 +623,57 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   let bridgeMic = v3(0, 0, 0);
   let lensZ0 = -spec.depth / 2;
 
-  if (!metalFront) {
-    // ---------------------------------------------------------------- acetate front
-    const hole = offsetClosed(A, () => spec.r);
-    const wingW = (p: V2) => smooth(((p.x / spec.W) * 2 - 0.2) / 0.7) * smooth(((p.y / spec.H) * 2 - spec.wing[2]) / (0.9 - spec.wing[2]));
-    const O = smoothClosed(
-      offsetClosed(A, (p) => Math.max(spec.r + 0.6, spec.rim((p.x / spec.W) * 2, (p.y / spec.H) * 2) - spec.r)).map((q, i) =>
-        q.clone().add(v2(spec.wing[0] * wingW(A[i]), spec.wing[1] * wingW(A[i]))),
-      ),
-      8,
-    ).map((p) => v2(p.x + cx, p.y));
-    const outline = stitchFront(O, cx, spec);
-    const holeR = hole.map((p) => v2(p.x + cx, p.y));
-    const holeL = holeR.map((p) => v2(-p.x, p.y)).reverse();
-    yield;
-    const frontGeo = yield* slabSteps(outline, [holeR, holeL], spec.depth, spec.r, spec.rt, bend, look.uvScale);
-    const frontMesh = new THREE.Mesh(frontGeo, look.acetate);
-    front.add(frontMesh);
+  // ---------------------------------------------------------------- acetate front
+  const hole = offsetClosed(A, () => spec.r);
+  const wingW = (p: V2) => smooth(((p.x / spec.W) * 2 - 0.2) / 0.7) * smooth(((p.y / spec.H) * 2 - spec.wing[2]) / (0.9 - spec.wing[2]));
+  const O = smoothClosed(
+    offsetClosed(A, (p) => Math.max(spec.r + 0.6, spec.rim((p.x / spec.W) * 2, (p.y / spec.H) * 2) - spec.r)).map((q, i) =>
+      q.clone().add(v2(spec.wing[0] * wingW(A[i]), spec.wing[1] * wingW(A[i]))),
+    ),
+    8,
+  ).map((p) => v2(p.x + cx, p.y));
+  const outline = stitchFront(O, cx, spec);
+  const holeR = hole.map((p) => v2(p.x + cx, p.y));
+  const holeL = holeR.map((p) => v2(-p.x, p.y)).reverse();
+  yield;
+  const frontGeo = yield* slabSteps(outline, [holeR, holeL], spec.depth, spec.r, spec.rt, bend, look.uvScale);
+  const frontMesh = new THREE.Mesh(frontGeo, look.acetate);
+  front.add(frontMesh);
 
-    // hinge on the outer edge
-    const near = outline.filter((p) => p.x > 0 && Math.abs(p.y - hingeY) < 3);
-    const outerX = Math.max(...near.map((p) => p.x)) + spec.r;
-    const tw = templeDims(o.variant, o.shape, v3(0, 0, 0)).w[0][1];
-    hingeX = outerX - tw / 2 - 0.5;
-    hingeZ = bend.z(hingeX) - spec.depth - 0.2;
+  // hinge on the outer edge
+  const near = outline.filter((p) => p.x > 0 && Math.abs(p.y - hingeY) < 3);
+  const outerX = Math.max(...near.map((p) => p.x)) + spec.r;
+  const tw = templeDims(o.variant, o.shape, v3(0, 0, 0)).w[0][1];
+  hingeX = outerX - tw / 2 - 0.5;
+  hingeZ = bend.z(hingeX) - spec.depth - 0.2;
 
-    // corner housing (camera / LED): middle of the rim towards the outer-top corner
-    const dir = v2(spec.cornerDir[0], spec.cornerDir[1]).normalize();
-    const ia = support(A, dir);
-    const io = support(O, dir, (p) => p.x > cx);
-    const pa = v2(A[ia].x + cx, A[ia].y);
-    const po = O[io].clone().addScaledVector(dir, spec.r);
-    const mid = pa.clone().lerp(po, 0.52);
-    cornerRadius = Math.min(3.1, pa.distanceTo(po) * 0.3);
-    cornerR = v3(mid.x, mid.y, bend.z(mid.x) + 0.02);
-    cornerN = v3(-bend.dz(mid.x), 0, 1).normalize();
+  // corner housing (camera / LED): middle of the rim towards the outer-top corner
+  const dir = v2(spec.cornerDir[0], spec.cornerDir[1]).normalize();
+  const ia = support(A, dir);
+  const io = support(O, dir, (p) => p.x > cx);
+  const pa = v2(A[ia].x + cx, A[ia].y);
+  const po = O[io].clone().addScaledVector(dir, spec.r);
+  const mid = pa.clone().lerp(po, 0.52);
+  cornerRadius = Math.min(3.1, pa.distanceTo(po) * 0.3);
+  cornerR = v3(mid.x, mid.y, bend.z(mid.x) + 0.02);
+  cornerN = v3(-bend.dz(mid.x), 0, 1).normalize();
 
-    // bridge mic: front face, just under the top edge
-    const topAt0 = outline.filter((p) => Math.abs(p.x) < 1.2).reduce((m, p) => Math.max(m, p.y), -Infinity);
-    bridgeMic = v3(0, topAt0 - 3.2, 0.03);
-    lensZ0 = -spec.depth * 0.5;
+  // bridge mic: front face, just under the top edge
+  const topAt0 = outline.filter((p) => Math.abs(p.x) < 1.2).reduce((m, p) => Math.max(m, p.y), -Infinity);
+  bridgeMic = v3(0, topAt0 - 3.2, 0.03);
+  lensZ0 = -spec.depth * 0.5;
 
-    if (!hasCamera) {
-      // classic front rivets on both corners
-      for (const side of [-1, 1]) {
-        for (const k of [-1, 1]) {
-          const p = v3(side * (cornerR.x + k * 1.6), cornerR.y + k * 0.4, bend.z(cornerR.x));
-          const rv = rivet(look, 0.95);
-          rv.position.copy(p);
-          orientTo(rv, v3(side * Math.abs(cornerN.x), 0, cornerN.z));
-          front.add(rv);
-        }
+  if (!hasCamera) {
+    // classic front rivets on both corners
+    for (const side of [-1, 1]) {
+      for (const k of [-1, 1]) {
+        const p = v3(side * (cornerR.x + k * 1.6), cornerR.y + k * 0.4, bend.z(cornerR.x));
+        const rv = rivet(look, 0.95);
+        rv.position.copy(p);
+        orientTo(rv, v3(side * Math.abs(cornerN.x), 0, cornerN.z));
+        front.add(rv);
       }
     }
-  } else {
-    // ---------------------------------------------------------------- metal aviator front
-    const rimLine = offsetClosed(A, () => 1.0);
-    const zRim = -1.2;
-    for (const side of [-1, 1]) {
-      const pts = rimLine.filter((_, i) => i % 3 === 0).map((p) => {
-        const x = side * (p.x + cx);
-        return v3(x, p.y, zRim + bend.z(x));
-      });
-      const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal');
-      const wire = new THREE.Mesh(
-        sweep({ curve, rings: 320, sides: 20, width: () => 2.1, height: () => 2.5, exponent: 2.2, closed: true, up: new THREE.Vector3(0, 0, 1) }),
-        look.wire,
-      );
-      front.add(wire);
-    }
-    const P = rimLine[support(rimLine, v2(-0.4, 1).normalize(), (p) => p.x < 0)];
-    const Q = rimLine[support(rimLine, v2(-1, 0.3).normalize(), (p) => p.x < 0)];
-    const topBar = (y0: number, lift: number, x0: number) =>
-      new THREE.CatmullRomCurve3([v3(-x0, y0, zRim + bend.z(x0)), v3(0, y0 + lift, zRim + 0.6), v3(x0, y0, zRim + bend.z(x0))], false, 'centripetal');
-    const browCurve = topBar(P.y + 0.6, 1.0, P.x + cx + 0.4);
-    front.add(new THREE.Mesh(sweep({ curve: browCurve, rings: 80, sides: 16, width: () => 2.2, height: () => 2.2, exponent: 2, capStart: 3, capEnd: 3, up: new THREE.Vector3(0, 0, 1) }), look.wire));
-    const lowCurve = new THREE.CatmullRomCurve3(
-      [v3(-(Q.x + cx) - 0.3, Q.y, zRim + bend.z(Q.x + cx)), v3(-4, Q.y + 4.2, zRim - 1.2), v3(4, Q.y + 4.2, zRim - 1.2), v3(Q.x + cx + 0.3, Q.y, zRim + bend.z(Q.x + cx))],
-      false,
-      'centripetal',
-    );
-    front.add(new THREE.Mesh(sweep({ curve: lowCurve, rings: 80, sides: 16, width: () => 2.0, height: () => 2.0, exponent: 2, capStart: 3, capEnd: 3, up: new THREE.Vector3(0, 0, 1) }), look.wire));
-
-    // nose pads on short arms
-    for (const side of [-1, 1]) {
-      const ax = side * (Q.x + cx + 1.5);
-      const arm = new THREE.CatmullRomCurve3([v3(ax, Q.y + 1, zRim - 0.8), v3(ax + side * 0.6, Q.y - 5, zRim - 4.5), v3(ax + side * 1.2, Q.y - 8.5, zRim - 6.5)], false, 'centripetal');
-      front.add(new THREE.Mesh(sweep({ curve: arm, rings: 30, sides: 10, width: () => 0.9, height: () => 0.9, capEnd: 2, up: new THREE.Vector3(1, 0, 0) }), look.wire));
-      const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), look.pad);
-      pad.scale.set(2.2, 5, 1.2);
-      pad.position.set(ax + side * 2.2, Q.y - 10, zRim - 7.2);
-      pad.rotation.set(0.2, side * 0.5, side * -0.15);
-      front.add(pad);
-    }
-
-    // smart endpiece housings at the outer-top corners (camera / LED live here)
-    const E = rimLine[support(rimLine, v2(1, 0.5).normalize())];
-    const bw = 10;
-    const bh = 8.8;
-    const housingDepth = 7.4;
-    const block = roundedRect(bw, bh, 3.6, 10);
-    const ex = E.x + cx + 3.2;
-    const ey = E.y - 1.2;
-    for (const side of [-1, 1]) {
-      const geo = slab(block, [], housingDepth, 1.4, 2.2, null, look.uvScale);
-      const m = new THREE.Mesh(geo, look.acetate);
-      m.position.set(side * ex, ey, zRim + bend.z(ex) + 2.2);
-      m.rotation.y = side * Math.atan(bend.dz(ex));
-      front.add(m);
-    }
-    hingeY = ey;
-    const tw = templeDims(o.variant, o.shape, v3(0, 0, 0)).w[0][1];
-    hingeX = ex + bw / 2 - tw / 2 - 0.4;
-    hingeZ = zRim + bend.z(ex) + 2.2 - housingDepth - 0.2;
-    cornerR = v3(ex - 0.6, ey + 0.2, zRim + bend.z(ex) + 2.22);
-    cornerN = v3(-Math.sin(Math.atan(bend.dz(ex))), 0, Math.cos(Math.atan(bend.dz(ex))));
-    cornerRadius = 2.6;
-    const browMid = browCurve.getPointAt(0.5);
-    bridgeMic = v3(0, browMid.y, browMid.z + 1.15);
-    lensZ0 = zRim;
   }
 
   yield;
@@ -766,7 +732,7 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   yield;
   // ------------------------------------------------------------------ camera + LED
   if (hasCamera) {
-    const camPos = centreCamera ? v3(0, bridgeMic.y - 4.2, (metalFront ? bridgeMic.z : 0) + 0.02) : v3(-cornerR.x, cornerR.y, cornerR.z);
+    const camPos = centreCamera ? v3(0, bridgeMic.y - 4.2, 0.02) : v3(-cornerR.x, cornerR.y, cornerR.z);
     const camN = centreCamera ? v3(0, 0, 1) : v3(-cornerN.x, cornerN.y, cornerN.z);
     const cam = cameraModule(look, centreCamera ? 2.5 : cornerRadius);
     cam.position.copy(camPos);
@@ -801,7 +767,6 @@ export function* buildGlassesModel(o: ModelOptions): Generator<void, GlassesMode
   yield;
   // ------------------------------------------------------------------ temples + hinges
   const start = v3(hingeX, hingeY, hingeZ);
-  const tw = templeDims(o.variant, o.shape, start).w[0][1];
   for (const side of [1, -1]) {
     const t = buildTemple(b, o.variant, o.shape, start, { right: side > 0 });
     t.group.scale.x = side;

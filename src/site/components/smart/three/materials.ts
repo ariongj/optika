@@ -289,18 +289,17 @@ interface ColorwaySpec {
   tortoise?: boolean;
   crystal?: boolean;
   hardware: MetalTone;
-  wire: MetalTone;
   /** lens transmission colour (multiply), top and bottom of the gradient */
   lensTop: string;
   lensBottom: string;
 }
 
 const COLORWAYS: Record<SmartColorway, ColorwaySpec> = {
-  black: { base: '#09090a', roughness: 0.2, clearcoat: 1, hardware: 'silver', wire: 'gold', lensTop: '#303234', lensBottom: '#3c3f41' },
-  tortoise: { base: '#ffffff', roughness: 0.17, clearcoat: 1, tortoise: true, hardware: 'gold', wire: 'gold', lensTop: '#4a3322', lensBottom: '#a4876a' },
-  clear: { base: '#eef3f2', roughness: 0.06, clearcoat: 1, crystal: true, hardware: 'silver', wire: 'silver', lensTop: '#c9d6d8', lensBottom: '#e2eaeb' },
-  sand: { base: '#a27c55', roughness: 0.22, clearcoat: 1, hardware: 'gold', wire: 'gold', lensTop: '#4f3a29', lensBottom: '#b49a7c' },
-  white: { base: '#ebe9e4', roughness: 0.32, clearcoat: 0.6, hardware: 'silver', wire: 'silver', lensTop: '#3a3f42', lensBottom: '#8d9496' },
+  black: { base: '#09090a', roughness: 0.2, clearcoat: 1, hardware: 'silver', lensTop: '#303234', lensBottom: '#3c3f41' },
+  tortoise: { base: '#ffffff', roughness: 0.17, clearcoat: 1, tortoise: true, hardware: 'gold', lensTop: '#4a3322', lensBottom: '#a4876a' },
+  clear: { base: '#eef3f2', roughness: 0.06, clearcoat: 1, crystal: true, hardware: 'silver', lensTop: '#c9d6d8', lensBottom: '#e2eaeb' },
+  sand: { base: '#a27c55', roughness: 0.22, clearcoat: 1, hardware: 'gold', lensTop: '#4f3a29', lensBottom: '#b49a7c' },
+  white: { base: '#ebe9e4', roughness: 0.32, clearcoat: 0.6, hardware: 'silver', lensTop: '#3a3f42', lensBottom: '#8d9496' },
 };
 
 export interface Look {
@@ -309,7 +308,6 @@ export interface Look {
   touch: THREE.MeshPhysicalMaterial;
   hardware: THREE.MeshPhysicalMaterial;
   hinge: THREE.MeshPhysicalMaterial;
-  wire: THREE.MeshPhysicalMaterial;
   lensTint: THREE.MeshBasicMaterial;
   lensGloss: THREE.MeshPhysicalMaterial;
   cameraRing: THREE.MeshPhysicalMaterial;
@@ -324,7 +322,6 @@ export interface Look {
   batteryBand: THREE.MeshStandardMaterial;
   driver: THREE.MeshStandardMaterial;
   rubber: THREE.MeshPhysicalMaterial;
-  pad: THREE.MeshPhysicalMaterial;
   displayGlass: THREE.MeshPhysicalMaterial;
   hud: THREE.MeshBasicMaterial;
   glow: THREE.Texture;
@@ -364,7 +361,6 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
   });
   const hardware = metal(cw.hardware);
   const hinge = metal(cw.hardware === 'gold' ? 'gold' : 'silver', { roughness: 0.12, emissive: new THREE.Color(0, 0, 0) });
-  const wire = metal(cw.wire);
 
   const display = variant === 'display';
   const top = new THREE.Color(display ? '#9aa6a3' : cw.lensTop);
@@ -428,7 +424,6 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
   const batteryBand = new THREE.MeshStandardMaterial({ color: '#4a3c12', roughness: 0.4, metalness: 0.2, emissive: new THREE.Color(0, 0, 0) });
   const driver = new THREE.MeshStandardMaterial({ color: '#1b1c1f', roughness: 0.5, metalness: 0.3, emissive: new THREE.Color(0, 0, 0) });
   const rubber = new THREE.MeshPhysicalMaterial({ color: colorway === 'black' ? '#1d1f22' : '#3a3d40', roughness: 0.78, metalness: 0, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color('#5a5f64') });
-  const pad = new THREE.MeshPhysicalMaterial({ color: '#f2efe9', roughness: 0.2, transmission: transparentBg ? 0 : 0.8, transparent: transparentBg, opacity: transparentBg ? 0.6 : 1, thickness: 0.02 });
   const displayGlass = new THREE.MeshPhysicalMaterial({
     color: '#efe3bd',
     roughness: 0.08,
@@ -445,7 +440,6 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
     touch,
     hardware,
     hinge,
-    wire,
     lensTint,
     lensGloss,
     cameraRing,
@@ -460,7 +454,6 @@ export function createLook(colorway: SmartColorway, variant: SmartVariant, trans
     batteryBand,
     driver,
     rubber,
-    pad,
     displayGlass,
     hud,
     glow: glowTexture(),

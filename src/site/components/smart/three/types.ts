@@ -4,7 +4,7 @@ export type SmartVariant = 'camera' | 'audio' | 'display' | 'sport';
 export type SmartColorway = 'black' | 'tortoise' | 'clear' | 'sand' | 'white';
 export type SmartPart = 'camera' | 'led' | 'speaker' | 'mics' | 'touch' | 'battery' | 'display' | 'hinge';
 /** Frame silhouette. Defaults: camera/audio/display → wayfarer, sport → wrap. */
-export type SmartShape = 'wayfarer' | 'aviator' | 'cateye' | 'wrap';
+export type SmartShape = 'wayfarer' | 'aviator' | 'cateye' | 'round' | 'wrap';
 export type SmartBackground = 'transparent' | 'dark' | 'light';
 
 export interface SmartPartPoint {
@@ -32,7 +32,7 @@ export interface SmartFraming {
 export interface SmartGlasses3DProps {
   variant?: SmartVariant;
   colorway?: SmartColorway;
-  /** optional silhouette override (camera variant: 'aviator' | 'cateye' for the Aviator / Zena styles) */
+  /** optional silhouette override (camera variant: 'aviator' | 'cateye' | 'round' for the Aviator / Zena / Oakley HSTN styles) */
   shape?: SmartShape;
   /** 0..1, parts separate along their axes (scroll-driven) */
   exploded?: number;

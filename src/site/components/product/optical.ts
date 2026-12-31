@@ -1,4 +1,4 @@
-import type { CartItem, L10n, Product } from '@/lib/types';
+import type { CartItem, L10n, Product, ProductOption } from '@/lib/types';
 
 /**
  * Optical helpers shared by the product page, the shop, the cart and the checkout.
@@ -16,6 +16,8 @@ const T = (me: string, sq: string, en: string): L10n => ({ me, sq, en });
 export const isFrame = (p: Pick<Product, 'categoryId'>) => FRAME_CATEGORIES.includes(p.categoryId);
 export const isLensPackage = (p: Pick<Product, 'categoryId'>) => p.categoryId === LENS_CATEGORY;
 export const lensOption = (p: Pick<Product, 'options'>) => p.options.find((o) => o.id === 'lenses');
+/** Meta Ray-Ban Display: one lens on every pair; a prescription is built in by the maker with the order, never by our lab. */
+export const lensesFromMaker = (o: ProductOption | undefined) => !!o?.values.some((v) => v.id === 'sg-transitions');
 
 /** The product can be ordered with prescription lenses (frame with an Rx lens choice, or a lens package). */
 export function rxReady(p: Product) {
@@ -44,10 +46,28 @@ export const LENS_INFO: Record<string, L10n> = {
   progressive: T('Blizu, ekran i daljina u jednom paru — bez vidljive linije', 'Afër, ekran dhe larg në një palë — pa vijë të dukshme', 'Near, screen and distance in one pair — no visible line'),
   original: T('Originalna sunčana sočiva sa punom zaštitom UV400', 'Lentet origjinale të diellit, me mbrojtje të plotë UV400', 'The original sun lenses with full UV400 protection'),
   rx: T('Sa dioptrijom, u istoj nijansi za sunce', 'Me dioptri, në të njëjtën ngjyrë dielli', 'Made to your prescription in the same sun tint'),
-  // smart glasses (on request — a preference for the enquiry, confirmed per model)
-  'sg-original': T('Sočiva sa kojima model dolazi — sunčana ili providna', 'Lentet me të cilat vjen modeli — dielli ose të qarta', 'The lenses the model comes with — sun or clear'),
-  'sg-rx': T('Po vašem receptu, iz naše laboratorije — prema modelu', 'Sipas recetës suaj, nga laboratori ynë — sipas modelit', 'To your prescription, from our lab — depending on the model'),
-  'sg-photo': T('Tamne na suncu, svetle u zatvorenom — prema dostupnosti', 'Errësohen në diell, zbardhen brenda — sipas disponueshmërisë', 'Darken in the sun, clear indoors — subject to availability'),
+  // smart glasses (on request — a preference for the enquiry; the maker sells each frame colour only with certain lenses)
+  'sg-original': T(
+    'Sočiva sa kojima se ta boja prodaje — sunčana, providna ili Transitions, prema paru',
+    'Lentet me të cilat shitet ajo ngjyrë — dielli, të qarta ose Transitions, sipas çiftit',
+    'The lenses that colour is sold with — sun, clear or Transitions, depending on the pair',
+  ),
+  'sg-rx': T(
+    'Po vašem receptu, iz naše laboratorije — u rasponu koji proizvođač navodi za model',
+    'Sipas recetës suaj, nga laboratori ynë — brenda gamës që prodhuesi e jep për modelin',
+    'To your prescription, from our lab — within the maker’s range for the model',
+  ),
+  'sg-photo': T(
+    'Tamne na suncu, svetle u zatvorenom — samo uz boje koje proizvođač tako prodaje',
+    'Errësohen në diell, zbardhen brenda — vetëm me ngjyrat që prodhuesi i shet ashtu',
+    'Darken in the sun, clear indoors — only with the colours the maker sells that way',
+  ),
+  // Meta Ray-Ban Display: the one lens every pair has
+  'sg-transitions': T(
+    'Tamne na suncu, svetle u zatvorenom, sa antirefleksom — jedina sočiva ovog modela',
+    'Errësohen në diell, zbardhen brenda, me antirefleks — të vetmet lente të këtij modeli',
+    'Darken in the sun, clear indoors, with anti-reflective treatment — the only lenses this model has',
+  ),
 };
 
 /** Working days the lab needs per lens choice (shown under the lens cards). */

@@ -11,15 +11,19 @@ import { Stage } from './Stage';
 import { KindSwitch, kindLabels } from './Hero';
 import { Backdrop, Headline, Kicker } from './ui';
 
-/** A cell: yes / no / depends on the model / a short value. */
-type Cell = boolean | 'model' | SGKey;
+/**
+ * A cell: yes / no / a short value. As the makers state it (checked December 2026): there is one display model and it has
+ * a camera, speakers and a fixed battery figure; every camera model takes prescription lenses, only the range differs
+ * (the note under the table); the camera column holds Ray-Ban Meta Gen 3 (9 h) and Oakley Meta HSTN (8 h).
+ */
+type Cell = boolean | SGKey;
 const ROWS: { key: SGKey; cells: Record<Kind, Cell> }[] = [
-  { key: 'row_camera', cells: { camera: true, audio: false, display: 'model' } },
-  { key: 'row_audio', cells: { camera: true, audio: true, display: 'model' } },
+  { key: 'row_camera', cells: { camera: true, audio: false, display: true } },
+  { key: 'row_audio', cells: { camera: true, audio: true, display: true } },
   { key: 'row_assistant', cells: { camera: true, audio: true, display: true } },
   { key: 'row_display', cells: { camera: false, audio: false, display: true } },
-  { key: 'row_rx', cells: { camera: 'model', audio: true, display: 'model' } },
-  { key: 'row_battery', cells: { camera: 'b_9', audio: 'b_12', display: 'model' } },
+  { key: 'row_rx', cells: { camera: true, audio: true, display: 'rx_maker' } },
+  { key: 'row_battery', cells: { camera: 'b_89', audio: 'b_12', display: 'b_6' } },
 ];
 /** The glasses fill their card. */
 const FRAMING = { fill: 0.84, fillHeight: 0.74 };
@@ -48,17 +52,8 @@ function CellValue({ v, on }: { v: Cell; on: boolean }) {
         <span className="sr-only xl:hidden">{t('v_no')}</span>
       </span>
     );
-  if (v === 'model')
-    return (
-      <span className="inline-flex items-center gap-2" title={t('v_model')}>
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full ring-1 ring-inset ring-white/25">
-          <span className="h-1.5 w-1.5 rounded-full bg-white/60" />
-        </span>
-        <span className="hidden text-[12.5px] font-medium text-white/65 xl:inline">{t('v_model')}</span>
-        <span className="sr-only xl:hidden">{t('v_model')}</span>
-      </span>
-    );
-  return <span className={cn('sg-mono text-[11.5px] sm:text-[12.5px]', on ? 'text-[#d4af37]' : 'text-white/70')}>{t(v)}</span>;
+  // (words read in the page's own type, figures in the technical one)
+  return <span className={cn(v === 'rx_maker' ? 'block text-[11.5px] font-medium leading-snug sm:text-[13px]' : 'sg-mono text-[11.5px] sm:text-[12.5px]', on ? 'text-[#d4af37]' : 'text-white/70')}>{t(v)}</span>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,10 +171,8 @@ export function SmartCompare({ products }: { products: Product[] }) {
               <span className="inline-flex items-center gap-2">
                 <Minus className="h-3 w-3" strokeWidth={3} /> {t('v_no')}
               </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-white/60 ring-2 ring-white/20" /> {t('v_model')}
-              </span>
             </div>
+            <p className="border-t border-white/[0.07] px-4 py-4 text-[12.5px] leading-relaxed text-white/65 sm:px-6">{t('typesNote')}</p>
           </div>
         </div>
       </div>

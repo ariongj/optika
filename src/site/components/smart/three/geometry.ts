@@ -162,7 +162,7 @@ export function bendGeometry(geo: THREE.BufferGeometry, bend: Bend, ox = 0) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Sweeps (temples, wire rims, patches)                                 */
+/* Sweeps (temples, patches)                                           */
 /* ------------------------------------------------------------------ */
 export interface SweepOptions {
   curve: THREE.Curve<THREE.Vector3>;

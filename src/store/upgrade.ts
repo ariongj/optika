@@ -2,12 +2,13 @@
 // whatever the shop has written itself stays: texts change only where they still read as delivered (15–17 → 18), and a
 // new section that the shop then removes does not come back (→ 19). Version 20 was the redesign of 23 and 24 December 2026,
 // taken back: only its first photo of the home page is undone (→ 21). What was untrue goes: the price of Kujdes+, a sample
-// training told to visitors as a real one, two covers with a price number on the lens (→ 22).
+// training told to visitors as a real one, two covers with a price number on the lens (→ 22), and what the smart glasses
+// were said to have but the makers do not sell: colours, lenses, markets, "specifications vary" (→ 23).
 import { buildCollections, buildPlacements } from '@/data/cms';
 import { createSeed, DB_VERSION } from '@/data/seed';
 import { DEFAULT_BRAND } from '@/lib/color';
 import { defaultLocation } from '@/lib/locations';
-import type { Discount, HomeSection, L10n, Offer, Placement, Product, Service, Settings } from '@/lib/types';
+import type { Discount, HomeSection, L10n, Offer, Placement, Product, ProductOption, ProductOptionValue, ProductSpec, Service, Settings } from '@/lib/types';
 import type { StoreTheme } from '@/admin/components/store/theme';
 import type { BookingRules } from '@/admin/components/appointments/rules';
 import type { DbStore } from './db';
@@ -213,11 +214,81 @@ function from21(old: DbStore): DbStore {
   };
 }
 
+/** A short fingerprint of some texts. */
+const mark = (...x: unknown[]) => {
+  let h = 5381;
+  for (const c of JSON.stringify(x)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+};
+const words = (x: L10n) => [x.me, x.sq, x.en];
+const valueMark = (id: string, o: string, v: ProductOptionValue) => mark(id, o, v.id, words(v.label), v.swatch ?? '', v.priceDelta ?? 0);
+const rowMark = (id: string, r: ProductSpec) => mark(id, words(r.label), words(r.value));
+/**
+ * The six smart glasses as they were delivered up to version 22 (the same since they came in): the fingerprints of the texts,
+ * colours, lenses and lines that were wrong, and of each whole list. Whatever reads otherwise is the shop's own and stays.
+ */
+const SMART_WAS = new Set(
+  (
+    '16ptk4c 1hi6hsn 1ct2ksy lc31ab 12mmljx 71nfdw 1jms3zd 1htgsyu lu0umr 19m72jo qylbsu 90w5rh 102c2z8 1g2gpvw qvssm1 c2oiu0 1i34mbq 9cyebt ' +
+    '14btjs9 10swr00 aaavka kihee1 o9aizi 1ckvuww 69mg9z if91jr 1i9p5f9 1qgf065 r4wwcg 384qp1 1isxa26 hp0k9x mpew2a 179j3nh 9l9wo8 dk2bcg aljzie ' +
+    '4dvvm5 96b3wo 1p7db96 qbdhn2 uqh56i 6muu3q 1nkd32q 1l2zbm4 1qiks3m pj4q1h v46uru 1pqpxy8 irv75v y25sv6 hi6syi 1nw0w5b 17cmret qfijx0 qzdvft ' +
+    'wdlp5t 1s1lx3r 13xrh2s'
+  ).split(' '),
+);
+/** The delivered choices that do not exist, and the real one that takes their place (one with the same id goes first). */
+const SMART_NOW: Record<string, string> = {
+  gold: 'havana', black: 'shiny-black', silver: 'umber', brown: 'grey-lilac',
+  'sg-original': 'sg-transitions', 'sg-rx': 'sg-transitions', 'sg-photo': 'sg-transitions',
+};
+
+/** Data up to version 22: the smart glasses say what their makers say. */
+function from22(old: DbStore): DbStore {
+  const seed = createSeed().products;
+  const was = (m: string) => SMART_WAS.has(m);
+  const text = (id: string, field: string, x: L10n, now: L10n): L10n => {
+    const pick = (k: keyof L10n) => (was(mark(id, field, k, x[k])) ? now[k] : x[k]);
+    return { ...x, me: pick('me'), sq: pick('sq'), en: pick('en') };
+  };
+  /** A list the shop has changed: only the wrong pieces in it are replaced (or go), its own ones and its order stay. */
+  const mend = <T>(list: T[], wrong: (x: T) => boolean, right: (x: T) => T | undefined, key: (x: T) => string): T[] => {
+    const kept = new Set(list.filter((x) => !wrong(x)).map(key));
+    return list.flatMap((x) => {
+      if (!wrong(x)) return [x];
+      const now = right(x);
+      if (!now || kept.has(key(now))) return [];
+      kept.add(key(now));
+      return [now];
+    });
+  };
+  const product = (p: Product): Product => {
+    const now = p.categoryId === 'cat-smart' ? seed.find((x) => x.id === p.id) : undefined;
+    if (!now) return p;
+    const option = (o: ProductOption): ProductOption => {
+      const next = now.options.find((x) => x.id === o.id);
+      if (!next) return o;
+      if (was(mark(p.id, o.id, words(o.name), o.values.map((v) => valueMark(p.id, o.id, v))))) return next;
+      const right = (v: ProductOptionValue) => next.values.find((x) => x.id === v.id) ?? next.values.find((x) => x.id === SMART_NOW[v.id]);
+      return { ...o, values: mend(o.values, (v) => was(valueMark(p.id, o.id, v)), right, (v) => v.id) };
+    };
+    const untouched = was(mark(p.id, 'specs', p.specs.map((r) => rowMark(p.id, r))));
+    return {
+      ...p,
+      short: text(p.id, 'short', p.short, now.short),
+      description: text(p.id, 'description', p.description, now.description),
+      // (a shop that keeps stock per combination has built on these choices: they stay as they are)
+      options: p.variants?.length ? p.options : p.options.map(option),
+      specs: untouched ? now.specs : mend(p.specs, (r) => was(rowMark(p.id, r)), (r) => now.specs.find((x) => same(words(x.label), words(r.label))), (r) => r.label.en),
+    };
+  };
+  return { ...old, products: old.products?.map(product) };
+}
+
 export function upgradeDb(old: DbStore, from = old.version ?? 15): DbStore {
   let db = old;
   if (from < 18) db = to18(db);
   if (from < 19) db = to19(db);
   if (from === 20) db = from20(db);
   if (from < 22) db = from21(db);
+  if (from < 23) db = from22(db);
   return { ...db, version: DB_VERSION };
 }

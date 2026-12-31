@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from '@/lib/motion';
 import {
   ArrowRight, CalendarCheck, Check, Clock, Eye, FileText, FlaskConical, Heart, Phone, ScanFace, Send, Share2, ShieldCheck, ShieldPlus, ShoppingBag, Smartphone, Truck, Wrench,
 } from 'lucide-react';
-import type { Category } from '@/lib/types';
+import type { Category, Product } from '@/lib/types';
 import { WhatsAppIcon } from '@/components/brand/Social';
 import { ProductBadges } from '@/site/components/ProductCard';
 import { Price } from '@/site/components/Price';
@@ -21,7 +21,7 @@ import { cn, round2 } from '@/lib/utils';
 import { PD, eur, packWord } from './dict';
 import { OptionPicker } from './OptionPicker';
 import { QuantityPicker } from './QuantityPicker';
-import { LENS_DAYS, isFrame, isLensPackage, labDays, needsRx, tryOnPath } from './optical';
+import { LENS_DAYS, isFrame, isLensPackage, labDays, lensOption, lensesFromMaker, needsRx, tryOnPath } from './optical';
 import { useTweenedNumber, type Configurator } from './useConfigurator';
 
 export function BuyBox({
@@ -103,7 +103,7 @@ export function BuyBox({
       )}
 
       <HelpLine />
-      {priceOnRequest(p) ? <SmartTrustRow /> : <TrustRow warrantyYears={p.warrantyYears} onBook={onBook} />}
+      {priceOnRequest(p) ? <SmartTrustRow product={p} /> : <TrustRow warrantyYears={p.warrantyYears} onBook={onBook} />}
     </div>
   );
 }
@@ -463,7 +463,7 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
       <OptionPicker options={p.options} variants={p.variants} value={cfg.options} onChange={cfg.setOption} onRequest />
       <div className="rounded-3xl bg-ink p-5 text-paper sm:p-6">
         <div className="meta text-brand-400">{t('sg_eyebrow')}</div>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t('sg_lead')}</p>
+        <p className="mt-2.5 text-[14px] leading-relaxed text-paper/75">{t(lensesFromMaker(lensOption(p)) ? 'sg_leadMaker' : 'sg_lead')}</p>
         <ol className="mt-5 space-y-3">
           {steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-[14px] font-semibold">
@@ -498,11 +498,13 @@ function SmartPanel({ cfg, onRequest, ctaRef }: { cfg: Configurator; onRequest: 
   );
 }
 
-function SmartTrustRow() {
+function SmartTrustRow({ product }: { product: Product }) {
   const t = useDict(PD);
   const items = [
     { icon: CalendarCheck, title: t('sg_trust_try'), text: t('sg_trust_tryText'), to: '/rezervo?sherbimi=sv-smart' },
-    { icon: FlaskConical, title: t('sg_trust_lab'), text: t('sg_trust_labText'), to: '/optical-lab' },
+    lensesFromMaker(lensOption(product))
+      ? { icon: FlaskConical, title: t('sg_fact_rx'), text: t('sg_fact_rxMaker') }
+      : { icon: FlaskConical, title: t('sg_trust_lab'), text: t('sg_trust_labText'), to: '/optical-lab' },
     { icon: Smartphone, title: t('sg_trust_setup'), text: t('sg_trust_setupText') },
     { icon: Wrench, title: t('sg_trust_service'), text: t('sg_trust_serviceText') },
   ];

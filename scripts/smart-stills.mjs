@@ -1,7 +1,13 @@
-// Renders the dark still pictures of the smart glasses from the real 3D model into public/images/smart/ (and the category
-// picture): the poster of the live stages, the smart glasses card on the home page and the second picture of every model.
-// Run it again after a change to the model, its materials or its light (src/site/components/smart/three), so that a still
-// and the live glasses look alike:
+// Renders the still pictures of the smart glasses from the real 3D model into public/images/smart/ (and the category
+// picture): the poster of the live stages, the smart glasses card on the home page, the dark picture of every model and the
+// light one of three (Wayfarer, Audio and Display keep the light ones of October 2026, same pose and light). Run it again
+// after a change to the model, its materials or its light (src/site/components/smart/three), so that a still and the live
+// glasses look alike.
+//
+// The pictures are illustrations, but each shows a shape and a colour the maker really sells (checked December 2026):
+// Wayfarer and Zena in shiny black, the Aviator as the thick plastic pilot frame it is, in Havana, the Oakley HSTN round,
+// with the camera in one upper corner and the light in the other. (The wrap with the camera in the middle, variant
+// 'sport', is another Oakley Meta, the Vanguard, which the shop does not list.)
 //
 //   1. start the dev server (npm run dev)
 //   2. node scripts/smart-stills.mjs [http://localhost:5173/] [name ...] [--out=<folder>]
@@ -17,13 +23,17 @@ const to = args.find((a) => a.startsWith('--out='))?.slice(6);
 const only = args.filter((a) => !/^https?:|^--/.test(a));
 
 const TALL = { width: 1536, height: 1920, yaw: -0.5, pitch: 0.04, framing: { fill: 0.78, fillHeight: 0.8 }, tuning: { glowAmount: 0.82, glowW: 0.6, glowH: 0.42 } };
+const LIGHT = { ...TALL, background: 'light', pitch: 0.14, framing: { ...TALL.framing, offsetY: -0.02 }, tuning: { top: '#efefef', bottom: '#dedede' } };
 const SPECS = {
   'smart/hero': { width: 1920, height: 1080, variant: 'camera', colorway: 'black', yaw: -0.5, pitch: 0.06, led: 1, framing: { fill: 0.52, fillHeight: 0.8, offsetX: 0.17 }, tuning: { glowX: 0.66, glowAmount: 0.95, glowW: 0.42, glowH: 0.62 } },
   'smart/hero-m': { width: 1080, height: 1440, variant: 'camera', colorway: 'black', yaw: -0.5, pitch: 0.06, led: 1, framing: { fill: 0.84, fillHeight: 0.8 }, tuning: { glowAmount: 0.95, glowW: 0.6, glowH: 0.4 } },
   'smart/rb-wayfarer-dark': { ...TALL, variant: 'camera', colorway: 'black', led: 1 },
-  'smart/rb-aviator-dark': { ...TALL, variant: 'camera', colorway: 'black', shape: 'aviator', led: 1 },
-  'smart/rb-zena-dark': { ...TALL, variant: 'camera', colorway: 'sand', shape: 'cateye', led: 1, tuning: { ...TALL.tuning, exposure: 0.88, key: 1.4, fill: 0.2 } },
-  'smart/oakley-hstn-dark': { ...TALL, variant: 'sport', colorway: 'black', led: 1 },
+  'smart/rb-aviator': { ...LIGHT, variant: 'camera', colorway: 'tortoise', shape: 'aviator' },
+  'smart/rb-aviator-dark': { ...TALL, variant: 'camera', colorway: 'tortoise', shape: 'aviator', led: 1 },
+  'smart/rb-zena': { ...LIGHT, variant: 'camera', colorway: 'black', shape: 'cateye' },
+  'smart/rb-zena-dark': { ...TALL, variant: 'camera', colorway: 'black', shape: 'cateye', led: 1 },
+  'smart/oakley-hstn': { ...LIGHT, variant: 'camera', colorway: 'black', shape: 'round' },
+  'smart/oakley-hstn-dark': { ...TALL, variant: 'camera', colorway: 'black', shape: 'round', led: 1 },
   'smart/rb-audio-dark': { ...TALL, variant: 'audio', colorway: 'tortoise' },
   'smart/rb-display-dark': { ...TALL, variant: 'display', colorway: 'black', hud: 1, led: 1 },
   // the glasses alone, cut out: the still of the live stages (Stage.tsx), in the pose the live glasses start from

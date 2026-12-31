@@ -14,7 +14,7 @@ import { priceOnRequest } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 import { inLang } from '@/site/components/places';
 import { PD } from './dict';
-import { frameSize, isLensPackage, labDays } from './optical';
+import { frameSize, isLensPackage, labDays, lensOption, lensesFromMaker } from './optical';
 
 /** A bare measurement or code (49-19-142, 145 mm, MV-0123): set in JetBrains Mono, as in the brand guidelines. */
 const FIGURE = /^[\d\s.,×/+~–-]+(?:mm|g|%)?$|^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
@@ -42,7 +42,7 @@ export function DetailTabs({ product, category }: { product: Product; category?:
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }} className="pt-7 sm:pt-9">
           {tab === 'desc' && <Description product={product} />}
           {tab === 'specs' && <Specs product={product} category={category} />}
-          {tab === 'shipping' && (onReq ? <SmartOrderInfo /> : <Shipping />)}
+          {tab === 'shipping' && (onReq ? <SmartOrderInfo product={product} /> : <Shipping />)}
           {tab === 'care' && <Care product={product} />}
         </motion.div>
       </AnimatePresence>
@@ -63,7 +63,7 @@ function Description({ product: p }: { product: Product }) {
       ? [
           { icon: Store, label: t('sg_fact_price'), value: t('sg_fact_priceValue') },
           { icon: CalendarCheck, label: t('sg_fact_try'), value: t('sg_fact_tryValue') },
-          { icon: FlaskConical, label: t('sg_fact_rx'), value: t('sg_fact_rxValue') },
+          { icon: FlaskConical, label: t('sg_fact_rx'), value: t(lensesFromMaker(lensOption(p)) ? 'sg_fact_rxMaker' : 'sg_fact_rxValue') },
           { icon: Smartphone, label: t('sg_trust_setup'), value: t('sg_trust_setupText') },
         ]
       : []),
@@ -336,8 +336,10 @@ function Shipping() {
 
 /* ------------------------------------------------------------------ */
 /** Smart glasses (no online price): how a request turns into a pair, plus the recording / privacy note. */
-function SmartOrderInfo() {
+function SmartOrderInfo({ product }: { product: Product }) {
   const t = useDict(PD);
+  // a model without a camera (Ray-Ban Meta Audio) has no recording light either
+  const noCamera = !!product.tags?.includes('pa-kamere');
   const steps = [t('sg_order1'), t('sg_order2'), t('sg_order3'), t('sg_order4')];
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -368,7 +370,7 @@ function SmartOrderInfo() {
             </span>
             <h3 className="text-[16px] font-bold text-white">{t('sg_privacyTitle')}</h3>
           </div>
-          <p className="mt-4 text-[14.5px] leading-relaxed text-paper/75">{t('sg_privacyText')}</p>
+          <p className="mt-4 text-[14.5px] leading-relaxed text-paper/75">{t(noCamera ? 'sg_privacyNoCam' : 'sg_privacyText')}</p>
         </div>
         <p className="mt-4 px-1 text-[12.5px] leading-snug text-muted">{t('sg_note')}</p>
       </div>

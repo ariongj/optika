@@ -5,7 +5,7 @@ import { money } from '@/lib/format';
 import { comboOff } from '@/lib/inventory';
 import { cn } from '@/lib/utils';
 import { PD } from './dict';
-import { LENS_INFO, RX_LENS_VALUES } from './optical';
+import { LENS_INFO, RX_LENS_VALUES, lensesFromMaker } from './optical';
 
 const delta = (v: number | undefined, lang: Parameters<typeof money>[1]) => {
   if (!v) return null;
@@ -14,7 +14,7 @@ const delta = (v: number | undefined, lang: Parameters<typeof money>[1]) => {
 
 const LENS_ICON: Record<string, LucideIcon> = {
   frame: Glasses, single: Eye, screen: MonitorSmartphone, progressive: Layers, original: Sun, rx: SunMedium,
-  'sg-original': Sun, 'sg-rx': Eye, 'sg-photo': SunMedium,
+  'sg-original': Sun, 'sg-rx': Eye, 'sg-photo': SunMedium, 'sg-transitions': SunMedium,
 };
 
 /**
@@ -176,7 +176,7 @@ function LensCards({ option, value, onChange, onRequest, gone, off }: { option: 
         })}
       </div>
       {onRequest ? (
-        <p className="mt-2.5 text-[12.5px] leading-snug text-muted">{t('sg_lensHint')}</p>
+        <p className="mt-2.5 text-[12.5px] leading-snug text-muted">{t(lensesFromMaker(option) ? 'sg_lensMaker' : 'sg_lensHint')}</p>
       ) : (
         hasRx && <p className="mt-2.5 text-[12.5px] leading-snug text-muted">{t('lensesHint')}</p>
       )}

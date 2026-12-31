@@ -123,17 +123,27 @@ const optSunLenses: ProductOption = {
   ],
 };
 
-/* ---- Smart glasses: sold on request (no online price), so nothing below carries a price difference ---- */
+/* ---- Smart glasses: sold on request (no online price), so nothing below carries a price difference ----
+ * What is said about them is what the makers say (checked against the Meta, Ray-Ban and Oakley pages on 30 December 2026):
+ * colours that exist for that style, the lenses each colour is sold with, the maker's prescription range. No prices,
+ * and no word on what can be had in Kosovo: the shop confirms that on request. */
 const sgLensesName = T('Sočiva (želja)', 'Lentet (preferenca)', 'Lenses (preference)');
 const optSmartLenses: ProductOption = {
   id: 'lenses',
   name: sgLensesName,
   type: 'button',
   values: [
-    { id: 'sg-original', label: T('Originalna sočiva (sunčana/providna)', 'Lente origjinale (dielli/të qarta)', 'Original lenses (sun/clear)'), priceDelta: 0 },
+    { id: 'sg-original', label: T('Originalna sočiva', 'Lente origjinale', 'Original lenses'), priceDelta: 0 },
     { id: 'sg-rx', label: T('Sa dioptrijom iz naše laboratorije', 'Me dioptri nga laboratori ynë', 'Prescription, made in our lab'), priceDelta: 0 },
     { id: 'sg-photo', label: T('Fotohromatska (Transitions)', 'Fotokromatike (Transitions)', 'Photochromic (Transitions)'), priceDelta: 0 },
   ],
+};
+/** Meta Ray-Ban Display: one lens on every pair, and a prescription only from the maker with the order (its specs say so). */
+const optDisplayLenses: ProductOption = {
+  id: 'lenses',
+  name: L.lenses,
+  type: 'button',
+  values: [{ id: 'sg-transitions', label: T('Transitions, providna do siva (na svakom paru)', 'Transitions, nga të qarta në gri (në çdo palë)', 'Clear to Grey Transitions (on every pair)'), priceDelta: 0 }],
 };
 const sgColor = (...values: { id: string; label: L10n; swatch: string; priceDelta: number }[]): ProductOption => ({ id: 'color', name: L.color, type: 'swatch', values });
 const SG = {
@@ -152,20 +162,53 @@ const SG = {
   recording: T('Snimanje', 'Incizimi', 'Recording'),
   app: T('Aplikacija', 'Aplikacioni', 'App'),
   markets: T('Tržišta', 'Tregjet', 'Markets'),
-  specs: T('Specifikacije', 'Specifikimet', 'Specifications'),
+  water: T('Otpornost na vodu', 'Rezistenca ndaj ujit', 'Water resistance'),
   avail: T('Dostupnost', 'Disponueshmëria', 'Availability'),
 };
+const sgOpenEar = spec(SG.audio, T('Otvoreni zvučnici (open-ear)', 'Altoparlantë të hapur (open-ear)', 'Open-ear speakers'));
 const sgGen3 = [
   spec(SG.camera, '12 MP'),
   spec(SG.video, '3K'),
   spec(SG.battery, T('do ~9 sati', 'deri ~9 orë', 'up to ~9 h')),
   spec(SG.mics, T('6 mikrofona, smanjenje pozadinske buke', '6 mikrofona, me reduktim të zhurmës së sfondit', 'Six mics with background-noise reduction')),
-  spec(SG.audio, T('Otvoreni zvučnici (open-ear)', 'Altoparlantë të hapur (open-ear)', 'Open-ear speakers')),
+  sgOpenEar,
   spec(SG.assistant, T('Meta AI, glasovni — funkcije i jezici zavise od zemlje', 'Meta AI, zanor — funksionet dhe gjuhët varen nga vendi', 'Meta AI voice assistant — features and languages vary by country')),
-  spec(SG.range, T('Više kombinacija, uklj. Transitions', 'Shumë kombinime, përfshirë Transitions', 'Many combinations, incl. Transitions')),
-  spec(SG.rx, T('Da — potvrđuje se prema receptu i modelu', 'Po — konfirmohet sipas recetës dhe modelit', 'Yes — confirmed per prescription and model')),
 ];
-const sgAskRx = spec(SG.rx, T('Pitajte u optici — zavisi od recepta i modela', 'Pyetni në optikë — varet nga receta dhe modeli', 'Ask in store — depends on prescription and model'));
+/** The maker sells a frame colour only with certain lenses: the pairs of the colours shown. */
+const sgPairs = (me: string, sq: string, en: string) =>
+  spec(
+    SG.range,
+    T(
+      `Proizvođač ih prodaje kao utvrđene parove okvira i sočiva. ${me}`,
+      `Prodhuesi i shet si çifte të caktuara kornizë–lente. ${sq}`,
+      `The maker sells fixed pairs of frame and lenses. ${en}`,
+    ),
+  );
+/** The maker's prescription range (total power) — the Aviator's is narrower than that of the other styles. */
+const sgRx = spec(
+  SG.rx,
+  T(
+    'Da — raspon proizvođača od −12.00 do +6.00 (ukupna jačina); proveravamo vaš recept',
+    'Po — gama e prodhuesit nga −12.00 deri +6.00 (fuqi totale); e kontrollojmë recetën tuaj',
+    'Yes — maker’s range −12.00 to +6.00 (total power); we check your prescription',
+  ),
+);
+const sgRxAviator = spec(
+  SG.rx,
+  T(
+    'Da — raspon proizvođača od −6.00 do +4.00 (ukupna jačina), uži nego kod ostalih modela; proveravamo vaš recept',
+    'Po — gama e prodhuesit nga −6.00 deri +4.00 (fuqi totale), më e ngushtë se te modelet e tjera; e kontrollojmë recetën tuaj',
+    'Yes — maker’s range −6.00 to +4.00 (total power), narrower than the other styles; we check your prescription',
+  ),
+);
+const sgRxDisplay = spec(
+  SG.rx,
+  T(
+    'Samo od proizvođača, uz porudžbinu naočara: jednožižna, ukupna jačina od −4.00 do +4.00. Ne mogu se ugraditi ni promeniti naknadno',
+    'Vetëm nga prodhuesi, bashkë me porosinë e syzeve: njëvizore, fuqi totale nga −4.00 deri +4.00. Nuk mund të vendosen as të ndërrohen më vonë',
+    'From the maker only, ordered together with the glasses: single vision, total power −4.00 to +4.00. Cannot be fitted or changed afterwards',
+  ),
+);
 const sgLed = spec(SG.recording, T('Vidljiva LED lampica tokom snimanja', 'LED i dukshëm gjatë incizimit', 'Visible LED while recording'));
 const sgApp = spec(SG.app, T('Povezuje se sa aplikacijom na telefonu', 'Çiftohet me aplikacionin në telefon', 'Pairs with a phone app'));
 const sgAvail = spec(SG.avail, T('Na upit — potvrđuje optika', 'Sipas kërkesës — e konfirmon optika', 'On request — confirmed by the store'));
@@ -1104,7 +1147,19 @@ const DRAFTS: Draft[] = [
       ),
       optSmartLenses,
     ],
-    specs: [spec(SG.style, 'Wayfarer'), ...sgGen3, sgLed, sgApp, sgAvail],
+    specs: [
+      spec(SG.style, 'Wayfarer'),
+      ...sgGen3,
+      sgPairs(
+        'Mat crna: providna, siva ili Transitions Graphite Green. Sjajna crna: polarizovana zelena ili Transitions Grey. Havana: zelena G-15.',
+        'E zezë mat: të qarta, gri ose Transitions Graphite Green. E zezë me shkëlqim: jeshile të polarizuara ose Transitions Grey. Havana: jeshile G-15.',
+        'Matte black: clear, grey or Transitions Graphite Green. Shiny black: polarized green or Transitions Grey. Havana: G-15 green.',
+      ),
+      sgRx,
+      sgLed,
+      sgApp,
+      sgAvail,
+    ],
     badges: ['new'],
     featured: true,
     age: 19,
@@ -1121,21 +1176,33 @@ const DRAFTS: Draft[] = [
       'The aviator with a 12 MP camera, open-ear audio and the Meta AI voice assistant.',
     ),
     description: T(
-      'Avijatorska silueta sa sočivima u obliku kapi, sada sa kamerom od 12 MP, 3K videom i šest mikrofona. Fotografišite i snimajte bez ruku, slušajte muziku bez zatvaranja ušiju i pitajte glasovnog asistenta — njegove funkcije i jezici zavise od zemlje. Baterija: do oko 9 sati.\n\nU optici podešavamo okvir prema vašem licu, povezujemo naočare sa telefonom i pokazujemo koja sočiva — sunčana, dioptrijska ili Transitions — odgovaraju modelu.',
-      'Silueta aviator me lente në formë pike, tani me kamerë 12 MP, video 3K dhe gjashtë mikrofona. Bëni foto e video pa duar, dëgjoni muzikë pa i mbyllur veshët dhe pyetni asistentin zanor — funksionet dhe gjuhët e tij varen nga vendi. Bateria: deri në rreth 9 orë.\n\nNë optikë ua rregullojmë kornizën sipas fytyrës, i lidhim me telefonin dhe ju tregojmë cilat lente — dielli, me dioptri apo Transitions — përshtaten me modelin.',
-      'The teardrop aviator silhouette, now with a 12 MP camera, 3K video and six microphones. Take photos and video hands-free, listen to music without covering your ears and ask the voice assistant — its features and languages vary by country. Battery: up to about 9 hours.\n\nIn store we adjust the frame to your face, pair the glasses with your phone and show you which lenses — sun, prescription or Transitions — work with the model.',
+      'Avijatorska silueta sa sočivima u obliku kapi, sada sa kamerom od 12 MP, 3K videom i šest mikrofona. Fotografišite i snimajte bez ruku, slušajte muziku bez zatvaranja ušiju i pitajte glasovnog asistenta — njegove funkcije i jezici zavise od zemlje. Baterija: do oko 9 sati.\n\nU optici podešavamo okvir prema vašem licu, povezujemo naočare sa telefonom i pokazujemo koja sočiva — sunčana, dioptrijska ili Transitions — odgovaraju modelu. Raspon dioptrije koji proizvođač navodi za Aviator je od −6.00 do +4.00, uži nego kod ostalih modela.',
+      'Silueta aviator me lente në formë pike, tani me kamerë 12 MP, video 3K dhe gjashtë mikrofona. Bëni foto e video pa duar, dëgjoni muzikë pa i mbyllur veshët dhe pyetni asistentin zanor — funksionet dhe gjuhët e tij varen nga vendi. Bateria: deri në rreth 9 orë.\n\nNë optikë ua rregullojmë kornizën sipas fytyrës, i lidhim me telefonin dhe ju tregojmë cilat lente — dielli, me dioptri apo Transitions — përshtaten me modelin. Gama e dioptrisë që prodhuesi e jep për Aviator është nga −6.00 deri +4.00, më e ngushtë se te modelet e tjera.',
+      'The teardrop aviator silhouette, now with a 12 MP camera, 3K video and six microphones. Take photos and video hands-free, listen to music without covering your ears and ask the voice assistant — its features and languages vary by country. Battery: up to about 9 hours.\n\nIn store we adjust the frame to your face, pair the glasses with your phone and show you which lenses — sun, prescription or Transitions — work with the model. The maker’s prescription range for the Aviator is −6.00 to +4.00, narrower than for the other styles.',
     ),
     ...onRequest,
     images: sgImg('rb-aviator'),
     options: [
       sgColor(
-        sw('gold', T('Zlatna', 'Ar', 'Gold'), '#c9a457'),
-        sw('black', T('Mat crna', 'E zezë mat', 'Matte black'), '#2f2f2f'),
-        sw('silver', T('Srebrna', 'Argjend', 'Silver'), '#c2c4c4'),
+        sw('havana', T('Havana', 'Havana (breshkë)', 'Havana'), '#5a3a26'),
+        sw('shiny-black', T('Sjajna crna', 'E zezë me shkëlqim', 'Shiny black'), '#1d1c1a'),
+        sw('umber', T('Transparent Umber (providna braon)', 'Transparent Umber (kafe transparente)', 'Transparent Umber'), '#8a5a3c'),
       ),
       optSmartLenses,
     ],
-    specs: [spec(SG.style, T('Avijator', 'Aviator', 'Aviator')), ...sgGen3, sgLed, sgApp, sgAvail],
+    specs: [
+      spec(SG.style, T('Avijator', 'Aviator', 'Aviator')),
+      ...sgGen3,
+      sgPairs(
+        'Havana: tamno braon ili Transitions providna–braon. Sjajna crna: polarizovana zelena ili Transitions providna–zelena. Transparent Umber: Transitions providna–žad.',
+        'Havana: kafe të errëta ose Transitions të qarta–kafe. E zezë me shkëlqim: jeshile të polarizuara ose Transitions të qarta–jeshile. Transparent Umber: Transitions të qarta–jade.',
+        'Havana: dark brown or Clear/Brown Transitions. Shiny black: polarized green or Clear/Green Transitions. Transparent Umber: Clear/Jade Transitions.',
+      ),
+      sgRxAviator,
+      sgLed,
+      sgApp,
+      sgAvail,
+    ],
     badges: ['new'],
     featured: false,
     age: 19,
@@ -1162,11 +1229,23 @@ const DRAFTS: Draft[] = [
       sgColor(
         sw('shiny-black', T('Sjajna crna', 'E zezë me shkëlqim', 'Shiny black'), '#1d1c1a'),
         sw('havana', T('Havana', 'Havana (breshkë)', 'Havana'), '#5a3a26'),
-        sw('brown', T('Providna braon', 'Kafe transparente', 'Transparent brown'), '#8a6a4f'),
+        sw('grey-lilac', T('Milky Grey Lilac (mlečna sivo-lila)', 'Milky Grey Lilac (gri-lila qumështore)', 'Milky Grey Lilac'), '#b9afc0'),
       ),
       optSmartLenses,
     ],
-    specs: [spec(SG.style, T('Zena (cat-eye)', 'Zena (cat-eye)', 'Zena (cat-eye)')), ...sgGen3, sgLed, sgApp, sgAvail],
+    specs: [
+      spec(SG.style, T('Zena (cat-eye)', 'Zena (cat-eye)', 'Zena (cat-eye)')),
+      ...sgGen3,
+      sgPairs(
+        'Sjajna crna: providna, siva, polarizovana zelena ili Transitions Graphite Green. Havana: braon gradijent. Milky Grey Lilac: Transitions providna–bakarna.',
+        'E zezë me shkëlqim: të qarta, gri, jeshile të polarizuara ose Transitions Graphite Green. Havana: kafe gradient. Milky Grey Lilac: Transitions të qarta–bakri.',
+        'Shiny black: clear, grey, polarized green or Transitions Graphite Green. Havana: gradient brown. Milky Grey Lilac: Clear/Copper Transitions.',
+      ),
+      sgRx,
+      sgLed,
+      sgApp,
+      sgAvail,
+    ],
     badges: ['new'],
     featured: false,
     age: 19,
@@ -1183,23 +1262,25 @@ const DRAFTS: Draft[] = [
       'Glasses with a small in-lens display — navigation, messages and captions, with a wristband.',
     ),
     description: T(
-      'Meta Ray-Ban Display dodaje mali ekran u sočivu: navigaciju, poruke, titlove uživo i pregled fotografija, bez vađenja telefona. Upravlja se narukvicom.\n\nPojavile su se u SAD, Velikoj Britaniji i Kanadi i stižu u Nemačku, Francusku i Italiju. Dostupnost za Kosovo i uslove potvrđujemo na upit — ostavite kontakt i javićemo vam.',
-      'Meta Ray-Ban Display shton një ekran të vogël brenda lentes: udhëzime për navigim, mesazhe, titra të drejtpërdrejta dhe parapamje të fotove, pa e nxjerrë telefonin. Kontrollohen me një byzylyk në dorë.\n\nKanë dalë në SHBA, Britani dhe Kanada dhe po vijnë në Gjermani, Francë e Itali. Disponueshmërinë për Kosovën dhe kushtet ua konfirmojmë sipas kërkesës — lini kontaktin dhe ju njoftojmë.',
-      'Meta Ray-Ban Display adds a small display inside the lens: directions, messages, live captions and photo previews, without reaching for your phone. You control them with a wristband.\n\nThey launched in the US, UK and Canada and are arriving in Germany, France and Italy. We confirm availability for Kosovo and terms on request — leave your details and we’ll let you know.',
+      'Meta Ray-Ban Display dodaje mali ekran u sočivu: navigaciju, poruke, titlove uživo i pregled fotografija, bez vađenja telefona. Upravlja se narukvicom.\n\nSvaki par dolazi sa sočivima Transitions, providnim do sivih. Dioptrija je moguća samo ako se poruči od proizvođača zajedno sa naočarima (jednožižna, od −4.00 do +4.00); ne može se ugraditi ni promeniti naknadno.\n\nProdaju se u SAD, Velikoj Britaniji, Kanadi, Francuskoj, Nemačkoj i Italiji. Dostupnost za Kosovo i uslove potvrđujemo na upit — ostavite kontakt i javićemo vam.',
+      'Meta Ray-Ban Display shton një ekran të vogël brenda lentes: udhëzime për navigim, mesazhe, titra të drejtpërdrejta dhe parapamje të fotove, pa e nxjerrë telefonin. Kontrollohen me një byzylyk në dorë.\n\nÇdo palë vjen me lente Transitions, nga të qarta në gri. Dioptria është e mundur vetëm kur porositet nga prodhuesi bashkë me syzet (njëvizore, nga −4.00 deri +4.00); nuk mund të vendoset as të ndërrohet më vonë.\n\nShiten në SHBA, Britani, Kanada, Francë, Gjermani dhe Itali. Disponueshmërinë për Kosovën dhe kushtet ua konfirmojmë sipas kërkesës — lini kontaktin dhe ju njoftojmë.',
+      'Meta Ray-Ban Display adds a small display inside the lens: directions, messages, live captions and photo previews, without reaching for your phone. You control them with a wristband.\n\nEvery pair comes with Clear to Grey Transitions lenses. A prescription is possible only when it is ordered from the maker together with the glasses (single vision, −4.00 to +4.00); it cannot be fitted or changed afterwards.\n\nThey are sold in the US, UK, Canada, France, Germany and Italy. We confirm availability for Kosovo and terms on request — leave your details and we’ll let you know.',
     ),
     ...onRequest,
     images: sgImg('rb-display'),
     options: [
       sgColor(sw('black', T('Crna', 'E zezë', 'Black'), '#1d1c1a'), sw('sand', T('Peščana', 'Rërë', 'Sand'), '#cdbb9f')),
-      optSmartLenses,
+      optDisplayLenses,
     ],
     specs: [
       spec(SG.display, T('Mali ekran u sočivu (heads-up)', 'Ekran i vogël në lente (heads-up)', 'Small in-lens heads-up display')),
       spec(SG.features, T('Navigacija, poruke, titlovi uživo, pregled fotografija', 'Navigim, mesazhe, titra live, parapamje e fotove', 'Navigation, messages, live captions, photo preview')),
       spec(SG.control, T('Narukvica (wristband)', 'Me byzylyk (wristband)', 'Wristband')),
-      spec(SG.markets, T('SAD, UK i Kanada; stižu u Nemačku, Francusku i Italiju', 'SHBA, MB dhe Kanada; po vijnë në Gjermani, Francë dhe Itali', 'US, UK and Canada; arriving in Germany, France and Italy')),
+      spec(SG.camera, '12 MP'),
+      spec(SG.battery, T('do 6 sati (+ do 24 sata iz kutije za punjenje)', 'deri në 6 orë (+ deri në 24 orë nga kutia e karikimit)', 'up to 6 h (+ up to 24 h from the charging case)')),
+      spec(SG.markets, T('SAD, Velika Britanija, Kanada, Francuska, Nemačka i Italija', 'SHBA, Britania e Madhe, Kanadaja, Franca, Gjermania dhe Italia', 'US, UK, Canada, France, Germany and Italy')),
       spec(SG.assistant, T('Funkcije i jezici zavise od zemlje', 'Funksionet dhe gjuhët varen nga vendi', 'Features and languages vary by country')),
-      sgAskRx,
+      sgRxDisplay,
       sgLed,
       sgApp,
       spec(SG.avail, T('Na upit — dostupnost za Kosovo se potvrđuje', 'Sipas kërkesës — disponueshmëria për Kosovën konfirmohet', 'On request — availability for Kosovo to be confirmed')),
@@ -1215,32 +1296,38 @@ const DRAFTS: Draft[] = [
     categoryId: 'cat-smart',
     name: same('Ray-Ban Meta Audio'),
     short: T(
-      'Bez kamere: muzika, podkasti i pozivi — do oko 12 sati.',
-      'Pa kamerë: muzikë, podkaste dhe thirrje — deri në rreth 12 orë.',
-      'No camera: music, podcasts and calls — up to about 12 hours.',
+      'Bez kamere: muzika, podkasti i pozivi. Baterija: do oko 12 sati mešovitog korišćenja.',
+      'Pa kamerë: muzikë, podkaste dhe thirrje. Bateria: deri në rreth 12 orë në përdorim të përzier.',
+      'No camera: music, podcasts and calls. Battery: up to about 12 hours of mixed use.',
     ),
     description: T(
-      'Za one koji žele zvuk i glasovnog asistenta, ali ne i kameru. Ray-Ban Meta Audio pušta muziku i podkaste i prima pozive preko otvorenih zvučnika, a baterija traje do oko 12 sati — uz kutiju za punjenje i duže. Teži oko 43 g i podržava dioptrijska sočiva.\n\nMiran izbor za kancelariju, školu ili mesta gde kamera nije dobrodošla. U optici izrađujemo sočiva po vašem receptu i povezujemo naočare sa telefonom.',
-      'Për ata që duan audio dhe asistent zanor, por jo kamerë. Ray-Ban Meta Audio luan muzikë e podkaste dhe merr thirrje me altoparlantë të hapur, ndërsa bateria zgjat deri në rreth 12 orë — me kutinë e karikimit edhe më gjatë. Peshon rreth 43 g dhe mbështet lente me recetë.\n\nZgjedhje e qetë për zyrë, shkollë apo vende ku kamera nuk është e mirëpritur. Në optikë ua punojmë lentet sipas recetës dhe ua lidhim syzet me telefonin.',
-      'For anyone who wants audio and a voice assistant, but no camera. Ray-Ban Meta Audio plays music and podcasts and takes calls through open-ear speakers, with up to about 12 hours of battery — longer with the charging case. It weighs about 43 g and supports prescription lenses.\n\nA calm choice for the office, school or places where cameras aren’t welcome. In store we make lenses to your prescription and pair the glasses with your phone.',
+      'Za one koji žele zvuk i glasovnog asistenta, ali ne i kameru. Ray-Ban Meta Audio pušta muziku i podkaste i prima pozive preko otvorenih zvučnika, a baterija traje do oko 12 sati — uz kutiju za punjenje i duže. Postoji u dva stila, Burbank (pravougaoni) i Clubmaster; teži od oko 43 g, u zavisnosti od stila i veličine, i podržava dioptrijska sočiva.\n\nMiran izbor za kancelariju, školu ili mesta gde kamera nije dobrodošla. U optici izrađujemo sočiva po vašem receptu i povezujemo naočare sa telefonom.',
+      'Për ata që duan audio dhe asistent zanor, por jo kamerë. Ray-Ban Meta Audio luan muzikë e podkaste dhe merr thirrje me altoparlantë të hapur, ndërsa bateria zgjat deri në rreth 12 orë — me kutinë e karikimit edhe më gjatë. Vjen në dy stile, Burbank (drejtkëndor) dhe Clubmaster; peshon nga rreth 43 g, varësisht nga stili dhe madhësia, dhe mbështet lente me recetë.\n\nZgjedhje e qetë për zyrë, shkollë apo vende ku kamera nuk është e mirëpritur. Në optikë ua punojmë lentet sipas recetës dhe ua lidhim syzet me telefonin.',
+      'For anyone who wants audio and a voice assistant, but no camera. Ray-Ban Meta Audio plays music and podcasts and takes calls through open-ear speakers, with up to about 12 hours of battery — longer with the charging case. It comes in two styles, Burbank (rectangular) and Clubmaster (browline); it weighs from about 43 g, depending on style and size, and supports prescription lenses.\n\nA calm choice for the office, school or places where cameras aren’t welcome. In store we make lenses to your prescription and pair the glasses with your phone.',
     ),
     ...onRequest,
     images: sgImg('rb-audio'),
     options: [
       sgColor(
-        sw('matte-black', T('Mat crna', 'E zezë mat', 'Matte black'), '#2f2f2f'),
+        sw('matte-black', T('Mat crna (Burbank)', 'E zezë mat (Burbank)', 'Matte black (Burbank)'), '#2f2f2f'),
         sw('havana', T('Havana', 'Havana (breshkë)', 'Havana'), '#5a3a26'),
-        sw('grey', T('Providna siva', 'Gri transparente', 'Transparent grey'), '#b9b6b0'),
+        sw('grey', T('Providna siva (Clubmaster)', 'Gri transparente (Clubmaster)', 'Transparent Iron Grey (Clubmaster)'), '#b9b6b0'),
       ),
       optSmartLenses,
     ],
     specs: [
+      spec(SG.style, T('Burbank (pravougaoni) ili Clubmaster', 'Burbank (drejtkëndor) ose Clubmaster', 'Burbank (rectangular) or Clubmaster (browline)')),
       spec(SG.camera, T('Ne — bez kamere', 'Jo — pa kamerë', 'No — no camera')),
-      spec(SG.battery, T('do ~12 sati (+ kutija za punjenje)', 'deri ~12 orë (+ kuti karikimi)', 'up to ~12 h (+ charging case)')),
-      spec(L.weight, '~43 g'),
+      spec(SG.battery, T('do ~12 sati mešovitog korišćenja, ~6 sati neprekidnog zvuka (+ do 48 sati iz kutije za punjenje)', 'deri ~12 orë përdorim i përzier, ~6 orë audio pa ndërprerje (+ deri në 48 orë nga kutia e karikimit)', 'up to ~12 h of mixed use, ~6 h of non-stop audio (+ up to 48 h from the charging case)')),
+      spec(L.weight, T('od ~43 g (zavisi od stila i veličine)', 'nga ~43 g (varet nga stili dhe madhësia)', 'from ~43 g (depends on style and size)')),
       spec(SG.audio, T('Muzika, podkasti i pozivi (open-ear)', 'Muzikë, podkaste dhe thirrje (open-ear)', 'Music, podcasts and calls (open-ear)')),
       spec(SG.assistant, T('Glasovni — funkcije i jezici zavise od zemlje', 'Zanor — funksionet dhe gjuhët varen nga vendi', 'Voice — features and languages vary by country')),
-      spec(SG.rx, T('Da, podržana — potvrđuje se prema receptu', 'Po, mbështeten — konfirmohet sipas recetës', 'Yes, supported — confirmed per prescription')),
+      sgPairs(
+        'Mat crna postoji samo kao Burbank, providna siva (Transparent Iron Grey) samo kao Clubmaster, Havana u oba stila; sočiva zavise od para.',
+        'E zeza mat ekziston vetëm si Burbank, gria transparente (Transparent Iron Grey) vetëm si Clubmaster, Havana në të dy stilet; lentet varen nga çifti.',
+        'Matte black exists only as Burbank, Transparent Iron Grey only as Clubmaster, Havana in both styles; the lenses depend on the pair.',
+      ),
+      sgRx,
       sgApp,
       sgAvail,
     ],
@@ -1260,16 +1347,16 @@ const DRAFTS: Draft[] = [
       'Oakley Meta with a camera, audio and a voice assistant — the HSTN lifestyle silhouette.',
     ),
     description: T(
-      'HSTN je lifestyle model Oakley Meta: kamera, zvuk i glasovni asistent u okviru sportskog karaktera. Tačne specifikacije zavise od verzije — potvrdićemo ih kada nam se javite.\n\nZa intenzivnije aktivnosti Oakley Meta ima i sportski model Vanguard; pitajte za dostupnost. U optici ih probajte, podesićemo ih i proveriti mogućnosti za dioptrijska sočiva.',
-      'HSTN është modeli lifestyle i Oakley Meta: kamerë, audio dhe asistent zanor në një kornizë me karakter sportiv. Specifikimet e sakta ndryshojnë sipas versionit — ua konfirmojmë kur të na kontaktoni.\n\nPër aktivitete më intensive Oakley Meta ka edhe modelin sportiv Vanguard; pyetni për disponueshmërinë. Në optikë i provoni, ua rregullojmë dhe kontrollojmë mundësitë për lente me dioptri.',
-      'HSTN is the lifestyle model from Oakley Meta: a camera, audio and a voice assistant in a frame with a sporty character. Exact specifications vary by version — we confirm them when you get in touch.\n\nFor more intense activity Oakley Meta also makes the Vanguard sport wrap; ask us about availability. Try them on in store, let us adjust them and check the options for prescription lenses.',
+      'HSTN je lifestyle model Oakley Meta: kamera, zvuk i glasovni asistent u okruglom Oakley okviru. Svaki HSTN ima istu tehnologiju: kameru od 12 MP, video do 3K, do 8 sati po punjenju i do 48 sati više iz kutije za punjenje, pet mikrofona, otvorene zvučnike, 32 GB memorije, 53 g i otpornost na prskanje IPX4. Verzije se razlikuju samo po boji okvira i sočivima.\n\nZa intenzivnije aktivnosti Oakley Meta ima i sportski model Vanguard; pitajte za dostupnost. U optici ih probajte, podesićemo ih i proveriti vaš recept prema rasponu proizvođača (od −12.00 do +6.00).',
+      'HSTN është modeli lifestyle i Oakley Meta: kamerë, audio dhe asistent zanor në një kornizë të rrumbullakët Oakley. Çdo HSTN ka të njëjtën teknologji: kamerë 12 MP, video deri në 3K, deri në 8 orë me një karikim dhe deri në 48 orë më shumë nga kutia e karikimit, pesë mikrofona, altoparlantë të hapur, 32 GB memorie, 53 g dhe rezistencë ndaj spërkatjeve IPX4. Versionet ndryshojnë vetëm në ngjyrën e kornizës dhe në lente.\n\nPër aktivitete më intensive Oakley Meta ka edhe modelin sportiv Vanguard; pyetni për disponueshmërinë. Në optikë i provoni, ua rregullojmë dhe e kontrollojmë recetën tuaj sipas gamës së prodhuesit (nga −12.00 deri +6.00).',
+      'HSTN is the lifestyle model from Oakley Meta: a camera, audio and a voice assistant in a round Oakley frame. Every HSTN has the same technology: a 12 MP camera, video up to 3K, up to 8 hours per charge and up to 48 hours more from the charging case, five microphones, open-ear speakers, 32 GB of storage, 53 g and IPX4 splash resistance. Versions differ only in frame colour and lenses.\n\nFor more intense activity Oakley Meta also makes the Vanguard sport wrap; ask us about availability. Try them on in store, let us adjust them and check your prescription against the maker’s range (−12.00 to +6.00).',
     ),
     ...onRequest,
     images: sgImg('oakley-hstn'),
     options: [
       sgColor(
         sw('black', T('Crna', 'E zezë', 'Black'), '#1d1c1a'),
-        sw('brown', T('Tamno braon', 'Kafe e errët', 'Dark brown'), '#4b3022'),
+        sw('brown', T('Brown Smoke (dimno braon)', 'Brown Smoke (kafe e tymtë)', 'Brown Smoke'), '#4b3022'),
         sw('clear', T('Providna', 'Transparente', 'Clear'), '#d9d4c9'),
       ),
       optSmartLenses,
@@ -1277,9 +1364,20 @@ const DRAFTS: Draft[] = [
     specs: [
       spec(SG.style, 'Lifestyle (HSTN)'),
       spec(SG.features, T('Kamera, zvuk i glasovni asistent', 'Kamerë, audio dhe asistent zanor', 'Camera, audio and voice assistant')),
-      spec(SG.specs, T('Prema modelu — potvrđuje optika', 'Sipas modelit — i konfirmon optika', 'Per model — confirmed by the store')),
+      spec(SG.camera, '12 MP'),
+      spec(SG.video, '3K'),
+      spec(SG.battery, T('do 8 sati (+ do 48 sati iz kutije za punjenje)', 'deri në 8 orë (+ deri në 48 orë nga kutia e karikimit)', 'up to 8 h (+ up to 48 h from the charging case)')),
+      spec(SG.mics, T('5 mikrofona', '5 mikrofona', '5 microphones')),
+      sgOpenEar,
+      spec(L.weight, '53 g'),
+      spec(SG.water, T('IPX4 — prskanje, kiša i znoj', 'IPX4 — spërkatje, shi dhe djersë', 'IPX4 — splashes, rain and sweat')),
       spec(SG.assistant, T('Funkcije i jezici zavise od zemlje', 'Funksionet dhe gjuhët varen nga vendi', 'Features and languages vary by country')),
-      sgAskRx,
+      sgPairs(
+        'Crna: providna, Prizm Black Polarized, Prizm Dark Golf ili Transitions Amethyst. Brown Smoke: Prizm Deep Water Polarized. Providna: Transitions Grey.',
+        'E zezë: të qarta, Prizm Black Polarized, Prizm Dark Golf ose Transitions Amethyst. Brown Smoke: Prizm Deep Water Polarized. Transparente: Transitions Grey.',
+        'Black: clear, Prizm Black Polarized, Prizm Dark Golf or Transitions Amethyst. Brown Smoke: Prizm Deep Water Polarized. Clear: Transitions Grey.',
+      ),
+      sgRx,
       sgLed,
       sgApp,
       sgAvail,
